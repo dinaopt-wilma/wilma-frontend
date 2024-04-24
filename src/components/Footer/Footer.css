@@ -1,0 +1,10 @@
+.footer {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    background-color: var(--clr-primary-lt);
+    align-items: center;
+    margin-top: auto;
+    height: 10vh;
+    width: 100%;
+}

@@ -1,0 +1,47 @@
+.topics-wrapper {
+    display: grid;
+    grid-auto-rows: 1fr;
+    grid-template-columns: 3fr 1fr;
+    height: 100%;
+}
+
+.results {
+    height: 100vh;
+}
+
+.results button {
+    color: var(--clr-primary-ltr);
+    background-color: var(--wilma-green);
+    height: 35px;
+}
+
+.results button:hover:enabled {
+    background-color: #55851f;
+    transition: background-color 650ms;
+}
+
+
+.plot-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center
+}
+
+.topics-main {
+    padding-top: 10px;
+}
+
+.method-choice {
+    display: flex;
+    justify-content: center;
+}
+
+.active {
+    background-color: var(--wilma-green);
+    color: var(--clr-primary-ltr);
+}
+
+.topics-main button:hover:enabled {
+    background-color: #55851f;
+    transition: background-color 650ms;
+}

@@ -1,0 +1,34 @@
+.choice-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: 40%;
+    border: 1px solid var(--clr-primary);
+    border-radius: var(--br-base);
+    box-shadow: var(--bs-base);
+    outline-color: var(--clr-primary-dk);
+    margin-top: 10px;
+}
+
+.topic-yes {
+    opacity: 1.0;
+    font-weight: bold;
+}
+
+.topic-no {
+    opacity: 0.25;
+    text-decoration: line-through;
+}
+
+.topic-maybe {
+    opacity: 0.9;
+}
+
+.topic-none {
+    display: none;
+}
+
+.choice-list li {
+    cursor: pointer;
+}

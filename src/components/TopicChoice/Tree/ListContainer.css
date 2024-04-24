@@ -1,0 +1,44 @@
+.list-header {
+    display: flex;
+    height: 40px;
+    line-height: 40px;
+    justify-content: space-between;
+    text-align: center;
+    color: white;
+    border: 1px solid var(--clr-primary);
+    border-radius: var(--br-base);
+    box-shadow: var(--bs-base);
+    outline-color: var(--clr-primary-dk);
+    background: var(--wilma-green);
+}
+
+.list-header:last-child {
+    margin-left: auto;
+}
+
+.list-header:first-child {
+    margin-right: auto;
+}
+
+.list-header button {
+    color: white;
+}
+
+.list-header button:hover:enabled {
+    color: white;
+}
+
+
+.list li {
+    margin: 5px;
+}
+
+.list-wrapper {
+    height: inherit;
+    padding: 10px;
+}
+
+.list {
+    height: calc(100% - 50px);
+    overflow: scroll;
+}
