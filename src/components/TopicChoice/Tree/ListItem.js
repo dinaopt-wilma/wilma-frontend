@@ -14,7 +14,13 @@ export const ListItem = (props) => {
                 <FontAwesomeIcon icon={show ? faAngleDown : faAngleRight}/>
             </button>
             <b>{props.item.name}</b> <br/>
-            {show ? props.item.desc : null}
+            {
+                show ? (
+                    <div style={{marginLeft: "1rem", marginRight: "1rem"}}>
+                        {props.item.desc}
+                    </div>
+                ) : null
+            }
             <div className={"topic-responses"}>
                 <button onClick={() => props.updateTopic(props.item, YES)} title={'Ja'}>
                     <FontAwesomeIcon icon={faCheck}/>

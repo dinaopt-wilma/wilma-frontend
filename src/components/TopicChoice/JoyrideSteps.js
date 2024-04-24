@@ -50,8 +50,7 @@ export const joyrideState = {
             content: (
                 <div>
                     Die Bewertungen werden gespeichert - Sie können also zwischendurch aufhören und später weitermachen.
-                    Wenn Sie fertig sind, klicken Sie auf &quot;Themen übernehmen&quot; - sie werden dann in den Wizard
-                    übertragen.
+                    Sobald alle Themen bewertet wurden, wird das weitere Vorgehen erklärt.
                 </div>
             )
         }

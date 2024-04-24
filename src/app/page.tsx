@@ -7,10 +7,10 @@ export default function Home() {
         <main>
             <div className="flex flex-col items-center mt-[10vh] h-[90vh]">
                 <Image
-                    src={"/images/wilma/thumbs_up.png"}
-                    alt={"Wilma thumbps up"}
-                    width={150}
-                    height={150}
+                    src={"/images/wilma/multitask.png"}
+                    alt={"Wilma thumbs up"}
+                    width={250}
+                    height={250}
                 />
                 <a className="text-4xl font-bold">Hallo!</a> <br/>
                 <a className="text-3xl font-bold mb-[10vh]">Was Möchten Sie heute tun?</a>
