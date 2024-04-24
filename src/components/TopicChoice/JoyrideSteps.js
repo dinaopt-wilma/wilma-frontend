@@ -26,7 +26,7 @@ export const joyrideState = {
             content: (
                 <div>
                     Hier werden bereits bewertete Themen angezeigt. <b>Fette</b> Schrift bedeutet, dass das Thema mit
-                    einem 'ja' und <s>durchgestrichen</s>, dass das Thema mit einem 'nein' bewertet wurde.
+                    einem &apos;ja&apos; und <s>durchgestrichen</s>, dass das Thema mit einem &apos;nein&apos; bewertet wurde.
                     Durch einen Klick auf ein Thema können Sie die Wahl rückgängig machen - es wird dann von
                     der Liste verschwinden und wieder bei der Bewertung auftauchen.
                 </div>
@@ -50,7 +50,7 @@ export const joyrideState = {
             content: (
                 <div>
                     Die Bewertungen werden gespeichert - Sie können also zwischendurch aufhören und später weitermachen.
-                    Wenn Sie fertig sind, klicken Sie auf "Themen übernehmen" - sie werden dann in den Wizard
+                    Wenn Sie fertig sind, klicken Sie auf &quot;Themen übernehmen&quot; - sie werden dann in den Wizard
                     übertragen.
                 </div>
             )

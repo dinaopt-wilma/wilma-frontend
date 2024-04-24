@@ -4,6 +4,7 @@
     line-height: 40px;
     justify-content: space-between;
     text-align: center;
+    align-items: center;
     color: white;
     border: 1px solid var(--clr-primary);
     border-radius: var(--br-base);

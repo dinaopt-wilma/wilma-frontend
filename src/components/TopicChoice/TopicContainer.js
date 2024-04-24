@@ -58,7 +58,7 @@ function TopicContainer() {
                         height={100}
                         width={100}
                     />
-                    <a>Nachhaltigkeitsthemen &gt&gt Wesentlichkeitsanalyse mit Wilma</a>
+                    <a>Nachhaltigkeitsthemen &gt;&gt; Wesentlichkeitsanalyse mit Wilma</a>
                 </div>
                 <div className="topics-wrapper">
                     <div className={"topics-main"}>
