@@ -73,15 +73,6 @@ function TopicContainer() {
                         },
                     }}
                 />
-                <div className={"analysis-header"}>
-                    <Image
-                        src="/images/wilma/multitask.png"
-                        alt="wilma multitask"
-                        height={100}
-                        width={100}
-                    />
-                    <a>Nachhaltigkeitsthemen &gt;&gt; Wesentlichkeitsanalyse mit Wilma</a>
-                </div>
                 <div className="topics-wrapper">
                     <div className={"topics-main"}>
                         {

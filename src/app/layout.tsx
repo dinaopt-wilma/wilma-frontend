@@ -5,7 +5,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "wilma"
+  title: "Wilma",
+  description: "Wesentlichkeitsanalyse mit Wilma"
 };
 
 export default function RootLayout({
