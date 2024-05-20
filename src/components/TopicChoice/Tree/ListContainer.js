@@ -2,33 +2,35 @@ import React, {useState} from "react";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faAngleDown} from "@fortawesome/free-solid-svg-icons/faAngleDown";
 import {faAngleUp} from "@fortawesome/free-solid-svg-icons/faAngleUp";
-import "./TopicTree.css"
 import {ListItem} from "./ListItem";
-import "./ListContainer.css"
 import {faAngleLeft} from "@fortawesome/free-solid-svg-icons/faAngleLeft";
 import {faAngleRight} from "@fortawesome/free-solid-svg-icons/faAngleRight";
 import {MAYBE} from "@/constants/topic_status";
+import "./ListContainer.css"
+import "./TopicTree.css"
 
 export const ListContainer = (props) => {
     let [page, setPage] = useState(0);
 
     function getNumberOfTopics() {
         return props.topics.filter((item) => {
-            if (item.area === props.areaString && (item.status === null || item.status === MAYBE))
+            let topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic;
+            if (item.Topic.code.startsWith(props.areaString) && (topic.status === null || topic.status === MAYBE))
                 return item;
         }).length;
     }
 
     function renderTopics() {
         let topics = props.topics.filter((item) => {
-            if (item.area === props.areaString && (item.status === null || item.status === MAYBE))
+            let topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic;
+            if (item.Topic.code.startsWith(props.areaString) && (topic.status === null || topic.status === MAYBE))
                 return item;
         });
 
-        return topics.slice(page * 5, page * 5 + 5).map((item) => {
+        return topics.slice(page * 5, page * 5 + 5).map((item, index) => {
             return (
                 <ListItem
-                    key={item.id}
+                    key={index}
                     item={item}
                     updateTopic={props.updateTopic}
                 />

@@ -25,10 +25,7 @@
     opacity: 0.9;
 }
 
-.topic-none {
-    display: none;
-}
-
 .choice-list li {
     cursor: pointer;
+    margin: 10px;
 }

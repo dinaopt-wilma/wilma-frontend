@@ -1,28 +1,13 @@
 import React, {useState} from "react";
-import './TopicTree.css';
-import {putTopic} from "@/utils/backend_connections";
 import {ListContainer} from "./ListContainer";
 import Image from "next/image";
-import {NO, YES} from "@/constants/topic_status";
+import './TopicTree.css';
 
 export const TopicTree = (props: any) => {
     let [economic, setEconomic] = useState<boolean>(false);
     let [ecologic, setEcologic] = useState<boolean>(false);
     let [social, setSocial] = useState<boolean>(false);
 
-    async function updateTopic(topic: topic, status: number) {
-        let updated: topic = topic;
-        topic.status = status;
-        await putTopic(updated);
-
-        const newList = props.topics.map((item: topic) => {
-            if (item.id === topic.id) {
-                return updated;
-            }
-            return item;
-        });
-        props.setTopics(newList);
-    }
 
     if (props.topics !== null)
         return (
@@ -43,26 +28,26 @@ export const TopicTree = (props: any) => {
                     <ListContainer
                         var={economic}
                         setVar={setEconomic}
-                        updateTopic={updateTopic.bind(this)}
+                        updateTopic={props.updateTopic}
                         topics={props.topics}
-                        areaString={"1 - Ökonomie"}
-                        name={"Ökonomisch"}
+                        areaString={"E"}
+                        name={"Umwelt"}
                     />
                     <ListContainer
                         var={ecologic}
                         setVar={setEcologic}
-                        updateTopic={updateTopic.bind(this)}
+                        updateTopic={props.updateTopic}
                         topics={props.topics}
-                        areaString={"2 - Ökologie"}
-                        name={"Ökologisch"}
+                        areaString={"S"}
+                        name={"Soziales"}
                     />
                     <ListContainer
                         var={social}
                         setVar={setSocial}
-                        updateTopic={updateTopic.bind(this)}
+                        updateTopic={props.updateTopic}
                         topics={props.topics}
-                        areaString={"3 - Soziales"}
-                        name={"Sozial"}
+                        areaString={"G"}
+                        name={"Unternehmensführung"}
                     />
                 </div>
             </div>

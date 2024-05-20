@@ -1,15 +1,15 @@
-import Link from "next/link";
 import React, {useEffect, useState} from "react";
-import './TopicContainer.css';
+import ReactJoyride, {STATUS} from "react-joyride";
 import {TopicTree} from "./Tree/TopicTree";
 import {ChoiceList} from "./Sidebar/ChoiceList";
 import {joyrideState} from "./JoyrideSteps";
-import ReactJoyride, {STATUS} from "react-joyride";
 import {Statistics} from "./Sidebar/Statistics";
 import {TopicCards} from "./Cards/TopicCards";
-import {getTopics} from "@/utils/backend_connections";
-import Image from "next/image";
+import {getTopics, putSubSubTopic, putSubTopic} from "@/utils/backend_connections";
 import {NO, YES} from "@/constants/topic_status";
+import Image from "next/image";
+import Link from "next/link";
+import './TopicContainer.css';
 
 'use-client'
 
@@ -22,10 +22,22 @@ function TopicContainer() {
 
     useEffect(() => {
         getTopics().then(r => {
-            setTopics(r.topics)
+            let idx = 0;
+            let items = []
 
-            const unrankedTopics = r.topics.filter((item) => {
-                if (item.status !== YES && item.status !== NO)
+            for (let item of r) {
+                item = {
+                    ...item,
+                    "id": idx
+                };
+                idx += 1;
+                items = [...items, item]
+            }
+
+            setTopics(items)
+            const unrankedTopics = r.filter((item) => {
+                let topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic
+                if (topic.status !== YES && topic.status !== NO)
                     return item;
             });
 
@@ -38,7 +50,8 @@ function TopicContainer() {
         if (topics === null)
             return;
         const unrankedTopics = topics.filter((item) => {
-            if (item.status !== YES && item.status !== NO)
+            let topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic
+            if (topic.status !== YES && topic.status !== NO)
                 return item;
         });
 
@@ -47,6 +60,25 @@ function TopicContainer() {
         else if (done)
             setDone(false)
     }, [topics]);
+
+    async function updateTopic(topic, status) {
+        let updated = topic;
+        if (updated.SubSubTopic !== null) {
+            updated.SubSubTopic.status = status;
+            await putSubSubTopic(updated.SubSubTopic);
+        } else {
+            updated.SubTopic.status = status;
+            await putSubTopic(updated.SubTopic);
+        }
+
+        const newList = topics.map((item) => {
+            if (topic.id === item.id) {
+                return updated;
+            }
+            return item;
+        });
+        setTopics(newList);
+    }
 
     function handleJoyrideCallback(data) {
         const {action, index, status, type} = data;
@@ -111,11 +143,17 @@ function TopicContainer() {
                                         </div>
                                         {
                                             list ?
-                                                <TopicTree topics={topics} setTopics={setTopics.bind(this)}
-                                                           showWilma={tutorial}/>
+                                                <TopicTree
+                                                    topics={topics}
+                                                    updateTopic={updateTopic.bind(this)}
+                                                    showWilma={tutorial}
+                                                />
                                                 :
-                                                <TopicCards topics={topics} setTopics={setTopics.bind(this)}
-                                                            showWilma={tutorial}/>
+                                                <TopicCards
+                                                    topics={topics}
+                                                    updateTopic={updateTopic.bind(this)}
+                                                    showWilma={tutorial}
+                                                />
                                         }
                                     </div>
                                 )

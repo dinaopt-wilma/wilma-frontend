@@ -1,10 +1,10 @@
 import React, {useEffect, useState} from "react";
-import './ChoiceList.css';
 import {MAYBE, NO, YES} from "@/constants/topic_status";
-import {getTopics, putTopic} from "@/utils/backend_connections";
+import {putSubSubTopic, putSubTopic} from "@/utils/backend_connections";
+import './ChoiceList.css';
 
 export const ChoiceList = (props: any) => {
-    let [sortedTopics, setSortedTopics] = useState<topic[]>([]);
+    let [sortedTopics, setSortedTopics] = useState<full_topic[]>([]);
 
     useEffect(() => {
         sortTopics();
@@ -13,19 +13,26 @@ export const ChoiceList = (props: any) => {
     function sortTopics() {
         if (props.topics !== null)
             setSortedTopics(
-                props.topics.sort(function (a: topic, b: topic) {
+                props.topics.sort(function (a: full_topic, b: full_topic) {
+                    let topic_a: sub_topic | sub_sub_topic = a.SubSubTopic !== null ? a.SubSubTopic : a.SubTopic;
+                    let topic_b: sub_topic | sub_sub_topic = b.SubSubTopic !== null ? b.SubSubTopic : b.SubTopic;
                     // @ts-ignore
-                    return a.status > b.status;
+                    return topic_a.status > topic_b.status;
                 })
             )
     }
 
-    async function resetChoice(topic: topic) {
-        let updated: topic = topic;
-        topic.status = null;
-        await putTopic(updated);
+    async function resetChoice(topic: full_topic) {
+        let updated: full_topic = topic;
+        if (updated.SubSubTopic !== null) {
+            updated.SubSubTopic.status = null;
+            await putSubSubTopic(updated.SubSubTopic);
+        } else {
+            updated.SubTopic.status = null;
+            await putSubTopic(updated.SubTopic);
+        }
 
-        const newList = props.topics.map((item: topic) => {
+        const newList = props.topics.map((item: full_topic) => {
             if (item.id === topic.id) {
                 return updated;
             }
@@ -35,21 +42,24 @@ export const ChoiceList = (props: any) => {
         props.setTopics(newList);
     }
 
-    function getTopicClass(topic: topic) {
-        if (topic.status === YES)
+    function getTopicClass(topic: full_topic) {
+        let cur_topic: sub_topic | sub_sub_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
+        if (cur_topic.status === YES)
             return "topic-yes";
-        if (topic.status === NO)
+        if (cur_topic.status === NO)
             return "topic-no";
-        if (topic.status === MAYBE)
+        if (cur_topic.status === MAYBE)
             return "topic-maybe";
-        return "topic-none";
     }
 
     async function resetAllChoices() {
         for (const topic of props.topics) {
-            await resetChoice(topic);
+            if (topic.SubSubTopic !== null && topic.SubSubTopic.status !== null) {
+                await resetChoice(topic);
+            } else if (topic.SubSubTopic === null && topic.SubTopic.status !== null) {
+                await resetChoice(topic);
+            }
         }
-        getTopics().then(r => props.setTopics(r.topics));
     }
 
     if (sortedTopics !== null)
@@ -58,14 +68,17 @@ export const ChoiceList = (props: any) => {
                 <a className="m-15">Aktuelle Themenliste:</a>
                 <div className="overflow-scroll grow">
                     <ul className="ml-35">
-                        {sortedTopics.map((item: topic) => {
+                        {sortedTopics.map((item: full_topic, index: number) => {
+                            let cur_topic: sub_topic | sub_sub_topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic;
+                            if (cur_topic.status === null)
+                                return null;
                             return (
                                 <li
                                     className={getTopicClass(item)}
-                                    key={item.id}
+                                    key={index}
                                     onClick={() => resetChoice(item)}
                                 >
-                                    {item.name}
+                                    {item.Topic.name}: {cur_topic.name}
                                 </li>
                             );
                         })}

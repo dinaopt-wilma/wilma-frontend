@@ -1,9 +1,9 @@
 'use client'
 import React from 'react';
 import {YES} from "@/constants/topic_status";
-import "../TopicContainer.css";
 import dynamic from "next/dynamic";
 const Plot = dynamic(() => import("react-plotly.js"), { ssr: false });
+import "../TopicContainer.css";
 
 export const Statistics = (props) => {
     return (
@@ -12,18 +12,21 @@ export const Statistics = (props) => {
                 style={{width: "95%", margin: "10px"}}
                 data={[
                     {
-                        x: ["Ökonomie", "Ökologie", "Soziales"],
+                        x: ["Umwelt", "Soziales", "Führung"],
                         y: [
                             props.topics.filter((topic) => {
-                                if (topic.area === "1 - Ökonomie" && topic.status === YES)
+                                let cur_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
+                                if (topic.Topic.code.startsWith("E") && cur_topic.status === YES)
                                     return topic;
                             }).length,
                             props.topics.filter((topic) => {
-                                if (topic.area === "2 - Ökologie" && topic.status === YES)
+                                let cur_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
+                                if (topic.Topic.code.startsWith("S") && cur_topic.status === YES)
                                     return topic;
                             }).length,
                             props.topics.filter((topic) => {
-                                if (topic.area === "3 - Soziales" && topic.status === YES)
+                                let cur_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
+                                if (topic.Topic.code.startsWith("G") && cur_topic.status === YES)
                                     return topic;
                             }).length
                         ],

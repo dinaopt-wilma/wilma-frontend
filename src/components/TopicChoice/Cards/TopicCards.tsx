@@ -1,15 +1,14 @@
 import React, {useEffect, useState} from "react";
-import './TopicCards.css';
 import {MAYBE, NO, YES} from "@/constants/topic_status";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faCheck, faQuestion, faXmark} from "@fortawesome/free-solid-svg-icons";
-import {putTopic} from "@/utils/backend_connections";
 import Image from "next/image";
+import './TopicCards.css';
 
 const TOPIC_NUM = 5;
 
 export const TopicCards = (props: any) => {
-    let [currentTopics, setCurrentTopics] = useState<topic[]>([]);
+    let [currentTopics, setCurrentTopics] = useState<full_topic[]>([]);
 
     useEffect(() => {
         updateTopics();
@@ -20,38 +19,25 @@ export const TopicCards = (props: any) => {
             updateTopics();
     }, [currentTopics]);
 
-    async function updateTopic(topic: topic, status: number) {
-        let updated: topic = topic;
-        updated.status = status;
-
-        await putTopic(updated);
-
-        const newList = props.topics.map((item: topic) => {
-            if (item.id === topic.id) {
-                return updated;
-            }
-            return item;
-        });
-
-        setCurrentTopics(currentTopics.filter((item: topic) => item.id !== topic.id));
-        props.setTopics(newList);
-    }
 
     function updateTopics() {
-        let possibleTopics = props.topics.filter((topic: topic) => {
-            if (topic.status !== YES && topic.status !== NO)
+        let possibleTopics = props.topics.filter((topic: full_topic) => {
+            let cur_topic: sub_topic | sub_sub_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
+            if (cur_topic.status !== YES && cur_topic.status !== NO)
                 return topic;
         });
 
         if (possibleTopics.length <= TOPIC_NUM) {
-            possibleTopics = props.topics.filter((topic: topic) => {
-                if (topic.status !== NO && topic.status !== YES && topic.status !== MAYBE)
+            possibleTopics = props.topics.filter((topic: full_topic) => {
+                let cur_topic: sub_topic | sub_sub_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
+                if (cur_topic.status !== NO && cur_topic.status !== YES && cur_topic.status !== MAYBE)
                     return topic;
             });
 
             if (possibleTopics.length === 0) {
-                possibleTopics = props.topics.filter((topic: topic) => {
-                    if (topic.status === MAYBE)
+                possibleTopics = props.topics.filter((topic: full_topic) => {
+                    let cur_topic: sub_topic | sub_sub_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
+                    if (cur_topic.status === MAYBE)
                         return topic;
                 });
             }
@@ -72,6 +58,13 @@ export const TopicCards = (props: any) => {
         setCurrentTopics(topics);
     }
 
+    function updateTopic(topic: full_topic, status: number) {
+        props.updateTopic(topic, status);
+        setCurrentTopics(currentTopics.filter((item: full_topic) => {
+            return topic.id !== item.id;
+        }));
+    }
+
     if (currentTopics !== null)
         return (
             <div>
@@ -89,12 +82,13 @@ export const TopicCards = (props: any) => {
                             : null
                     }
                     <ul style={{listStyleType: "none"}}>
-                        {currentTopics.map((item: topic) => {
+                        {currentTopics.map((item: full_topic, index: number) => {
+                            let cur_topic: sub_topic | sub_sub_topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic;
                             return (
-                                <li key={item.id}>
+                                <li key={index}>
                                     <div className={"topic-item"}>
-                                        <b>{item.name}</b> <br/>
-                                        {item.desc}
+                                        <b>{item.Topic.name}:</b> <br/>
+                                        {cur_topic.name}
                                         <div className={"topic-responses"}>
                                             <button onClick={() => updateTopic(item, YES)} title={'Ja'}>
                                                 <FontAwesomeIcon icon={faCheck}/>
