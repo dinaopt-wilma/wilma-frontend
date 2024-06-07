@@ -1,0 +1,13 @@
+.analysis-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    width: 100%;
+    height: 12vh;
+    background: #c0bfbf;
+}
+
+.analysis-header a {
+    padding-top: 40px;
+    margin-left: 15px;
+}

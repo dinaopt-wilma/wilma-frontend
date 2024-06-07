@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from "react";
 import {MAYBE, NO, YES} from "@/constants/topic_status";
-import {putSubSubTopic, putSubTopic} from "@/utils/backend_connections";
+import {putSubSubTopic, putSubTopic} from "@/utils/backend_connections/topics";
 import './ChoiceList.css';
 
 export const ChoiceList = (props: any) => {

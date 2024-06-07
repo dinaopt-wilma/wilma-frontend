@@ -7,7 +7,7 @@ const API_URL: string | undefined = process.env.API_URL
  * @param sub_topic The updated sub topic
  * @returns {Promise<any>} The server's response
  */
-export async function putSubTopic(sub_topic: sub_topic) {
+export async function putSubTopic(sub_topic: sub_topic): Promise<any> {
     let result = await fetch(API_URL + `topics/sub_topics/${sub_topic.id}`, {
         method: "PUT",
         headers: {
@@ -26,7 +26,7 @@ export async function putSubTopic(sub_topic: sub_topic) {
  * @param sub_sub_topic The updated sub-sub-topic
  * @returns {Promise<any>} The server's response
  */
-export async function putSubSubTopic(sub_sub_topic: sub_sub_topic) {
+export async function putSubSubTopic(sub_sub_topic: sub_sub_topic): Promise<any> {
     let result = await fetch(API_URL + `topics/sub_sub_topics/${sub_sub_topic.id}`, {
         method: "PUT",
         headers: {
@@ -44,7 +44,7 @@ export async function putSubSubTopic(sub_sub_topic: sub_sub_topic) {
  *
  * @returns {Promise<any>} The server's response
  */
-export async function getTopics() {
+export async function getTopics(): Promise<any> {
     let result = await fetch(API_URL + `topics/`, {
         mode: "cors",
     });
