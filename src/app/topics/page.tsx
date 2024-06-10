@@ -5,9 +5,11 @@ import {Header} from "@/components/Header/Header";
 
 export default function Topics() {
     return (
-        <>
-            <Header area={"Wesentlichkeitsthemen"}/>
-            <TopicContainer/>
-        </>
+        <body className={"overflow-hidden"}>
+            <div>
+                <Header area={"Wesentlichkeitsthemen"}/>
+                <TopicContainer/>
+            </div>
+        </body>
     )
 }

@@ -95,7 +95,6 @@ export const RatingField = (props: {
                 changeability: changeability,
                 probability: probability,
             });
-            setAnswer(result);
         } else {
             result = await postRating({
                 id: null,
@@ -108,7 +107,6 @@ export const RatingField = (props: {
                 changeability: changeability !== null ? scale : null,
                 probability: probability !== null ? scale : null,
             });
-            setAnswer(result);
         }
 
         if (Object.keys(result).length !== 0) {

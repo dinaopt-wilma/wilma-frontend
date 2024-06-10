@@ -13,7 +13,7 @@
 .topic-cards button:hover:enabled {
     transition: none;
     background-color: transparent;
-    color: var(--clr-primary-dk);
+    color: var(--clr-primary-dkr);
 }
 
 .topic-cards li {

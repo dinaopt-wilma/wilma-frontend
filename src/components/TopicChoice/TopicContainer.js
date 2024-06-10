@@ -94,6 +94,7 @@ function TopicContainer() {
                 <ReactJoyride
                     steps={joyrideState.steps}
                     callback={handleJoyrideCallback}
+                    disableScrolling={true}
                     run={tutorial}
                     scrollToFirstStep={true}
                     continuous={true}

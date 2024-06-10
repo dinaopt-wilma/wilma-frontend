@@ -12,9 +12,9 @@
 }
 
 .topic-tree button:hover:enabled {
-    transition: none;
-    background-color: transparent;
-    color: var(--clr-primary-dk);
+    color: var(--clr-primary-dkr);
+    transition: none !important;
+    background-color: transparent !important;
 }
 
 .topic-tree li {

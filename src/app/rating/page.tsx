@@ -29,7 +29,7 @@ export default function Rating() {
     }, []);
 
     return (
-        <>
+        <div className={"mb-28"}>
             <Header area={"Themenbewertung"}/>
             <div>
                 {
@@ -52,6 +52,6 @@ export default function Rating() {
                     })
                 }
             </div>
-        </>
+        </div>
     )
 }

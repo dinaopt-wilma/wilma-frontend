@@ -27,6 +27,8 @@
 
 .list-header button:hover:enabled {
     color: white;
+    transition: none !important;
+    background-color: transparent !important;
 }
 
 
