@@ -52,7 +52,7 @@ export const RatingField = (props: {
                 }
                 if (!answer.fact) {
                     if (answer.probability === null) {
-                        answered =  false;
+                        answered = false;
                     }
                 }
                 setCollapsed(answered);
@@ -244,61 +244,55 @@ export const RatingField = (props: {
                             }}
                         />
                     </div>
-                    {
-                        impact === "Negativ" && (
-                            <div className={"flex flex-col text-center"}>
-                                Unabänderlichkeit (1-5)
-                                <input
-                                    value={changeability || ''}
-                                    placeholder={"Bitte angeben"}
-                                    type={"number"}
-                                    min={1}
-                                    max={5}
-                                    onChange={(e) => setChangeability(e.target.valueAsNumber)}
-                                    onBlur={() => {
-                                        if (changeability !== null) {
-                                            submitAnswer();
-                                        }
-                                    }}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
-                                            if (changeability !== null) {
-                                                submitAnswer();
-                                            }
-                                        }
-                                    }}
-                                />
-                            </div>
-                        )
-                    }
-                    {
-                        !fact && (
-                            <div className={"flex flex-col text-center"}>
-                                Wahrscheinlichkeit (in %)
-                                <input
-                                    value={probability || ''}
-                                    placeholder={"Bitte angeben"}
-                                    type={"number"}
-                                    min={0}
-                                    max={1}
-                                    step={0.01}
-                                    onChange={(e) => setProbability(e.target.valueAsNumber)}
-                                    onBlur={() => {
-                                        if (probability !== null) {
-                                            submitAnswer();
-                                        }
-                                    }}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
-                                            if (probability !== null) {
-                                                submitAnswer();
-                                            }
-                                        }
-                                    }}
-                                />
-                            </div>
-                        )
-                    }
+                    <div className={"flex flex-col text-center"}>
+                        Unabänderlichkeit (1-5)
+                        <input
+                            value={changeability || ''}
+                            placeholder={impact === "Positiv" ? "" :"Bitte angeben"}
+                            type={"number"}
+                            disabled={impact === "Positiv"}
+                            min={1}
+                            max={5}
+                            onChange={(e) => setChangeability(e.target.valueAsNumber)}
+                            onBlur={() => {
+                                if (changeability !== null) {
+                                    submitAnswer();
+                                }
+                            }}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    if (changeability !== null) {
+                                        submitAnswer();
+                                    }
+                                }
+                            }}
+                        />
+                    </div>
+                    <div className={"flex flex-col text-center"}>
+                        Wahrscheinlichkeit (in %)
+                        <input
+                            value={probability || ''}
+                            placeholder={fact ? "" : "Bitte angeben"}
+                            type={"number"}
+                            disabled={fact}
+                            min={0}
+                            max={1}
+                            step={0.01}
+                            onChange={(e) => setProbability(e.target.valueAsNumber)}
+                            onBlur={() => {
+                                if (probability !== null) {
+                                    submitAnswer();
+                                }
+                            }}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    if (probability !== null) {
+                                        submitAnswer();
+                                    }
+                                }
+                            }}
+                        />
+                    </div>
                     <div className={"w-1/12"}>
                         <button onClick={delAnswer}>
                             <FontAwesomeIcon icon={faTrash} title={"Antwort löschen"}/>
