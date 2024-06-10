@@ -179,7 +179,7 @@ export const RatingField = (props: {
                             type={"number"}
                             min={1}
                             max={5}
-                            onChange={(e) => setScale(e.target.value)}
+                            onChange={(e) => setScale(e.target.valueAsNumber)}
                             onBlur={() => {
                                 if (scale !== null) {
                                     submitAnswer();
@@ -203,7 +203,7 @@ export const RatingField = (props: {
                             type={"number"}
                             min={1}
                             max={5}
-                            onChange={(e) => setScope(e.target.value)}
+                            onChange={(e) => setScope(e.target.valueAsNumber)}
                             onBlur={() => {
                                 if (scope !== null) {
                                     submitAnswer();
@@ -228,7 +228,7 @@ export const RatingField = (props: {
                                     type={"number"}
                                     min={1}
                                     max={5}
-                                    onChange={(e) => setChangeability(e.target.value)}
+                                    onChange={(e) => setChangeability(e.target.valueAsNumber)}
                                     onBlur={() => {
                                         if (changeability !== null) {
                                             submitAnswer();
@@ -256,9 +256,7 @@ export const RatingField = (props: {
                                     min={0}
                                     max={1}
                                     step={0.01}
-                                    onChange={(e) => {
-                                        setProbability(e.target.value);
-                                    }}
+                                    onChange={(e) => setProbability(e.target.valueAsNumber)}
                                     onBlur={() => {
                                         if (probability !== null) {
                                             submitAnswer();
