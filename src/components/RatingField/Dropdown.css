@@ -48,7 +48,7 @@
     overflow-y: scroll;
     position: absolute;
     top: 100%;
-    width: 200px;
+    width: 100px;
     z-index: 1000;
     -webkit-overflow-scrolling: touch;
 }
