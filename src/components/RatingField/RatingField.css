@@ -1,0 +1,41 @@
+.question-field {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    align-items: flex-start;
+    justify-content: space-around;
+}
+
+.collapsed a {
+    padding-top: 4px;
+}
+
+.question-field-answered {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    align-items: flex-start;
+    justify-content: space-around;
+    opacity: 0.5;
+}
+
+.answer-field {
+    display: flex;
+    flex-direction: row;
+    margin: 15px;
+    width: 100%;
+    align-items: center;
+    justify-content: space-evenly;
+    opacity: initial;
+}
+
+.collapsed button:hover {
+    transition: none;
+    background-color: transparent;
+    color: var(--clr-primary-dk);
+}
+
+span {
+    padding-left: 10px;
+    padding-top: 3px;
+}
