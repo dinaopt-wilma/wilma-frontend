@@ -11,8 +11,6 @@ import Image from "next/image";
 import Link from "next/link";
 import './TopicContainer.css';
 
-'use-client'
-
 function TopicContainer() {
     let [topics, setTopics] = useState(null);
     let [tutorial, setTutorial] = useState(true);

@@ -7,12 +7,15 @@ import {getRatings} from "@/utils/backend_connections/ratings";
 import {RatingField} from "@/components/RatingField/RatingField";
 import Image from "next/image";
 import Link from "next/link";
+import ReactJoyride, {STATUS} from "react-joyride";
+import {joyrideState} from "@/app/rating/JoyrideSteps";
 
 export default function Rating() {
     let [ratings, setRatings] = useState<rating[]>([]);
     const [topics, setTopics] = useState<full_topic[]>([]);
     let [done, setDone] = useState(false);
     let [edit, setEdit] = useState(false);
+    let [tutorial, setTutorial] = useState(!done);
 
     useEffect(() => {
         getRatings().then(r => {
@@ -28,7 +31,19 @@ export default function Rating() {
                 if (topic.status === YES)
                     return item;
             });
-            setTopics(items);
+            let idx = 0;
+            let topics: full_topic[] = []
+
+            for (let item of items) {
+                item = {
+                    ...item,
+                    "id": idx
+                };
+                idx += 1;
+                topics = [...topics, item]
+            }
+
+            setTopics(topics);
         });
     }, []);
 
@@ -60,8 +75,31 @@ export default function Rating() {
         return false;
     }
 
+    function handleJoyrideCallback(data: any) {
+        const {action, index, status, type} = data;
+
+        if ([STATUS.FINISHED, STATUS.SKIPPED].includes(status)) {
+            setTutorial(false);
+        }
+    }
+
     return (
         <div className={"mb-28"}>
+            <ReactJoyride
+                steps={joyrideState.steps}
+                callback={handleJoyrideCallback}
+                disableScrolling={true}
+                run={tutorial}
+                scrollToFirstStep={true}
+                continuous={true}
+                showSkipButton={true}
+                styles={{
+                    options: {
+                        primaryColor: 'var(--wilma-green)',
+                        zIndex: 99999,
+                    },
+                }}
+            />
             <Header area={"Themenbewertung"}/>
             {
                 done && !edit ?
@@ -83,7 +121,7 @@ export default function Rating() {
                         </button>
                     </div>
                     :
-                    <div>
+                    <div className={"topics-main"}>
                         {
                             topics.map((item) => {
                                 let is_sub_sub: boolean = item.SubSubTopic !== null;
@@ -99,7 +137,11 @@ export default function Rating() {
                                 });
 
                                 return (
-                                    <RatingField topic={item} answer={rating[0] !== undefined ? rating[0] : null}/>
+                                    <RatingField
+                                        topic={item}
+                                        answer={rating[0] !== undefined ? rating[0] : null}
+                                        key={item.id}
+                                    />
                                 )
                             })
                         }

@@ -12,7 +12,8 @@ export const Header = (props: {
                     src="/images/wilma/multitask.png"
                     alt="wilma multitask"
                     height={100}
-                    width={100}/>
+                    width={100}
+                />
                 <a>Wesentlichkeitsanalyse mit Wilma &gt;&gt; {props.area}</a>
             </header>
         </>

@@ -276,7 +276,7 @@ export const RatingField = (props: {
                             type={"number"}
                             disabled={fact}
                             min={0}
-                            max={1}
+                            max={100}
                             step={0.01}
                             onChange={(e) => setProbability(e.target.valueAsNumber)}
                             onBlur={() => {
