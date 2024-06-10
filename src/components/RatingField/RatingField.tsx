@@ -41,6 +41,22 @@ export const RatingField = (props: {
                 setChangeability(answer.changeability);
             if (answer.probability !== null)
                 setProbability(answer.probability);
+
+            let answered = true;
+
+            if (answer.scope !== null && answer.scale !== null) {
+                if (answer.impact === "Negativ") {
+                    if (answer.changeability === null) {
+                        answered = false;
+                    }
+                }
+                if (!answer.fact) {
+                    if (answer.probability === null) {
+                        answered =  false;
+                    }
+                }
+                setCollapsed(answered);
+            }
         }
         setInit(false);
     }
@@ -126,7 +142,19 @@ export const RatingField = (props: {
     }
 
     function checkAnswered(): boolean {
-        // TODO
+        if (scope !== null && scale !== null) {
+            if (impact === "Negativ") {
+                if (changeability === null) {
+                    return false;
+                }
+            }
+            if (!fact) {
+                if (probability === null) {
+                    return false;
+                }
+            }
+            return true;
+        }
         return false;
     }
 
@@ -219,7 +247,7 @@ export const RatingField = (props: {
                         />
                     </div>
                     {
-                        impact === "Positiv" && (
+                        impact === "Negativ" && (
                             <div className={"flex flex-col text-center"}>
                                 Unabänderlichkeit (1-5)
                                 <input
@@ -246,7 +274,7 @@ export const RatingField = (props: {
                         )
                     }
                     {
-                        fact && (
+                        !fact && (
                             <div className={"flex flex-col text-center"}>
                                 Wahrscheinlichkeit (in %)
                                 <input
