@@ -1,3 +1,5 @@
+'use client';
+
 import React, {useEffect, useState} from "react";
 import ReactJoyride, {STATUS} from "react-joyride";
 import {TopicTree} from "./Tree/TopicTree";
@@ -20,19 +22,7 @@ function TopicContainer() {
 
     useEffect(() => {
         getTopics().then(r => {
-            let idx = 0;
-            let items = []
-
-            for (let item of r) {
-                item = {
-                    ...item,
-                    "id": idx
-                };
-                idx += 1;
-                items = [...items, item]
-            }
-
-            setTopics(items)
+            setTopics(r);
             const unrankedTopics = r.filter((item) => {
                 let topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic
                 if (topic.status !== YES && topic.status !== NO)

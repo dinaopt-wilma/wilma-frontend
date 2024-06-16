@@ -4,13 +4,17 @@ const API_URL: string | undefined = process.env.API_URL
 /**
  * Requests all stored ratings from the API.
  *
- * @returns {Promise<any>} The server's response
+ * @returns {Promise<rating[]>} The server's response
  */
-export async function getRatings(): Promise<any> {
+export async function getRatings(): Promise<rating[]> {
     let result = await fetch(API_URL + `ratings/`, {
         mode: "cors",
     });
-    return await result.json();
+    let data = await result.json();
+
+    return data.map((item: any) => {
+        return item.Rating;
+    });
 }
 
 /**

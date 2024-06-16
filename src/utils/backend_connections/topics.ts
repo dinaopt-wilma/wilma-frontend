@@ -42,11 +42,26 @@ export async function putSubSubTopic(sub_sub_topic: sub_sub_topic): Promise<any>
 /**
  * Requests all stored topics from the API.
  *
- * @returns {Promise<any>} The server's response
+ * @returns {Promise<full_topic[]>} The server's response
  */
-export async function getTopics(): Promise<any> {
+export async function getTopics(): Promise<full_topic[]> {
     let result = await fetch(API_URL + `topics/`, {
         mode: "cors",
     });
-    return await result.json();
+
+    let results = await result.json();
+
+    let idx = 0;
+    let topics: full_topic[] = []
+
+    for (let item of results) {
+        item = {
+            ...item,
+            "id": idx
+        };
+        idx += 1;
+        topics = [...topics, item]
+    }
+
+    return topics;
 }

@@ -19,10 +19,7 @@ export default function Rating() {
 
     useEffect(() => {
         getRatings().then(r => {
-            let items = r.map((item: any) => {
-                return item.Rating;
-            });
-            setRatings(items);
+            setRatings(r);
         });
 
         getTopics().then(r => {
@@ -31,19 +28,7 @@ export default function Rating() {
                 if (topic.status === YES)
                     return item;
             });
-            let idx = 0;
-            let topics: full_topic[] = []
-
-            for (let item of items) {
-                item = {
-                    ...item,
-                    "id": idx
-                };
-                idx += 1;
-                topics = [...topics, item]
-            }
-
-            setTopics(topics);
+            setTopics(items);
         });
     }, []);
 
