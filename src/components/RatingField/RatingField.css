@@ -10,6 +10,12 @@
     padding-top: 4px;
 }
 
+.collapsed button:hover:enabled {
+    color: black !important;
+    transition: none !important;
+    background-color: transparent !important;
+}
+
 .question-field-answered {
     display: flex;
     flex-direction: column;
