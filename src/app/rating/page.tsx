@@ -1,9 +1,9 @@
 'use client'
 import {Header} from "@/components/Header/Header";
 import React, {useEffect, useState} from "react";
-import {getTopics} from "@/utils/backend_connections/topics";
+import {getTopics} from "@/api/topics";
 import {YES} from "@/constants/topic_status";
-import {getRatings} from "@/utils/backend_connections/ratings";
+import {getRatings} from "@/api/ratings";
 import {RatingField} from "@/components/RatingField/RatingField";
 import Image from "next/image";
 import Link from "next/link";

@@ -6,7 +6,7 @@ import {faAngleUp} from "@fortawesome/free-solid-svg-icons/faAngleUp";
 import Dropdown from 'react-dropdown';
 import "./Dropdown.css";
 import "./RatingField.css";
-import {deleteRating, postRating, putRating} from "@/utils/backend_connections/ratings";
+import {deleteRating, postRating, putRating} from "@/api/ratings";
 
 
 export const RatingField = (props: {
