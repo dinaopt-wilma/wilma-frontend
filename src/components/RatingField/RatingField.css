@@ -23,6 +23,7 @@
     align-items: flex-start;
     justify-content: space-around;
     opacity: 0.5;
+    color: var(--wilma-dark-blue);
 }
 
 .answer-field {
