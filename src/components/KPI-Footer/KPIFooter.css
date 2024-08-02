@@ -1,0 +1,22 @@
+.kpi-footer {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    background-color: var(--clr-primary-lt);
+    align-items: center;
+    margin-top: auto;
+    height: 10vh;
+    width: 100%;
+}
+
+.kpi-footer button {
+    height: 50%;
+    width: 5%;
+    margin: 50px;
+}
+
+.kpi-footer button:hover {
+    color: black !important;
+    transition: none !important;
+    background-color: transparent !important;
+}

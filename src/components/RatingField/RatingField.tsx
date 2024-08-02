@@ -21,6 +21,7 @@ export const RatingField = (props: {
     let [scope, setScope] = useState<number | null>(null);
     let [changeability, setChangeability] = useState<number | null>(null);
     let [probability, setProbability] = useState<number | null>(null);
+    let [strategy, setStrategy] = useState<string | null>(null);
 
     let [message, setMessage] = useState("");
     let [collapsed, setCollapsed] = useState(false);
@@ -248,7 +249,7 @@ export const RatingField = (props: {
                         Unabänderlichkeit (1-5)
                         <input
                             value={changeability || ''}
-                            placeholder={impact === "Positiv" ? "" :"Bitte angeben"}
+                            placeholder={impact === "Positiv" ? "" : "Bitte angeben"}
                             type={"number"}
                             disabled={impact === "Positiv"}
                             min={1}
@@ -291,6 +292,14 @@ export const RatingField = (props: {
                                     }
                                 }
                             }}
+                        />
+                    </div>
+                    <div className={"flex flex-col text-center"}>
+                        Strategien und/oder Maßnahmen:
+                        <Dropdown
+                            options={["Ja", "Nein"]}
+                            onChange={(e) => setStrategy(e.value)}
+                            value={strategy !== null ? strategy : "Angeben"}
                         />
                     </div>
                     <div className={"w-1/12"}>
