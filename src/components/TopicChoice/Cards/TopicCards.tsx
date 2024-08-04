@@ -22,22 +22,19 @@ export const TopicCards = (props: any) => {
 
     function updateTopics() {
         let possibleTopics = props.topics.filter((topic: full_topic) => {
-            let cur_topic: sub_topic | sub_sub_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
-            if (cur_topic.status !== YES && cur_topic.status !== NO)
+            if (topic.status !== YES && topic.status !== NO)
                 return topic;
         });
 
         if (possibleTopics.length <= TOPIC_NUM) {
             possibleTopics = props.topics.filter((topic: full_topic) => {
-                let cur_topic: sub_topic | sub_sub_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
-                if (cur_topic.status !== NO && cur_topic.status !== YES && cur_topic.status !== MAYBE)
+                if (topic.status !== NO && topic.status !== YES && topic.status !== MAYBE)
                     return topic;
             });
 
             if (possibleTopics.length === 0) {
                 possibleTopics = props.topics.filter((topic: full_topic) => {
-                    let cur_topic: sub_topic | sub_sub_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
-                    if (cur_topic.status === MAYBE)
+                    if (topic.status === MAYBE)
                         return topic;
                 });
             }

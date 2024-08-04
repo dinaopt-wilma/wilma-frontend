@@ -14,16 +14,14 @@ export const ListContainer = (props) => {
 
     function getNumberOfTopics() {
         return props.topics.filter((item) => {
-            let topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic;
-            if (item.Topic.code.startsWith(props.areaString) && (topic.status === null || topic.status === MAYBE))
+            if (item.Topic.code.startsWith(props.areaString) && (item.status === null || item.status === MAYBE))
                 return item;
         }).length;
     }
 
     function renderTopics() {
         let topics = props.topics.filter((item) => {
-            let topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic;
-            if (item.Topic.code.startsWith(props.areaString) && (topic.status === null || topic.status === MAYBE))
+            if (item.Topic.code.startsWith(props.areaString) && (item.status === null || item.status === MAYBE))
                 return item;
         });
 

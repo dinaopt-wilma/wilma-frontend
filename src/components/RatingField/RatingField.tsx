@@ -21,7 +21,8 @@ export const RatingField = (props: {
     let [scope, setScope] = useState<number | null>(null);
     let [changeability, setChangeability] = useState<number | null>(null);
     let [probability, setProbability] = useState<number | null>(null);
-    let [strategy, setStrategy] = useState<string | null>(null);
+    let [strategies, setStrategies] = useState(false);
+    let [comment, setComment] = useState<string | null>(null)
 
     let [message, setMessage] = useState("");
     let [collapsed, setCollapsed] = useState(false);
@@ -42,10 +43,14 @@ export const RatingField = (props: {
                 setChangeability(answer.changeability);
             if (answer.probability !== null)
                 setProbability(answer.probability);
+            if (answer.strategies !== null)
+                setStrategies(answer.strategies);
+            if (answer.comment !== null)
+                setComment(answer.comment);
 
             let answered = true;
 
-            if (answer.scope !== null && answer.scale !== null) {
+            if (answer.scope !== null && answer.scale !== null && answer.strategies !== null) {
                 if (answer.impact === "Negativ") {
                     if (answer.changeability === null) {
                         answered = false;
@@ -59,11 +64,11 @@ export const RatingField = (props: {
                 setCollapsed(answered);
             }
         }
-        setInit(false);
     }
 
     useEffect(() => {
         initInput();
+        setInit(false);
     }, []);
 
     useEffect(() => {
@@ -73,7 +78,7 @@ export const RatingField = (props: {
             else
                 submitAnswer();
         }
-    }, [impact, fact, scope, scale, changeability, probability]);
+    }, [impact, fact, scope, scale, changeability, probability, strategies]);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -87,26 +92,28 @@ export const RatingField = (props: {
         if (answer !== null) {
             result = await putRating({
                 id: answer.id,
-                sub_topic_id: answer.sub_topic_id,
-                sub_sub_topic_id: answer.sub_sub_topic_id,
+                full_topic_id: answer.full_topic_id,
                 impact: impact === "Positiv" ? "POSITIVE" : "NEGATIVE",
                 fact: fact,
                 scale: scale,
                 scope: scope,
                 changeability: changeability,
                 probability: probability,
+                strategies: strategies,
+                comment: comment
             });
         } else {
             result = await postRating({
                 id: null,
-                sub_topic_id: topic.SubTopic.id,
-                sub_sub_topic_id: topic.SubSubTopic !== null ? topic.SubSubTopic.id : null,
+                full_topic_id: topic.id,
                 impact: impact === "Positiv" ? "POSITIVE" : "NEGATIVE",
                 fact: fact,
                 scale: scale !== null ? scale : null,
                 scope: scope !== null ? scale : null,
                 changeability: changeability !== null ? scale : null,
                 probability: probability !== null ? scale : null,
+                strategies: strategies,
+                comment: comment
             });
         }
 
@@ -138,6 +145,8 @@ export const RatingField = (props: {
         setScope(null);
         setChangeability(null);
         setProbability(null);
+        setStrategies(false);
+        setComment(null);
     }
 
     function checkAnswered(): boolean {
@@ -176,7 +185,7 @@ export const RatingField = (props: {
                 null :
                 <div className={"answer-field"}>
                     <div className={"flex flex-col text-center"}>
-                        Auswirkung:
+                        Auswirkung
                         <Dropdown
                             options={["Positiv", "Negativ"]}
                             onChange={(e) => setImpact(e.value)}
@@ -245,6 +254,7 @@ export const RatingField = (props: {
                             }}
                         />
                     </div>
+
                     <div className={"flex flex-col text-center"}>
                         Unabänderlichkeit (1-5)
                         <input
@@ -269,6 +279,7 @@ export const RatingField = (props: {
                             }}
                         />
                     </div>
+
                     <div className={"flex flex-col text-center"}>
                         Wahrscheinlichkeit (in %)
                         <input
@@ -294,19 +305,48 @@ export const RatingField = (props: {
                             }}
                         />
                     </div>
+
                     <div className={"flex flex-col text-center"}>
-                        Strategien und/oder Maßnahmen:
+                        Existieren bereits Strategien?
                         <Dropdown
                             options={["Ja", "Nein"]}
-                            onChange={(e) => setStrategy(e.value)}
-                            value={strategy !== null ? strategy : "Angeben"}
+                            onChange={(e) => {
+                                if (e.value === "Ja")
+                                    setStrategies(true);
+                                else
+                                    setStrategies(false);
+                            }}
+                            value={strategies ? "Ja" : "Nein"}
                         />
                     </div>
-                    <div className={"w-1/12"}>
+
+                    <div className={"flex flex-col text-center"}>
+                        Kommentar
+                        <input
+                            value={comment || ''}
+                            placeholder={"(optional)"}
+                            type={"text"}
+                            onChange={(e) => setComment(e.target.value)}
+                            onBlur={() => {
+                                if (comment !== null) {
+                                    submitAnswer();
+                                }
+                            }}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    if (comment !== null) {
+                                        submitAnswer();
+                                    }
+                                }
+                            }}
+                        />
+                    </div>
+
+                    <div className={"flex flex-row w-1/12"}>
                         <button onClick={delAnswer}>
                             <FontAwesomeIcon icon={faTrash} title={"Antwort löschen"}/>
                         </button>
-                        <span>
+                        <span className={"w-10"}>
                         {message}
                         </span>
                     </div>

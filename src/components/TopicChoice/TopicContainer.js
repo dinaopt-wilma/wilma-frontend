@@ -7,7 +7,7 @@ import {ChoiceList} from "./Sidebar/ChoiceList";
 import {joyrideState} from "./JoyrideSteps";
 import {Statistics} from "./Sidebar/Statistics";
 import {TopicCards} from "./Cards/TopicCards";
-import {getTopics, putSubSubTopic, putSubTopic} from "@/api/topics";
+import {getTopics, putFullTopic} from "@/utils/backend_connections/topics";
 import {NO, YES} from "@/constants/topic_status";
 import Image from "next/image";
 import Link from "next/link";
@@ -24,8 +24,7 @@ function TopicContainer() {
         getTopics().then(r => {
             setTopics(r);
             const unrankedTopics = r.filter((item) => {
-                let topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic
-                if (topic.status !== YES && topic.status !== NO)
+                if (item.status !== YES && item.status !== NO)
                     return item;
             });
 
@@ -38,8 +37,7 @@ function TopicContainer() {
         if (topics === null)
             return;
         const unrankedTopics = topics.filter((item) => {
-            let topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic
-            if (topic.status !== YES && topic.status !== NO)
+            if (item.status !== YES && item.status !== NO)
                 return item;
         });
 
@@ -51,13 +49,9 @@ function TopicContainer() {
 
     async function updateTopic(topic, status) {
         let updated = topic;
-        if (updated.SubSubTopic !== null) {
-            updated.SubSubTopic.status = status;
-            await putSubSubTopic(updated.SubSubTopic);
-        } else {
-            updated.SubTopic.status = status;
-            await putSubTopic(updated.SubTopic);
-        }
+
+        updated.status = status;
+        await putFullTopic(updated)
 
         const newList = topics.map((item) => {
             if (topic.id === item.id) {

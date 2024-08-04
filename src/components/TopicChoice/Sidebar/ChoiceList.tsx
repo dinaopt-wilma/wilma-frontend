@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from "react";
 import {MAYBE, NO, YES} from "@/constants/topic_status";
-import {putSubSubTopic, putSubTopic} from "@/api/topics";
+import {putFullTopic} from "@/utils/backend_connections/topics";
 import './ChoiceList.css';
 
 export const ChoiceList = (props: any) => {
@@ -17,20 +17,15 @@ export const ChoiceList = (props: any) => {
                     let topic_a: sub_topic | sub_sub_topic = a.SubSubTopic !== null ? a.SubSubTopic : a.SubTopic;
                     let topic_b: sub_topic | sub_sub_topic = b.SubSubTopic !== null ? b.SubSubTopic : b.SubTopic;
                     // @ts-ignore
-                    return topic_a.status > topic_b.status;
+                    return a.status > b.status;
                 })
             )
     }
 
     async function resetChoice(topic: full_topic) {
         let updated: full_topic = topic;
-        if (updated.SubSubTopic !== null) {
-            updated.SubSubTopic.status = null;
-            await putSubSubTopic(updated.SubSubTopic);
-        } else {
-            updated.SubTopic.status = null;
-            await putSubTopic(updated.SubTopic);
-        }
+        updated.status = null;
+        await putFullTopic(updated)
 
         const newList = props.topics.map((item: full_topic) => {
             if (item.id === topic.id) {
@@ -43,20 +38,17 @@ export const ChoiceList = (props: any) => {
     }
 
     function getTopicClass(topic: full_topic) {
-        let cur_topic: sub_topic | sub_sub_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
-        if (cur_topic.status === YES)
+        if (topic.status === YES)
             return "topic-yes";
-        if (cur_topic.status === NO)
+        if (topic.status === NO)
             return "topic-no";
-        if (cur_topic.status === MAYBE)
+        if (topic.status === MAYBE)
             return "topic-maybe";
     }
 
     async function resetAllChoices() {
         for (const topic of props.topics) {
-            if (topic.SubSubTopic !== null && topic.SubSubTopic.status !== null) {
-                await resetChoice(topic);
-            } else if (topic.SubSubTopic === null && topic.SubTopic.status !== null) {
+            if (topic.status !== null) {
                 await resetChoice(topic);
             }
         }
@@ -70,7 +62,7 @@ export const ChoiceList = (props: any) => {
                     <ul className="ml-35">
                         {sortedTopics.map((item: full_topic, index: number) => {
                             let cur_topic: sub_topic | sub_sub_topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic;
-                            if (cur_topic.status === null)
+                            if (item.status === null)
                                 return null;
                             return (
                                 <li

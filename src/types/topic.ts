@@ -7,15 +7,13 @@ type topic = {
 type sub_topic = {
     id: number,
     topic_id: number,
-    name: string,
-    status: null | number
+    name: string
 }
 
 type sub_sub_topic = {
     id: number,
     sub_topic_id: number,
-    name: string,
-    status: null | number
+    name: string
 }
 
 type full_topic = {
@@ -23,4 +21,6 @@ type full_topic = {
     Topic: topic,
     SubTopic: sub_topic,
     SubSubTopic: sub_sub_topic | null
+    status: number | null,
+    comment: string | null
 }

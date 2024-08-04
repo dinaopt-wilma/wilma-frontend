@@ -15,18 +15,15 @@ export const Statistics = (props) => {
                         x: ["Umwelt", "Soziales", "Führung"],
                         y: [
                             props.topics.filter((topic) => {
-                                let cur_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
-                                if (topic.Topic.code.startsWith("E") && cur_topic.status === YES)
+                                if (topic.Topic.code.startsWith("E") && topic.status === YES)
                                     return topic;
                             }).length,
                             props.topics.filter((topic) => {
-                                let cur_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
-                                if (topic.Topic.code.startsWith("S") && cur_topic.status === YES)
+                                if (topic.Topic.code.startsWith("S") && topic.status === YES)
                                     return topic;
                             }).length,
                             props.topics.filter((topic) => {
-                                let cur_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
-                                if (topic.Topic.code.startsWith("G") && cur_topic.status === YES)
+                                if (topic.Topic.code.startsWith("G") && topic.status === YES)
                                     return topic;
                             }).length
                         ],

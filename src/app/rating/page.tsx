@@ -24,8 +24,7 @@ export default function Rating() {
 
         getTopics().then(r => {
             let items = r.filter((item: full_topic) => {
-                let topic: sub_topic | sub_sub_topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic;
-                if (topic.status === YES)
+                if (item.status === YES)
                     return item;
             });
             setTopics(items);
@@ -45,7 +44,7 @@ export default function Rating() {
 
     function checkAnswered(rating: rating): boolean {
         if (rating.scope !== null && rating.scale !== null) {
-            if (rating.impact === "Negativ") {
+            if (rating.impact === "NEGATIVE") {
                 if (rating.changeability === null) {
                     return false;
                 }
@@ -109,15 +108,9 @@ export default function Rating() {
                     <div className={"topics-main"}>
                         {
                             topics.map((item) => {
-                                let is_sub_sub: boolean = item.SubSubTopic !== null;
-
                                 let rating = ratings.filter((rating) => {
-                                    if (is_sub_sub) {
-                                        if (rating.sub_sub_topic_id === item.SubSubTopic?.id)
-                                            return rating;
-                                    } else {
-                                        if (rating.sub_topic_id === item.SubTopic.id)
-                                            return rating;
+                                    if (rating.full_topic_id === item.id) {
+                                        return rating;
                                     }
                                 });
 

@@ -4,37 +4,18 @@ const API_URL: string | undefined = process.env.API_URL
 /**
  * Sends an updated sub topic to the API. If successful, the update should be saved permanently.
  *
- * @param sub_topic The updated sub topic
+ * @param full_topic The updated topic
  * @returns {Promise<any>} The server's response
  */
-export async function putSubTopic(sub_topic: sub_topic): Promise<any> {
-    let result = await fetch(API_URL + `topics/sub_topics/${sub_topic.id}`, {
+export async function putFullTopic(full_topic: full_topic): Promise<any> {
+    let result = await fetch(API_URL + `topics/${full_topic.id}`, {
         method: "PUT",
         headers: {
             Accept: "application/json",
             "Content-Type": "application/json",
         },
         mode: "cors",
-        body: JSON.stringify(sub_topic),
-    });
-    return await result.json();
-}
-
-/**
- * Sends an updated sub-sub-topic to the API. If successful, the update should be saved permanently.
- *
- * @param sub_sub_topic The updated sub-sub-topic
- * @returns {Promise<any>} The server's response
- */
-export async function putSubSubTopic(sub_sub_topic: sub_sub_topic): Promise<any> {
-    let result = await fetch(API_URL + `topics/sub_sub_topics/${sub_sub_topic.id}`, {
-        method: "PUT",
-        headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-        },
-        mode: "cors",
-        body: JSON.stringify(sub_sub_topic),
+        body: JSON.stringify(full_topic),
     });
     return await result.json();
 }
@@ -51,17 +32,17 @@ export async function getTopics(): Promise<full_topic[]> {
 
     let results = await result.json();
 
-    let idx = 0;
-    let topics: full_topic[] = []
-
-    for (let item of results) {
-        item = {
-            ...item,
-            "id": idx
-        };
-        idx += 1;
-        topics = [...topics, item]
+    let formatted: full_topic[] = []
+    for (let topic of results) {
+        formatted.push({
+            id: topic.FullTopic.id,
+            Topic: topic.Topic,
+            SubTopic: topic.SubTopic,
+            SubSubTopic: topic.SubSubTopic,
+            status: topic.FullTopic.status,
+            comment: topic.FullTopic.comment
+        })
     }
 
-    return topics;
+    return formatted;
 }

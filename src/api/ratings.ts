@@ -10,11 +10,8 @@ export async function getRatings(): Promise<rating[]> {
     let result = await fetch(API_URL + `ratings/`, {
         mode: "cors",
     });
-    let data = await result.json();
 
-    return data.map((item: any) => {
-        return item.Rating;
-    });
+    return await result.json();
 }
 
 /**
