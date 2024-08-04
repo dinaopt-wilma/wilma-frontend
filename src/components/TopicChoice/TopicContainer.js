@@ -7,7 +7,7 @@ import {ChoiceList} from "./Sidebar/ChoiceList";
 import {joyrideState} from "./JoyrideSteps";
 import {Statistics} from "./Sidebar/Statistics";
 import {TopicCards} from "./Cards/TopicCards";
-import {getTopics, putFullTopic} from "@/utils/backend_connections/topics";
+import {getTopics, putFullTopic} from "@/api/topics";
 import {NO, YES} from "@/constants/topic_status";
 import Image from "next/image";
 import Link from "next/link";
