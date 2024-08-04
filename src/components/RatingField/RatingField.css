@@ -29,10 +29,11 @@
 .answer-field {
     display: flex;
     flex-direction: row;
-    margin: 15px;
-    min-width: 90%;
-    align-items: center;
-    justify-content: space-evenly;
+    margin: 25px;
+    width: auto;
+    align-items: flex-end;
+    justify-content: space-around;
+    align-self: center;
     opacity: initial;
 }
 

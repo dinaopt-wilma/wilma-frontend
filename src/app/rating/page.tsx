@@ -105,7 +105,7 @@ export default function Rating() {
                         </button>
                     </div>
                     :
-                    <div className={"topics-main"}>
+                    <div className={"topics-mainp"}>
                         {
                             topics.map((item) => {
                                 let rating = ratings.filter((rating) => {

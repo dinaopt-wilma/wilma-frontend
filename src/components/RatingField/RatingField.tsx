@@ -321,10 +321,10 @@ export const RatingField = (props: {
                     </div>
 
                     <div className={"flex flex-col text-center"}>
-                        Kommentar
+                        Kommentar (optional)
                         <input
                             value={comment || ''}
-                            placeholder={"(optional)"}
+                            placeholder={""}
                             type={"text"}
                             onChange={(e) => setComment(e.target.value)}
                             onBlur={() => {
