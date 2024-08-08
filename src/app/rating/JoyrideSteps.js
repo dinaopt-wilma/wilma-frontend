@@ -17,7 +17,6 @@ export const joyrideState = {
                     Muss eine Angabe nicht gemacht werden, so ist das Feld leer und nicht anklickbar.
                 </div>
             ),
-            placement: 'bottom',
             width: '50%',
         },
         {

@@ -4,7 +4,7 @@ import React, {useEffect, useState} from "react";
 import ReactJoyride, {STATUS} from "react-joyride";
 import {TopicTree} from "./Tree/TopicTree";
 import {ChoiceList} from "./Sidebar/ChoiceList";
-import {joyrideState} from "./JoyrideSteps";
+import {joyrideState} from "@/app/topics/JoyrideSteps";
 import {Statistics} from "./Sidebar/Statistics";
 import {TopicCards} from "./Cards/TopicCards";
 import {getTopics, putFullTopic} from "@/api/topics";

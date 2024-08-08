@@ -37,6 +37,10 @@
     opacity: initial;
 }
 
+.answer-field input {
+    width: 150px;
+}
+
 .collapsed button:hover {
     transition: none;
     background-color: transparent;
