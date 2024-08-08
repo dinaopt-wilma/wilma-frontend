@@ -1,0 +1,12 @@
+# node stuff
+node_modules
+*.log
+
+# local stuff
+.env
+env.template
+README.md
+
+# git stuff
+.gitignore
+.git
