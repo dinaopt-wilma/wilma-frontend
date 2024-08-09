@@ -1,8 +1,7 @@
 'use client'
 import React, {useEffect, useState} from "react";
 import {getRatings} from "@/api/ratings";
-import {getTopics} from "@/api/topics";
-import {YES} from "@/constants/topic_status";
+import {getChosenTopics} from "@/api/topics";
 import ReactJoyride, {STATUS} from "react-joyride";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,13 +20,7 @@ export const Rating = () => {
             setRatings(r);
         });
 
-        getTopics().then(r => {
-            let items = r.filter((item: full_topic) => {
-                if (item.status === YES)
-                    return item;
-            });
-            setTopics(items);
-        });
+        getChosenTopics().then(r => setTopics(r));
     }, []);
 
     useEffect(() => {

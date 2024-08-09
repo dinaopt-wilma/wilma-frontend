@@ -30,7 +30,7 @@ export async function deleteRating(_id: number): Promise<any> {
 /**
  * Sends a new rating to the API.
  *
- * @returns {Promise<any>} the server's response.
+ * @returns {Promise<rating>} the server's response.
  */
 export async function postRating(rating: rating): Promise<rating> {
     let result = await fetch(API_URL + `ratings/`, {
@@ -48,7 +48,7 @@ export async function postRating(rating: rating): Promise<rating> {
 /**
  * Sends a modified rating to the API.
  *
- * @returns {Promise<any>} the server's response.
+ * @returns {Promise<rating>} the server's response.
  */
 export async function putRating(rating: rating): Promise<rating> {
     let result = await fetch(API_URL + `ratings/${rating.id}`, {

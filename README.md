@@ -24,6 +24,9 @@ Environment:
 - `API_URL`: url of your backend. The image has a preset to a backend running as a container on the same host, 
 port 8000, resolved as host.docker.internal
 
+Note that host.docker.internal may not work on Linux machines. If that's the case, it needs to be
+exposed via the --add-host flag.
+
 Build:
 ```bash
 docker build -t wilma/frontend .

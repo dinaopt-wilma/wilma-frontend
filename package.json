@@ -18,8 +18,7 @@
     "react-dom": "^18",
     "react-dropdown": "^1.11.0",
     "react-joyride": "^2.8.1",
-    "react-plotly.js": "^2.6.0",
-    "react-step-progress-bar": "^1.0.3"
+    "react-plotly.js": "^2.6.0"
   },
   "devDependencies": {
     "@types/node": "^20",

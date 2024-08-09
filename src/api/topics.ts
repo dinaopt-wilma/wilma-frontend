@@ -30,10 +30,31 @@ export async function getTopics(): Promise<full_topic[]> {
         mode: "cors",
     });
 
-    let results = await result.json();
+    return formatTopics(await result.json());
+}
 
+/**
+ * Requests topics with status 1 (YES) from the API.
+ *
+ * @returns {Promise<full_topic[]>} The server's response
+ */
+export async function getChosenTopics(): Promise<full_topic[]> {
+    let result = await fetch(API_URL + `topics/chosen`, {
+        mode: "cors",
+    });
+
+    return formatTopics(await result.json());
+}
+
+
+/**
+ *
+ * @param topics
+ */
+function formatTopics(topics: any[]): full_topic[] {
     let formatted: full_topic[] = []
-    for (let topic of results) {
+
+    for (let topic of topics) {
         formatted.push({
             id: topic.FullTopic.id,
             Topic: topic.Topic,

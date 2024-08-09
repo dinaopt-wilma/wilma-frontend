@@ -1,0 +1,114 @@
+import React, {FC, useEffect, useState} from "react";
+import {getKPIsForTopic, postKPIRating, putKPIRating} from "@/api/kpis";
+import "./KPIView.css";
+import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
+import {faCheck} from "@fortawesome/free-solid-svg-icons";
+
+interface KPIViewProps {
+    topic: full_topic,
+    kpis: baseKPI[] | null
+}
+
+export const KPIView: FC<KPIViewProps> = (props) => {
+    let [kpis, setKpis] = useState<baseKPI[] | chosenKPI[] | null>(null);
+    let [selected, setSelected] = useState<baseKPI | chosenKPI | null>(null);
+    let [answer, setAnswer] = useState<string>("");
+
+    useEffect(() => {
+        if (props.kpis === null) {
+            getKPIsForTopic(props.topic).then(r => {
+                // @ts-ignore
+                setKpis(r.sort(function (a: chosenKPI, b: chosenKPI) {
+                    return a.KPI.id > b.KPI.id
+                }));
+
+                if (r.length > 0) {
+                    setSelected(r[0]);
+                } else {
+                    setSelected(null);
+                }
+            });
+        } else {
+            // @ts-ignore
+            setKpis(props.kpis.sort(function (a: baseKPI, b: baseKPI) {
+                return a.KPI.id > b.KPI.id
+            }));
+
+            if (props.kpis.length > 0) {
+                setSelected(props.kpis[0]);
+            } else {
+                setSelected(null);
+            }
+        }
+    }, [props.topic]);
+
+    useEffect(() => {
+        if (selected && selected.KPIRating !== null) {
+            setAnswer(selected.KPIRating.answer);
+        } else {
+            setAnswer("");
+        }
+    }, [selected]);
+
+    async function submitAnswer() {
+        if (selected && selected.KPIRating !== null) {
+            let response = await putKPIRating({
+                ...selected.KPIRating,
+                answer: answer
+            });
+        } else if (selected) {
+            let response = await postKPIRating({
+                id: null,
+                kpi_id: selected.KPI.id,
+                answer: answer,
+            });
+        }
+    }
+
+    if (selected === null || kpis === null) return null;
+
+    return (
+        <div className={"view-container"}>
+            <div className={"kpi-list"}>
+                <ul>
+                    {kpis.map((kpi) => {
+                        return (
+                            <li
+                                key={kpi.KPI.id}
+                                onClick={() => setSelected(kpi)}
+                                className={kpi.KPIRating !== null ? "kpi-list-answered" : undefined}
+                            >
+                                {`${kpi.KPI.category} (${kpi.KPI.id})`}
+                                {kpi.KPIRating !== null && (
+                                    <FontAwesomeIcon icon={faCheck} />
+                                )}
+                            </li>
+                        )
+                    })}
+                </ul>
+            </div>
+
+            <div className={"kpi-view"}>
+                {selected.KPI?.description}
+                <input
+                    value={answer !== "" ? answer : undefined}
+                    placeholder={selected.KPI.data_type + " " + selected.KPI.unit}
+                    type={"text"}
+                    onChange={(e) => setAnswer(e.target.value)}
+                    onBlur={() => {
+                        if (answer !== null) {
+                            submitAnswer();
+                        }
+                    }}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                            if (answer !== null) {
+                                submitAnswer();
+                            }
+                        }
+                    }}
+                />
+            </div>
+        </div>
+    )
+}

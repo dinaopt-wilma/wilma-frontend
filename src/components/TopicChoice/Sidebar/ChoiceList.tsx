@@ -14,12 +14,10 @@ export const ChoiceList = (props: any) => {
         if (props.topics !== null)
             setSortedTopics(
                 props.topics.sort(function (a: full_topic, b: full_topic) {
-                    let topic_a: sub_topic | sub_sub_topic = a.SubSubTopic !== null ? a.SubSubTopic : a.SubTopic;
-                    let topic_b: sub_topic | sub_sub_topic = b.SubSubTopic !== null ? b.SubSubTopic : b.SubTopic;
                     // @ts-ignore
                     return a.status > b.status;
                 })
-            )
+            );
     }
 
     async function resetChoice(topic: full_topic) {
