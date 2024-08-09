@@ -31,12 +31,9 @@
     margin: 10px;
 }
 
-.kpi-list-answered {
-    opacity: 0.8;
-}
-
 .kpi-view {
     display: flex;
+    flex-grow: 1;
     flex-direction: column;
     justify-content: space-between;
     margin: 20px;

@@ -51,18 +51,40 @@ export const KPIView: FC<KPIViewProps> = (props) => {
     }, [selected]);
 
     async function submitAnswer() {
-        if (selected && selected.KPIRating !== null) {
-            let response = await putKPIRating({
+        if (!selected || !kpis)
+            return
+
+        if (selected.KPIRating !== null) {
+            let response: KPI_rating = await putKPIRating({
                 ...selected.KPIRating,
                 answer: answer
             });
-        } else if (selected) {
+
+            setSelected({
+                ...selected,
+                KPIRating: response
+            });
+        } else {
             let response = await postKPIRating({
                 id: null,
                 kpi_id: selected.KPI.id,
                 answer: answer,
             });
+
+            setSelected({
+                ...selected,
+                KPIRating: response
+            });
         }
+
+        let newKpis = kpis.map((kpi) => {
+            if (kpi.KPI.id === selected.KPI.id)
+                return selected
+            else
+                return kpi
+        });
+
+        setKpis(newKpis);
     }
 
     if (selected === null || kpis === null) return null;
@@ -80,7 +102,7 @@ export const KPIView: FC<KPIViewProps> = (props) => {
                             >
                                 {`${kpi.KPI.category} (${kpi.KPI.id})`}
                                 {kpi.KPIRating !== null && (
-                                    <FontAwesomeIcon icon={faCheck} />
+                                    <FontAwesomeIcon icon={faCheck} className={"ml-3"}/>
                                 )}
                             </li>
                         )
