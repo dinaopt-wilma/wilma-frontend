@@ -39,8 +39,7 @@ export const joyrideState = {
                 <div>
                     Hier können Sie eine Statistik einblenden, die zeigt, wie viele Themen aus den drei Oberbegriffen
                     gewählt wurden.
-                    Sie soll Ihnen zeigen, ob ihr aktueller Schwerpunkt eher bei ökonomische, ökologischen oder
-                    sozialen Zielen liegt.
+                    Sie soll Ihnen zeigen, ob Ihr aktueller Schwerpunkt eher bei E, S oder G liegt.
                 </div>
             ),
             placement: 'top'

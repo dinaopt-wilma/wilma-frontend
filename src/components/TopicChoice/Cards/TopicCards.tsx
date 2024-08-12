@@ -9,6 +9,7 @@ const TOPIC_NUM = 5;
 
 export const TopicCards = (props: any) => {
     let [currentTopics, setCurrentTopics] = useState<full_topic[]>([]);
+    let [comments, setComments] = useState<string[]>(["", "", "", "", ""]);
 
     useEffect(() => {
         updateTopics();
@@ -52,14 +53,25 @@ export const TopicCards = (props: any) => {
                     return topic;
                 });
         }
+        let currentComments: string[] = [];
+
+        topics.forEach((topic: full_topic) => {
+            if (topic.comment !== null)
+                currentComments.push(topic.comment);
+            else
+                currentComments.push("");
+        });
+
         setCurrentTopics(topics);
+        setComments(currentComments);
     }
 
-    function updateTopic(topic: full_topic, status: number) {
-        props.updateTopic(topic, status);
-        setCurrentTopics(currentTopics.filter((item: full_topic) => {
-            return topic.id !== item.id;
-        }));
+    function updateTopic(topic: full_topic, status: number | null, comment: string | null) {
+        props.updateTopic(topic, status, comment);
+        if (status !== null)
+            setCurrentTopics(currentTopics.filter((item: full_topic) => {
+                return topic.id !== item.id;
+            }));
     }
 
     if (currentTopics !== null)
@@ -84,18 +96,48 @@ export const TopicCards = (props: any) => {
                             return (
                                 <li key={index}>
                                     <div className={"topic-item"}>
+                                        <div className={"pt-2"}>
                                         <b>{item.Topic.name}:</b> <br/>
-                                        {cur_topic.name}
-                                        <div className={"topic-responses"}>
-                                            <button onClick={() => updateTopic(item, YES)} title={'Ja'}>
-                                                <FontAwesomeIcon icon={faCheck}/>
-                                            </button>
-                                            <button onClick={() => updateTopic(item, MAYBE)} title={'Vielleicht'}>
-                                                <FontAwesomeIcon icon={faQuestion}/>
-                                            </button>
-                                            <button onClick={() => updateTopic(item, NO)} title={'Nein'}>
-                                                <FontAwesomeIcon icon={faXmark}/>
-                                            </button>
+                                        {cur_topic.name} <br/>
+                                        </div>
+                                        <div className={"flex flex-col justify-end mt-4"}>
+                                            <input
+                                                value={comments[index] !== "" ? comments[index] : undefined}
+                                                placeholder={"Kommentar (optional)"}
+                                                onChange={(e) => {
+                                                    let newComments = [...comments]
+                                                    newComments[index] = e.target.value;
+                                                    setComments(newComments);
+                                                }}
+                                                type={"text"}
+                                                onBlur={() => {
+                                                    if (comments[index] !== "") {
+                                                        updateTopic(item, item.status, comments[index]);
+                                                    }
+                                                }}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter') {
+                                                        if (comments[index] !== "") {
+                                                            updateTopic(item, item.status, comments[index]);
+                                                        }
+                                                    }
+                                                }}
+                                            />
+
+                                            <div className={"topic-responses"}>
+                                                <button onClick={() => updateTopic(item, YES, comments[index])}
+                                                        title={'Ja'}>
+                                                    <FontAwesomeIcon icon={faCheck}/>
+                                                </button>
+                                                <button onClick={() => updateTopic(item, MAYBE, comments[index])}
+                                                        title={'Vielleicht'}>
+                                                    <FontAwesomeIcon icon={faQuestion}/>
+                                                </button>
+                                                <button onClick={() => updateTopic(item, NO, comments[index])}
+                                                        title={'Nein'}>
+                                                    <FontAwesomeIcon icon={faXmark}/>
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </li>

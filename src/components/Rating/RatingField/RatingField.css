@@ -51,3 +51,10 @@ span {
     padding-left: 10px;
     padding-top: 3px;
 }
+
+.answer-input {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+}

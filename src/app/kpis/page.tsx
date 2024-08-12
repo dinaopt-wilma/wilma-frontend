@@ -61,7 +61,7 @@ export default function KPI_Home(this: any) {
 
 
     return (
-        <div className="flex flex-col items-center mt-[2vh] h-[90vh]">
+        <div className="flex flex-col items-center mt-[2vh] h-[100%]">
             <div className={"method-choice"}>
                 <button
                     className={area === 'e' ? "active" : undefined}

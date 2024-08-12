@@ -184,7 +184,7 @@ export const RatingField = (props: {
             {collapsed ?
                 null :
                 <div className={"answer-field"}>
-                    <div className={"flex flex-col text-center"}>
+                    <div className={"answer-input"}>
                         Auswirkung
                         <Dropdown
                             options={["Positiv", "Negativ"]}
@@ -193,7 +193,7 @@ export const RatingField = (props: {
                         />
                     </div>
 
-                    <div className={"flex flex-col text-center"}>
+                    <div className={"answer-input"}>
                         Tatsächlich oder Potenziell
                         <Dropdown
                             options={["Tatsächlich", "Potenziell"]}
@@ -207,7 +207,7 @@ export const RatingField = (props: {
                         />
                     </div>
 
-                    <div className={"flex flex-col text-center"}>
+                    <div className={"answer-input"}>
                         Ausmaß (1-5)
                         <input
                             value={scale || ''}
@@ -231,7 +231,7 @@ export const RatingField = (props: {
                         />
                     </div>
 
-                    <div className={"flex flex-col text-center"}>
+                    <div className={"answer-input"}>
                         Umfang (1-5)
                         <input
                             value={scope || ''}
@@ -255,7 +255,7 @@ export const RatingField = (props: {
                         />
                     </div>
 
-                    <div className={"flex flex-col text-center"}>
+                    <div className={"answer-input"}>
                         Unabänderlichkeit (1-5)
                         <input
                             value={changeability || ''}
@@ -280,7 +280,7 @@ export const RatingField = (props: {
                         />
                     </div>
 
-                    <div className={"flex flex-col text-center"}>
+                    <div className={"answer-input"}>
                         Wahrscheinlichkeit (in %)
                         <input
                             value={probability || ''}
@@ -306,7 +306,7 @@ export const RatingField = (props: {
                         />
                     </div>
 
-                    <div className={"flex flex-col text-center"}>
+                    <div className={"answer-input"}>
                         Existieren bereits Strategien?
                         <Dropdown
                             options={["Ja", "Nein"]}
@@ -320,11 +320,11 @@ export const RatingField = (props: {
                         />
                     </div>
 
-                    <div className={"flex flex-col text-center"}>
+                    <div className={"answer-input"}>
                         Kommentar (optional)
                         <input
                             value={comment || ''}
-                            placeholder={""}
+                            placeholder={"Kommentar"}
                             type={"text"}
                             onChange={(e) => setComment(e.target.value)}
                             onBlur={() => {

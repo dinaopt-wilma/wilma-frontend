@@ -6,6 +6,8 @@
     border-radius: var(--br-base);
     box-shadow: var(--bs-base);
     height: 75vh;
+    max-height: 75vh;
+    overflow-y: auto;
     align-items: center;
     text-align: start;
 }

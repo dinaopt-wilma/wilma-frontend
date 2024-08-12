@@ -6,9 +6,11 @@ export default async function KPI_Layout({children,}: Readonly<{
 }>) {
 
     return (
-        <section className={"h-full flex flex-col"}>
+        <div className={"h-[100vh] flex flex-col"}>
             <Header area={"KPI Angabe"}/>
-            {children}
-        </section>
+            <div className={"h-[83vh] max-h-[83vh]"}>
+                {children}
+            </div>
+        </div>
     )
 }

@@ -29,6 +29,48 @@ export async function getChosenKPIs(): Promise<chosenKPI[]> {
 }
 
 /**
+ * Requests all stored ARs for a given KPI from the API.
+ *
+ * @returns {Promise<ar[]>} The server's response
+ */
+export async function getARsForKPI(kpi_id: number): Promise<ar[]> {
+    let result = await fetch(API_URL + `kpis/${kpi_id}/ars`, {
+        mode: "cors",
+    });
+
+    let results = await result.json();
+    let ars: ar[] = []
+
+    for (let row of results) {
+        if (row.AR !== null)
+            ars.push(row.AR);
+    }
+
+    return ars;
+}
+
+/**
+ * Requests all stored MDRs for a given KPI from the API.
+ *
+ * @returns {Promise<ar[]>} The server's response
+ */
+export async function getMDRsForKPI(kpi_id: number): Promise<mdr[]> {
+    let result = await fetch(API_URL + `kpis/${kpi_id}/mdrs`, {
+        mode: "cors",
+    });
+
+    let results = await result.json();
+    let mdrs: mdr[] = []
+
+    for (let row of results) {
+        if (row.MDR !== null)
+            mdrs.push(row.MDR);
+    }
+
+    return mdrs;
+}
+
+/**
  * Sends a new KPI rating to the API.
  *
  * @returns {Promise<KPI_rating>} the server's response.
@@ -75,6 +117,19 @@ export async function getKPIsForTopic(topic: full_topic): Promise<chosenKPI[]> {
     });
 
     return formatChosenKPIs(await result.json());
+}
+
+/**
+ * Sends a deletion request to the API.
+ *
+ * @param _id The ID of the KPI rating
+ */
+export async function deleteKPIRating(_id: number): Promise<any> {
+    let result = await fetch(API_URL + `kpi-ratings/${_id}`, {
+        mode: "cors",
+        method: "DELETE"
+    });
+    return result.status;
 }
 
 

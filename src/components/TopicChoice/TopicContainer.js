@@ -47,10 +47,11 @@ function TopicContainer() {
             setDone(false)
     }, [topics]);
 
-    async function updateTopic(topic, status) {
+    async function updateTopic(topic, status, comment) {
         let updated = topic;
 
         updated.status = status;
+        updated.comment = comment;
         await putFullTopic(updated)
 
         const newList = topics.map((item) => {
