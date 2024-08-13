@@ -7,14 +7,14 @@ import "@/components/TopicChoice/TopicContainer.css";
 import {MainView} from "@/components/KPIs/MainView/MainView";
 import {KPIView} from "@/components/KPIs/KPIView/KPIView";
 
-type Area = 'e' | 's' | 'g';
+type Area = 'E' | 'S' | 'G';
 
 export default function KPI_Home(this: any) {
     const [topics, setTopics] = useState<full_topic[]>([]);
     let [currentTopics, setCurrentTopics] = useState<full_topic[]>([]);
     let [base, setBase] = useState<baseKPI[]>([]);
     let [chosen, setChosen] = useState<chosenKPI[]>([]);
-    let [area, setArea] = useState<Area>('e');
+    let [area, setArea] = useState<Area>('E');
     let [currentBase, setCurrentBase] = useState<baseKPI[]>([]);
     let [currentChosen, setCurrentChosen] = useState<chosenKPI[]>([]);
     let [selected, setSelected] = useState<number | null>(null);
@@ -40,23 +40,23 @@ export default function KPI_Home(this: any) {
 
     useEffect(() => {
         getChosenTopics().then(r => {
-            setTopics([getBaseTopic('e'), getBaseTopic('s'), getBaseTopic('g'), ...r]);
-            setCurrentTopics(r.filter((topic) => topic.Topic.code.startsWith('E')));
+            setTopics([getBaseTopic('E'), getBaseTopic('S'), getBaseTopic('G'), ...r]);
+            setCurrentTopics(r.filter((topic) => topic.Topic.code.startsWith(area)));
         });
         getBaseKPIs().then(r => {
             setBase(r);
-            setCurrentBase(r.filter((kpi) => kpi.KPI.category_code === area));
+            setCurrentBase(r.filter((kpi) => kpi.KPI.category_code.startsWith(area)));
         });
         getChosenKPIs().then(r => {
             setChosen(r);
-            setCurrentChosen(r.filter((kpi) => kpi.KPI.category_code === area));
+            setCurrentChosen(r.filter((kpi) => kpi.KPI.category_code.startsWith(area)));
         });
     }, []);
 
     useEffect(() => {
-        setCurrentBase(base.filter((kpi) => kpi.KPI.category_code === area));
-        setCurrentChosen(chosen.filter((kpi) => kpi.KPI.category_code === area));
-        setCurrentTopics(topics.filter((topic) => topic.Topic.code.startsWith(area.toUpperCase())));
+        setCurrentBase(base.filter((kpi) => kpi.KPI.category_code.startsWith(area)));
+        setCurrentChosen(chosen.filter((kpi) => kpi.KPI.category_code.startsWith(area)));
+        setCurrentTopics(topics.filter((topic) => topic.Topic.code.startsWith(area)));
     }, [area]);
 
 
@@ -64,22 +64,22 @@ export default function KPI_Home(this: any) {
         <div className="flex flex-col items-center mt-[2vh] h-[100%]">
             <div className={"method-choice"}>
                 <button
-                    className={area === 'e' ? "active" : undefined}
-                    onClick={() => setArea('e')}
+                    className={area === 'E' ? "active" : undefined}
+                    onClick={() => setArea('E')}
                     style={{width: "200px"}}
                 >
                     <b>E</b>nvironment (<b>E</b>)
                 </button>
                 <button
-                    className={area === 's' ? "active" : undefined}
-                    onClick={() => setArea('s')}
+                    className={area === 'S' ? "active" : undefined}
+                    onClick={() => setArea('S')}
                     style={{width: "200px"}}
                 >
                     <b>S</b>ocial (<b>S</b>)
                 </button>
                 <button
-                    className={area === 'g' ? "active" : undefined}
-                    onClick={() => setArea('g')}
+                    className={area === 'G' ? "active" : undefined}
+                    onClick={() => setArea('G')}
                     style={{width: "200px"}}
                 >
                     <b>G</b>overnance (<b>G</b>)
