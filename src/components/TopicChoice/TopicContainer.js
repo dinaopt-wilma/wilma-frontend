@@ -2,11 +2,11 @@
 
 import React, {useEffect, useState} from "react";
 import ReactJoyride, {STATUS} from "react-joyride";
-import {TopicTree} from "./Tree/TopicTree";
-import {ChoiceList} from "./Sidebar/ChoiceList";
+import {TopicTree} from "@/components/TopicChoice/Tree/TopicTree";
+import {ChoiceList} from "@/components/TopicChoice/Sidebar/ChoiceList";
 import {joyrideState} from "@/app/topics/JoyrideSteps";
-import {Statistics} from "./Sidebar/Statistics";
-import {TopicCards} from "./Cards/TopicCards";
+import {Statistics} from "@/components/TopicChoice/Sidebar/Statistics";
+import {TopicCards} from "@/components/TopicChoice/Cards/TopicCards";
 import {getTopics, putFullTopic} from "@/api/topics";
 import {NO, YES} from "@/constants/topic_status";
 import Image from "next/image";
