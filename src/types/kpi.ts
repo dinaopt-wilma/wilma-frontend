@@ -1,5 +1,6 @@
 type kpi = {
     id: number,
+    kpi_code: string,
     category_code: string,
     category: string,
     sub_category: string,

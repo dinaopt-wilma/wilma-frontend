@@ -130,7 +130,7 @@ export const KPIView: FC<KPIViewProps> = (props) => {
                                 className={kpi.KPIRating !== null ? "kpi-list-answered" : undefined}
                                 style={selected === kpi ? {"fontWeight": "bold"} : {}}
                             >
-                                {`${kpi.KPI.category} (${kpi.KPI.id})`}
+                                {`${kpi.KPI.kpi_code}: ${kpi.KPI.category}`}
                                 {kpi.KPIRating !== null && (
                                     <FontAwesomeIcon icon={faCheck} className={"ml-3"}/>
                                 )}
@@ -177,7 +177,7 @@ export const KPIView: FC<KPIViewProps> = (props) => {
                     </div>
                 </div>
                 <textarea
-                    value={answer !== "" ? answer : undefined}
+                    value={answer}
                     placeholder={selected.KPI.data_type + " " + selected.KPI.unit}
                     onChange={(e) => setAnswer(e.target.value)}
                     rows={10}

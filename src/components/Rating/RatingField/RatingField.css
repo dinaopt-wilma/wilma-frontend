@@ -30,15 +30,22 @@
     display: flex;
     flex-direction: row;
     margin: 25px;
-    width: auto;
+    width: 95%;
     align-items: flex-end;
     justify-content: space-around;
     align-self: center;
     opacity: initial;
 }
 
+.wide-dropdown {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+}
+
 .answer-field input {
-    width: 150px;
+    width: 200px;
 }
 
 .collapsed button:hover {

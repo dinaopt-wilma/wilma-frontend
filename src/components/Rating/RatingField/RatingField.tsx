@@ -15,6 +15,8 @@ export const RatingField = (props: {
 }) => {
     let [topic] = useState(props.topic);
     let [answer, setAnswer] = useState(props.answer);
+
+    let [type, setType] = useState<string>("Finanzielle Wesentlichkeit");
     let [impact, setImpact] = useState("Positiv");
     let [fact, setFact] = useState(false);
     let [scale, setScale] = useState<number | null>(null);
@@ -22,6 +24,7 @@ export const RatingField = (props: {
     let [changeability, setChangeability] = useState<number | null>(null);
     let [probability, setProbability] = useState<number | null>(null);
     let [strategies, setStrategies] = useState(false);
+    let [place, setPlace] = useState<string | null>(null);
     let [comment, setComment] = useState<string | null>(null)
 
     let [message, setMessage] = useState("");
@@ -31,6 +34,8 @@ export const RatingField = (props: {
 
     function initInput() {
         if (answer !== null) {
+            if (answer.type !== null)
+                setType(answer.type);
             if (answer.impact !== null)
                 setImpact(answer.impact === "POSITIVE" ? "Positiv" : "Negativ")
             if (answer.fact !== null)
@@ -45,6 +50,8 @@ export const RatingField = (props: {
                 setProbability(answer.probability);
             if (answer.strategies !== null)
                 setStrategies(answer.strategies);
+            if (answer.place !== null)
+                setPlace(answer.place);
             if (answer.comment !== null)
                 setComment(answer.comment);
 
@@ -93,6 +100,7 @@ export const RatingField = (props: {
             result = await putRating({
                 id: answer.id,
                 full_topic_id: answer.full_topic_id,
+                type: type,
                 impact: impact === "Positiv" ? "POSITIVE" : "NEGATIVE",
                 fact: fact,
                 scale: scale,
@@ -100,12 +108,14 @@ export const RatingField = (props: {
                 changeability: changeability,
                 probability: probability,
                 strategies: strategies,
+                place: place,
                 comment: comment
             });
         } else {
             result = await postRating({
                 id: null,
                 full_topic_id: topic.id,
+                type: type,
                 impact: impact === "Positiv" ? "POSITIVE" : "NEGATIVE",
                 fact: fact,
                 scale: scale !== null ? scale : null,
@@ -113,6 +123,7 @@ export const RatingField = (props: {
                 changeability: changeability !== null ? scale : null,
                 probability: probability !== null ? scale : null,
                 strategies: strategies,
+                place: place,
                 comment: comment
             });
         }
@@ -139,6 +150,7 @@ export const RatingField = (props: {
         }
 
         setAnswer(null);
+        setType("Finanzielle Wesentlichkeit")
         setImpact("Positiv");
         setFact(false);
         setScale(null);
@@ -146,6 +158,7 @@ export const RatingField = (props: {
         setChangeability(null);
         setProbability(null);
         setStrategies(false);
+        setPlace(null)
         setComment(null);
     }
 
@@ -184,6 +197,17 @@ export const RatingField = (props: {
             {collapsed ?
                 null :
                 <div className={"answer-field"}>
+                    <div className={"wide-dropdown"}>
+                        Wesentlichkeit
+                        <Dropdown
+                            options={["Finanzielle Wesentlichkeit", "Wesentlichkeit der Auswirkungen"]}
+                            onChange={(e) => {
+                                setType(e.value);
+                                submitAnswer();
+                            }}
+                            value={type === "Finanzielle Wesentlichkeit" ? "Finanziell" : "Auswirkungen"}
+                        />
+                    </div>
                     <div className={"answer-input"}>
                         Auswirkung
                         <Dropdown
@@ -317,6 +341,28 @@ export const RatingField = (props: {
                                     setStrategies(false);
                             }}
                             value={strategies ? "Ja" : "Nein"}
+                        />
+                    </div>
+
+                    <div className={"answer-input"}>
+                        Ort in der Wertschöpfungskette
+                        <input
+                            value={place || ''}
+                            placeholder={"Bitte angeben"}
+                            type={"text"}
+                            onChange={(e) => setPlace(e.target.value)}
+                            onBlur={() => {
+                                if (place !== null) {
+                                    submitAnswer();
+                                }
+                            }}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    if (place !== null) {
+                                        submitAnswer();
+                                    }
+                                }
+                            }}
                         />
                     </div>
 

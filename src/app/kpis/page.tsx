@@ -66,23 +66,23 @@ export default function KPI_Home(this: any) {
                 <button
                     className={area === 'e' ? "active" : undefined}
                     onClick={() => setArea('e')}
-                    style={{width: "100px"}}
+                    style={{width: "200px"}}
                 >
-                    E
+                    <b>E</b>nvironment (<b>E</b>)
                 </button>
                 <button
                     className={area === 's' ? "active" : undefined}
                     onClick={() => setArea('s')}
-                    style={{width: "100px"}}
+                    style={{width: "200px"}}
                 >
-                    S
+                    <b>S</b>ocial (<b>S</b>)
                 </button>
                 <button
                     className={area === 'g' ? "active" : undefined}
                     onClick={() => setArea('g')}
-                    style={{width: "100px"}}
+                    style={{width: "200px"}}
                 >
-                    G
+                    <b>G</b>overnance (<b>G</b>)
                 </button>
             </div>
 

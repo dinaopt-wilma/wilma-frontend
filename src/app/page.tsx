@@ -21,14 +21,9 @@ export default function Home() {
                                 Wesentlichkeitsthemen auswählen
                             </button>
                         </Link>
-                        <Link className="flex flex-col" href="/rois">
+                        <Link className="flex flex-col" href="/iros">
                             <button className="pt-[5vh] pb-[5vh]">
-                                ROIs auswählen
-                            </button>
-                        </Link>
-                        <Link className="flex flex-col" href="/matrix">
-                            <button className="pt-[5vh] pb-[5vh]">
-                                Matrix anpassen
+                                IROs auswählen
                             </button>
                         </Link>
                         <Link className="flex flex-col" href="/rating">
@@ -39,6 +34,11 @@ export default function Home() {
                         <Link className="flex flex-col" href="/kpis">
                             <button className="pt-[5vh] pb-[5vh]">
                                 KPIs angeben
+                            </button>
+                        </Link>
+                        <Link className="flex flex-col" href="/matrix">
+                            <button className="pt-[5vh] pb-[5vh]">
+                                Wesentlichkeitsmatrix anpassen
                             </button>
                         </Link>
                         <Link className="flex flex-col" href="/summary">
