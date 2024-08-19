@@ -100,17 +100,35 @@ export const Rating = () => {
                     <div className={"topics-main"}>
                         {
                             topics.map((item) => {
-                                let rating = ratings.filter((rating) => {
+                                let current_ratings = ratings.filter((rating) => {
                                     if (rating.full_topic_id === item.id) {
                                         return rating;
                                     }
                                 });
 
+                                let financial_rating;
+                                let effect_rating;
+
+                                if (current_ratings.length > 0) {
+                                    financial_rating = current_ratings.filter((rating) => {
+                                        if (rating.type === 'Finanzielle Wesentlichkeit') {
+                                            return rating
+                                        }
+                                    })
+
+                                    effect_rating = current_ratings.filter((rating) => {
+                                        if (rating.type === 'Wesentlichkeit der Auswirkungen') {
+                                            return rating
+                                        }
+                                    })
+                                }
+
                                 return (
                                     <RatingField
-                                        topic={item}
-                                        answer={rating[0] !== undefined ? rating[0] : null}
                                         key={item.id}
+                                        topic={item}
+                                        financial_answer={financial_rating !== undefined && financial_rating[0] !== undefined ? financial_rating[0] : null}
+                                        effect_answer={effect_rating !== undefined && effect_rating[0] !== undefined ? effect_rating[0] : null}
                                     />
                                 )
                             })

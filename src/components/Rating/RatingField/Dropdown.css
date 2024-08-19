@@ -1,12 +1,3 @@
-.wide-dropdown .Dropdown-control {
-    width: 200px;
-}
-
-.wide-dropdown .Dropdown-menu {
-    width: 200px;
-}
-
-
 .Dropdown-root {
     position: relative;
     display: flex;

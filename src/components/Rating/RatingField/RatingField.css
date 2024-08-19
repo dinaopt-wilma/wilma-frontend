@@ -37,11 +37,11 @@
     opacity: initial;
 }
 
-.wide-dropdown {
-    display: flex;
-    flex-direction: column;
+.rating-type {
     text-align: center;
-    align-items: center;
+    align-self: center;
+    min-width: 175px;
+    max-width: 175px;
 }
 
 .answer-field input {
@@ -64,4 +64,17 @@ span {
     flex-direction: column;
     text-align: center;
     align-items: center;
+}
+
+.answer-financial-field {
+    display: flex;
+    flex-direction: row;
+    margin: 25px;
+    align-items: flex-end;
+    align-self: flex-start;
+    opacity: initial;
+}
+
+.answer-financial-field input {
+    width: 200px;
 }

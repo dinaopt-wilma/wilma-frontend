@@ -11,7 +11,7 @@ import {getTopics, putFullTopic} from "@/api/topics";
 import {NO, YES} from "@/constants/topic_status";
 import Image from "next/image";
 import Link from "next/link";
-import './TopicContainer.css';
+import '@/components/TopicChoice/TopicContainer.css';
 
 function TopicContainer() {
     let [topics, setTopics] = useState(null);
