@@ -1,6 +1,6 @@
 'use client'
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import React, {FC, useCallback, useEffect} from "react";
+import React, {FC, useEffect} from "react";
 import {faAngleLeft} from "@fortawesome/free-solid-svg-icons/faAngleLeft";
 import {faAngleRight} from "@fortawesome/free-solid-svg-icons/faAngleRight";
 import "./KPIFooter.css";
@@ -48,15 +48,12 @@ export const KPIFooter: FC<KPIFooterProps> = (props) => {
 
     return (
         <div className={"kpi-footer"}>
-
-            {props.topics.length > 0 ? (
-                <button onClick={() => onPrev()}>
-                    <FontAwesomeIcon
-                        icon={faAngleLeft}
-                        size="2x"
-                    />
-                </button>
-            ) : <div />}
+            <button onClick={() => onPrev()}>
+                <FontAwesomeIcon
+                    icon={faAngleLeft}
+                    size="2x"
+                />
+            </button>
 
             <a className={"text-center"}>
                 {
@@ -70,14 +67,12 @@ export const KPIFooter: FC<KPIFooterProps> = (props) => {
                 }
             </a>
 
-            {props.topics.length > 0 ? (
-                <button onClick={() => onNext()}>
-                    <FontAwesomeIcon
-                        icon={faAngleRight}
-                        size="2x"
-                    />
-                </button>
-            ) : <div />}
+            <button onClick={() => onNext()}>
+                <FontAwesomeIcon
+                    icon={faAngleRight}
+                    size="2x"
+                />
+            </button>
         </div>
     )
 }

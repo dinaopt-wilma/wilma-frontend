@@ -40,8 +40,9 @@ export default function KPI_Home(this: any) {
 
     useEffect(() => {
         getChosenTopics().then(r => {
-            setTopics([getBaseTopic('E'), getBaseTopic('S'), getBaseTopic('G'), ...r]);
-            setCurrentTopics(r.filter((topic) => topic.Topic.code.startsWith(area)));
+            let temp_topics = [getBaseTopic('E'), getBaseTopic('S'), getBaseTopic('G'), ...r];
+            setTopics(temp_topics);
+            setCurrentTopics(temp_topics.filter((topic) => topic.Topic.code.startsWith(area)));
         });
         getBaseKPIs().then(r => {
             setBase(r);
