@@ -1,5 +1,13 @@
 import React, {FC, useEffect, useState} from "react";
-import {deleteKPIRating, getARsForKPI, getKPIsForTopic, getMDRsForKPI, postKPIRating, putKPIRating} from "@/api/kpis";
+import {
+    deleteKPIRating,
+    getARsForKPI,
+    getKPIsForTopic,
+    getMDRARs,
+    getMDRsForKPI,
+    postKPIRating,
+    putKPIRating
+} from "@/api/kpis";
 import "./KPIView.css";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faCheck} from "@fortawesome/free-solid-svg-icons";
@@ -15,6 +23,7 @@ export const KPIView: FC<KPIViewProps> = (props) => {
     let [answer, setAnswer] = useState<string>("");
     let [mdrs, setMdrs] = useState<mdr[] | null>(null);
     let [ars, setArs] = useState<ar[] | null>(null);
+    let [mdrArs, setMdrArs] = useState<mdr_ar[] | null>(null);
 
     useEffect(() => {
         if (props.kpis === null) {
@@ -47,12 +56,13 @@ export const KPIView: FC<KPIViewProps> = (props) => {
     useEffect(() => {
         if (selected) {
             getARsForKPI(selected.KPI.id).then(r => {
-                if (r.length > 0)
-                    setArs(r);
+                setArs(r);
             });
             getMDRsForKPI(selected.KPI.id).then(r => {
-                if (r.length > 0)
-                    setMdrs(r);
+                setMdrs(r);
+            });
+            getMDRARs().then(r => {
+                setMdrArs(r);
             });
         }
 
@@ -95,7 +105,6 @@ export const KPIView: FC<KPIViewProps> = (props) => {
 
             setSelected(newSelected);
         } else if (selected.KPIRating !== null && selected.KPIRating.id !== null) {
-            let oldID = selected.KPIRating.id;
             await deleteKPIRating(selected.KPIRating.id);
 
             newSelected = {
@@ -117,6 +126,44 @@ export const KPIView: FC<KPIViewProps> = (props) => {
     }
 
     if (selected === null || kpis === null) return null;
+
+    function renderMDRARs(index: number) {
+        if (!mdrs) {
+            return null;
+        }
+        let currentMDRARs = mdrs[index].reference.split(';');
+
+        let matchingMDRARs = mdrArs?.filter((mdr_ar) => {
+            if (currentMDRARs.includes(mdr_ar.code)) {
+                return mdr_ar;
+            }
+        });
+
+        if (matchingMDRARs === undefined || matchingMDRARs.length === 0)
+            return null;
+
+        return (
+            <div>
+                <b>Verwandte MDR-ARs:</b>
+                {matchingMDRARs.map((mdr_ar) => {
+                        return (
+                            <div className={"ml-5"}>
+                                <b>{mdr_ar.code}</b> <br/>
+                                {mdr_ar.text}
+                                {
+                                    mdr_ar.link !== "" && (
+                                        <a href={mdr_ar.link}>
+                                            {mdr_ar.link}
+                                        </a>
+                                    )
+                                }
+                            </div>
+                        )
+                    }
+                )}
+            </div>
+        )
+    }
 
     return (
         <div className={"view-container"}>
@@ -150,30 +197,37 @@ export const KPIView: FC<KPIViewProps> = (props) => {
                     </div>
                     <div className={"mt-4"}>
                         <b>Verwandte ARs: </b> <br/>
-                        {ars !== null ? (
-                            ars.map((ar) => {
-                                return (
-                                    <div key={`ar_${ar.id}`} className={"ml-5"}>
-                                        <b>{ar.code}</b> <br/>
-                                        {ar.text} <br/>
-                                        {ar.link}
-                                    </div>
-                                )
-                            })) : "Keine"
-                        }
+                        <ul className={"list-disc"}>
+                            {ars !== null && ars.length > 0 ? (
+                                ars.map((ar) => {
+                                    return (
+                                        <li key={`ar_${ar.id}`} className={"ml-5"}>
+                                            <b>{ar.code}</b> <br/>
+                                            {ar.text} <br/>
+                                            <a href={ar.link} className={"text-blue-400"}>
+                                                {ar.link}
+                                            </a>
+                                        </li>
+                                    )
+                                })) : "Keine"
+                            }
+                        </ul>
                     </div>
                     <div className={"mt-4"}>
                         <b>Verwandte MDRs: </b> <br/>
-                        {mdrs !== null ? (
-                            mdrs.map((mdr) => {
-                                return (
-                                    <div key={`mdr_${mdr.id}`} className={"ml-5"}>
-                                        <b>{mdr.code}</b> <br/>
-                                        {mdr.description}
-                                    </div>
-                                )
-                            })) : "Keine"
-                        }
+                        <ul className={"list-disc"}>
+                            {mdrs !== null && mdrs.length > 0 ? (
+                                mdrs.map((mdr, index) => {
+                                    return (
+                                        <li key={`mdr_${mdr.id}`} className={"ml-5"}>
+                                            <b>{mdr.code}</b> <br/>
+                                            {mdr.description}
+                                            {renderMDRARs(index)}
+                                        </li>
+                                    )
+                                })) : "Keine"
+                            }
+                        </ul>
                     </div>
                 </div>
                 <textarea

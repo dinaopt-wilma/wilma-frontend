@@ -17,6 +17,7 @@ type kpi = {
 type mdr = {
     id: number,
     code: string,
+    mdr_code: string,
     area: string,
     category: string,
     sub_category: string,
@@ -26,7 +27,8 @@ type mdr = {
     data_type: string,
     type: string | null,
     optional: boolean,
-    if_strategies: boolean
+    if_strategies: boolean,
+    reference: string
 }
 
 type ar = {
@@ -52,4 +54,11 @@ type KPI_rating = {
     id: number | null,
     kpi_id: number,
     answer: string
+}
+
+type mdr_ar = {
+    id: number,
+    code: string,
+    text: string,
+    link: string
 }

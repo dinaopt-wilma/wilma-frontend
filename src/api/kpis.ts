@@ -15,6 +15,19 @@ export async function getBaseKPIs(): Promise<baseKPI[]> {
 }
 
 /**
+ * Requests all stored MDR-ARs from the API.
+ *
+ * @returns {Promise<mdr_ar[]>} The server's response
+ */
+export async function getMDRARs(): Promise<mdr_ar[]> {
+    let result = await fetch(API_URL + `kpis/mdr-ars`, {
+        mode: "cors",
+    });
+
+    return await result.json();
+}
+
+/**
  * Requests all stored KPIs that match the chosen topics from the API.
  *
  * @returns {Promise<chosenKPI[]>} The server's response
