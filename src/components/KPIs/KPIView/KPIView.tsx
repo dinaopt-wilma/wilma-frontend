@@ -145,9 +145,9 @@ export const KPIView: FC<KPIViewProps> = (props) => {
         return (
             <div>
                 <b>Verwandte MDR-ARs:</b>
-                {matchingMDRARs.map((mdr_ar) => {
+                {matchingMDRARs.map((mdr_ar, index) => {
                         return (
-                            <div className={"ml-5"}>
+                            <div key={index} className={"ml-5"}>
                                 <b>{mdr_ar.code}</b> <br/>
                                 {mdr_ar.text}
                                 {
