@@ -1,17 +1,11 @@
 'use client'
 import Keycloak from 'keycloak-js';
-
-const keycloakConfig = {
-    url: process.env.NEXT_PUBLIC_KEYCLOAK_URL,
-    realm: process.env.NEXT_PUBLIC_KEYCLOAK_REALM,
-    clientId: process.env.NEXT_PUBLIC_KEYCLOAK_CLIENT_ID,
-};
+import {fetchKeycloakConfig} from "@/api/config";
 
 let keycloak;
-let isInitialized = false;
 
 if (typeof window !== 'undefined') {
-    keycloak = new Keycloak(keycloakConfig);
+    keycloak = new Keycloak();
     keycloak.onTokenExpired = () => {
         keycloak.updateToken(30).success(() => {
             console.log('token refreshed');
@@ -21,14 +15,26 @@ if (typeof window !== 'undefined') {
         })
     };
 }
+let isInitialized = false;
 
-export const initKeycloak = () => {
-    if (process.env.NEXT_PUBLIC_ENABLE_AUTH === "0") {
+export const initKeycloak = async () => {
+    let config = await fetchKeycloakConfig();
+
+    if (config.ENABLE_AUTH === "0") {
         console.log("Skipping Keycloak init");
         return Promise.resolve();
     }
+
     if (!isInitialized && keycloak) {
+        const keycloakConfig = {
+            url: config.KEYCLOAK_URL,
+            realm: config.KEYCLOAK_REALM,
+            clientId: config.KEYCLOAK_CLIENT,
+        };
         console.log("Initialising Keycloak...");
+
+        keycloak = new Keycloak(keycloakConfig);
+
         isInitialized = true;
         return keycloak
             .init({onLoad: 'login-required', checkLoginIframe: false})
