@@ -1,0 +1,39 @@
+stages:
+  - build
+ # - test
+ # - release
+ 
+default:
+  tags:
+    - wilma
+  
+  #rules:
+  # - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+build:
+  stage: build
+  image:
+    name: docker:latest
+  services:
+    - docker:dind
+  script:
+    - docker build -t wilma/frontend .
+    - docker run -d -it --name wilma-frontend_build -p 3000:3000 wilma/frontend
+    - docker rm --force wilma-frontend_build
+  artifacts:
+   paths:
+    - wilma/frontend
+
+#test:
+ # stage: test
+  #script:
+    # Add your linting and testing commands here maybe by mail
+
+#release:
+ # stage: deploy
+  #dependencies:
+  #  - version
+  #script:
+    #  TODO: deploy to server (best case: create the docker container with version number, stop the previous container and delete all except the last 3)
+
+
+
