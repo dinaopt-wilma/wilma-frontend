@@ -1,5 +1,5 @@
 type topic = {
-    id: number,
+    id: number | null,
     code: string,
     name: string
 }

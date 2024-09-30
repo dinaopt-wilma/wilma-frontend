@@ -46,6 +46,38 @@ export async function getChosenTopics(): Promise<full_topic[]> {
     return formatTopics(await result.json());
 }
 
+/**
+ *
+ * @param topic
+ */
+export async function postTopic(topic: topic): Promise<full_topic> {
+    let result = await fetch(API_URL + `topics/`, {
+        method: "POST",
+        mode: "cors",
+        headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(topic)
+    });
+
+
+    return formatTopics([await result.json()])[0];
+}
+
+/**
+ *
+ * @param _id
+ */
+export async function deleteTopic(_id: number): Promise<number> {
+    let result = await fetch(API_URL + `topics/${_id}`, {
+        method: "DELETE",
+        mode: "cors"
+    });
+
+    return result.status;
+}
+
 
 /**
  *

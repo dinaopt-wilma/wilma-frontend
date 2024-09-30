@@ -7,7 +7,7 @@ export default function Topics() {
         <body className={"overflow-hidden"}>
             <div>
                 <Header area={"Wesentlichkeitsthemen"}/>
-                <TopicContainer/>
+                <TopicContainer />
             </div>
         </body>
     )
