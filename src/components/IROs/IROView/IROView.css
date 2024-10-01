@@ -58,7 +58,7 @@
     outline-color: var(--clr-primary-dk);
     overflow: hidden;
     box-sizing: border-box;
-    width: 150px;
+    min-width: 150px;
     height: 35px;
     color: #333;
     transition: all 200ms ease;
@@ -90,7 +90,7 @@
     overflow-y: scroll;
     position: absolute;
     top: 100%;
-    width: 150px;
+    min-width: 150px;
     z-index: 1000;
     -webkit-overflow-scrolling: touch;
 }
