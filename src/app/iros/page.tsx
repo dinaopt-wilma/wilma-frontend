@@ -13,7 +13,6 @@ export default function IROPage() {
     let [currentTopics, setCurrentTopics] = useState<full_topic[]>([]);
 
     let [area, setArea] = useState<Area>('E');
-    let [selected, setSelected] = useState<number | null>(null);
 
     useEffect(() => {
         getChosenTopics().then(r => setTopics(r));
@@ -22,6 +21,11 @@ export default function IROPage() {
     useEffect(() => {
         setCurrentTopics(topics.filter((topic) => topic.Topic.code.startsWith(area)));
     }, [area]);
+
+    useEffect(() => {
+        setCurrentTopics(topics.filter((topic) => topic.Topic.code.startsWith(area)));
+    }, [topics]);
+
 
     async function removeTopic(topic: full_topic) {
         let updated = topic;
