@@ -28,7 +28,7 @@ build:
 
 release:
   stage: deploy
-  env:
+  variables: 
     SERVER_USERNAME : db
   # dependencies:
   #  - version
