@@ -19,28 +19,29 @@ build:
     - docker build -t wilma/frontend .
     - docker run -d -it --name wilma-frontend_build -p 3001:3001 wilma/frontend
     - docker rm --force wilma-frontend_build
-    # maybe install backend before
 
 #test:
- # stage: test
+  # stage: test
   #script:
     # Add your linting and testing commands here maybe by mail
 
 release:
   stage: deploy
   variables: 
-    SERVER_USERNAME : db
-  # dependencies:
-  #  - version
+    SERVER_USERNAME: db
   image: docker:latest
   script:
     - sudo apt-get install -y sshpass
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker rm --force wilma-frontend"
+    # - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker ps -a | grep -q wilma/frontend && docker rm --force wilma-frontend"
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker volume prune"
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker image prune -a"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "mkdir -p ~/build_context"
     - sshpass -p $SERVER_PASSWORD scp -o StrictHostKeyChecking=no -r ./* $SERVER_USERNAME@$SERVER_HOST:~/build_context/
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker build -t wilma/frontend ." #~/build_context"
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "cd ~/build_context && echo $SERVER_PASSWORD | sudo -S docker build -t wilma/frontend ."
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run -d -it --name wilma-frontend -p 3000:3000 wilma/frontend"
-     # TODO: deploy to server (best case: create the docker container with version number, stop the previous container and delete all except the last 3)
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "rm -rf ~/build_context"
+    
+      # TODO: deploy to server (best case: create the docker container with version number, stop the previous container and delete all except the last 3)
 
 
 
