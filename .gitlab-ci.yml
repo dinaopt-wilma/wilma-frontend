@@ -1,14 +1,14 @@
 stages:
   - build
  # - test
- # - release
+   - release
  
 default:
   tags:
     - wilma
-  
   #rules:
   # - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+
 build:
   stage: build
   image:
@@ -17,23 +17,29 @@ build:
     - docker:dind
   script:
     - docker build -t wilma/frontend .
-    - docker run -d -it --name wilma-frontend_build -p 3000:3000 wilma/frontend
+    - docker run -d -it --name wilma-frontend_build -p 3001:3001 wilma/frontend
     - docker rm --force wilma-frontend_build
-  artifacts:
-   paths:
-    - wilma/frontend
+    # maybe install backend before
 
 #test:
  # stage: test
   #script:
     # Add your linting and testing commands here maybe by mail
 
-#release:
- # stage: deploy
-  #dependencies:
+release:
+  stage: deploy
+  env:
+    SERVER_USERNAME : db
+  # dependencies:
   #  - version
-  #script:
-    #  TODO: deploy to server (best case: create the docker container with version number, stop the previous container and delete all except the last 3)
+  image: docker:latest
+  script:
+    - apt-get install -y sshpass
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "mkdir -p ~/build_context"
+    - sshpass -p $SERVER_PASSWORD scp -o StrictHostKeyChecking=no -r ./* $SERVER_USERNAME@$SERVER_HOST:~/build_context/
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker build -t wilma/frontend ~/build_context"
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run -d -it --name wilma-frontend -p 3000:3000 wilma/frontend"
+     # TODO: deploy to server (best case: create the docker container with version number, stop the previous container and delete all except the last 3)
 
 
 
