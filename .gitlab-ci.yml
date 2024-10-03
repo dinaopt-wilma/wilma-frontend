@@ -31,7 +31,7 @@ release:
     SERVER_USERNAME: db
   image: docker:latest
   script:
-    - sudo apt-get install -y sshpass
+    - apt-get install -y sshpass
     # - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker ps -a | grep -q wilma/frontend && docker rm --force wilma-frontend"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker volume prune"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker image prune -a"
