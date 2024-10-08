@@ -45,9 +45,9 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
             <div className={"flex flex-col m-8 w-full justify-start max-h-[100%] h-full overflow-y-auto overflow-x-hidden"}>
                 <div className={"justify-start overflow-y-scroll overflow-x-hidden max-h-[100%]"}>
                     {
-                        customTopics.map((topic: full_topic) => {
+                        customTopics.map((topic: full_topic, index: number) => {
                             return (
-                                    <div className={"ml-10 text-center"}>
+                                    <div className={"ml-10 text-center"} key={index}>
                                         <a><b>{topic.Topic.code}</b>: {topic.Topic.name}</a>
                                         <button onClick={() => handleDelete(topic)} className={"ml-10"}>
                                             <FontAwesomeIcon icon={faTrash}/>
