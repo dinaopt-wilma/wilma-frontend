@@ -104,7 +104,7 @@ function TopicContainer() {
                                     <a>Sie haben alle Themen erfolgreich bewertet. Sie können jetzt eigene Themen hinzufügen/löschen oder mit der Analyse fortfahren.</a>
                                     <CustomTopics topics={topics} setTopics={setTopics.bind(this)} />
                                     <div className={"grow"}/>
-                                    <Link href={"/rating"}>
+                                    <Link href={"/iros"}>
                                         <button className={"mb-10"}>
                                             Weiter
                                         </button>
