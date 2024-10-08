@@ -1,13 +1,14 @@
+workflow:
+    rules:
+      - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      
 stages:
   - build
- # - test
   - deploy
  
 default:
   tags:
     - wilma
-  #rules:
-  # - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
 build:
   stage: build
@@ -20,11 +21,6 @@ build:
     - docker run -d -it --name wilma-frontend_build -p 3001:3001 wilma/frontend
     - docker rm --force wilma-frontend_build
 
-#test:
-  # stage: test
-  #script:
-    # Add your linting and testing commands here maybe by mail
-
 release:
   stage: deploy
   variables: 
@@ -32,18 +28,13 @@ release:
   image: docker:latest
   script:
     - apt-get install -y sshpass
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker rm --force wilma-frontend"
-
-    # - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker ps -a | grep -q wilma/frontend && docker rm --force wilma-frontend"
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker volume prune --force"
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker image prune -a --force"
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker stop wilma-frontend_v$((CI_PIPELINE_IID - 1))"
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker system prune -f"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "mkdir -p ~/build_context"
     - sshpass -p $SERVER_PASSWORD scp -o StrictHostKeyChecking=no -r ./* $SERVER_USERNAME@$SERVER_HOST:~/build_context/
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "cd ~/build_context && echo $SERVER_PASSWORD | sudo -S docker build -t wilma/frontend ."
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run -d -it --name wilma-frontend -p 3000:3000 wilma/frontend"
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker build -t wilma/frontend ~/build_context"
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run -d -it --name wilma-frontend_v$CI_PIPELINE_IID -p 8000:8000 wilma/frontend"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "rm -rf ~/build_context"
-    
-      # TODO: deploy to server (best case: create the docker container with version number, stop the previous container and delete all except the last 3)
 
 
 
