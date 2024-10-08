@@ -60,83 +60,83 @@ export const IROView = ({topics, deleteTopic}: IROViewProps) => {
 
     return (
             <div className={"iro-wrapper"}>
-                <div className={"iro-sidebar"}>
-                    <ul>
-                        {
-                            topics.map((topic) => {
-                                return (
-                                        <li
-                                                key={topic.id}
-                                                onClick={() => setCurrentTopic(topic)}
-                                                className={"flex flex-row items-center"}
-                                                style={currentTopic === topic ? {"fontWeight": "bold"} : {"opacity": "0.6"}}
-                                        >
-                                            <div>
-                                                <b>{topic.Topic.name}</b>{topic.SubTopic !== null ? ": " : ""}
-                                                {
-                                                    topic.SubSubTopic !== null ? (
-                                                            topic.SubSubTopic.name
-                                                    ) : (
-                                                            topic.SubTopic !== null ? topic.SubTopic.name : ""
-                                                    )
-                                                }
-                                            </div>
-                                            <div className={"grow"}/>
+                {topics.length > 0 ? (
+                        <>
+                            <div className={"iro-sidebar"}>
+                                <ul>
+                                    {topics.map((topic) => {
+                                        return (
+                                                <li
+                                                        key={topic.id}
+                                                        onClick={() => setCurrentTopic(topic)}
+                                                        className={"flex flex-row items-center"}
+                                                        style={currentTopic === topic ? {"fontWeight": "bold"} : {"opacity": "0.6"}}
+                                                >
+                                                    <div>
+                                                        <b>{topic.Topic.name}</b>{topic.SubTopic !== null ? ": " : ""}
+                                                        {topic.SubSubTopic !== null ? (
+                                                                topic.SubSubTopic.name
+                                                        ) : (
+                                                                topic.SubTopic !== null ? topic.SubTopic.name : ""
+                                                        )}
+                                                    </div>
+                                                    <div className={"grow"}/>
 
-                                            <button className={"ml-5"} onClick={() => deleteTopic(topic)}>
-                                                <FontAwesomeIcon icon={faTrash}/>
-                                            </button>
-                                        </li>
-                                )
-                            })
-                        }
-                    </ul>
-                </div>
-                <div className={"iro-content"}>
-                    <div className={"iro-list"}>
-                        {
-                            currentIros.length > 0 ? (
-                                    <div className={"w-[100%] pl-[55px] pr-[15px] pt-3 self-start overflow-x-scroll"}>
-                                        {
-                                            currentIros.map((iro) => {
-                                                return (
-                                                        <div className={"flex flex-row items-center p-2"} key={iro.id}>
-                                                            <li key={iro.id}>
-                                                                <b>{iro.type}</b>: {iro.text}
-                                                            </li>
-                                                            <div className={"grow"} />
-                                                            <button onClick={() => handleDelete(iro)} className={"ml-5"}>
-                                                                <FontAwesomeIcon icon={faTrash}/>
-                                                            </button>
-                                                        </div>
-                                                )
-                                            })
-                                        }
-                                    </div>
-                            ) : (
-                                    <div className={"text-center"}>Keine IROs hinzugefügt.</div>
-                            )
-                        }
-                    </div>
-                    <div className={"grow"}/>
-                    <div className={"iro-input"}>
-                        <Dropdown
-                                options={["Chance", "Risiko", "Auswirkung"]}
-                                onChange={(e) => setType(e.value)}
-                                value={type}
-                        />
-                        <input
-                                type={"text"}
-                                value={input}
-                                placeholder={"IRO text"}
-                                onChange={(e) => setInput(e.target.value)}
-                                className={"grow"}
-                        />
-                        <button onClick={() => handleAdd()}>
-                            <FontAwesomeIcon icon={faPlus}/>
-                        </button>
-                    </div>
-                </div>
+                                                    <button className={"ml-5"} onClick={() => deleteTopic(topic)}>
+                                                        <FontAwesomeIcon icon={faTrash}/>
+                                                    </button>
+                                                </li>
+                                        );
+                                    })}
+                                </ul>
+                            </div>
+                            <div className={"iro-content"}>
+                                <div className={"iro-list"}>
+                                    {currentIros.length > 0 ? (
+                                            <div className={"w-[100%] pl-[55px] pr-[15px] pt-3 self-start overflow-x-scroll"}>
+                                                {currentIros.map((iro) => {
+                                                    return (
+                                                            <div className={"flex flex-row items-center p-2"}
+                                                                 key={iro.id}>
+                                                                <li key={iro.id}>
+                                                                    <b>{iro.type}</b>: {iro.text}
+                                                                </li>
+                                                                <div className={"grow"}/>
+                                                                <button onClick={() => handleDelete(iro)}
+                                                                        className={"ml-5"}>
+                                                                    <FontAwesomeIcon icon={faTrash}/>
+                                                                </button>
+                                                            </div>
+                                                    );
+                                                })}
+                                            </div>
+                                    ) : (
+                                            <div className={"text-center"}>Keine IROs hinzugefügt.</div>
+                                    )}
+                                </div>
+                                <div className={"grow"}/>
+                                <div className={"iro-input"}>
+                                    <Dropdown
+                                            options={["Chance", "Risiko", "Auswirkung"]}
+                                            onChange={(e) => setType(e.value)}
+                                            value={type}/>
+                                    <input
+                                            type={"text"}
+                                            value={input}
+                                            placeholder={"IRO text"}
+                                            onChange={(e) => setInput(e.target.value)}
+                                            className={"grow"}/>
+                                    <button onClick={() => handleAdd()}>
+                                        <FontAwesomeIcon icon={faPlus}/>
+                                    </button>
+                                </div>
+                            </div>
+                        </>
+                ) : (
+                        <div className={"text-center m-auto"}>
+                            Keine Themen gewählt.
+                        </div>
+                )}
             </div>
     )
 }
