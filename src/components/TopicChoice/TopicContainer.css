@@ -2,11 +2,12 @@
     display: grid;
     grid-auto-rows: 1fr;
     grid-template-columns: 3fr 1fr;
-    height: 100%;
+    height: 85vh;
+    max-height: 85vh;
 }
 
 .results {
-    height: 100vh;
+    height: 85vh;
 }
 
 .results button {
@@ -29,6 +30,7 @@
 
 .topics-main {
     padding-top: 10px;
+    max-height: inherit;
 }
 
 .method-choice {

@@ -12,6 +12,7 @@ import {NO, YES} from "@/constants/topic_status";
 import Image from "next/image";
 import Link from "next/link";
 import '@/components/TopicChoice/TopicContainer.css';
+import {CustomTopics} from "@/components/TopicChoice/CustomTopic/CustomTopics";
 
 function TopicContainer() {
     let [topics, setTopics] = useState(null);
@@ -73,7 +74,7 @@ function TopicContainer() {
 
     if (topics !== null)
         return (
-            <div>
+            <div className={"max-h-[85vh]"}>
                 <ReactJoyride
                     steps={joyrideState.steps}
                     callback={handleJoyrideCallback}
@@ -93,16 +94,18 @@ function TopicContainer() {
                     <div className={"topics-main"}>
                         {
                             done ?
-                                <div className="flex flex-col items-center">
+                                <div className="flex flex-col items-center w-full max-h-full h-full">
                                     <Image
                                         src={"/images/wilma/thumbs_up.png"}
                                         alt={"wilma thumbs"}
                                         width={250}
                                         height={250}
                                     />
-                                    <a>Sie haben alle Themen erfolgreich bewertet</a>
-                                    <Link href={"/rating"}>
-                                        <button>
+                                    <a>Sie haben alle Themen erfolgreich bewertet. Sie können jetzt eigene Themen hinzufügen/löschen oder mit der Analyse fortfahren.</a>
+                                    <CustomTopics topics={topics} setTopics={setTopics.bind(this)} />
+                                    <div className={"grow"}/>
+                                    <Link href={"/iros"}>
+                                        <button className={"mb-10"}>
                                             Weiter
                                         </button>
                                     </Link>

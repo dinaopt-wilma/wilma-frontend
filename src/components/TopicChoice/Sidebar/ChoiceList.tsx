@@ -68,7 +68,7 @@ export const ChoiceList = (props: any) => {
                                     key={index}
                                     onClick={() => resetChoice(item)}
                                 >
-                                    {item.Topic.name}: {cur_topic.name}
+                                    {item.Topic.name}{cur_topic !== null ? ":" : ""} {cur_topic?.name}
                                 </li>
                             );
                         })}

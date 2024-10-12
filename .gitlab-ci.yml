@@ -1,0 +1,40 @@
+workflow:
+    rules:
+      - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      
+stages:
+  - build
+  - deploy
+ 
+default:
+  tags:
+    - wilma
+
+build:
+  stage: build
+  image:
+    name: docker:latest
+  services:
+    - docker:dind
+  script:
+    - docker build -t wilma/frontend .
+    - docker run -d -it --name wilma-frontend_build -p 3001:3001 wilma/frontend
+    - docker rm --force wilma-frontend_build
+
+release:
+  stage: deploy
+  variables: 
+    SERVER_USERNAME: db
+  image: docker:latest
+  script:
+    - apt-get install -y sshpass
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker stop wilma-frontend_v$((CI_PIPELINE_IID - 1))"
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker system prune -f"
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "mkdir -p ~/build_context"
+    - sshpass -p $SERVER_PASSWORD scp -o StrictHostKeyChecking=no -r ./* $SERVER_USERNAME@$SERVER_HOST:~/build_context/
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker build -t wilma/frontend ~/build_context"
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run -d -it --name wilma-frontend_v$CI_PIPELINE_IID -p 3000:3000 wilma/frontend"
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "rm -rf ~/build_context"
+
+
+
