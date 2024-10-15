@@ -11,19 +11,15 @@ interface IROSuggestionProps {
 
 export default function IROSuggestions({topic, acceptSuggestion}: IROSuggestionProps) {
     let [currentSuggestions, setCurrentSuggestions] = useState<{ type: string, iro: string }[] | null>([]);
+    let [currentTopic, setCurrentTopic] = useState<full_topic | null>(topic);
 
     useEffect(() => {
         setCurrentSuggestions([]);
-        if (topic !== null) {
+        if (topic !== null && topic !== currentTopic) {
+            setCurrentTopic(topic);
             updateSuggestions();
         }
     }, [topic]);
-
-    useEffect(() => {
-        if (currentSuggestions !== null && currentSuggestions.length === 0 && topic !== null) {
-            updateSuggestions().then(() => console.log("Suggestions updated"));
-        }
-    }, [currentSuggestions]);
 
     async function updateSuggestions() {
         try {
@@ -35,8 +31,15 @@ export default function IROSuggestions({topic, acceptSuggestion}: IROSuggestionP
     }
 
     function deleteSuggestion(i: number) {
-        if (currentSuggestions !== null)
-            setCurrentSuggestions(currentSuggestions.filter((_item, index) => index !== i))
+        if (currentSuggestions !== null) {
+            let newSuggestions = currentSuggestions.filter((_item, index) => index !== i);
+
+            if (newSuggestions.length > 0) {
+                setCurrentSuggestions(newSuggestions);
+            } else {
+                updateSuggestions();
+            }
+        }
     }
 
     return (

@@ -87,7 +87,7 @@ export const IROView = ({topics, deleteTopic}: IROViewProps) => {
                                                 <li
                                                         key={topic.id}
                                                         onClick={() => setCurrentTopic(topic)}
-                                                        className={"flex flex-row items-center w-full flex-wrap"}
+                                                        className={"flex flex-col items-start w-full"}
                                                         style={currentTopic === topic ? {"fontWeight": "bold"} : {"opacity": "0.6"}}
                                                 >
                                                     <div>
@@ -98,11 +98,13 @@ export const IROView = ({topics, deleteTopic}: IROViewProps) => {
                                                                 topic.SubTopic !== null ? topic.SubTopic.name : ""
                                                         )}
                                                     </div>
-                                                    <div className={"grow"}/>
 
-                                                    <button className={"ml-5"} onClick={() => deleteTopic(topic)}>
-                                                        <FontAwesomeIcon icon={faTrash}/>
-                                                    </button>
+                                                    <div className={"flex flex-row w-full justify-start"}>
+                                                        <div className={"grow"} />
+                                                        <button onClick={() => deleteTopic(topic)}>
+                                                            <FontAwesomeIcon icon={faTrash}/>
+                                                        </button>
+                                                    </div>
                                                 </li>
                                         );
                                     })}
