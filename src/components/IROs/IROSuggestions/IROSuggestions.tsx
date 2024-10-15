@@ -37,6 +37,7 @@ export default function IROSuggestions({topic, acceptSuggestion}: IROSuggestionP
             if (newSuggestions.length > 0) {
                 setCurrentSuggestions(newSuggestions);
             } else {
+                setCurrentSuggestions(newSuggestions);
                 updateSuggestions();
             }
         }
