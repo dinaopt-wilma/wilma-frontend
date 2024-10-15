@@ -34,7 +34,7 @@ export default function IROPage() {
         await putFullTopic(updated)
 
         const newList = topics.filter((item) =>
-            item.id !== updated.id
+                item.id !== updated.id
         );
 
         const newCurrent = currentTopics.filter((item) =>
@@ -47,7 +47,7 @@ export default function IROPage() {
     return (
             <>
                 <Header area={"IROs"}/>
-                <div className="flex flex-col items-center mt-[2vh] h-[83vh]">
+                <div className="flex flex-col items-center pt-5 h-[85vh]">
                     <div className={"iro-header"}>
                         <button
                                 className={area === 'E' ? styles.active : undefined}
@@ -71,7 +71,7 @@ export default function IROPage() {
                             <b>G</b>overnance (<b>G</b>)
                         </button>
                     </div>
-                    <IROView topics={currentTopics} deleteTopic={removeTopic} />
+                    <IROView topics={currentTopics} deleteTopic={removeTopic}/>
                 </div>
             </>
     )
