@@ -8,7 +8,7 @@ export const Header = (props: {
 }) => {
     return (
         <>
-            <header className={"analysis-header"}>
+            <header className="analysis-header flex justify-between items-center">
                 <Link href={"/"}>
                     <Image
                         src="/images/wilma/multitask.png"
@@ -19,6 +19,8 @@ export const Header = (props: {
                     />
                 </Link>
                 <span>Wesentlichkeitsanalyse mit Wilma &gt;&gt; {props.area}</span>
+
+                <Image src={"/images/Logo_DiNaOpt4KMU_RGB.png"} style={{marginRight: "40px", marginLeft: "auto"}} alt={""} width={256} height={50} />
             </header>
         </>
     )
