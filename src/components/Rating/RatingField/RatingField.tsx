@@ -4,7 +4,6 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faAngleDown} from "@fortawesome/free-solid-svg-icons/faAngleDown";
 import {faAngleUp} from "@fortawesome/free-solid-svg-icons/faAngleUp";
 import Dropdown from 'react-dropdown';
-import "./Dropdown.css";
 import "./RatingField.css";
 import {deleteRating, postRating, putRating} from "@/api/ratings";
 
@@ -253,321 +252,321 @@ export const RatingField = (props: {
     }
 
     return (
-        <div className={checkAnswered() ? "question-field-answered" : "question-field"}>
-            <div className={"collapsed"}>
-                <div style={{display: "flex", flexDirection: "row"}}>
-                    <button onClick={() => setCollapsed(!collapsed)}>
-                        {collapsed ?
-                            <FontAwesomeIcon icon={faAngleDown}/> :
-                            <FontAwesomeIcon icon={faAngleUp}/>}
-                    </button>
-                    <a>
-                        <b>{topic.Topic.name}:</b> <br/>
-                        {topic.SubSubTopic !== null ? topic.SubSubTopic.name : topic.SubTopic.name}
-                    </a>
-                </div>
-            </div>
-            {collapsed ?
-                null :
-                <div className={"flex flex-col w-[100%]"}>
-                    <div className={"answer-field"}>
-                        <div className={"rating-type"}>
-                            <b>Wesentlichkeit der Auswirkungen</b>
-                        </div>
-                        <div className={"answer-input"}>
-                            Auswirkung
-                            <Dropdown
-                                options={["Positiv", "Negativ"]}
-                                onChange={(e) => setImpact(e.value)}
-                                value={impact}
-                            />
-                        </div>
-
-                        <div className={"answer-input"}>
-                            Tatsächlich oder Potenziell
-                            <Dropdown
-                                options={["Tatsächlich", "Potenziell"]}
-                                onChange={(e) => {
-                                    if (e.value === "Tatsächlich")
-                                        setFact(true);
-                                    else
-                                        setFact(false);
-                                }}
-                                value={fact ? "Tatsächlich" : "Potenziell"}
-                            />
-                        </div>
-
-                        <div className={"answer-input"}>
-                            Ausmaß (1-5)
-                            <input
-                                value={scale || ''}
-                                placeholder={"Bitte angeben"}
-                                type={"number"}
-                                min={1}
-                                max={5}
-                                onChange={(e) => setScale(e.target.valueAsNumber)}
-                                onBlur={() => {
-                                    if (scale !== null) {
-                                        submitEffectAnswer();
-                                    }
-                                }}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                        if (scale !== null) {
-                                            submitEffectAnswer();
-                                        }
-                                    }
-                                }}
-                            />
-                        </div>
-
-                        <div className={"answer-input"}>
-                            Umfang (1-5)
-                            <input
-                                value={scope || ''}
-                                placeholder={"Bitte angeben"}
-                                type={"number"}
-                                min={1}
-                                max={5}
-                                onChange={(e) => setScope(e.target.valueAsNumber)}
-                                onBlur={() => {
-                                    if (scope !== null) {
-                                        submitEffectAnswer();
-                                    }
-                                }}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                        if (scope !== null) {
-                                            submitEffectAnswer();
-                                        }
-                                    }
-                                }}
-                            />
-                        </div>
-
-                        <div className={"answer-input"}>
-                            Unabänderlichkeit (1-5)
-                            <input
-                                value={changeability || ''}
-                                placeholder={impact === "Positiv" ? "" : "Bitte angeben"}
-                                type={"number"}
-                                disabled={impact === "Positiv"}
-                                min={1}
-                                max={5}
-                                onChange={(e) => setChangeability(e.target.valueAsNumber)}
-                                onBlur={() => {
-                                    if (changeability !== null) {
-                                        submitEffectAnswer();
-                                    }
-                                }}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                        if (changeability !== null) {
-                                            submitEffectAnswer();
-                                        }
-                                    }
-                                }}
-                            />
-                        </div>
-
-                        <div className={"answer-input"}>
-                            Wahrscheinlichkeit (in %)
-                            <input
-                                value={probability || ''}
-                                placeholder={fact ? "" : "Bitte angeben"}
-                                type={"number"}
-                                disabled={fact}
-                                min={0}
-                                max={100}
-                                step={0.01}
-                                onChange={(e) => setProbability(e.target.valueAsNumber)}
-                                onBlur={() => {
-                                    if (probability !== null) {
-                                        submitEffectAnswer();
-                                    }
-                                }}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                        if (probability !== null) {
-                                            submitEffectAnswer();
-                                        }
-                                    }
-                                }}
-                            />
-                        </div>
-
-                        <div className={"answer-input"}>
-                            Existieren bereits Strategien?
-                            <Dropdown
-                                options={["Ja", "Nein"]}
-                                onChange={(e) => {
-                                    if (e.value === "Ja")
-                                        setStrategies(true);
-                                    else
-                                        setStrategies(false);
-                                }}
-                                value={strategies ? "Ja" : "Nein"}
-                            />
-                        </div>
-
-                        <div className={"answer-input"}>
-                            Ort in der Wertschöpfungskette
-                            <input
-                                value={place || ''}
-                                placeholder={"Bitte angeben"}
-                                type={"text"}
-                                onChange={(e) => setPlace(e.target.value)}
-                                onBlur={() => {
-                                    if (place !== null) {
-                                        submitEffectAnswer();
-                                    }
-                                }}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                        if (place !== null) {
-                                            submitEffectAnswer();
-                                        }
-                                    }
-                                }}
-                            />
-                        </div>
-
-                        <div className={"answer-input"}>
-                            Kommentar (optional)
-                            <input
-                                value={comment || ''}
-                                placeholder={"Kommentar"}
-                                type={"text"}
-                                onChange={(e) => setComment(e.target.value)}
-                                onBlur={() => {
-                                    if (comment !== null) {
-                                        submitEffectAnswer();
-                                    }
-                                }}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                        if (comment !== null) {
-                                            submitEffectAnswer();
-                                        }
-                                    }
-                                }}
-                            />
-                        </div>
-
-                        <div className={"flex flex-row w-1/12"}>
-                            <button onClick={() => delAnswer(0)}>
-                                <FontAwesomeIcon icon={faTrash} title={"Antwort löschen"}/>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className={"answer-financial-field"}>
-                        <div className={"rating-type"}>
-                            <b>Finanzielle Wesentlichkeit</b>
-                        </div>
-                        <div className={"answer-input"}>
-                            Ausmaß (1-5)
-                            <input
-                                value={financialScale || ''}
-                                placeholder={"Bitte angeben"}
-                                type={"number"}
-                                min={1}
-                                max={5}
-                                onChange={(e) => setFinancialScale(e.target.valueAsNumber)}
-                                onBlur={() => {
-                                    if (financialScale !== null) {
-                                        submitFinancialAnswer();
-                                    }
-                                }}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                        if (financialScale !== null) {
-                                            submitFinancialAnswer();
-                                        }
-                                    }
-                                }}
-                            />
-                        </div>
-                        <div className={"answer-input"}>
-                            Wahrscheinlichkeit (in %)
-                            <input
-                                value={financialProbability || ''}
-                                placeholder={"Bitte angeben"}
-                                type={"number"}
-                                disabled={fact}
-                                min={0}
-                                max={100}
-                                step={0.01}
-                                onChange={(e) => setFinancialProbability(e.target.valueAsNumber)}
-                                onBlur={() => {
-                                    if (financialProbability !== null) {
-                                        submitFinancialAnswer();
-                                    }
-                                }}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                        if (financialProbability !== null) {
-                                            submitFinancialAnswer();
-                                        }
-                                    }
-                                }}
-                            />
-                        </div>
-
-                        <div className={"answer-input"}>
-                            Ort in der Wertschöpfungskette
-                            <input
-                                value={financialPlace || ''}
-                                placeholder={"Bitte angeben"}
-                                type={"text"}
-                                onChange={(e) => setFinancialPlace(e.target.value)}
-                                onBlur={() => {
-                                    if (financialPlace !== null) {
-                                        submitFinancialAnswer();
-                                    }
-                                }}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                        if (financialPlace !== null) {
-                                            submitFinancialAnswer();
-                                        }
-                                    }
-                                }}
-                            />
-                        </div>
-
-                        <div className={"answer-input"}>
-                            Kommentar (optional)
-                            <input
-                                value={financialComment || ''}
-                                placeholder={"Kommentar"}
-                                type={"text"}
-                                onChange={(e) => setFinancialComment(e.target.value)}
-                                onBlur={() => {
-                                    if (financialComment !== null) {
-                                        submitFinancialAnswer();
-                                    }
-                                }}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                        if (financialComment !== null) {
-                                            submitFinancialAnswer();
-                                        }
-                                    }
-                                }}
-                            />
-                        </div>
-                        <button onClick={() => delAnswer(1)}>
-                            <FontAwesomeIcon icon={faTrash} title={"Antwort löschen"}/>
+            <div className={checkAnswered() ? "question-field-answered" : "question-field"}>
+                <div className={"collapsed"}>
+                    <div style={{display: "flex", flexDirection: "row"}}>
+                        <button onClick={() => setCollapsed(!collapsed)}>
+                            {collapsed ?
+                                    <FontAwesomeIcon icon={faAngleDown}/> :
+                                    <FontAwesomeIcon icon={faAngleUp}/>}
                         </button>
+                        <a>
+                            <b>{topic.Topic.name}:</b> <br/>
+                            {topic.SubSubTopic !== null ? topic.SubSubTopic.name : topic.SubTopic.name}
+                        </a>
                     </div>
+                </div>
+                {collapsed ?
+                        null :
+                        <div className={"flex flex-col w-[100%]"}>
+                            <div className={"answer-field"}>
+                                <div className={"rating-type"}>
+                                    <b>Wesentlichkeit der Auswirkungen</b>
+                                </div>
+                                <div className={"answer-input"}>
+                                    Auswirkung
+                                    <Dropdown
+                                            options={["Positiv", "Negativ"]}
+                                            onChange={(e) => setImpact(e.value)}
+                                            value={impact}
+                                    />
+                                </div>
+
+                                <div className={"answer-input"}>
+                                    Tatsächlich oder Potenziell
+                                    <Dropdown
+                                            options={["Tatsächlich", "Potenziell"]}
+                                            onChange={(e) => {
+                                                if (e.value === "Tatsächlich")
+                                                    setFact(true);
+                                                else
+                                                    setFact(false);
+                                            }}
+                                            value={fact ? "Tatsächlich" : "Potenziell"}
+                                    />
+                                </div>
+
+                                <div className={"answer-input"}>
+                                    Ausmaß (1-5)
+                                    <input
+                                            value={scale || ''}
+                                            placeholder={"Bitte angeben"}
+                                            type={"number"}
+                                            min={1}
+                                            max={5}
+                                            onChange={(e) => setScale(e.target.valueAsNumber)}
+                                            onBlur={() => {
+                                                if (scale !== null) {
+                                                    submitEffectAnswer();
+                                                }
+                                            }}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    if (scale !== null) {
+                                                        submitEffectAnswer();
+                                                    }
+                                                }
+                                            }}
+                                    />
+                                </div>
+
+                                <div className={"answer-input"}>
+                                    Umfang (1-5)
+                                    <input
+                                            value={scope || ''}
+                                            placeholder={"Bitte angeben"}
+                                            type={"number"}
+                                            min={1}
+                                            max={5}
+                                            onChange={(e) => setScope(e.target.valueAsNumber)}
+                                            onBlur={() => {
+                                                if (scope !== null) {
+                                                    submitEffectAnswer();
+                                                }
+                                            }}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    if (scope !== null) {
+                                                        submitEffectAnswer();
+                                                    }
+                                                }
+                                            }}
+                                    />
+                                </div>
+
+                                <div className={"answer-input"}>
+                                    Unabänderlichkeit (1-5)
+                                    <input
+                                            value={changeability || ''}
+                                            placeholder={impact === "Positiv" ? "" : "Bitte angeben"}
+                                            type={"number"}
+                                            disabled={impact === "Positiv"}
+                                            min={1}
+                                            max={5}
+                                            onChange={(e) => setChangeability(e.target.valueAsNumber)}
+                                            onBlur={() => {
+                                                if (changeability !== null) {
+                                                    submitEffectAnswer();
+                                                }
+                                            }}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    if (changeability !== null) {
+                                                        submitEffectAnswer();
+                                                    }
+                                                }
+                                            }}
+                                    />
+                                </div>
+
+                                <div className={"answer-input"}>
+                                    Wahrscheinlichkeit (in %)
+                                    <input
+                                            value={probability || ''}
+                                            placeholder={fact ? "" : "Bitte angeben"}
+                                            type={"number"}
+                                            disabled={fact}
+                                            min={0}
+                                            max={100}
+                                            step={0.01}
+                                            onChange={(e) => setProbability(e.target.valueAsNumber)}
+                                            onBlur={() => {
+                                                if (probability !== null) {
+                                                    submitEffectAnswer();
+                                                }
+                                            }}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    if (probability !== null) {
+                                                        submitEffectAnswer();
+                                                    }
+                                                }
+                                            }}
+                                    />
+                                </div>
+
+                                <div className={"answer-input"}>
+                                    Existieren bereits Strategien?
+                                    <Dropdown
+                                            options={["Ja", "Nein"]}
+                                            onChange={(e) => {
+                                                if (e.value === "Ja")
+                                                    setStrategies(true);
+                                                else
+                                                    setStrategies(false);
+                                            }}
+                                            value={strategies ? "Ja" : "Nein"}
+                                    />
+                                </div>
+
+                                <div className={"answer-input"}>
+                                    Ort in der Wertschöpfungskette
+                                    <input
+                                            value={place || ''}
+                                            placeholder={"Bitte angeben"}
+                                            type={"text"}
+                                            onChange={(e) => setPlace(e.target.value)}
+                                            onBlur={() => {
+                                                if (place !== null) {
+                                                    submitEffectAnswer();
+                                                }
+                                            }}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    if (place !== null) {
+                                                        submitEffectAnswer();
+                                                    }
+                                                }
+                                            }}
+                                    />
+                                </div>
+
+                                <div className={"answer-input"}>
+                                    Kommentar (optional)
+                                    <input
+                                            value={comment || ''}
+                                            placeholder={"Kommentar"}
+                                            type={"text"}
+                                            onChange={(e) => setComment(e.target.value)}
+                                            onBlur={() => {
+                                                if (comment !== null) {
+                                                    submitEffectAnswer();
+                                                }
+                                            }}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    if (comment !== null) {
+                                                        submitEffectAnswer();
+                                                    }
+                                                }
+                                            }}
+                                    />
+                                </div>
+
+                                <div className={"flex flex-row w-1/12"}>
+                                    <button onClick={() => delAnswer(0)}>
+                                        <FontAwesomeIcon icon={faTrash} title={"Antwort löschen"}/>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className={"answer-financial-field"}>
+                                <div className={"rating-type"}>
+                                    <b>Finanzielle Wesentlichkeit</b>
+                                </div>
+                                <div className={"answer-input"}>
+                                    Ausmaß (1-5)
+                                    <input
+                                            value={financialScale || ''}
+                                            placeholder={"Bitte angeben"}
+                                            type={"number"}
+                                            min={1}
+                                            max={5}
+                                            onChange={(e) => setFinancialScale(e.target.valueAsNumber)}
+                                            onBlur={() => {
+                                                if (financialScale !== null) {
+                                                    submitFinancialAnswer();
+                                                }
+                                            }}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    if (financialScale !== null) {
+                                                        submitFinancialAnswer();
+                                                    }
+                                                }
+                                            }}
+                                    />
+                                </div>
+                                <div className={"answer-input"}>
+                                    Wahrscheinlichkeit (in %)
+                                    <input
+                                            value={financialProbability || ''}
+                                            placeholder={"Bitte angeben"}
+                                            type={"number"}
+                                            disabled={fact}
+                                            min={0}
+                                            max={100}
+                                            step={0.01}
+                                            onChange={(e) => setFinancialProbability(e.target.valueAsNumber)}
+                                            onBlur={() => {
+                                                if (financialProbability !== null) {
+                                                    submitFinancialAnswer();
+                                                }
+                                            }}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    if (financialProbability !== null) {
+                                                        submitFinancialAnswer();
+                                                    }
+                                                }
+                                            }}
+                                    />
+                                </div>
+
+                                <div className={"answer-input"}>
+                                    Ort in der Wertschöpfungskette
+                                    <input
+                                            value={financialPlace || ''}
+                                            placeholder={"Bitte angeben"}
+                                            type={"text"}
+                                            onChange={(e) => setFinancialPlace(e.target.value)}
+                                            onBlur={() => {
+                                                if (financialPlace !== null) {
+                                                    submitFinancialAnswer();
+                                                }
+                                            }}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    if (financialPlace !== null) {
+                                                        submitFinancialAnswer();
+                                                    }
+                                                }
+                                            }}
+                                    />
+                                </div>
+
+                                <div className={"answer-input"}>
+                                    Kommentar (optional)
+                                    <input
+                                            value={financialComment || ''}
+                                            placeholder={"Kommentar"}
+                                            type={"text"}
+                                            onChange={(e) => setFinancialComment(e.target.value)}
+                                            onBlur={() => {
+                                                if (financialComment !== null) {
+                                                    submitFinancialAnswer();
+                                                }
+                                            }}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    if (financialComment !== null) {
+                                                        submitFinancialAnswer();
+                                                    }
+                                                }
+                                            }}
+                                    />
+                                </div>
+                                <button onClick={() => delAnswer(1)}>
+                                    <FontAwesomeIcon icon={faTrash} title={"Antwort löschen"}/>
+                                </button>
+                            </div>
 
 
-                    <span className={"w-[100%] min-h-[50px] text-center"}>
+                            <span className={"w-[100%] min-h-[50px] text-center"}>
                         {message}
                         </span>
-                </div>
-            }
-        </div>
+                        </div>
+                }
+            </div>
     )
 }

@@ -62,8 +62,6 @@ export async function fetchIROSuggestions(topic: full_topic) {
             }
         }
 
-        console.log(context);
-
         return response.choices[0]?.message?.parsed;
     } catch (error) {
         console.error("Error fetching IRO suggestions: ", error);
