@@ -45,7 +45,7 @@ export default function IROPage() {
     }
 
     return (
-            <>
+            <div className={"overflow-hidden"}>
                 <Header area={"IROs"}/>
                 <div className="flex flex-col items-center pt-5 h-[85vh]">
                     <div className={"iro-header"}>
@@ -73,6 +73,6 @@ export default function IROPage() {
                     </div>
                     <IROView topics={currentTopics} deleteTopic={removeTopic}/>
                 </div>
-            </>
+            </div>
     )
 }

@@ -26,8 +26,16 @@ export async function fetchIROSuggestions(topic: full_topic) {
         const response = await openai.beta.chat.completions.parse({
             model: "gpt-4o-2024-08-06",
             messages: [
-                { role: "system", content: "Du bist ein Nachhaltigkeitsexperte und wirst IROs für eine Wesentlichkeitsanalyse definieren." },
-                { role: "user", content: `Gib mir fünf IROs für das Thema: ${topic.Topic.name} ${topic.SubSubTopic !== null ? topic.SubSubTopic.name : topic.SubTopic.name}` },
+                {
+                    role: "system", content: "Du bist ein Nachhaltigkeitsexperte und wirst Chancen, " +
+                        "Risiken und Auswirkungen für spezifische Themen für eine Wesentlichkeitsanalyse nach ESRS" +
+                        "eines mittelständischesn Unternehmens definieren."
+                },
+                {
+                    role: "user",
+                    content: `Gib mir jeweils drei Chancen, Risiken und Auswirkungen für das Thema: 
+                    ${topic.Topic.name} ${topic.SubSubTopic !== null ? topic.SubSubTopic.name : topic.SubTopic.name}`
+                },
             ],
             response_format: zodResponseFormat(z.object({suggestions: z.array(IROSchema)}), 'iroResponse'),
         });
