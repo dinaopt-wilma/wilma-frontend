@@ -3,6 +3,7 @@ import "./IROSuggestions.css";
 import {fetchIROSuggestions} from "@/api/openai";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
+import TextareaAutosize from 'react-textarea-autosize';
 
 interface IROSuggestionProps {
     topic: full_topic | null;
@@ -67,8 +68,16 @@ export default function IROSuggestions({topic, acceptSuggestion}: IROSuggestionP
                                             <li key={i}>
                                                 <div className={"flex flex-col"}>
                                                     <div>
-                                                        <b>{item.type}</b>: {item.iro}
+                                                        <b>{item.type}</b>:
                                                     </div>
+                                                    <TextareaAutosize
+                                                            value={item.iro}
+                                                            onChange={e => {
+                                                                let newSuggestions = [...currentSuggestions]
+                                                                newSuggestions[i].iro = e.target.value;
+                                                                setCurrentSuggestions(newSuggestions);
+                                                            }}
+                                                    />
                                                     <div className={"flex flex-row"}>
                                                         <div className={"grow"}/>
                                                         <button onClick={() => {

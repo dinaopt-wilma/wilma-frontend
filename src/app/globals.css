@@ -35,6 +35,11 @@
   --small-font-size: 12px;
 }
 
+/* remove outline */
+*:focus {
+    outline: none;
+}
+
 *,
 *::before,
 *::after {
