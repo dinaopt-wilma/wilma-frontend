@@ -2,6 +2,8 @@
 import OpenAI from "openai";
 import * as z from "zod";
 import {zodResponseFormat} from "openai/helpers/zod";
+import ChatCompletionMessageParam = Chat.ChatCompletionMessageParam;
+import Chat = OpenAI.Chat;
 
 const IROSchema = z.object({
     type: z.enum(["Chance", "Risiko", "Auswirkung"]),
@@ -9,6 +11,13 @@ const IROSchema = z.object({
 });
 
 let openai: OpenAI;
+let context: ChatCompletionMessageParam[] = [
+    {
+        role: "system", content: "Du bist ein Nachhaltigkeitsexperte und wirst Chancen, " +
+            "Risiken und Auswirkungen für spezifische Themen für eine Wesentlichkeitsanalyse nach ESRS " +
+            "eines mittelständischesn Unternehmens definieren. Wiederhole alte Vorschläge zu demselben Thema nicht."
+    }
+]
 
 if (process.env.OPENAI_API_KEY !== undefined) {
     openai = new OpenAI({
@@ -23,22 +32,37 @@ export async function fetchIROSuggestions(topic: full_topic) {
         throw new Error("No OpenAI API key present.")
     }
     try {
+        context.push(
+            {
+                role: "user",
+                content: `Gib mir jeweils drei Chancen, Risiken und Auswirkungen für das Thema: 
+                ${topic.Topic.name} ${topic.SubSubTopic !== null ? topic.SubSubTopic.name : topic.SubTopic.name}`
+            }
+        )
         const response = await openai.beta.chat.completions.parse({
             model: "gpt-4o-2024-08-06",
-            messages: [
-                {
-                    role: "system", content: "Du bist ein Nachhaltigkeitsexperte und wirst Chancen, " +
-                        "Risiken und Auswirkungen für spezifische Themen für eine Wesentlichkeitsanalyse nach ESRS" +
-                        "eines mittelständischesn Unternehmens definieren."
-                },
-                {
-                    role: "user",
-                    content: `Gib mir jeweils drei Chancen, Risiken und Auswirkungen für das Thema: 
-                    ${topic.Topic.name} ${topic.SubSubTopic !== null ? topic.SubSubTopic.name : topic.SubTopic.name}`
-                },
-            ],
+            messages: context,
             response_format: zodResponseFormat(z.object({suggestions: z.array(IROSchema)}), 'iroResponse'),
         });
+
+        if (response.choices[0] !== null && response.choices[0] !== undefined) {
+            let responses: any[] | undefined = response.choices[0]?.message?.parsed?.suggestions
+
+            if (responses !== undefined) {
+                responses = responses.map((response) => {
+                    return `${response.type}: ${response.iro}`;
+                })
+
+                context.push(
+                    {
+                        role: "system",
+                        content: responses.toString()
+                    }
+                )
+            }
+        }
+
+        console.log(context);
 
         return response.choices[0]?.message?.parsed;
     } catch (error) {
