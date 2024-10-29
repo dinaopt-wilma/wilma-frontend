@@ -79,33 +79,35 @@ export const Rating = () => {
             <>
                 <div className={"flex flex-col items-center pt-5 h-[85vh]"}>
                     <AreaHeader area={area} setArea={setArea}/>
-                    <div className={"iro-sidebar"}>
-                        <ul>
+                    <div className={"flex flex-row"}>
+                        <div className={"iro-sidebar"}>
+                            <ul>
+                                {
+                                    currentIros.map((iro) => {
+                                        return (
+                                                <li
+                                                        key={iro.iro.id}
+                                                        onClick={() => setSelectedIro(iro)}
+                                                        style={selectedIro === iro ? {"fontWeight": "bold"} : {"opacity": "0.6"}}
+                                                >
+                                                    <b>{iro.iro.type}:</b> {iro.iro.text}
+                                                </li>
+                                        )
+                                    })
+                                }
+                            </ul>
+                        </div>
+                        <div>
                             {
-                                currentIros.map((iro) => {
-                                    return (
-                                            <li
-                                                    key={iro.iro.id}
-                                                    onClick={() => setSelectedIro(iro)}
-                                                    style={selectedIro === iro ? {"fontWeight": "bold"} : {"opacity": "0.6"}}
-                                            >
-                                                <b>{iro.iro.type}:</b> {iro.iro.text}
-                                            </li>
+                                    selectedIro !== null && (
+                                            <RatingField
+                                                    iro={selectedIro.iro}
+                                                    rating={ratings.find((rating) => selectedIro.iro.id === rating.iro_id)}
+                                                    updateRating={updateRating}
+                                            />
                                     )
-                                })
                             }
-                        </ul>
-                    </div>
-                    <div>
-                        {
-                                selectedIro !== null && (
-                                        <RatingField
-                                                iro={selectedIro.iro}
-                                                rating={ratings.find((rating) => selectedIro.iro.id === rating.iro_id)}
-                                                updateRating={updateRating}
-                                        />
-                                )
-                        }
+                        </div>
                     </div>
                 </div>
             </>
