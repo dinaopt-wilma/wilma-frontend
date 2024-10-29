@@ -79,7 +79,7 @@ export const Rating = () => {
             <>
                 <div className={"flex flex-col items-center pt-5 h-[85vh]"}>
                     <AreaHeader area={area} setArea={setArea}/>
-                    <div className={"flex flex-row"}>
+                    <div className={"flex flex-row w-full"}>
                         <div className={"iro-sidebar"}>
                             <ul>
                                 {
@@ -99,7 +99,7 @@ export const Rating = () => {
                         </div>
                         <div>
                             {
-                                    selectedIro !== null && (
+                                    selectedIro !== null && selectedIro !== undefined && (
                                             <RatingField
                                                     iro={selectedIro.iro}
                                                     rating={ratings.find((rating) => selectedIro.iro.id === rating.iro_id)}
