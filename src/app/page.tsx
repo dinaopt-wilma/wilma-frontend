@@ -28,7 +28,7 @@ export default function Home() {
                         </Link>
                         <Link className="flex flex-col" href="/rating">
                             <button className="pt-[5vh] pb-[5vh]">
-                                Wesentlichkeitsthemen bewerten
+                                IROs bewerten
                             </button>
                         </Link>
                         <Link className="flex flex-col" href="/kpis">

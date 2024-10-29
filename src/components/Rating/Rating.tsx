@@ -1,56 +1,71 @@
 'use client'
 import React, {useEffect, useState} from "react";
-import {getRatings} from "@/api/ratings";
+import {STATUS} from "react-joyride";
+import {getIROs} from "@/api/iros";
+import {getRatings, postRating, putRating} from "@/api/ratings";
+import AreaHeader, {Area} from "@/components/AreaHeader/AreaHeader";
 import {getChosenTopics} from "@/api/topics";
-import ReactJoyride, {STATUS} from "react-joyride";
-import Image from "next/image";
-import Link from "next/link";
+import "@/components/IROs/IROView/IROView.css";
 import {RatingField} from "@/components/Rating/RatingField/RatingField";
-import {joyrideState} from "@/app/rating/JoyrideSteps";
+
+type joined_iro = {
+    iro: iro,
+    topic: full_topic
+}
 
 export const Rating = () => {
+    let [iros, setIros] = useState<joined_iro[]>([]);
+    let [selectedIro, setSelectedIro] = useState<joined_iro | null>(null);
     let [ratings, setRatings] = useState<rating[]>([]);
     let [topics, setTopics] = useState<full_topic[]>([]);
-    let [done, setDone] = useState(false);
-    let [edit, setEdit] = useState(false);
-    let [tutorial, setTutorial] = useState(!done);
+    let [currentIros, setCurrentIros] = useState<joined_iro[]>([]);
+    let [tutorial, setTutorial] = useState(false);
+    let [area, setArea] = useState<Area>("E");
 
-    useEffect(() => {
-        getRatings().then(r => {
-            setRatings(r);
+    async function initState() {
+        let iros = await getIROs();
+        let topics = await getChosenTopics();
+        let joined = iros.map((iro) => {
+            let cur_topic = topics.find((topic) => iro.fulltopic_id === topic.id);
+
+            return {
+                iro: iro,
+                topic: cur_topic!
+            }
         });
 
-        getChosenTopics().then(r => setTopics(r));
+        setIros(joined);
+        setCurrentIros(joined.filter((iro) => iro.topic.Topic.code.startsWith(area)));
+
+        getRatings().then(r => setRatings(r));
+    }
+
+    async function updateRating(rating: rating) {
+        if (rating.id === null) {
+            let new_rating = await postRating(rating);
+            setRatings([...ratings, new_rating]);
+        } else {
+            await putRating(rating);
+            setRatings(ratings.map((r) => {
+                if (r.id === rating.id)
+                    return rating
+                else
+                    return r
+            }));
+        }
+    }
+
+    useEffect(() => {
+        initState();
     }, []);
 
     useEffect(() => {
-        if (topics.length !== 0 && ratings.length !== 0 && topics.length <= ratings.length) {
-            let pending = ratings.filter((rating) => {
-                if (!checkAnswered(rating))
-                    return rating;
-            });
-            if (pending.length === 0) {
-                setDone(true);
-            }
-        }
-    }, [topics, ratings]);
+        setCurrentIros(iros.filter((iro) => iro.topic.Topic.code.startsWith(area)));
+    }, [area]);
 
-    function checkAnswered(rating: rating): boolean {
-        if (rating.scope !== null && rating.scale !== null) {
-            if (rating.impact === "NEGATIVE") {
-                if (rating.changeability === null) {
-                    return false;
-                }
-            }
-            if (!rating.fact) {
-                if (rating.probability === null) {
-                    return false;
-                }
-            }
-            return true;
-        }
-        return false;
-    }
+    useEffect(() => {
+        setSelectedIro(currentIros[0]);
+    }, [currentIros]);
 
     function handleJoyrideCallback(data: any) {
         const {action, index, status, type} = data;
@@ -61,80 +76,38 @@ export const Rating = () => {
     }
 
     return (
-        <>
-            <ReactJoyride
-                steps={joyrideState.steps}
-                callback={handleJoyrideCallback}
-                disableScrolling={true}
-                run={tutorial}
-                scrollToFirstStep={true}
-                continuous={true}
-                showSkipButton={true}
-                styles={{
-                    options: {
-                        primaryColor: 'var(--wilma-green)',
-                        zIndex: 99999,
-                    },
-                }}
-            />
-            {
-                done && !edit ?
-                    <div className="flex flex-col items-center">
-                        <Image
-                            src={"/images/wilma/thumbs_up.png"}
-                            alt={"wilma thumbs"}
-                            width={250}
-                            height={250}
-                        />
-                        <a>Sie haben alle Themen erfolgreich bewertet</a>
-                        <Link href={"/kpis"}>
-                            <button className={"mt-4"}>
-                                Weiter
-                            </button>
-                        </Link>
-                        <button className={"mt-4"} onClick={() => setEdit(true)}>
-                            Bewertungen bearbeiten
-                        </button>
+            <>
+                <div className={"flex flex-col items-center pt-5 h-[85vh]"}>
+                    <AreaHeader area={area} setArea={setArea}/>
+                    <div className={"iro-sidebar"}>
+                        <ul>
+                            {
+                                currentIros.map((iro) => {
+                                    return (
+                                            <li
+                                                    key={iro.iro.id}
+                                                    onClick={() => setSelectedIro(iro)}
+                                                    style={selectedIro === iro ? {"fontWeight": "bold"} : {"opacity": "0.6"}}
+                                            >
+                                                <b>{iro.iro.type}:</b> {iro.iro.text}
+                                            </li>
+                                    )
+                                })
+                            }
+                        </ul>
                     </div>
-                    :
-                    <div className={"topics-main"}>
+                    <div>
                         {
-                            topics.map((item) => {
-                                let current_ratings = ratings.filter((rating) => {
-                                    if (rating.full_topic_id === item.id) {
-                                        return rating;
-                                    }
-                                });
-
-                                let financial_rating;
-                                let effect_rating;
-
-                                if (current_ratings.length > 0) {
-                                    financial_rating = current_ratings.filter((rating) => {
-                                        if (rating.type === 'Finanzielle Wesentlichkeit') {
-                                            return rating
-                                        }
-                                    })
-
-                                    effect_rating = current_ratings.filter((rating) => {
-                                        if (rating.type === 'Wesentlichkeit der Auswirkungen') {
-                                            return rating
-                                        }
-                                    })
-                                }
-
-                                return (
-                                    <RatingField
-                                        key={item.id}
-                                        topic={item}
-                                        financial_answer={financial_rating !== undefined && financial_rating[0] !== undefined ? financial_rating[0] : null}
-                                        effect_answer={effect_rating !== undefined && effect_rating[0] !== undefined ? effect_rating[0] : null}
-                                    />
+                                selectedIro !== null && (
+                                        <RatingField
+                                                iro={selectedIro.iro}
+                                                rating={ratings.find((rating) => selectedIro.iro.id === rating.iro_id)}
+                                                updateRating={updateRating}
+                                        />
                                 )
-                            })
                         }
                     </div>
-            }
-        </>
+                </div>
+            </>
     )
 }
