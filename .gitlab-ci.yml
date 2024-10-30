@@ -1,6 +1,6 @@
-# workflow:
-#     rules:
-#       - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+workflow:
+    rules:
+      - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
 default:
   tags:
