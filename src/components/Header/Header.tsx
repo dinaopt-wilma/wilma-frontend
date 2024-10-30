@@ -15,12 +15,10 @@ export const Header = (props: {
                         alt="wilma multitask"
                         height={120}
                         width={120}
-                        style={{padding: "5px"}}
+                        style={{ padding: "5px" }}
                     />
                 </Link>
                 <span>Wesentlichkeitsanalyse mit Wilma &gt;&gt; {props.area}</span>
-
-                <Image src={"/images/Logo_DiNaOpt4KMU_RGB.png"} style={{marginRight: "40px", marginLeft: "auto"}} alt={""} width={256} height={50} />
             </header>
         </>
     )
