@@ -1,10 +1,10 @@
+# workflow:
+#     rules:
+#       - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+
 default:
   tags:
     - aws_instance
-
-workflow:
-    rules:
-      - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
  
 stages:
   - build
