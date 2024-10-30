@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export const Footer = () => {
     return (
-        <div className="footer flex justify-between items-center py-10">
+        <footer className="footer justify-between items-center py-10 mb-4">
             <div className="flex">
                 <a target="_blank" href="https://ec.europa.eu/regional_policy/home_de">
                     <Image
@@ -39,8 +39,8 @@ export const Footer = () => {
                     >
                         Datenschutzerklärung
                     </a>
-                    <Link href="/about" className="hover:underline">
-                        About
+                    <Link href="/disclaimer" className="hover:underline">
+                        Disclaimer
                     </Link>
                 </div>
                 <p className="text-center mt-2 text-sm">
@@ -48,14 +48,14 @@ export const Footer = () => {
                 </p>
             </div>
 
-            <div className="flex items-center mr-5 space-x-4">
+            <div className="flex items-center">
                 <a target="_blank" href="https://www.w-hs.de/win/forschungsprojekt-dinaopt4kmu/ueber-das-projekt/">
                     <Image
                         src={"/images/Logo_DiNaOpt4KMU_RGB.png"}
                         alt={"DiNaOpt4KMU"}
-                        width={200}
+                        width={180}
                         height={0}
-                        style={{ marginRight: "20px" }}
+                        style={{ marginRight: "20px", marginBottom: "0px" }}
                     />
                 </a>
 
@@ -71,6 +71,6 @@ export const Footer = () => {
                     </a>
                 </div>
             </div>
-        </div>
+        </footer>
     );
 };
