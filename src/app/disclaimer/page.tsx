@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Footer } from "@/components/Footer/Footer";
 import SimpleHeader from "@/components/SimpleHeader/SimpleHeader";
 
