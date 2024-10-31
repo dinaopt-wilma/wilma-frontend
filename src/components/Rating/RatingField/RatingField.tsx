@@ -1,4 +1,4 @@
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
 import Dropdown from "react-dropdown";
 
 
@@ -7,6 +7,7 @@ export let RatingField = (props: {
     rating: rating | undefined,
     updateRating: (rating: rating) => void
 }) => {
+    let [init, setInit] = useState(false);
     let [isRisk, setIsRisk] = useState<boolean>(false);
     let [financialImpact, setFinancialImpact] = useState<number>(1);
     let [financialProbability, setFinancialProbability] = useState<number>(0);
@@ -23,16 +24,78 @@ export let RatingField = (props: {
 
     function initState() {
         if (props.rating !== undefined) {
-
+            setIsRisk(props.rating.is_risk ?? false);
+            setFinancialImpact(props.rating.financial_impact ?? 1);
+            setFinancialProbability(props.rating.financial_probability ?? 0);
+            setIsPositive(props.rating.is_positive ?? false);
+            setIsReality(props.rating.is_reality ?? false);
+            setImpactProbability(props.rating.impact_probability ?? 0);
+            setImpactExtent(props.rating.impact_extent ?? 1);
+            setImpactScope(props.rating.impact_scope ?? 1);
+            setImpactSeverity(props.rating.impact_severity ?? 1);
+            setImpactImmutability(props.rating.impact_immutability ?? 1);
+        } else {
+            setDefaultState();
         }
     }
 
+    function setDefaultState() {
+        setIsRisk(false);
+        setFinancialImpact(1);
+        setFinancialProbability(0);
+        setIsPositive(false);
+        setIsReality(false);
+        setImpactProbability(0);
+        setImpactExtent(1);
+        setImpactScope(1);
+        setImpactSeverity(1);
+        setImpactImmutability(1);
+    }
+
+    useEffect(() => {
+        initState();
+    }, []);
+
+    useEffect(() => {
+        initState();
+    }, [props.iro, props.rating]);
+
+    async function onChange() {
+        props.updateRating({
+            id: props.rating?.id ?? undefined,
+            iro_id: props.iro.id!,
+
+            is_risk: isRisk,
+            financial_impact: financialImpact,
+            financial_probability: financialProbability,
+
+            is_positive: isPositive,
+            is_reality: isReality,
+
+            impact_probability: impactProbability,
+            impact_extent: impactExtent,
+            impact_scope: impactScope,
+
+            impact_severity: impactSeverity,
+            impact_immutability: impactImmutability
+        })
+    }
+
+    useEffect(() => {
+        if (!init) {
+            setInit(true);
+            return
+        }
+        onChange();
+    }, [isRisk, financialImpact, financialProbability, isPositive, isReality, impactProbability, impactExtent, impactScope, impactSeverity, impactImmutability]);
+
     return (
-            <div className={"h-full w-full flex flex-col text-center"}>
-                <div className={"flex flex-col justify-center w-full h-auto"}>
+            <div className={"h-full w-full flex flex-col text-center content-between items-center pt-20"}>
+                Ausmaß, Umfang, Schweregrad etc. sind von 1-5 zu bewerten.
+                <div className={"flex flex-col justify-center w-full h-auto flex-wrap pt-10"}>
                     <b>Finanzielle Wesentlichkeit</b>
                     <div className={"flex flex-row justify-center w-full"}>
-                        <div className={"flex flex-col"}>
+                        <div className={"flex flex-col p-5"}>
                             Risiko oder Chance?
                             <Dropdown
                                     value={isRisk ? "Risiko" : "Chance"}
@@ -40,7 +103,7 @@ export let RatingField = (props: {
                                     options={["Risiko", "Chance"]}
                             />
                         </div>
-                        <div className={"flex flex-col"}>
+                        <div className={"flex flex-col p-5"}>
                             Potenzielles Ausmaß
                             <input
                                     type="number"
@@ -51,7 +114,7 @@ export let RatingField = (props: {
                                     onChange={e => setFinancialImpact(parseFloat(e.target.value))}
                             />
                         </div>
-                        <div className={"flex flex-col"}>
+                        <div className={"flex flex-col p-5"}>
                             Eintrittswahrscheinlichkeit
                             <input
                                     type="number"
@@ -64,10 +127,10 @@ export let RatingField = (props: {
                         </div>
                     </div>
                 </div>
-                <div className={"flex flex-col justify-center w-auto h-auto"}>
+                <div className={"flex flex-col justify-center w-auto h-auto pt-10"}>
                     <b>Auswirkungswesentlichkeit</b>
                     <div className={"flex flex-row"}>
-                        <div className={"flex flex-col"}>
+                        <div className={"flex flex-col p-5"}>
                             Positiv oder negativ?
                             <Dropdown
                                     value={isPositive ? "Positiv" : "Negativ"}
@@ -75,7 +138,7 @@ export let RatingField = (props: {
                                     options={["Positiv", "Negativ"]}
                             />
                         </div>
-                        <div className={"flex flex-col"}>
+                        <div className={"flex flex-col p-5"}>
                             Tatsächlich oder potenziell?
                             <Dropdown
                                     value={isReality ? "Tatsächlich" : "Potenziell"}
@@ -83,7 +146,7 @@ export let RatingField = (props: {
                                     options={["Tatsächlich", "Potenziell"]}
                             />
                         </div>
-                        <div className={"flex flex-col"}>
+                        <div className={"flex flex-col p-5"}>
                             Ausmaß
                             <input
                                     type="number"
@@ -94,7 +157,7 @@ export let RatingField = (props: {
                                     onChange={e => setImpactExtent(parseFloat(e.target.value))}
                             />
                         </div>
-                        <div className={"flex flex-col"}>
+                        <div className={"flex flex-col p-5"}>
                             Umfang
                             <input
                                     type="number"
@@ -108,7 +171,7 @@ export let RatingField = (props: {
                         {
                                 !isPositive && (
                                         <div className={"flex flex-row"}>
-                                            <div className={"flex flex-col"}>
+                                            <div className={"flex flex-col p-5"}>
                                                 Schweregrad
                                                 <input
                                                         type="number"
@@ -119,7 +182,7 @@ export let RatingField = (props: {
                                                         onChange={e => setImpactSeverity(parseFloat(e.target.value))}
                                                 />
                                             </div>
-                                            <div className={"flex flex-col"}>
+                                            <div className={"flex flex-col p-5"}>
                                                 Unabänderlichkeit
                                                 <input
                                                         type="number"
@@ -136,7 +199,7 @@ export let RatingField = (props: {
 
                         {
                                 !isReality && (
-                                        <div className={"flex flex-col"}>
+                                        <div className={"flex flex-col p-5"}>
                                             Eintrittswahrscheinlichkeit
                                             <input
                                                     type="number"

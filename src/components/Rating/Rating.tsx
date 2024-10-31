@@ -1,6 +1,5 @@
 'use client'
 import React, {useEffect, useState} from "react";
-import {STATUS} from "react-joyride";
 import {getIROs} from "@/api/iros";
 import {getRatings, postRating, putRating} from "@/api/ratings";
 import AreaHeader, {Area} from "@/components/AreaHeader/AreaHeader";
@@ -34,6 +33,7 @@ export const Rating = () => {
             }
         });
 
+        setTopics(topics);
         setIros(joined);
         setCurrentIros(joined.filter((iro) => iro.topic.Topic.code.startsWith(area)));
 
@@ -41,7 +41,7 @@ export const Rating = () => {
     }
 
     async function updateRating(rating: rating) {
-        if (rating.id === null) {
+        if (rating.id === null || rating.id === undefined) {
             let new_rating = await postRating(rating);
             setRatings([...ratings, new_rating]);
         } else {
@@ -53,6 +53,32 @@ export const Rating = () => {
                     return r
             }));
         }
+    }
+
+    function renderIroList(topic: full_topic) {
+        let current_iros = currentIros.filter((iro) => iro.topic === topic)
+
+        if (current_iros.length === 0) {
+            return (
+                    <div className={"text-center p-5"}>
+                        Keine IROs.
+                    </div>
+            )
+        }
+
+
+        return current_iros.map((iro) => {
+            return (
+                    <li
+                            key={iro.iro.id}
+                            onClick={() => setSelectedIro(iro)}
+                            style={selectedIro === iro ? {"fontWeight": "bold"} : {"opacity": "0.6"}}
+                            className={"p-5"}
+                    >
+                        <b>{iro.iro.type}:</b> {iro.iro.text}
+                    </li>
+            )
+        })
     }
 
     useEffect(() => {
@@ -67,37 +93,31 @@ export const Rating = () => {
         setSelectedIro(currentIros[0]);
     }, [currentIros]);
 
-    function handleJoyrideCallback(data: any) {
-        const {action, index, status, type} = data;
-
-        if ([STATUS.FINISHED, STATUS.SKIPPED].includes(status)) {
-            setTutorial(false);
-        }
-    }
-
     return (
             <>
-                <div className={"flex flex-col items-center pt-5 h-[85vh]"}>
+                <div className={"flex flex-col items-center pt-5 h-[85vh] overflow-hidden"}>
                     <AreaHeader area={area} setArea={setArea}/>
-                    <div className={"flex flex-row w-full"}>
+                    <div className={"flex flex-row w-full max-h-full"}>
                         <div className={"iro-sidebar"}>
                             <ul>
                                 {
-                                    currentIros.map((iro) => {
+                                    topics.map((topic) => {
+                                        let cur_topic: sub_topic | sub_sub_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
+                                        if (!topic.Topic.code.startsWith(area)) return null;
+
                                         return (
-                                                <li
-                                                        key={iro.iro.id}
-                                                        onClick={() => setSelectedIro(iro)}
-                                                        style={selectedIro === iro ? {"fontWeight": "bold"} : {"opacity": "0.6"}}
-                                                >
-                                                    <b>{iro.iro.type}:</b> {iro.iro.text}
-                                                </li>
+                                                <div className={"p-5"} key={topic.id}>
+                                                    <div>
+                                                        <b>{topic.Topic.name}</b>{cur_topic !== null ? ":" : ""} {cur_topic?.name}
+                                                    </div>
+                                                    {renderIroList(topic)}
+                                                </div>
                                         )
                                     })
                                 }
                             </ul>
                         </div>
-                        <div>
+                        <div className={"w-full h-full"}>
                             {
                                     selectedIro !== null && selectedIro !== undefined && (
                                             <RatingField
