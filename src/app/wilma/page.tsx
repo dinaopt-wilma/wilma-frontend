@@ -83,7 +83,7 @@ export default function About() {
                         <span className="text-4xl font-bold ml-0" style={{ color: "var(--wilma-green)" }}>
                             A
                         </span>
-                        ssistieren: Umfassende Unterstützungsmöglichkeiten helfen Ihnen dabei mit möglichst wenig
+                        ssistenz: Umfassende Unterstützungsmöglichkeiten helfen Ihnen dabei mit möglichst wenig
                         Aufwand in das Thema der Wesentlichkeitsanalyse einzusteigen. Eine Guided Tour leitet Sie dabei
                         mit Erklärungen über mögliche Funktionen und Anwendungen durch die verschiedenen Schritte bis
                         hin zur Erstellung einer visualisierten Wesentlichkeitsmatrix.
