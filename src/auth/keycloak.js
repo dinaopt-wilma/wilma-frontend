@@ -50,7 +50,7 @@ export const initKeycloak = async () => {
 
 export const logout = () => {
     if (keycloak) {
-        keycloak.logout();
+        keycloak.logout({redirectUri: window.location.origin});
     }
 };
 
