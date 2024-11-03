@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export const Footer = () => {
     return (
-        <footer className="footer flex flex-col items-center py-10 mb-4">
+        <footer className="footer flex flex-col items-center mb-4">
             <div className="flex justify-center items-center gap-8 flex-wrap max-w-screen-xl">
                 <a target="_blank" href="https://ec.europa.eu/regional_policy/home_de">
                     <Image
@@ -12,7 +12,7 @@ export const Footer = () => {
                         alt="Logo EU"
                         width={256}
                         height={128}
-                        className="w-32 sm:w-40 md:w-48 lg:w-56 xl:w-72 2xl:w-80"
+                        className="w-40 sm:w-48 md:w-56 lg:w-72 xl:w-80 2xl:w-96"
                     />
                 </a>
 
@@ -22,7 +22,7 @@ export const Footer = () => {
                         alt="Logo NRW"
                         width={256}
                         height={128}
-                        className="w-32 sm:w-40 md:w-48 lg:w-56 xl:w-72 2xl:w-80"
+                        className="w-40 sm:w-48 md:w-56 lg:w-72 xl:w-80 2xl:w-96"
                     />
                 </a>
             </div>
