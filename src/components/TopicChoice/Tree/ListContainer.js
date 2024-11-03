@@ -25,10 +25,10 @@ export const ListContainer = (props) => {
                 return item;
         });
 
-        return topics.slice(page * 5, page * 5 + 5).map((item, index) => {
+        return topics.slice(page * 5, page * 5 + 5).map((item) => {
             return (
                 <ListItem
-                    key={index}
+                    key={item.id}
                     item={item}
                     updateTopic={props.updateTopic}
                 />
@@ -51,7 +51,7 @@ export const ListContainer = (props) => {
                         </button>
                         : <div style={{width: "30px"}}/>
                 }
-                <div style={{marginRight: "30px"}}>
+                <div className={"mr-[30px]"}>
                     <button onClick={() => props.setVar(!props.var)}>
                         {props.var ?
                             <FontAwesomeIcon icon={faAngleDown}/> :

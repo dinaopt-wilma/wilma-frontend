@@ -13,7 +13,7 @@ export default function Home() {
                     height={250}
                 />
                 <a className="text-4xl font-bold">Hallo!</a> <br/>
-                <a className="text-3xl font-bold mb-[5vh]">Was Möchten Sie heute tun?</a>
+                <a className="text-3xl font-bold mb-[5vh]">Was möchten Sie heute tun?</a>
                 <div className="border border-black p-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <Link className="flex flex-col" href="/topics">
@@ -28,7 +28,7 @@ export default function Home() {
                         </Link>
                         <Link className="flex flex-col" href="/rating">
                             <button className="pt-[5vh] pb-[5vh]">
-                                Wesentlichkeitsthemen bewerten
+                                IROs bewerten
                             </button>
                         </Link>
                         <Link className="flex flex-col" href="/kpis">

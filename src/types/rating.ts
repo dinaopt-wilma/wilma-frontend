@@ -1,14 +1,18 @@
 type rating = {
-    id: number | null,
-    full_topic_id: number | null,
-    type: string | null,
-    impact: string | null,
-    fact: boolean | null,
-    scale: number | null,
-    scope: number | null,
-    changeability: number | null,
-    probability: number | null,
-    strategies: boolean | null,
-    place: string | null,
-    comment: string | null
-}
+    id?: number;
+    iro_id?: number;
+
+    is_risk?: boolean;
+    financial_impact?: number;
+    financial_probability?: number;
+
+    is_positive?: boolean;
+    is_reality?: boolean;
+
+    impact_probability?: number;
+    impact_extent?: number;
+    impact_scope?: number;
+
+    impact_severity?: number;
+    impact_immutability?: number;
+};

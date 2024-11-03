@@ -15,10 +15,32 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
     let [input, setInput] = useState('');
     let [area, setArea] = useState<string>("E");
     let [customTopics, setCustomTopics] = useState<full_topic[]>([]);
+    let [taken, setTaken] = useState<string[]>([]);
+    let [message, setMessage] = useState<string>("");
 
     useEffect(() => {
         setCustomTopics(topics.filter((topic) => topic.id > 92))
+        setTakenNames();
     }, []);
+
+    useEffect(() => {
+        setTakenNames();
+    }, [topics]);
+
+    function setTakenNames() {
+        let topicNames: string[] = [];
+
+        topics.map((topic) => {
+            topicNames.push(topic.Topic.name);
+
+            if (topic.SubTopic !== null || topic.SubSubTopic !== null) {
+                topicNames.push(topic.SubSubTopic !== null ? topic.SubSubTopic.name : topic.SubTopic.name);
+            }
+        });
+
+
+        setTaken(topicNames);
+    }
 
     async function handleDelete(topic: full_topic) {
         await deleteTopic(topic.id);
@@ -27,17 +49,25 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
     }
 
     async function handleAdd() {
-        if (input !== "") {
-            let newTopic = await postTopic({
-                id: null,
-                code: area,
-                name: input
-            });
-            setTopics([...topics, newTopic]);
-            setCustomTopics([...customTopics, newTopic]);
-            setArea("E");
-            setInput("");
+        if (input === "") return;
+
+        if (taken.includes(input)) {
+            setMessage("Thema bereits vorhanden.");
+            setTimeout(() => {
+                setMessage("");
+            }, 3000);
+            return;
         }
+
+        let newTopic = await postTopic({
+            id: null,
+            code: area,
+            name: input
+        });
+        setTopics([...topics, newTopic]);
+        setCustomTopics([...customTopics, newTopic]);
+        setArea("E");
+        setInput("");
     }
 
 
@@ -72,6 +102,9 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
                     <button onClick={() => handleAdd()}>
                         <FontAwesomeIcon icon={faPlus}/>
                     </button>
+                </div>
+                <div className={"w-full text-center"}>
+                    {message}
                 </div>
             </div>
     )

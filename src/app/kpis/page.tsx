@@ -6,8 +6,7 @@ import {getBaseKPIs, getChosenKPIs} from "@/api/kpis";
 import "@/components/TopicChoice/TopicContainer.css";
 import {MainView} from "@/components/KPIs/MainView/MainView";
 import {KPIView} from "@/components/KPIs/KPIView/KPIView";
-
-type Area = 'E' | 'S' | 'G';
+import AreaHeader, {Area} from "@/components/AreaHeader/AreaHeader";
 
 export default function KPI_Home(this: any) {
     const [topics, setTopics] = useState<full_topic[]>([]);
@@ -63,29 +62,7 @@ export default function KPI_Home(this: any) {
 
     return (
         <div className="flex flex-col items-center mt-[2vh] h-[100%]">
-            <div className={"method-choice"}>
-                <button
-                    className={area === 'E' ? "active" : undefined}
-                    onClick={() => setArea('E')}
-                    style={{width: "200px"}}
-                >
-                    <b>E</b>nvironment (<b>E</b>)
-                </button>
-                <button
-                    className={area === 'S' ? "active" : undefined}
-                    onClick={() => setArea('S')}
-                    style={{width: "200px"}}
-                >
-                    <b>S</b>ocial (<b>S</b>)
-                </button>
-                <button
-                    className={area === 'G' ? "active" : undefined}
-                    onClick={() => setArea('G')}
-                    style={{width: "200px"}}
-                >
-                    <b>G</b>overnance (<b>G</b>)
-                </button>
-            </div>
+            <AreaHeader area={area} setArea={setArea} />
 
             {
                 selected === null ? (

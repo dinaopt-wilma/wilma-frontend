@@ -4,6 +4,7 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
 import "./IROView.css";
 import Dropdown from "react-dropdown";
+import IROSuggestions from "@/components/IROs/IROSuggestions/IROSuggestions";
 
 interface IROViewProps {
     topics: full_topic[];
@@ -58,6 +59,23 @@ export const IROView = ({topics, deleteTopic}: IROViewProps) => {
         }
     }
 
+    async function acceptSuggestion(type: string, iro: string) {
+        let newIRO = await postIRO({
+            id: null,
+            fulltopic_id: currentTopic!.id,
+            type: type,
+            text: iro
+        });
+
+        if (iros.length > 0) {
+            setIros([...iros, newIRO]);
+            setCurrentIros([...currentIros, newIRO]);
+        } else {
+            setIros([newIRO]);
+            setCurrentIros([newIRO]);
+        }
+    }
+
     return (
             <div className={"iro-wrapper"}>
                 {topics.length > 0 ? (
@@ -69,7 +87,7 @@ export const IROView = ({topics, deleteTopic}: IROViewProps) => {
                                                 <li
                                                         key={topic.id}
                                                         onClick={() => setCurrentTopic(topic)}
-                                                        className={"flex flex-row items-center"}
+                                                        className={"flex flex-col items-start w-full"}
                                                         style={currentTopic === topic ? {"fontWeight": "bold"} : {"opacity": "0.6"}}
                                                 >
                                                     <div>
@@ -80,11 +98,13 @@ export const IROView = ({topics, deleteTopic}: IROViewProps) => {
                                                                 topic.SubTopic !== null ? topic.SubTopic.name : ""
                                                         )}
                                                     </div>
-                                                    <div className={"grow"}/>
 
-                                                    <button className={"ml-5"} onClick={() => deleteTopic(topic)}>
-                                                        <FontAwesomeIcon icon={faTrash}/>
-                                                    </button>
+                                                    <div className={"flex flex-row w-full justify-start"}>
+                                                        <div className={"grow"} />
+                                                        <button onClick={() => deleteTopic(topic)}>
+                                                            <FontAwesomeIcon icon={faTrash}/>
+                                                        </button>
+                                                    </div>
                                                 </li>
                                         );
                                     })}
@@ -131,6 +151,7 @@ export const IROView = ({topics, deleteTopic}: IROViewProps) => {
                                     </button>
                                 </div>
                             </div>
+                            <IROSuggestions topic={currentTopic} acceptSuggestion={acceptSuggestion}/>
                         </>
                 ) : (
                         <div className={"text-center m-auto"}>

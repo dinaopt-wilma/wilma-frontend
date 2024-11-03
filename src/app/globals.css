@@ -2,97 +2,204 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Define colors */
 :root {
-  --wilma-dark-blue: #1e4172;
-  --wilma-lighter-blue: #80C2D6;
-  --wilma-light-blue: #cde9f9;
-  --wilma-green: #71b127;
-  --wilma-grey: #75757d;
-  --wilma-light-grey: #e9e9e9;
-  --wilma-lighter-grey: #CDD9DC;
-  --white: #ffffff;
+    --wilma-dark-blue: #1e4172;
+    --wilma-lighter-blue: #80C2D6;
+    --wilma-light-blue: #cde9f9;
+    --wilma-green: #71b127;
+    --wilma-grey: #75757d;
+    --wilma-light-grey: #e9e9e9;
+    --wilma-lighter-grey: #CDD9DC;
+    --white: #ffffff;
 
-  --clr-primary: #e8e8ef;
-  --clr-primary-lt: #fbfbfb;
-  --clr-primary-ltr: #ffffff;
-  --clr-primary-dk: #808292;
-  --clr-primary-dkr: #393c44;
+    --clr-primary: #e8e8ef;
+    --clr-primary-lt: #fbfbfb;
+    --clr-primary-ltr: #ffffff;
+    --clr-primary-dk: #808292;
+    --clr-primary-dkr: #393c44;
 
-  --clr-secondary: var(--wilma-green);
-  --clr-secondary-lt: #64a4ef;
-  --clr-secondary-ltr: hsla(214, 90%, 52%, 0.1);
+    --clr-secondary: var(--wilma-green);
+    --clr-secondary-lt: #64a4ef;
+    --clr-secondary-ltr: hsla(214, 90%, 52%, 0.1);
 
-  --fs-base: 1.6rem;
+    --fs-base: 1.6rem;
 
-  --ff-base: "Open Sans", sans-serif;
-  --ff-icon: "FontAwesome", sans-serif;
+    --ff-base: "Open Sans", sans-serif;
+    --ff-icon: "FontAwesome", sans-serif;
 
-  --br-base: 0.4rem;
+    --br-base: 0.4rem;
 
-  --bs-base: 0 0.2rem 0.8rem rgba(34, 34, 87, 0.08);
-  --bs-assembly: 0 0.6rem 2rem rgba(34, 34, 87, 0.12);
+    --bs-base: 0 0.2rem 0.8rem rgba(34, 34, 87, 0.08);
+    --bs-assembly: 0 0.6rem 2rem rgba(34, 34, 87, 0.12);
 
-  --small-font-size: 12px;
+    --small-font-size: 12px;
+}
+
+/* remove outline */
+*:focus {
+    outline: none;
+}
+
+/* Disable arrows in number inputs: Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Disable arrows in number inputs: Firefox */
+input[type=number] {
+    -moz-appearance: textfield;
 }
 
 *,
 *::before,
 *::after {
-  font-family: var(--ff-base);
-  box-sizing: border-box;
+    font-family: var(--ff-base), serif;
+    box-sizing: border-box;
 }
 
 html {
-  font-size: 10px;
+    font-size: 10px;
 }
 
 body {
-  color: var(--clr-primary-dkr);
-  font-size: var(--fs-base);
-  background-color: var(--clr-primary-lt);
+    color: var(--clr-primary-dkr);
+    font-size: var(--fs-base);
+    background-color: var(--clr-primary-lt);
 }
 
 html, body {
-  margin: 0;
-  height: 100vh;
+    margin: 0;
+    height: 100vh;
 }
 
 
 input {
-  padding: 0.5rem 1rem;
-  background-color: var(--clr-primary-ltr);
-  font-size: var(--fs-base);
-  border: 1px solid var(--clr-primary);
-  border-radius: var(--br-base);
-  box-shadow: var(--bs-base);
-  outline-color: var(--clr-primary-dk);
+    padding: 0.5rem 1rem;
+    background-color: var(--clr-primary-ltr);
+    font-size: var(--fs-base);
+    border: 1px solid var(--clr-primary);
+    border-radius: var(--br-base);
+    box-shadow: var(--bs-base);
+    outline-color: var(--clr-primary-dk);
 }
 
 input:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 3rem var(--clr-primary-ltr) inset !important;
+    -webkit-box-shadow: 0 0 0 3rem var(--clr-primary-ltr) inset !important;
 }
 
 button {
-  padding: 0.5rem 1.2rem;
-  background-color: transparent;
-  color: var(--clr-primary-dk);
-  font-size: 1.6rem;
-  border: none;
-  border-radius: 0.3rem;
-  box-shadow: none;
-  cursor: pointer;
-  outline: none;
-  white-space: nowrap;
-  transition: background-color 250ms;
+    padding: 0.5rem 1.2rem;
+    background-color: transparent;
+    color: var(--clr-primary-dk);
+    font-size: 1.6rem;
+    border: none;
+    border-radius: 0.3rem;
+    box-shadow: none;
+    cursor: pointer;
+    outline: none;
+    white-space: nowrap;
+    transition: background-color 250ms;
 }
 
 
 button:hover:enabled {
-  background-color: var(--clr-secondary);
-  color: var(--clr-primary-ltr);
-  transition: background-color 650ms;
+    background-color: var(--clr-secondary);
+    color: var(--clr-primary-ltr);
+    transition: background-color 650ms;
 }
 
 span {
-  margin-left: 5px;
+    margin-left: 5px;
+}
+
+/* Dropdown styling */
+.Dropdown-root {
+    position: relative;
+    display: flex;
+    align-self: center;
+}
+
+.Dropdown-control {
+    position: relative;
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+    background-color: var(--clr-primary-ltr);
+    font-size: var(--fs-base);
+    border: 1px solid var(--clr-primary);
+    border-radius: var(--br-base);
+    box-shadow: var(--bs-base);
+    outline-color: var(--clr-primary-dk);
+    overflow: hidden;
+    box-sizing: border-box;
+    width: 100px;
+    height: 35px;
+    color: #333;
+    transition: all 200ms ease;
+    text-align: center;
+}
+
+.Dropdown-control:hover {
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+}
+
+.Dropdown-arrow {
+    border-color: #999 transparent transparent;
+    content: ' ';
+    display: block;
+    height: 0;
+    position: absolute;
+    right: 10px;
+    top: 14px;
+    width: 0
+}
+
+.Dropdown-menu {
+    background-color: white;
+    border: 1px solid var(--clr-primary);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+    box-sizing: border-box;
+    margin-top: -1px;
+    max-height: 200px;
+    overflow-y: scroll;
+    position: absolute;
+    top: 100%;
+    width: 100px;
+    z-index: 1000;
+    -webkit-overflow-scrolling: touch;
+    text-align: center;
+}
+
+.Dropdown-menu .Dropdown-group > .Dropdown-title {
+    padding: 8px 10px;
+    color: rgba(51, 51, 51, 1);
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.Dropdown-option {
+    box-sizing: border-box;
+    color: rgba(51, 51, 51, 0.8);
+    cursor: pointer;
+    display: block;
+    z-index: 1000;
+    padding: 8px 10px;
+}
+
+.Dropdown-option:last-child {
+    border-bottom-right-radius: 2px;
+    border-bottom-left-radius: 2px;
+}
+
+.Dropdown-option:hover {
+    background-color: var(--clr-secondary);
+    color: var(--clr-primary-ltr);
+    transition: background-color 650ms;
+}
+
+.Dropdown-option.is-selected {
+    background-color: #f2f9fc;
+    color: #333;
 }
