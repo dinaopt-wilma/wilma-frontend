@@ -53,7 +53,7 @@ deployMain:
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker pull $CI_REGISTRY_IMAGE:latest"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker rm wilma-frontend_v$((CI_PIPELINE_IID - 1)) -f"
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run -d -it --restart=always --name wilma-frontend_v$CI_PIPELINE_IID -p 3000:3000 $CI_REGISTRY_IMAGE:latest"
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run -d -it --restart=always --name wilma-frontend_v$CI_PIPELINE_IID -p 3000:3000 -e OPENAI_API_KEY=$OPENAI_API_KEY $CI_REGISTRY_IMAGE:latest"
 
 deployMulitUser:
   stage: deploy
@@ -67,7 +67,7 @@ deployMulitUser:
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker pull $CI_REGISTRY_IMAGE:ALT_latest"
     - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker rm wilma-frontend_ALT_v$((CI_PIPELINE_IID - 1)) -f"
-    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run --net wilma-network -d -it --restart=always --name wilma-frontend_ALT_v$CI_PIPELINE_IID -p 3000:3000 -v /var/run/docker.sock:/var/run/docker.sock $CI_REGISTRY_IMAGE:ALT_latest"
+    - sshpass -p $SERVER_PASSWORD ssh -o StrictHostKeyChecking=no $SERVER_USERNAME@$SERVER_HOST "echo $SERVER_PASSWORD | sudo -S docker run --net wilma-network -d -it --restart=always --name wilma-frontend_ALT_v$CI_PIPELINE_IID -p 3000:3000 -e OPENAI_API_KEY=$OPENAI_API_KEY -v /var/run/docker.sock:/var/run/docker.sock $CI_REGISTRY_IMAGE:ALT_latest"
 
 
 
