@@ -15,7 +15,7 @@ export const joyrideState = {
             content: (
                 <div>
                     Hier werden alle Themen aufgelistet. Klappen Sie den gewünschten Bereich aus und nutzen Sie
-                    die Knöpfe, um die Themen zu bewerten. Die Wahl kann nachträglich geändert werden.
+                    die Symbole, um die Themen zu bewerten. Die Wahl kann nachträglich geändert werden.
                 </div>
             ),
             placement: 'right',

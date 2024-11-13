@@ -6,7 +6,7 @@ import {Rating} from "@/components/Rating/Rating"
 export default function RatingPage() {
     return (
         <div>
-            <Header area={"Themenbewertung"}/>
+            <Header area={"Schritt 3: Bewertung von IROs"}/>
             <Rating />
         </div>
     )
