@@ -19,33 +19,33 @@ export default function Home() {
                     <div className="border border-black p-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <Link className="flex flex-col" href="/topics">
-                                <button className="pt-[5vh] pb-[5vh]">
-                                    Wesentlichkeitsthemen auswählen
+                                <button className="pt-[3vh] pb-[3vh]">
+                                    Schritt 1:<br/>Identifikation der wesentlichen Themen
                                 </button>
                             </Link>
                             <Link className="flex flex-col" href="/iros">
-                                <button className="pt-[5vh] pb-[5vh]">
-                                    IROs auswählen
+                                <button className="pt-[3vh] pb-[3vh]">
+                                    Schritt 2:<br/>Formulierung von IROs
                                 </button>
                             </Link>
                             <Link className="flex flex-col" href="/rating">
-                                <button className="pt-[5vh] pb-[5vh]">
-                                    IROs bewerten
+                                <button className="pt-[3vh] pb-[3vh]">
+                                    Schritt 3:<br/>Bewertung von IROs
                                 </button>
                             </Link>
                             <Link className="flex flex-col" href="/kpis">
-                                <button className="pt-[5vh] pb-[5vh]">
-                                    KPIs angeben
+                                <button className="pt-[3vh] pb-[3vh]">
+                                    Schritt 4:<br/>Zusammenstellung wesentliche Themen und KPIs
                                 </button>
                             </Link>
                             <Link className="flex flex-col" href="/matrix">
-                                <button className="pt-[5vh] pb-[5vh]">
-                                    Wesentlichkeitsmatrix anpassen
+                                <button className="pt-[3vh] pb-[3vh]">
+                                    Schritt 5:<br/>Anzeigen der Wesentlichkeitsmatrix
                                 </button>
                             </Link>
                             <Link className="flex flex-col" href="/summary">
-                                <button className="pt-[5vh] pb-[5vh]">
-                                    Zusammenfassung einsehen
+                                <button className="pt-[3vh] pb-[3vh]">
+                                    Schritt 6:<br/>Zusammenfassung und Dokumentation
                                 </button>
                             </Link>
                         </div>

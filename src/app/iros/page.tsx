@@ -44,7 +44,7 @@ export default function IROPage() {
 
     return (
             <div className={"overflow-hidden"}>
-                <Header area={"IROs"}/>
+                <Header area={"Schritt 2: Formulierung von IROs"}/>
                 <div className="flex flex-col items-center pt-5 h-[85vh]">
                     <AreaHeader area={area} setArea={setArea} />
                     <IROView topics={currentTopics} deleteTopic={removeTopic}/>

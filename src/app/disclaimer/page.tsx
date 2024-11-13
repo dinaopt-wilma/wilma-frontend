@@ -30,7 +30,8 @@ export default function Disclaimer() {
                 <h3 className="font-bold">Datenschutz:</h3>
                 <p className={"mb-8 text-2xl"}>
                     Das Tool kann grundsätzlich ohne Eingabe von personenbezogenen Daten genutzt werden. Es werden keine
-                    personenbezogenen Daten gespeichert.
+                    personenbezogenen Daten gespeichert. <br/>
+                    Zudem weisen wir ausdrücklich darauf hin, dass wir kein Interesse an internen Unternehmensdaten haben.
                 </p>
             </div>
             <Footer />
