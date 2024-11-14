@@ -33,14 +33,14 @@ export default function Home() {
                                     Schritt 3:<br/>Bewertung von IROs
                                 </button>
                             </Link>
-                            <Link className="flex flex-col" href="/kpis">
-                                <button className="pt-[3vh] pb-[3vh]">
-                                    Schritt 4:<br/>Zusammenstellung wesentliche Themen und KPIs
-                                </button>
-                            </Link>
                             <Link className="flex flex-col" href="/matrix">
                                 <button className="pt-[3vh] pb-[3vh]">
-                                    Schritt 5:<br/>Anzeigen der Wesentlichkeitsmatrix
+                                    Schritt 4:<br/>Anzeigen der Wesentlichkeitsmatrix
+                                </button>
+                            </Link>
+                            <Link className="flex flex-col" href="/kpis">
+                                <button className="pt-[3vh] pb-[3vh]">
+                                    Schritt 5:<br/>Zusammenstellung wesentliche Themen und KPIs
                                 </button>
                             </Link>
                             <Link className="flex flex-col" href="/summary">
