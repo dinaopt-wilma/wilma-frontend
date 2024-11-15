@@ -35,7 +35,7 @@ export async function fetchIROSuggestions(topic: full_topic) {
         context.push(
             {
                 role: "user",
-                content: `Gib mir jeweils drei Chancen, Risiken und Auswirkungen für das Thema: 
+                content: `Gib mir jeweils eine Chance, Risiko und Auswirkung für das Thema: 
                 ${topic.Topic.name} ${topic.SubSubTopic !== null ? topic.SubSubTopic.name : topic.SubTopic.name}`
             }
         )

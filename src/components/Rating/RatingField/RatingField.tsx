@@ -8,7 +8,7 @@ export let RatingField = (props: {
     updateRating: (rating: rating) => void
 }) => {
     let [init, setInit] = useState(false);
-    let [isRisk, setIsRisk] = useState<boolean>(false);
+    let [isRisk, setIsRisk] = useState<boolean>(props.iro.type.includes("Risiko"));
     let [financialImpact, setFinancialImpact] = useState<number>(1);
     let [financialProbability, setFinancialProbability] = useState<number>(0);
 
@@ -23,6 +23,10 @@ export let RatingField = (props: {
     let [impactImmutability, setImpactImmutability] = useState<number>(1);
 
     function initState() {
+        if (props.iro.type.includes("Risiko")) {
+            setIsRisk(true);
+        }
+
         if (props.rating !== undefined) {
             setIsRisk(props.rating.is_risk ?? false);
             setFinancialImpact(props.rating.financial_impact ?? 1);
@@ -92,113 +96,39 @@ export let RatingField = (props: {
     return (
             <div className={"h-full w-full flex flex-col text-center content-between items-center pt-20"}>
                 Ausmaß, Umfang, Schweregrad etc. sind von 1-5 zu bewerten.
-                <div className={"flex flex-col justify-center w-full h-auto flex-wrap pt-10"}>
-                    <b>Finanzielle Wesentlichkeit</b>
-                    <div className={"flex flex-row justify-center w-full"}>
-                        <div className={"flex flex-col p-5"}>
-                            Risiko oder Chance?
-                            <Dropdown
-                                    value={isRisk ? "Risiko" : "Chance"}
-                                    onChange={(e) => setIsRisk(e.value === "Risiko")}
-                                    options={["Risiko", "Chance"]}
-                            />
-                        </div>
-                        <div className={"flex flex-col p-5"}>
-                            Potenzielles Ausmaß
-                            <input
-                                    type="number"
-                                    min={1}
-                                    max={5}
-                                    step={1}
-                                    value={financialImpact ?? 1}
-                                    onChange={e => setFinancialImpact(parseFloat(e.target.value))}
-                            />
-                        </div>
-                        <div className={"flex flex-col p-5"}>
-                            Eintrittswahrscheinlichkeit
-                            <input
-                                    type="number"
-                                    min={0}
-                                    max={100}
-                                    step={0.01}
-                                    value={financialProbability ?? 0}
-                                    onChange={e => setFinancialProbability(parseFloat(e.target.value))}
-                            />
-                        </div>
-                    </div>
-                </div>
-                <div className={"flex flex-col justify-center w-auto h-auto pt-10"}>
-                    <b>Auswirkungswesentlichkeit</b>
-                    <div className={"flex flex-row"}>
-                        <div className={"flex flex-col p-5"}>
-                            Positiv oder negativ?
-                            <Dropdown
-                                    value={isPositive ? "Positiv" : "Negativ"}
-                                    onChange={(e) => setIsPositive(e.value === "Positiv")}
-                                    options={["Positiv", "Negativ"]}
-                            />
-                        </div>
-                        <div className={"flex flex-col p-5"}>
-                            Tatsächlich oder potenziell?
-                            <Dropdown
-                                    value={isReality ? "Tatsächlich" : "Potenziell"}
-                                    onChange={(e) => setIsReality(e.value === "Tatsächlich")}
-                                    options={["Tatsächlich", "Potenziell"]}
-                            />
-                        </div>
-                        <div className={"flex flex-col p-5"}>
-                            Ausmaß
-                            <input
-                                    type="number"
-                                    min={1}
-                                    max={5}
-                                    step={1}
-                                    value={impactExtent ?? 1}
-                                    onChange={e => setImpactExtent(parseFloat(e.target.value))}
-                            />
-                        </div>
-                        <div className={"flex flex-col p-5"}>
-                            Umfang
-                            <input
-                                    type="number"
-                                    min={1}
-                                    max={5}
-                                    step={1}
-                                    value={impactScope ?? 1}
-                                    onChange={e => setImpactScope(parseFloat(e.target.value))}
-                            />
-                        </div>
-                        {
-                                !isPositive && (
-                                        <div className={"flex flex-row"}>
-                                            <div className={"flex flex-col p-5"}>
-                                                Schweregrad
-                                                <input
-                                                        type="number"
-                                                        min={1}
-                                                        max={5}
-                                                        step={1}
-                                                        value={impactSeverity ?? 1}
-                                                        onChange={e => setImpactSeverity(parseFloat(e.target.value))}
-                                                />
-                                            </div>
-                                            <div className={"flex flex-col p-5"}>
-                                                Unabänderlichkeit
-                                                <input
-                                                        type="number"
-                                                        min={1}
-                                                        max={5}
-                                                        step={1}
-                                                        value={impactImmutability ?? 1}
-                                                        onChange={e => setImpactImmutability(parseFloat(e.target.value))}
-                                                />
-                                            </div>
-                                        </div>
-                                )
-                        }
 
-                        {
-                                !isReality && (
+                {
+                        !props.iro.type.includes("Auswirkung") && (
+                                <div className={"flex flex-col justify-center w-full h-auto flex-wrap pt-10"}>
+                                    <b>Finanzielle Wesentlichkeit</b>
+                                    <div className={"flex flex-row justify-center w-full"}>
+                                        <div className={"flex flex-col p-5"}>
+                                            Risiko oder Chance?
+                                            <Dropdown
+                                                    value={isRisk ? "Risiko" : "Chance"}
+                                                    onChange={(e) => setIsRisk(e.value === "Risiko")}
+                                                    options={["Risiko", "Chance"]}
+                                            />
+                                        </div>
+                                        <div className={"flex flex-col p-5"}>
+                                            Potenzielles Ausmaß
+                                            <input
+                                                    type="number"
+                                                    min={1}
+                                                    max={5}
+                                                    step={1}
+                                                    value={financialImpact ?? 1}
+                                                    onChange={e => {
+                                                        let num = parseFloat(e.target.value);
+                                                        if (1 <= num && num <= 5)
+                                                            setFinancialImpact(num);
+                                                        else if (num < 1)
+                                                            setFinancialImpact(1);
+                                                        else if (num > 5)
+                                                            setFinancialImpact(5);
+                                                    }}
+                                            />
+                                        </div>
                                         <div className={"flex flex-col p-5"}>
                                             Eintrittswahrscheinlichkeit
                                             <input
@@ -206,14 +136,152 @@ export let RatingField = (props: {
                                                     min={0}
                                                     max={100}
                                                     step={0.01}
-                                                    value={impactProbability ?? 0}
-                                                    onChange={e => setImpactProbability(parseFloat(e.target.value))}
+                                                    value={financialProbability ?? 0}
+                                                    onChange={e => {
+                                                        let num = parseFloat(e.target.value);
+                                                        if (0 <= num && num <= 100)
+                                                            setFinancialProbability(num);
+                                                        else if (num < 0)
+                                                            setFinancialProbability(0);
+                                                        else if (num > 100)
+                                                            setFinancialProbability(100);
+                                                    }}
                                             />
                                         </div>
-                                )
-                        }
-                    </div>
-                </div>
+                                    </div>
+                                </div>
+                        )}
+                {
+                        props.iro.type.includes("Auswirkung") && (
+                                <div className={"flex flex-col justify-center w-auto h-auto pt-10"}>
+                                    <b>Auswirkungswesentlichkeit</b>
+                                    <div className={"flex flex-row"}>
+                                        <div className={"flex flex-col p-5"}>
+                                            Positiv oder negativ?
+                                            <Dropdown
+                                                    value={isPositive ? "Positiv" : "Negativ"}
+                                                    onChange={(e) => setIsPositive(e.value === "Positiv")}
+                                                    options={["Positiv", "Negativ"]}
+                                            />
+                                        </div>
+                                        <div className={"flex flex-col p-5"}>
+                                            Tatsächlich oder potenziell?
+                                            <Dropdown
+                                                    value={isReality ? "Tatsächlich" : "Potenziell"}
+                                                    onChange={(e) => setIsReality(e.value === "Tatsächlich")}
+                                                    options={["Tatsächlich", "Potenziell"]}
+                                            />
+                                        </div>
+                                        <div className={"flex flex-col p-5"}>
+                                            Ausmaß
+                                            <input
+                                                    type="number"
+                                                    min={1}
+                                                    max={5}
+                                                    step={1}
+                                                    value={impactExtent ?? 1}
+                                                    onChange={e => {
+                                                        let num = parseFloat(e.target.value);
+                                                        if (1 <= num && num <= 5)
+                                                            setImpactExtent(num);
+                                                        else if (num < 1)
+                                                            setImpactExtent(1);
+                                                        else if (num > 5)
+                                                            setImpactExtent(5);
+                                                    }}
+                                            />
+                                        </div>
+                                        <div className={"flex flex-col p-5"}>
+                                            Umfang
+                                            <input
+                                                    type="number"
+                                                    min={1}
+                                                    max={5}
+                                                    step={1}
+                                                    value={impactScope ?? 1}
+                                                    onChange={e => {
+                                                        let num = parseFloat(e.target.value);
+                                                        if (1 <= num && num <= 5)
+                                                            setImpactScope(num);
+                                                        else if (num < 1)
+                                                            setImpactScope(1);
+                                                        else if (num > 5)
+                                                            setImpactScope(5);
+                                                    }}
+                                            />
+                                        </div>
+                                        {
+                                                !isPositive && (
+                                                        <div className={"flex flex-row"}>
+                                                            <div className={"flex flex-col p-5"}>
+                                                                Schweregrad
+                                                                <input
+                                                                        type="number"
+                                                                        min={1}
+                                                                        max={5}
+                                                                        step={1}
+                                                                        value={impactSeverity ?? 1}
+                                                                        onChange={e => {
+                                                                            let num = parseFloat(e.target.value);
+                                                                            if (1 <= num && num <= 5)
+                                                                                setImpactSeverity(num);
+                                                                            else if (num < 1)
+                                                                                setImpactSeverity(1);
+                                                                            else if (num > 5)
+                                                                                setImpactSeverity(5);
+                                                                        }}
+                                                                />
+                                                            </div>
+                                                            <div className={"flex flex-col p-5"}>
+                                                                Unabänderlichkeit
+                                                                <input
+                                                                        type="number"
+                                                                        min={1}
+                                                                        max={5}
+                                                                        step={1}
+                                                                        value={impactImmutability ?? 1}
+                                                                        onChange={e => {
+                                                                            let num = parseFloat(e.target.value);
+                                                                            if (1 <= num && num <= 5)
+                                                                                setImpactImmutability(num);
+                                                                            else if (num < 1)
+                                                                                setImpactImmutability(1);
+                                                                            else if (num > 5)
+                                                                                setImpactImmutability(5);
+                                                                        }}
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                )
+                                        }
+
+                                        {
+                                                !isReality && (
+                                                        <div className={"flex flex-col p-5"}>
+                                                            Eintrittswahrscheinlichkeit
+                                                            <input
+                                                                    type="number"
+                                                                    min={0}
+                                                                    max={100}
+                                                                    step={0.01}
+                                                                    value={impactProbability ?? 0}
+                                                                    onChange={e => {
+                                                                        let num = parseFloat(e.target.value);
+                                                                        if (0 <= num && num <= 100)
+                                                                            setImpactProbability(num);
+                                                                        else if (num < 0)
+                                                                            setImpactProbability(0);
+                                                                        else if (num > 100)
+                                                                            setImpactProbability(100);
+                                                                    }}
+                                                            />
+                                                        </div>
+                                                )
+                                        }
+                                    </div>
+                                </div>
+                        )
+                }
             </div>
     )
 }
