@@ -34,9 +34,10 @@ export const KeycloakProvider = ({ children }) => {
     }, []);
 
     return (
+        initialized ?
         <KeycloakContext.Provider value={{ initialized, authenticated, user, logout }}>
             {children}
-        </KeycloakContext.Provider>
+        </KeycloakContext.Provider> : "Loading..."
     );
 };
 
