@@ -13,6 +13,7 @@ interface IROViewProps {
 
 export const IROView = ({topics, deleteTopic}: IROViewProps) => {
     let [currentTopic, setCurrentTopic] = useState<full_topic | null>(null);
+    let [currentIndex, setCurrentIndex] = useState<number>(0);
     let [iros, setIros] = useState<iro[]>([]);
     let [currentIros, setCurrentIros] = useState<iro[]>([]);
     let [input, setInput] = useState('');
@@ -29,7 +30,7 @@ export const IROView = ({topics, deleteTopic}: IROViewProps) => {
     }, [currentTopic]);
 
     useEffect(() => {
-        setCurrentTopic(topics.length > 0 ? topics[0] : null);
+        setCurrentTopic(topics.length > 0 ? topics[currentIndex] : null);
     }, [topics]);
 
     async function handleDelete(iro: iro) {
@@ -76,17 +77,22 @@ export const IROView = ({topics, deleteTopic}: IROViewProps) => {
         }
     }
 
+    function handleTopicClick(topic: full_topic, index: number) {
+        setCurrentTopic(topic);
+        setCurrentIndex(index);
+    }
+
     return (
             <div className={"iro-wrapper"}>
                 {topics.length > 0 ? (
                         <>
                             <div className={"iro-sidebar"}>
                                 <ul>
-                                    {topics.map((topic) => {
+                                    {topics.map((topic, index) => {
                                         return (
                                                 <li
                                                         key={topic.id}
-                                                        onClick={() => setCurrentTopic(topic)}
+                                                        onClick={() => handleTopicClick(topic, index)}
                                                         className={"flex flex-col items-start w-full"}
                                                         style={currentTopic === topic ? {"fontWeight": "bold"} : {"opacity": "0.6"}}
                                                 >
