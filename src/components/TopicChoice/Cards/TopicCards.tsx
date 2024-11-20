@@ -97,8 +97,8 @@ export const TopicCards = (props: any) => {
                                 <li key={index}>
                                     <div className={"topic-item"}>
                                         <div className={"pt-2"}>
-                                        <b>{item.Topic.name}:</b> <br/>
-                                        {cur_topic.name} <br/>
+                                        <b>{item.Topic.name}{cur_topic ? ":" : ""}</b> <br/>
+                                        {cur_topic?.name} <br/>
                                         </div>
                                         <div className={"flex flex-col justify-end mt-4"}>
                                             <input
