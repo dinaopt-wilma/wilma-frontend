@@ -9,8 +9,8 @@ export const ListItem = (props) => {
 
     return (
         <li key={useId()}>
-            <b>{props.item.Topic.name}:</b> <br/>
-            {topic.name}
+            <b>{props.item.Topic.name}{topic ? ":" : ""}</b> <br/>
+            {topic?.name}
             <input
                 type={"text"}
                 value={comment}

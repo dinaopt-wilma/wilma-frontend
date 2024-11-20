@@ -36,7 +36,7 @@ export async function fetchIROSuggestions(topic: full_topic) {
             {
                 role: "user",
                 content: `Gib mir jeweils eine Chance, Risiko und Auswirkung für das Thema: 
-                ${topic.Topic.name} ${topic.SubSubTopic !== null ? topic.SubSubTopic.name : topic.SubTopic.name}`
+                ${topic.Topic.name} ${topic.SubSubTopic !== null ? topic.SubSubTopic?.name : topic.SubTopic?.name}`
             }
         )
         const response = await openai.beta.chat.completions.parse({
