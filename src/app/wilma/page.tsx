@@ -89,28 +89,6 @@ export default function About() {
                         hin zur Erstellung einer visualisierten Wesentlichkeitsmatrix.
                     </p>
                 </div>
-
-                <h2 className="text-5xl font-bold mb-4">Kontakt</h2>
-                <p className="mb-8 text-2xl">
-                    Westfälische Hochschule <br />
-                    Standort Bocholt <br />
-                    Fachbereich Wirtschaft und Informationstechnik <br />
-                    Münsterstr. 265 <br />
-                    DE-46397 Bocholt <br />
-                    E-Mail:{" "}
-                    <a className={"underline"} href={"mailto:dinaopt@w-hs.de"}>
-                        dinaopt@w-hs.de
-                    </a>{" "}
-                    <br />
-                    Homepage:{" "}
-                    <a
-                        className="underline"
-                        href={"https://www.w-hs.de/win/forschungsprojekt-dinaopt4kmu/ueber-das-projekt/"}
-                    >
-                        www.dinaopt.w-hs.de
-                    </a>
-                    <br />
-                </p>
             </div>
 
             <Footer />

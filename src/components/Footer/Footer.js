@@ -48,6 +48,9 @@ export const Footer = () => {
                     <Link href="/disclaimer" className="hover:underline whitespace-nowrap">
                         Disclaimer
                     </Link>
+                    <Link href="/contact" className="hover:underline">
+                        Kontakt
+                    </Link>
                 </div>
                 <p className="text-xs sm:text-sm md:text-base lg:text-lg xl:text-xl">
                     &copy; Westfälische Hochschule Gelsenkirchen Bocholt Recklinghausen
