@@ -146,11 +146,11 @@ function TopicContainer() {
                                 )
                         }
                     </div>
-                    <div className={"results"}>
+                    <div className={"results"} style={{ height: showStatistics ? '50%' : '90%' }}>
                         <ChoiceList topics={topics} setTopics={setTopics.bind(this)}/>
                         <div className={"plot-wrapper"}>
                             <button onClick={() => setShowStatistics(!showStatistics)} style={{marginTop: "10px"}}>
-                                Fokus einblenden
+                                {showStatistics ? "Fokus ausblenden" : "Fokus einblenden"}
                             </button>
                             {
                                 showStatistics ?
