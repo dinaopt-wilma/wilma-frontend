@@ -74,7 +74,7 @@ export const ChoiceList = (props: any) => {
                         })}
                     </ul>
                 </div>
-                <button onClick={resetAllChoices} className="mb-10 mt-10">
+                <button onClick={resetAllChoices} className="mb-5 mt-5">
                     Themenliste zurücksetzen
                 </button>
             </div>
