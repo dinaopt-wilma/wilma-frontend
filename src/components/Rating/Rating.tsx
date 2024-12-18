@@ -6,13 +6,22 @@ import AreaHeader, {Area} from "@/components/AreaHeader/AreaHeader";
 import {getChosenTopics} from "@/api/topics";
 import "@/components/IROs/IROView/IROView.css";
 import {RatingField} from "@/components/Rating/RatingField/RatingField";
+import ProgressBar from "@/components/ProgressBar/ProgressBar";
+import {getProgress} from "@/api/progress";
 
 type joined_iro = {
     iro: iro,
     topic: full_topic
 }
 
-export const Rating = () => {
+interface RatingProps {
+    currentProgress: number,
+    setCurrentProgress: (value: (((prevState: number) => number) | number)) => void,
+    totalProgress: number,
+    setTotalProgress: (value: (((prevState: number) => number) | number)) => void
+}
+
+export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setTotalProgress}: RatingProps) => {
     let [iros, setIros] = useState<joined_iro[]>([]);
     let [selectedIro, setSelectedIro] = useState<joined_iro | null>(null);
     let [ratings, setRatings] = useState<rating[]>([]);
@@ -35,7 +44,7 @@ export const Rating = () => {
 
         setTopics(topics);
         setIros(joined);
-        setCurrentIros(joined.filter((iro) => iro.topic.Topic.code.startsWith(area)));
+        setCurrentIros(joined.filter((iro) => iro.topic?.Topic.code.startsWith(area)));
 
         getRatings().then(r => setRatings(r));
     }
@@ -86,17 +95,30 @@ export const Rating = () => {
     }, []);
 
     useEffect(() => {
-        setCurrentIros(iros.filter((iro) => iro.topic.Topic.code.startsWith(area)));
+        setCurrentIros(iros.filter((iro) => iro.topic?.Topic.code.startsWith(area)));
     }, [area]);
 
     useEffect(() => {
         setSelectedIro(currentIros[0]);
     }, [currentIros]);
 
+    useEffect(() => {
+        getProgress("rating").then(r => {
+            setCurrentProgress(r.current)
+            setTotalProgress(r.total)
+        })
+    }, [ratings])
+
     return (
             <>
                 <div className={"flex flex-col items-center pt-5 h-[85vh] overflow-hidden"}>
-                    <AreaHeader area={area} setArea={setArea}/>
+                    <div className={"flex items-center justify-between"}>
+                        <AreaHeader area={area} setArea={setArea}/>
+                        <div className={"absolute right-20"}>
+                            <ProgressBar current={currentProgress} total={totalProgress}/>
+                        </div>
+                    </div>
+
                     <div className={"flex flex-row w-full max-h-full"}>
                         <div className={"iro-sidebar"}>
                             <ul>

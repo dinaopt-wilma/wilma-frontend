@@ -5,13 +5,26 @@ import {faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
 import "./IROView.css";
 import Dropdown from "react-dropdown";
 import IROSuggestions from "@/components/IROs/IROSuggestions/IROSuggestions";
+import ProgressBar from "@/components/ProgressBar/ProgressBar";
+import {getProgress} from "@/api/progress";
 
 interface IROViewProps {
-    topics: full_topic[];
-    deleteTopic: (topic: full_topic) => void;
+    topics: full_topic[],
+    deleteTopic: (topic: full_topic) => void,
+    currentProgress: number,
+    setCurrentProgress: (value: (((prevState: number) => number) | number)) => void,
+    totalProgress: number,
+    setTotalProgress: (value: (((prevState: number) => number) | number)) => void
 }
 
-export const IROView = ({topics, deleteTopic}: IROViewProps) => {
+export const IROView = ({
+                            topics,
+                            deleteTopic,
+                            currentProgress,
+                            setCurrentProgress,
+                            totalProgress,
+                            setTotalProgress
+                        }: IROViewProps) => {
     let [currentTopic, setCurrentTopic] = useState<full_topic | null>(null);
     let [currentIndex, setCurrentIndex] = useState<number>(0);
     let [iros, setIros] = useState<iro[]>([]);
@@ -32,6 +45,14 @@ export const IROView = ({topics, deleteTopic}: IROViewProps) => {
     useEffect(() => {
         setCurrentTopic(topics.length > 0 ? topics[currentIndex] : null);
     }, [topics]);
+
+
+    useEffect(() => {
+        getProgress("iro").then(r => {
+            setCurrentProgress(r.current)
+            setTotalProgress(r.total)
+        })
+    }, [iros])
 
     async function handleDelete(iro: iro) {
         await deleteIRO(iro.id!);
@@ -106,7 +127,7 @@ export const IROView = ({topics, deleteTopic}: IROViewProps) => {
                                                     </div>
 
                                                     <div className={"flex flex-row w-full justify-start"}>
-                                                        <div className={"grow"} />
+                                                        <div className={"grow"}/>
                                                         <button onClick={() => deleteTopic(topic)}>
                                                             <FontAwesomeIcon icon={faTrash}/>
                                                         </button>
@@ -157,7 +178,13 @@ export const IROView = ({topics, deleteTopic}: IROViewProps) => {
                                     </button>
                                 </div>
                             </div>
-                            <IROSuggestions topic={currentTopic} acceptSuggestion={acceptSuggestion}/>
+                            <div>
+                                <div className={"mb-3"}>
+                                    <ProgressBar current={currentProgress} total={totalProgress}/>
+                                </div>
+                                <IROSuggestions topic={currentTopic} acceptSuggestion={acceptSuggestion}/>
+                            </div>
+
                         </>
                 ) : (
                         <div className={"text-center m-auto"}>
