@@ -1,13 +1,26 @@
 'use client'
 import Image from "next/image";
-import React from "react";
+import React, {useEffect, useState} from "react";
 import "./Header.css";
 import Link from "next/link";
 import {logout} from "@/auth/keycloak";
+import ProgressBar from "@/components/ProgressBar/ProgressBar";
+import {getProgress} from "@/api/progress";
 
 export const Header = (props: {
-    area: string
+    area: string,
+    currentProgress?: number
 }) => {
+    let [currentTotalProgress, setCurrentTotalProgress] = useState(0);
+    let [totalTotalProgress, setTotalTotalProgress] = useState(0);
+
+    useEffect(() => {
+        getProgress("total").then(r  => {
+            setCurrentTotalProgress(r.current)
+            setTotalTotalProgress(r.total)
+        })
+    },[props.currentProgress])
+
     return (
         <>
             <header className="analysis-header flex justify-between items-center">
@@ -23,6 +36,11 @@ export const Header = (props: {
                 <span>Wesentlichkeitsanalyse mit Wilma &gt;&gt; {props.area}</span>
 
                 <div className={"grow"}/>
+
+                <div className="mr-10">
+                    <ProgressBar current={currentTotalProgress} total={totalTotalProgress}/>
+                </div>
+
 
                 <button className={"m-5"}>
                     <Link href={"/wilma"}>Über Wilma</Link>

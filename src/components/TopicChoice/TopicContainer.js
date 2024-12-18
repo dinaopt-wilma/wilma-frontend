@@ -13,8 +13,10 @@ import Image from "next/image";
 import Link from "next/link";
 import '@/components/TopicChoice/TopicContainer.css';
 import {CustomTopics} from "@/components/TopicChoice/CustomTopic/CustomTopics";
+import ProgressBar from "@/components/ProgressBar/ProgressBar";
+import {getProgress} from "@/api/progress";
 
-function TopicContainer() {
+function TopicContainer({currentProgress,setCurrentProgress,totalProgress,setTotalProgress}) {
     let [topics, setTopics] = useState(null);
     let [tutorial, setTutorial] = useState(true);
     let [showStatistics, setShowStatistics] = useState(false);
@@ -33,6 +35,13 @@ function TopicContainer() {
                 setTutorial(false);
         });
     }, []);
+
+    useEffect(() => {
+        getProgress("topic").then(r => {
+            setCurrentProgress(r.current)
+            setTotalProgress(r.total)
+        })
+    },[topics])
 
     useEffect(() => {
         if (topics === null)
@@ -90,7 +99,7 @@ function TopicContainer() {
                         },
                     }}
                 />
-                <div className="topics-wrapper">
+                <div className="topics-wrapper mt-4">
                     <div className={"topics-main"}>
                         {
                             done ?
@@ -146,17 +155,16 @@ function TopicContainer() {
                                 )
                         }
                     </div>
-                    <div className={"results"} style={{ height: showStatistics ? '50%' : '90%' }}>
-                        <ChoiceList topics={topics} setTopics={setTopics.bind(this)}/>
-                        <div className={"plot-wrapper"}>
-                            <button onClick={() => setShowStatistics(!showStatistics)} style={{marginTop: "10px"}}>
-                                {showStatistics ? "Fokus ausblenden" : "Fokus einblenden"}
-                            </button>
-                            {
-                                showStatistics ?
-                                    <Statistics topics={topics}/>
-                                    : null
-                            }
+                    <div className="results-container h-full flex flex-col">
+                        <ProgressBar current={currentProgress} total={totalProgress}/>
+                        <div className="results grow h-full flex flex-col overflow-y-scroll">
+                            <ChoiceList topics={topics} setTopics={setTopics.bind(this)}/>
+                            <div className="plot-wrapper">
+                                <button onClick={() => setShowStatistics(!showStatistics)} style={{marginTop: "10px"}}>
+                                    Fokus einblenden
+                                </button>
+                                {showStatistics ? <Statistics topics={topics}/> : null}
+                            </div>
                         </div>
                     </div>
                 </div>
