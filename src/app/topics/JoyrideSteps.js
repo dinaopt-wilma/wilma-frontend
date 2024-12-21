@@ -26,7 +26,8 @@ export const joyrideState = {
             content: (
                 <div>
                     Hier werden bereits bewertete Themen angezeigt. <b>Fette</b> Schrift bedeutet, dass das Thema mit
-                    einem &apos;ja&apos; und <s>durchgestrichen</s>, dass das Thema mit einem &apos;nein&apos; bewertet wurde.
+                    einem &apos;ja&apos; und <s>durchgestrichen</s>, dass das Thema mit einem &apos;nein&apos; bewertet
+                    wurde.
                     Durch einen Klick auf ein Thema können Sie die Wahl rückgängig machen - es wird dann von
                     der Liste verschwinden und wieder bei der Bewertung auftauchen.
                 </div>

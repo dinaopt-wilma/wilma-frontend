@@ -61,21 +61,21 @@ export default function KPI_Home(this: any) {
 
 
     return (
-        <div className="flex flex-col items-center mt-[2vh] h-[100%]">
-            <AreaHeader area={area} setArea={setArea} />
+            <div className="flex flex-col items-center mt-[2vh] h-[100%]">
+                <AreaHeader area={area} setArea={setArea}/>
 
-            {
-                selected === null ? (
-                    <MainView currentChosen={currentChosen} currentBase={currentBase}/>
-                ) : (
-                    <KPIView
-                        topic={currentTopics[selected]}
-                        kpis={selected < 1 ? currentBase : null}
-                    />
-                )
-            }
+                {
+                    selected === null ? (
+                            <MainView currentChosen={currentChosen} currentBase={currentBase}/>
+                    ) : (
+                            <KPIView
+                                    topic={currentTopics[selected]}
+                                    kpis={selected < 1 ? currentBase : null}
+                            />
+                    )
+                }
 
-            <KPIFooter topics={currentTopics} selected={selected} setSelected={setSelected.bind(this)}/>
-        </div>
+                <KPIFooter topics={currentTopics} selected={selected} setSelected={setSelected.bind(this)}/>
+            </div>
     );
 }

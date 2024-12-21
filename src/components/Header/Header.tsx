@@ -15,46 +15,46 @@ export const Header = (props: {
     let [totalTotalProgress, setTotalTotalProgress] = useState(0);
 
     useEffect(() => {
-        getProgress("total").then(r  => {
+        getProgress("total").then(r => {
             setCurrentTotalProgress(r.current)
             setTotalTotalProgress(r.total)
         })
-    },[props.currentProgress])
+    }, [props.currentProgress])
 
     return (
-        <>
-            <header className="analysis-header flex justify-between items-center">
-                <Link href={"/"}>
-                    <Image
-                            src="/images/wilma/multitask.png"
-                            alt="wilma multitask"
-                            height={120}
-                            width={120}
-                            style={{padding: "5px"}}
-                    />
-                </Link>
-                <span>Wesentlichkeitsanalyse mit Wilma &gt;&gt; {props.area}</span>
+            <>
+                <header className="analysis-header flex justify-between items-center">
+                    <Link href={"/"}>
+                        <Image
+                                src="/images/wilma/multitask.png"
+                                alt="wilma multitask"
+                                height={120}
+                                width={120}
+                                style={{padding: "5px"}}
+                        />
+                    </Link>
+                    <span>Wesentlichkeitsanalyse mit Wilma &gt;&gt; {props.area}</span>
 
-                <div className={"grow"}/>
+                    <div className={"grow"}/>
 
-                <div className="mr-10">
-                    <ProgressBar current={currentTotalProgress} total={totalTotalProgress}/>
-                </div>
+                    <div className="mr-10">
+                        <ProgressBar current={currentTotalProgress} total={totalTotalProgress}/>
+                    </div>
 
 
-                <button className={"m-5"}>
-                    <Link href={"/wilma"}>Über Wilma</Link>
-                </button>
+                    <button className={"m-5"}>
+                        <Link href={"/wilma"}>Über Wilma</Link>
+                    </button>
 
-                <button
-                        className={"m-5"}
-                        onClick={() => {
-                            logout();
-                        }}
-                >
-                    Logout
-                </button>
-            </header>
-        </>
+                    <button
+                            className={"m-5"}
+                            onClick={() => {
+                                logout();
+                            }}
+                    >
+                        Logout
+                    </button>
+                </header>
+            </>
     )
 }

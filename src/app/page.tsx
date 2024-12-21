@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Footer } from "@/components/Footer/Footer.js";
+import {Footer} from "@/components/Footer/Footer.js";
 import SimpleHeader from "@/components/SimpleHeader/SimpleHeader";
 
 export default function Home() {

@@ -2,8 +2,9 @@
 import React from 'react';
 import {YES} from "@/constants/topic_status";
 import dynamic from "next/dynamic";
-const Plot = dynamic(() => import("react-plotly.js"), { ssr: false });
 import "../TopicContainer.css";
+
+const Plot = dynamic(() => import("react-plotly.js"), {ssr: false});
 
 export const Statistics = (props) => {
     return (

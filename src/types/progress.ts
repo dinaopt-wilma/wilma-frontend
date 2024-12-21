@@ -1,4 +1,4 @@
-type progress={
+type progress = {
     current: number
     total: number
 }

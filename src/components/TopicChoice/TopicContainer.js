@@ -16,10 +16,10 @@ import {CustomTopics} from "@/components/TopicChoice/CustomTopic/CustomTopics";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
 
-function TopicContainer({currentProgress,setCurrentProgress,totalProgress,setTotalProgress}) {
+function TopicContainer({currentProgress, setCurrentProgress, totalProgress, setTotalProgress}) {
     let [topics, setTopics] = useState(null);
     let [tutorial, setTutorial] = useState(true);
-    let [showStatistics, setShowStatistics] = useState(false);
+    let [showStatistics, setShowStatistics] = useState(true);
     let [list, setList] = useState(true);
     let [done, setDone] = useState(false);
 
@@ -41,7 +41,7 @@ function TopicContainer({currentProgress,setCurrentProgress,totalProgress,setTot
             setCurrentProgress(r.current)
             setTotalProgress(r.total)
         })
-    },[topics])
+    }, [topics])
 
     useEffect(() => {
         if (topics === null)
@@ -110,8 +110,9 @@ function TopicContainer({currentProgress,setCurrentProgress,totalProgress,setTot
                                         width={250}
                                         height={250}
                                     />
-                                    <a>Sie haben alle Themen erfolgreich bewertet. Sie können jetzt eigene Themen hinzufügen/löschen oder mit der Analyse fortfahren.</a>
-                                    <CustomTopics topics={topics} setTopics={setTopics.bind(this)} />
+                                    <a>Sie haben alle Themen erfolgreich bewertet. Sie können jetzt eigene Themen
+                                        hinzufügen/löschen oder mit der Analyse fortfahren.</a>
+                                    <CustomTopics topics={topics} setTopics={setTopics.bind(this)}/>
                                     <div className={"grow"}/>
                                     <Link href={"/iros"}>
                                         <button className={"mb-10"}>
@@ -156,12 +157,12 @@ function TopicContainer({currentProgress,setCurrentProgress,totalProgress,setTot
                         }
                     </div>
                     <div className="results-container h-full flex flex-col">
-                        <ProgressBar current={currentProgress} total={totalProgress}/>
                         <div className="results grow h-full flex flex-col overflow-y-scroll">
+                            <ProgressBar current={currentProgress} total={totalProgress}/>
                             <ChoiceList topics={topics} setTopics={setTopics.bind(this)}/>
                             <div className="plot-wrapper">
                                 <button onClick={() => setShowStatistics(!showStatistics)} style={{marginTop: "10px"}}>
-                                    Fokus einblenden
+                                    Fokus {showStatistics ? "ausblenden" : "einblenden"}
                                 </button>
                                 {showStatistics ? <Statistics topics={topics}/> : null}
                             </div>

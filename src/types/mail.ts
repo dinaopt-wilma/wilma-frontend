@@ -1,4 +1,4 @@
-type mail={
+type mail = {
     name: string
     sender: string
     body: string

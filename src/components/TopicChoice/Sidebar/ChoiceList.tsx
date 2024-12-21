@@ -13,10 +13,10 @@ export const ChoiceList = (props: any) => {
     function sortTopics() {
         if (props.topics !== null)
             setSortedTopics(
-                props.topics.sort(function (a: full_topic, b: full_topic) {
-                    // @ts-ignore
-                    return a.status > b.status;
-                })
+                    props.topics.sort(function (a: full_topic, b: full_topic) {
+                        // @ts-ignore
+                        return a.status > b.status;
+                    })
             );
     }
 
@@ -54,29 +54,29 @@ export const ChoiceList = (props: any) => {
 
     if (sortedTopics !== null)
         return (
-            <div className={"choice-list"}>
-                <a className="m-15">Aktuelle Themenliste:</a>
-                <div className="overflow-scroll grow">
-                    <ul className="ml-35">
-                        {sortedTopics.map((item: full_topic, index: number) => {
-                            let cur_topic: sub_topic | sub_sub_topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic;
-                            if (item.status === null)
-                                return null;
-                            return (
-                                <li
-                                    className={getTopicClass(item)}
-                                    key={index}
-                                    onClick={() => resetChoice(item)}
-                                >
-                                    {item.Topic.name}{cur_topic !== null ? ":" : ""} {cur_topic?.name}
-                                </li>
-                            );
-                        })}
-                    </ul>
+                <div className={"choice-list"}>
+                    <a className="m-15">Aktuelle Themenliste:</a>
+                    <div className="overflow-scroll grow">
+                        <ul className="ml-35">
+                            {sortedTopics.map((item: full_topic, index: number) => {
+                                let cur_topic: sub_topic | sub_sub_topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic;
+                                if (item.status === null)
+                                    return null;
+                                return (
+                                        <li
+                                                className={getTopicClass(item)}
+                                                key={index}
+                                                onClick={() => resetChoice(item)}
+                                        >
+                                            {item.Topic.name}{cur_topic !== null ? ":" : ""} {cur_topic?.name}
+                                        </li>
+                                );
+                            })}
+                        </ul>
+                    </div>
+                    <button onClick={resetAllChoices} className="mb-5 mt-5">
+                        Themenliste zurücksetzen
+                    </button>
                 </div>
-                <button onClick={resetAllChoices} className="mb-5 mt-5">
-                    Themenliste zurücksetzen
-                </button>
-            </div>
         );
 }

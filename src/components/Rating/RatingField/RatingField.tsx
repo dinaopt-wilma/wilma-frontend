@@ -91,7 +91,7 @@ export let RatingField = (props: {
             return
         }
         onChange();
-    }, [isRisk, financialImpact, financialProbability, isPositive, isReality, impactProbability, impactExtent, impactScope, impactSeverity, impactImmutability]);
+    }, [isRisk, financialImpact, isPositive, isReality, impactExtent, impactScope, impactSeverity, impactImmutability]);
 
     return (
             <div className={"h-full w-full flex flex-col text-center content-between items-center pt-20"}>
@@ -138,14 +138,9 @@ export let RatingField = (props: {
                                                     step={0.01}
                                                     value={financialProbability ?? 0}
                                                     onChange={e => {
-                                                        let num = parseFloat(e.target.value);
-                                                        if (0 <= num && num <= 100)
-                                                            setFinancialProbability(num);
-                                                        else if (num < 0)
-                                                            setFinancialProbability(0);
-                                                        else if (num > 100)
-                                                            setFinancialProbability(100);
+                                                        setFinancialProbability(parseFloat(e.target.value));
                                                     }}
+                                                    onBlur={onChange}
                                             />
                                         </div>
                                     </div>
@@ -266,14 +261,9 @@ export let RatingField = (props: {
                                                                     step={0.01}
                                                                     value={impactProbability ?? 0}
                                                                     onChange={e => {
-                                                                        let num = parseFloat(e.target.value);
-                                                                        if (0 <= num && num <= 100)
-                                                                            setImpactProbability(num);
-                                                                        else if (num < 0)
-                                                                            setImpactProbability(0);
-                                                                        else if (num > 100)
-                                                                            setImpactProbability(100);
+                                                                        setImpactProbability(parseFloat(e.target.value));
                                                                     }}
+                                                                    onBlur={onChange}
                                                             />
                                                         </div>
                                                 )

@@ -143,105 +143,105 @@ export const KPIView: FC<KPIViewProps> = (props) => {
             return null;
 
         return (
-            <div>
-                <b>Verwandte MDR-ARs:</b>
-                {matchingMDRARs.map((mdr_ar, index) => {
-                        return (
-                            <div key={index} className={"ml-5"}>
-                                <b>{mdr_ar.code}</b> <br/>
-                                {mdr_ar.text}
-                                {
-                                    mdr_ar.link !== "" && (
-                                        <a href={mdr_ar.link}>
-                                            {mdr_ar.link}
-                                        </a>
-                                    )
-                                }
-                            </div>
-                        )
-                    }
-                )}
-            </div>
+                <div>
+                    <b>Verwandte MDR-ARs:</b>
+                    {matchingMDRARs.map((mdr_ar, index) => {
+                                return (
+                                        <div key={index} className={"ml-5"}>
+                                            <b>{mdr_ar.code}</b> <br/>
+                                            {mdr_ar.text}
+                                            {
+                                                    mdr_ar.link !== "" && (
+                                                            <a href={mdr_ar.link}>
+                                                                {mdr_ar.link}
+                                                            </a>
+                                                    )
+                                            }
+                                        </div>
+                                )
+                            }
+                    )}
+                </div>
         )
     }
 
     return (
-        <div className={"view-container"}>
-            <div className={"kpi-list"}>
-                <ul>
-                    {kpis.map((kpi) => {
-                        return (
-                            <li
-                                key={kpi.KPI.id}
-                                onClick={() => setSelected(kpi)}
-                                className={kpi.KPIRating !== null ? "kpi-list-answered" : undefined}
-                                style={selected === kpi ? {"fontWeight": "bold"} : {}}
-                            >
-                                {`${kpi.KPI.kpi_code}: ${kpi.KPI.category}`}
-                                {kpi.KPIRating !== null && (
-                                    <FontAwesomeIcon icon={faCheck} className={"ml-3"}/>
-                                )}
-                            </li>
-                        )
-                    })}
-                </ul>
-            </div>
-
-            <div className={"kpi-view"}>
-                <div className={"h-full max-h-[100%] overflow-y-scroll"}>
-                    <div>
-                        <b>Kategorie: </b> {selected.KPI?.category} <br/>
-                        <b>Unterkategorie: </b> {selected.KPI?.sub_category} <br/>
-                        <b>Bereich: </b> {selected.KPI?.area} <br/>
-                        <b>Beschreibung: </b> {selected.KPI?.description} <br/>
-                    </div>
-                    <div className={"mt-4"}>
-                        <b>Verwandte ARs: </b> <br/>
-                        <ul className={"list-disc"}>
-                            {ars !== null && ars.length > 0 ? (
-                                ars.map((ar) => {
-                                    return (
-                                        <li key={`ar_${ar.id}`} className={"ml-5"}>
-                                            <b>{ar.code}</b> <br/>
-                                            {ar.text} <br/>
-                                            <a href={ar.link} className={"text-blue-400"}>
-                                                {ar.link}
-                                            </a>
-                                        </li>
-                                    )
-                                })) : "Keine"
-                            }
-                        </ul>
-                    </div>
-                    <div className={"mt-4"}>
-                        <b>Verwandte MDRs: </b> <br/>
-                        <ul className={"list-disc"}>
-                            {mdrs !== null && mdrs.length > 0 ? (
-                                mdrs.map((mdr, index) => {
-                                    return (
-                                        <li key={`mdr_${mdr.id}`} className={"ml-5"}>
-                                            <b>{mdr.code}</b> <br/>
-                                            {mdr.description}
-                                            {renderMDRARs(index)}
-                                        </li>
-                                    )
-                                })) : "Keine"
-                            }
-                        </ul>
-                    </div>
+            <div className={"view-container"}>
+                <div className={"kpi-list"}>
+                    <ul>
+                        {kpis.map((kpi) => {
+                            return (
+                                    <li
+                                            key={kpi.KPI.id}
+                                            onClick={() => setSelected(kpi)}
+                                            className={kpi.KPIRating !== null ? "kpi-list-answered" : undefined}
+                                            style={selected === kpi ? {"fontWeight": "bold"} : {}}
+                                    >
+                                        {`${kpi.KPI.kpi_code}: ${kpi.KPI.category}`}
+                                        {kpi.KPIRating !== null && (
+                                                <FontAwesomeIcon icon={faCheck} className={"ml-3"}/>
+                                        )}
+                                    </li>
+                            )
+                        })}
+                    </ul>
                 </div>
-                <textarea
-                    value={answer}
-                    placeholder={selected.KPI.data_type + " " + selected.KPI.unit}
-                    onChange={(e) => setAnswer(e.target.value)}
-                    rows={10}
-                    onBlur={() => {
-                        if (answer !== null) {
-                            submitAnswer();
-                        }
-                    }}
-                />
+
+                <div className={"kpi-view"}>
+                    <div className={"h-full max-h-[100%] overflow-y-scroll"}>
+                        <div>
+                            <b>Kategorie: </b> {selected.KPI?.category} <br/>
+                            <b>Unterkategorie: </b> {selected.KPI?.sub_category} <br/>
+                            <b>Bereich: </b> {selected.KPI?.area} <br/>
+                            <b>Beschreibung: </b> {selected.KPI?.description} <br/>
+                        </div>
+                        <div className={"mt-4"}>
+                            <b>Verwandte ARs: </b> <br/>
+                            <ul className={"list-disc"}>
+                                {ars !== null && ars.length > 0 ? (
+                                        ars.map((ar) => {
+                                            return (
+                                                    <li key={`ar_${ar.id}`} className={"ml-5"}>
+                                                        <b>{ar.code}</b> <br/>
+                                                        {ar.text} <br/>
+                                                        <a href={ar.link} className={"text-blue-400"}>
+                                                            {ar.link}
+                                                        </a>
+                                                    </li>
+                                            )
+                                        })) : "Keine"
+                                }
+                            </ul>
+                        </div>
+                        <div className={"mt-4"}>
+                            <b>Verwandte MDRs: </b> <br/>
+                            <ul className={"list-disc"}>
+                                {mdrs !== null && mdrs.length > 0 ? (
+                                        mdrs.map((mdr, index) => {
+                                            return (
+                                                    <li key={`mdr_${mdr.id}`} className={"ml-5"}>
+                                                        <b>{mdr.code}</b> <br/>
+                                                        {mdr.description}
+                                                        {renderMDRARs(index)}
+                                                    </li>
+                                            )
+                                        })) : "Keine"
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                    <textarea
+                            value={answer}
+                            placeholder={selected.KPI.data_type + " " + selected.KPI.unit}
+                            onChange={(e) => setAnswer(e.target.value)}
+                            rows={10}
+                            onBlur={() => {
+                                if (answer !== null) {
+                                    submitAnswer();
+                                }
+                            }}
+                    />
+                </div>
             </div>
-        </div>
     )
 }

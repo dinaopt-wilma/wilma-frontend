@@ -25,7 +25,9 @@
 .plot-wrapper {
     display: flex;
     flex-direction: column;
-    align-items: center
+    align-items: center;
+    flex-grow: 1;
+    margin-bottom: 25px;
 }
 
 .topics-main {

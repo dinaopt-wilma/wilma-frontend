@@ -11,45 +11,45 @@ export const TopicTree = (props: any) => {
 
     if (props.topics !== null)
         return (
-            <div className={"topic-tree"}>
-                {
-                    props.showWilma ?
-                        <div className={"wilma"}>
-                            <Image
-                                src="/images/wilma/thumbs_up.png"
-                                alt="wilma_thumbs"
-                                height={256}
-                                width={256}
-                            />
-                        </div>
-                        : null
-                }
-                <div className={"item-container"}>
-                    <ListContainer
-                        var={economic}
-                        setVar={setEconomic}
-                        updateTopic={props.updateTopic}
-                        topics={props.topics}
-                        areaString={"E"}
-                        name={"Umwelt"}
-                    />
-                    <ListContainer
-                        var={ecologic}
-                        setVar={setEcologic}
-                        updateTopic={props.updateTopic}
-                        topics={props.topics}
-                        areaString={"S"}
-                        name={"Soziales"}
-                    />
-                    <ListContainer
-                        var={social}
-                        setVar={setSocial}
-                        updateTopic={props.updateTopic}
-                        topics={props.topics}
-                        areaString={"G"}
-                        name={"Unternehmensführung"}
-                    />
+                <div className={"topic-tree"}>
+                    {
+                        props.showWilma ?
+                                <div className={"wilma"}>
+                                    <Image
+                                            src="/images/wilma/thumbs_up.png"
+                                            alt="wilma_thumbs"
+                                            height={256}
+                                            width={256}
+                                    />
+                                </div>
+                                : null
+                    }
+                    <div className={"item-container"}>
+                        <ListContainer
+                                var={economic}
+                                setVar={setEconomic}
+                                updateTopic={props.updateTopic}
+                                topics={props.topics}
+                                areaString={"E"}
+                                name={"Umwelt"}
+                        />
+                        <ListContainer
+                                var={ecologic}
+                                setVar={setEcologic}
+                                updateTopic={props.updateTopic}
+                                topics={props.topics}
+                                areaString={"S"}
+                                name={"Soziales"}
+                        />
+                        <ListContainer
+                                var={social}
+                                setVar={setSocial}
+                                updateTopic={props.updateTopic}
+                                topics={props.topics}
+                                areaString={"G"}
+                                name={"Unternehmensführung"}
+                        />
+                    </div>
                 </div>
-            </div>
         );
 }

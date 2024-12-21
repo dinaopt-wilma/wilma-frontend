@@ -8,9 +8,10 @@ export default function RatingPage() {
     let [currentProgress, setCurrentProgress] = useState(0);
     let [totalProgress, setTotalProgress] = useState(0);
     return (
-        <div>
-            <Header area={"Schritt 3: Bewertung von IROs"} currentProgress={currentProgress} />
-            <Rating currentProgress={currentProgress} setCurrentProgress={setCurrentProgress} totalProgress={totalProgress} setTotalProgress={setTotalProgress} />
-        </div>
+            <div>
+                <Header area={"Schritt 3: Bewertung von IROs"} currentProgress={currentProgress}/>
+                <Rating currentProgress={currentProgress} setCurrentProgress={setCurrentProgress}
+                        totalProgress={totalProgress} setTotalProgress={setTotalProgress}/>
+            </div>
     )
 }
