@@ -147,6 +147,19 @@ export async function deleteKPIRating(_id: number): Promise<any> {
 
 
 /**
+ * Requests the deletion of all KPI ratings
+ */
+export async function deleteKPIRatings(): Promise<any> {
+    let result = await fetch(API_URL + `kpi-ratings/`, {
+        mode: "cors",
+        method: "DELETE"
+    });
+
+    return result.status;
+}
+
+
+/**
  *
  * @param kpis
  */

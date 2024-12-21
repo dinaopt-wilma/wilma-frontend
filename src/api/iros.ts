@@ -29,6 +29,18 @@ export async function deleteIRO(_id: number): Promise<any> {
 }
 
 /**
+ * Sends a deletion request for all IROs to the API.
+ */
+export async function deleteAllIROs(): Promise<any> {
+    let result = await fetch(API_URL + `iros/`, {
+        mode: "cors",
+        method: "DELETE"
+    });
+
+    return result.status;
+}
+
+/**
  * Sends a new iro to the API.
  *
  * @returns {Promise<iro>} the server's response.

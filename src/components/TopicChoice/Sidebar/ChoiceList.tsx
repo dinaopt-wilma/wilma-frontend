@@ -2,6 +2,8 @@ import React, {useEffect, useState} from "react";
 import {MAYBE, NO, YES} from "@/constants/topic_status";
 import {putFullTopic} from "@/api/topics";
 import './ChoiceList.css';
+import {deleteAllIROs} from "@/api/iros";
+import {deleteKPIRatings} from "@/api/kpis";
 
 export const ChoiceList = (props: any) => {
     let [sortedTopics, setSortedTopics] = useState<full_topic[]>([]);
@@ -50,6 +52,9 @@ export const ChoiceList = (props: any) => {
                 await resetChoice(topic);
             }
         }
+
+        await deleteAllIROs();
+        await deleteKPIRatings();
     }
 
     if (sortedTopics !== null)
