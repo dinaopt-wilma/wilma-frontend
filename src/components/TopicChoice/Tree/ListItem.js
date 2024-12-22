@@ -1,7 +1,7 @@
 import React, {useEffect, useId, useState} from "react";
-import {NO, YES} from "@/constants/topic_status";
+import {MAYBE, NO, YES} from "@/constants/topic_status";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faCheck, faInfo, faXmark} from "@fortawesome/free-solid-svg-icons";
+import {faCheck, faInfo, faQuestion, faXmark} from "@fortawesome/free-solid-svg-icons";
 import "./ListItem.css";
 
 export const ListItem = (props) => {
@@ -69,6 +69,14 @@ export const ListItem = (props) => {
                 <button onClick={() => props.updateTopic(props.item, YES, comment)} title={'Ja'}>
                     <FontAwesomeIcon icon={faCheck}/>
                 </button>
+                {
+                    props.showMaybe && (
+                        <button onClick={() => props.updateTopic(props.item, MAYBE, comment)}
+                                title={'Vielleicht'}>
+                            <FontAwesomeIcon icon={faQuestion}/>
+                        </button>
+                    )
+                }
                 <button onClick={() => props.updateTopic(props.item, NO, comment)}
                         title={'Nein'}>
                     <FontAwesomeIcon icon={faXmark}/>

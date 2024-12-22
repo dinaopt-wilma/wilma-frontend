@@ -29,6 +29,7 @@ export const ListContainer = (props) => {
             return (
                 <ListItem
                     key={item.id}
+                    showMaybe={false}
                     item={item}
                     updateTopic={props.updateTopic}
                 />
