@@ -31,7 +31,7 @@ export const TopicTree = (props: any) => {
                                 updateTopic={props.updateTopic}
                                 topics={props.topics}
                                 areaString={"E"}
-                                name={"Umwelt"}
+                                name={<div><b>E</b>nvironment (<b>E</b>)</div>}
                         />
                         <ListContainer
                                 var={ecologic}
@@ -39,7 +39,7 @@ export const TopicTree = (props: any) => {
                                 updateTopic={props.updateTopic}
                                 topics={props.topics}
                                 areaString={"S"}
-                                name={"Soziales"}
+                                name={<div><b>S</b>ocial (<b>S</b>)</div>}
                         />
                         <ListContainer
                                 var={social}
@@ -47,7 +47,7 @@ export const TopicTree = (props: any) => {
                                 updateTopic={props.updateTopic}
                                 topics={props.topics}
                                 areaString={"G"}
-                                name={"Unternehmensführung"}
+                                name={<div><b>G</b>overnance (<b>G</b>)</div>}
                         />
                     </div>
                 </div>

@@ -13,7 +13,7 @@ export const Statistics = (props) => {
                 style={{width: "95%", margin: "10px"}}
                 data={[
                     {
-                        x: ["Umwelt", "Soziales", "Führung"],
+                        x: ["E", "S", "G"],
                         y: [
                             props.topics.filter((topic) => {
                                 if (topic.Topic.code.startsWith("E") && topic.status === YES)

@@ -52,12 +52,14 @@ export const ListContainer = (props) => {
                         : <div style={{width: "30px"}}/>
                 }
                 <div className={"mr-[30px]"}>
-                    <button onClick={() => props.setVar(!props.var)}>
-                        {props.var ?
-                            <FontAwesomeIcon icon={faAngleDown}/> :
-                            <FontAwesomeIcon icon={faAngleUp}/>}
-                    </button>
-                    {props.name}
+                    <div className={"flex flex-row text-center items-center"}>
+                        <button onClick={() => props.setVar(!props.var)}>
+                            {props.var ?
+                                <FontAwesomeIcon icon={faAngleDown}/> :
+                                <FontAwesomeIcon icon={faAngleUp}/>}
+                        </button>
+                        {props.name}
+                    </div>
                 </div>
                 {
                     page < (getNumberOfTopics() / 5 - 1) ?
