@@ -1,0 +1,10 @@
+.help-box {
+    position: absolute;
+    z-index: 1000;
+    padding: 5px;
+    max-width: 30vw;
+    background-color: var(--clr-primary-lt);
+    border: 1px solid var(--clr-primary);
+    border-radius: var(--br-base);
+    box-shadow: var(--bs-base);
+}

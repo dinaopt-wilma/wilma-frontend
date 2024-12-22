@@ -1,16 +1,51 @@
-import React, {useId, useState} from "react";
+import React, {useEffect, useId, useState} from "react";
 import {NO, YES} from "@/constants/topic_status";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faCheck, faXmark} from "@fortawesome/free-solid-svg-icons";
+import {faCheck, faInfo, faXmark} from "@fortawesome/free-solid-svg-icons";
+import "./ListItem.css";
 
 export const ListItem = (props) => {
     let topic = props.item.SubSubTopic !== null ? props.item.SubSubTopic : props.item.SubTopic;
     let [comment, setComment] = useState(props.item.comment !== null ? props.item.comment : "");
+    const [showHelp, setShowHelp] = useState(false);
+    const [helpPosition, setHelpPosition] = useState({x: 0, y: 0});
+    let [helpMessage, setHelpMessage] = useState("");
+
+    useEffect(() => {
+        fetchHelpMessage().then(r => setHelpMessage(r));
+    }, []);
+
+    const handleMouseEnter = (e) => {
+        const rect = e.target.getBoundingClientRect();
+        setHelpPosition({x: rect.left, y: rect.top + rect.height});
+        setShowHelp(true);
+    };
+
+    const handleMouseLeave = () => {
+        setShowHelp(false);
+    };
+
+    async function fetchHelpMessage() {
+        return "Unter Luftverschmutzung versteht man die Verunreinigung des natürlichen Luftgemisches mit gasförmigen oder festen Stoffen, insbesondere mit Schwefeldioxid, Stickoxiden, Kohlenstoffmonoxid, Staub - und Schwebstoffen.";
+    }
 
     return (
         <li key={useId()}>
-            <b>{props.item.Topic.name}{topic ? ":" : ""}</b> <br/>
-            {topic?.name}
+            <div className="flex flex-row items-start p-2">
+                <div>
+                    <b>{props.item.Topic.name}{topic ? ":" : ""}</b> <br/>
+                    {topic?.name}
+                </div>
+
+                <div className="grow"/>
+
+                <button
+                    onMouseEnter={handleMouseEnter}
+                    onMouseLeave={handleMouseLeave}
+                >
+                    <FontAwesomeIcon icon={faInfo}/>
+                </button>
+            </div>
             <input
                 type={"text"}
                 value={comment}
@@ -39,6 +74,18 @@ export const ListItem = (props) => {
                     <FontAwesomeIcon icon={faXmark}/>
                 </button>
             </div>
+
+            {showHelp && (
+                <div
+                    className={"help-box"}
+                    style={{
+                        top: helpPosition.y,
+                        left: helpPosition.x
+                    }}
+                >
+                    {helpMessage}
+                </div>
+            )}
         </li>
-    )
-}
+    );
+};
