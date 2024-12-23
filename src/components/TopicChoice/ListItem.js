@@ -3,6 +3,7 @@ import {MAYBE, NO, YES} from "@/constants/topic_status";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faCheck, faInfo, faQuestion, faXmark} from "@fortawesome/free-solid-svg-icons";
 import "./ListItem.css";
+import {get_definition} from "@/api/definitions";
 
 export const ListItem = (props) => {
     let topic = props.item.SubSubTopic !== null ? props.item.SubSubTopic : props.item.SubTopic;
@@ -26,7 +27,13 @@ export const ListItem = (props) => {
     };
 
     async function fetchHelpMessage() {
-        return "Unter Luftverschmutzung versteht man die Verunreinigung des natürlichen Luftgemisches mit gasförmigen oder festen Stoffen, insbesondere mit Schwefeldioxid, Stickoxiden, Kohlenstoffmonoxid, Staub - und Schwebstoffen.";
+        let help = await get_definition("example");
+
+        return <div>
+            {help.payload.definition}
+            <br /> <br />
+            Quelle: {help.payload.source}
+        </div>;
     }
 
     return (

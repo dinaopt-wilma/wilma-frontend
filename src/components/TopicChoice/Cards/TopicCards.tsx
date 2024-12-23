@@ -2,7 +2,7 @@ import React, {useEffect, useState} from "react";
 import {MAYBE, NO, YES} from "@/constants/topic_status";
 import Image from "next/image";
 import './TopicCards.css';
-import {ListItem} from "@/components/TopicChoice/Tree/ListItem";
+import {ListItem} from "@/components/TopicChoice/ListItem";
 
 const TOPIC_NUM = 5;
 
