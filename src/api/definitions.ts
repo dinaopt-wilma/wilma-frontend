@@ -13,7 +13,7 @@ export async function get_definition(word: string): Promise<LexResponse> {
     const requestPromise = (async () => {
         try {
             const client = await LexServClient.getInstance();
-            const response = await client.getDefinition(word, "freedictionary");
+            const response = await client.getDefinition(word, "wiktionary");
             requestCache.delete(cacheKey);
             return response;
         } catch (error) {
@@ -37,7 +37,7 @@ export async function query_word(word: string): Promise<LexResponse> {
     const requestPromise = (async () => {
         try {
             const client = await LexServClient.getInstance();
-            const response = await client.searchWord(word, "freedictionary");
+            const response = await client.searchWord(word, "wiktionary");
             requestCache.delete(cacheKey);
             return response;
         } catch (error) {

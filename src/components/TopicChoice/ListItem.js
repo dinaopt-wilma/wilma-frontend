@@ -27,7 +27,7 @@ export const ListItem = (props) => {
     };
 
     async function fetchHelpMessage() {
-        let help = await get_definition("example");
+        let help = await get_definition(topic.name);
 
         return <div>
             {help.payload.definition}
