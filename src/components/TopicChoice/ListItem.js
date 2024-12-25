@@ -4,13 +4,15 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faCheck, faInfo, faQuestion, faXmark} from "@fortawesome/free-solid-svg-icons";
 import "./ListItem.css";
 import {get_definition} from "@/api/definitions";
+import Link from "next/link";
 
 export const ListItem = (props) => {
     let topic = props.item.SubSubTopic !== null ? props.item.SubSubTopic : props.item.SubTopic;
     let [comment, setComment] = useState(props.item.comment !== null ? props.item.comment : "");
     const [showHelp, setShowHelp] = useState(false);
     const [helpPosition, setHelpPosition] = useState({x: 0, y: 0});
-    let [helpMessage, setHelpMessage] = useState("");
+    let [help, setHelp] = useState(null);
+    let [helpMessage, setHelpMessage] = useState(null);
 
     useEffect(() => {
         fetchHelpMessage().then(r => setHelpMessage(r));
@@ -27,13 +29,22 @@ export const ListItem = (props) => {
     };
 
     async function fetchHelpMessage() {
-        let help = await get_definition(topic.name);
+        let help = await get_definition(topic.name, "udb");
+        if (help.error !== "" && help.error !== undefined) {
+            help = await get_definition(topic.name, "wiktionary");
+        }
 
-        return <div>
-            {help.payload.definition}
-            <br /> <br />
-            Quelle: {help.payload.source}
-        </div>;
+        setHelp(help);
+
+        if (help.payload.definition !== undefined) {
+            return <div>
+                {help.payload.definition}
+                <br/> <br/>
+                Quelle: {help.payload.source}
+            </div>;
+        } else {
+            return null;
+        }
     }
 
     return (
@@ -46,12 +57,20 @@ export const ListItem = (props) => {
 
                 <div className="grow"/>
 
-                <button
-                    onMouseEnter={handleMouseEnter}
-                    onMouseLeave={handleMouseLeave}
-                >
-                    <FontAwesomeIcon icon={faInfo}/>
-                </button>
+                {
+                    helpMessage !== null ?
+                        <Link href={help.payload.source}>
+                            <button
+                                onMouseEnter={handleMouseEnter}
+                                onMouseLeave={handleMouseLeave}
+                                onClick={() => {
+
+                                }}
+                            >
+                                <FontAwesomeIcon icon={faInfo}/>
+                            </button>
+                        </Link> : null
+                }
             </div>
             <input
                 type={"text"}
