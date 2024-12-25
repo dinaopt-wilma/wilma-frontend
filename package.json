@@ -21,9 +21,11 @@
     "openai": "^4.67.3",
     "react": "^18",
     "react-dom": "^18",
+    "react-draggable": "^4.4.6",
     "react-dropdown": "^1.11.0",
     "react-joyride": "^2.8.1",
     "react-plotly.js": "^2.6.0",
+    "react-resizable": "^3.0.5",
     "react-textarea-autosize": "^8.5.4",
     "uuid": "^11.0.3",
     "zod": "^3.23.8"
