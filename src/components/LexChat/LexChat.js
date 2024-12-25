@@ -1,6 +1,6 @@
 'use client'
 
-import React, {useState, useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import Draggable from 'react-draggable';
 import {ResizableBox} from 'react-resizable';
 import 'react-resizable/css/styles.css';
@@ -14,6 +14,7 @@ const LexChat = () => {
     const [suggestions, setSuggestions] = useState([]);
     const [showSuggestions, setShowSuggestions] = useState(true);
     const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
+    const [dimensions, setDimensions] = useState({ width: 400, height: 500 });
 
     async function getDefinition(word) {
         let definition = await get_definition(word, "udb");
@@ -59,6 +60,11 @@ const LexChat = () => {
         setSelectedSuggestionIndex(-1);
 
         let newSuggestions = await fetchSuggestions(e.target.value);
+        if (newSuggestions.payload.searchResults === undefined) {
+            setSuggestions([]);
+            return
+        }
+
         newSuggestions = newSuggestions.payload.searchResults.slice(0, 10);
         setSuggestions(newSuggestions);
         setShowSuggestions(true);
@@ -112,15 +118,20 @@ const LexChat = () => {
     }, [selectedSuggestionIndex]);
 
     return (
-        <Draggable>
-            <div className="lexchat-container">
-                <ResizableBox
-                    width={400}
-                    height={500}
-                    minConstraints={[300, 300]}
-                    maxConstraints={[600, 600]}
-                    axis="both"
-                >
+        <Draggable handle=".lexchat-header">
+            <ResizableBox
+                width={dimensions.width}
+                height={dimensions.height}
+                minConstraints={[300, 300]}
+                maxConstraints={[600, 600]}
+                axis="both"
+                resizeHandles={['se']}
+                onResize={(e, {size}) => {
+                    setDimensions({width: size.width, height: size.height});
+                }}
+                className="lexchat-container"
+            >
+                <div className="lexchat-container">
                     <div className="lexchat-content">
                         <div className="lexchat-header">Wortsuche</div>
 
@@ -142,7 +153,7 @@ const LexChat = () => {
                                     value={input}
                                     onChange={handleInputChange}
                                     onKeyDown={handleKeyDown}
-                                    placeholder="Type a message..."
+                                    placeholder="Suche nach Wort..."
                                     className="lexchat-input"
                                 />
                                 {suggestions.length > 0 && showSuggestions && (
@@ -165,14 +176,15 @@ const LexChat = () => {
                                 onClick={handleSend}
                                 className="lexchat-send-button"
                             >
-                                Send
+                                Senden
                             </button>
                         </div>
                     </div>
-                </ResizableBox>
-            </div>
+                </div>
+            </ResizableBox>
         </Draggable>
-    );
+    )
+
 };
 
 export default LexChat;
