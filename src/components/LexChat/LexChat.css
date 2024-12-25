@@ -7,6 +7,7 @@
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     width: 100%;
     height: 100%;
+    z-index: 1000;
 }
 
 .lexchat-content {
@@ -17,6 +18,14 @@
     flex-grow: 1;
 }
 
+.lexchat-content button {
+    color: white;
+}
+
+.lexchat-content button:hover {
+    color: black;
+}
+
 .lexchat-header {
     padding: 10px;
     background: var(--wilma-green);
@@ -24,6 +33,10 @@
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
     cursor: move;
+    display: flex;
+    flex-direction: row;
+    text-align: center;
+    justify-content: center;
 }
 
 .lexchat-history {
@@ -82,7 +95,7 @@
     border: 1px solid #ccc;
     border-radius: 4px;
     width: 100%;
-    z-index: 1000;
+    z-index: 1001;
 }
 
 .lexchat-suggestion {
@@ -118,4 +131,5 @@
     width: 20px;
     height: 20px;
     cursor: se-resize;
+    z-index: 9999999;
 }

@@ -10,6 +10,7 @@ import {getProgress} from "@/api/progress";
 export const Header = (props: {
     area: string,
     currentProgress?: number
+    setShowLex?: (show: boolean) => void
 }) => {
     let [currentTotalProgress, setCurrentTotalProgress] = useState(0);
     let [totalTotalProgress, setTotalTotalProgress] = useState(0);
@@ -40,6 +41,13 @@ export const Header = (props: {
                     <div className="mr-10">
                         <ProgressBar current={currentTotalProgress} total={totalTotalProgress}/>
                     </div>
+
+                    {
+                        props.setShowLex ?
+                                <button className={"m-5"} onClick={() => props.setShowLex(true)}>
+                                    Wortsuche
+                                </button> : null
+                    }
 
 
                     <button className={"m-5"}>

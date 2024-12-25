@@ -7,14 +7,16 @@ import 'react-resizable/css/styles.css';
 import './LexChat.css';
 import {get_definition, query_word} from "@/api/definitions";
 import Link from "next/link";
+import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
+import {faClose} from "@fortawesome/free-solid-svg-icons";
 
-const LexChat = () => {
+const LexChat = ({enabled, setShowLex}) => {
     const [chatHistory, setChatHistory] = useState([]);
     const [input, setInput] = useState('');
     const [suggestions, setSuggestions] = useState([]);
     const [showSuggestions, setShowSuggestions] = useState(true);
     const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
-    const [dimensions, setDimensions] = useState({ width: 400, height: 500 });
+    const [dimensions, setDimensions] = useState({width: 400, height: 500});
 
     async function getDefinition(word) {
         let definition = await get_definition(word, "udb");
@@ -117,73 +119,84 @@ const LexChat = () => {
         }
     }, [selectedSuggestionIndex]);
 
-    return (
-        <Draggable handle=".lexchat-header">
-            <ResizableBox
-                width={dimensions.width}
-                height={dimensions.height}
-                minConstraints={[300, 300]}
-                maxConstraints={[600, 600]}
-                axis="both"
-                resizeHandles={['se']}
-                onResize={(e, {size}) => {
-                    setDimensions({width: size.width, height: size.height});
-                }}
-                className="lexchat-container"
-            >
-                <div className="lexchat-container">
-                    <div className="lexchat-content">
-                        <div className="lexchat-header">Wortsuche</div>
-
-                        <div className="lexchat-history">
-                            {chatHistory.map((entry, index) => (
-                                <div
-                                    key={index}
-                                    className={`lexchat-message ${entry.sender}`}
-                                >
-                                    <div className="lexchat-bubble">{entry.message}</div>
+    if (!enabled)
+        return null;
+    else
+        return (
+            <Draggable handle=".lexchat-header">
+                <ResizableBox
+                    width={dimensions.width}
+                    height={dimensions.height}
+                    minConstraints={[300, 300]}
+                    maxConstraints={[600, 600]}
+                    axis="both"
+                    resizeHandles={['se']}
+                    onResize={(e, {size}) => {
+                        setDimensions({width: size.width, height: size.height});
+                    }}
+                    className="lexchat-container"
+                >
+                    <div className="lexchat-container">
+                        <div className="lexchat-content">
+                            <div className="lexchat-header">
+                                <div className={"text-center m-auto"}>
+                                    Wortsuche
                                 </div>
-                            ))}
-                        </div>
-
-                        <div className="lexchat-input-container">
-                            <div className="lexchat-input-wrapper">
-                                <input
-                                    type="text"
-                                    value={input}
-                                    onChange={handleInputChange}
-                                    onKeyDown={handleKeyDown}
-                                    placeholder="Suche nach Wort..."
-                                    className="lexchat-input"
-                                />
-                                {suggestions.length > 0 && showSuggestions && (
-                                    <div className="lexchat-suggestions">
-                                        {suggestions.map((suggestion, index) => (
-                                            <div
-                                                key={index}
-                                                onClick={() => handleSuggestionClick(suggestion)}
-                                                className={`lexchat-suggestion ${
-                                                    index === selectedSuggestionIndex ? 'selected' : ''
-                                                }`}
-                                            >
-                                                {suggestion}
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
+                                <div className={"grow"}/>
+                                <button onClick={() => setShowLex(false)}>
+                                    <FontAwesomeIcon icon={faClose}/>
+                                </button>
                             </div>
-                            <button
-                                onClick={handleSend}
-                                className="lexchat-send-button"
-                            >
-                                Senden
-                            </button>
+
+                            <div className="lexchat-history">
+                                {chatHistory.map((entry, index) => (
+                                    <div
+                                        key={index}
+                                        className={`lexchat-message ${entry.sender}`}
+                                    >
+                                        <div className="lexchat-bubble">{entry.message}</div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="lexchat-input-container">
+                                <div className="lexchat-input-wrapper">
+                                    <input
+                                        type="text"
+                                        value={input}
+                                        onChange={handleInputChange}
+                                        onKeyDown={handleKeyDown}
+                                        placeholder="Suche nach Wort..."
+                                        className="lexchat-input"
+                                    />
+                                    {suggestions.length > 0 && showSuggestions && (
+                                        <div className="lexchat-suggestions">
+                                            {suggestions.map((suggestion, index) => (
+                                                <div
+                                                    key={index}
+                                                    onClick={() => handleSuggestionClick(suggestion)}
+                                                    className={`lexchat-suggestion ${
+                                                        index === selectedSuggestionIndex ? 'selected' : ''
+                                                    }`}
+                                                >
+                                                    {suggestion}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                                <button
+                                    onClick={handleSend}
+                                    className="lexchat-send-button"
+                                >
+                                    Senden
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </ResizableBox>
-        </Draggable>
-    )
+                </ResizableBox>
+            </Draggable>
+        )
 
 };
 
