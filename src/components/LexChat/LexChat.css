@@ -104,3 +104,8 @@
     border: none;
     cursor: pointer;
 }
+
+.lexchat-suggestion.selected {
+    background-color: var(--wilma-light-grey);
+    cursor: pointer;
+}

@@ -1,6 +1,6 @@
 'use client'
 
-import React, {useState} from 'react';
+import React, {useState, useEffect} from 'react';
 import Draggable from 'react-draggable';
 import {ResizableBox} from 'react-resizable';
 import 'react-resizable/css/styles.css';
@@ -11,8 +11,9 @@ import Link from "next/link";
 const LexChat = () => {
     const [chatHistory, setChatHistory] = useState([]);
     const [input, setInput] = useState('');
-    let [suggestions, setSuggestions] = useState([]);
-    let [showSuggestions, setShowSuggestions] = useState(true);
+    const [suggestions, setSuggestions] = useState([]);
+    const [showSuggestions, setShowSuggestions] = useState(true);
+    const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
 
     async function getDefinition(word) {
         let definition = await get_definition(word, "udb");
@@ -42,6 +43,8 @@ const LexChat = () => {
             const userMessage = {sender: 'user', message: input};
             setChatHistory((prev) => [...prev, userMessage]);
             setInput('');
+            setShowSuggestions(false);
+            setSelectedSuggestionIndex(-1);
 
             const response = await getDefinition(input);
             if (response) {
@@ -53,6 +56,7 @@ const LexChat = () => {
 
     const handleInputChange = async (e) => {
         setInput(e.target.value);
+        setSelectedSuggestionIndex(-1);
 
         let newSuggestions = await fetchSuggestions(e.target.value);
         newSuggestions = newSuggestions.payload.searchResults.slice(0, 10);
@@ -63,7 +67,49 @@ const LexChat = () => {
     const handleSuggestionClick = (suggestion) => {
         setInput(suggestion);
         setShowSuggestions(false);
+        setSelectedSuggestionIndex(-1);
     };
+
+    const handleKeyDown = (e) => {
+        if (showSuggestions && suggestions.length > 0) {
+            switch (e.key) {
+                case 'ArrowDown':
+                    e.preventDefault();
+                    setSelectedSuggestionIndex(prev =>
+                        prev < suggestions.length - 1 ? prev + 1 : 0
+                    );
+                    break;
+                case 'ArrowUp':
+                    e.preventDefault();
+                    setSelectedSuggestionIndex(prev =>
+                        prev > 0 ? prev - 1 : suggestions.length - 1
+                    );
+                    break;
+                case 'Enter':
+                    e.preventDefault();
+                    if (selectedSuggestionIndex >= 0) {
+                        handleSuggestionClick(suggestions[selectedSuggestionIndex]);
+                    } else {
+                        handleSend();
+                    }
+                    break;
+                case 'Escape':
+                    setShowSuggestions(false);
+                    setSelectedSuggestionIndex(-1);
+                    break;
+            }
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSend();
+        }
+    };
+
+    // Update input when navigating through suggestions
+    useEffect(() => {
+        if (selectedSuggestionIndex >= 0 && suggestions[selectedSuggestionIndex]) {
+            setInput(suggestions[selectedSuggestionIndex]);
+        }
+    }, [selectedSuggestionIndex]);
 
     return (
         <Draggable>
@@ -76,10 +122,8 @@ const LexChat = () => {
                     axis="both"
                 >
                     <div className="lexchat-content">
-                        {/* Chat Header */}
                         <div className="lexchat-header">Wortsuche</div>
 
-                        {/* Chat History */}
                         <div className="lexchat-history">
                             {chatHistory.map((entry, index) => (
                                 <div
@@ -91,13 +135,13 @@ const LexChat = () => {
                             ))}
                         </div>
 
-                        {/* Input Area */}
                         <div className="lexchat-input-container">
                             <div className="lexchat-input-wrapper">
                                 <input
                                     type="text"
                                     value={input}
                                     onChange={handleInputChange}
+                                    onKeyDown={handleKeyDown}
                                     placeholder="Type a message..."
                                     className="lexchat-input"
                                 />
@@ -107,7 +151,9 @@ const LexChat = () => {
                                             <div
                                                 key={index}
                                                 onClick={() => handleSuggestionClick(suggestion)}
-                                                className="lexchat-suggestion"
+                                                className={`lexchat-suggestion ${
+                                                    index === selectedSuggestionIndex ? 'selected' : ''
+                                                }`}
                                             >
                                                 {suggestion}
                                             </div>
