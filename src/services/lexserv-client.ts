@@ -1,5 +1,5 @@
-import amqp, { Connection, Channel } from 'amqplib';
-import { v4 as uuidv4 } from 'uuid';
+import amqp, {Channel, Connection} from 'amqplib';
+import {v4 as uuidv4} from 'uuid';
 
 export interface LexRequest {
     type: 'GET_DEFINITION' | 'SEARCH_WORDS';
@@ -46,37 +46,60 @@ export class LexServClient {
             throw new Error('RABBITMQ_URL not configured');
         }
 
-        try {
-            this.connection = await amqp.connect(process.env.RABBITMQ_URL);
-            this.channel = await this.connection.createChannel();
+        const reconnectDelay = 3000; // 3 seconds
 
-            const q = await this.channel.assertQueue('', {
-                exclusive: true,
-                autoDelete: true
-            });
-            this.replyQueue = q.queue;
+        const connect = async (): Promise<void> => {
+            try {
+                console.log('Attempting to connect to RabbitMQ...');
+                this.connection = await amqp.connect(process.env.RABBITMQ_URL!);
+                this.channel = await this.connection.createChannel();
 
-            await this.channel.consume(
-                this.replyQueue,
-                (msg) => {
-                    if (!msg) return;
+                const q = await this.channel.assertQueue('', {
+                    exclusive: true,
+                    autoDelete: true
+                });
+                this.replyQueue = q.queue;
 
-                    const correlationId = msg.properties.correlationId;
-                    const handler = this.responseHandlers.get(correlationId);
+                await this.channel.consume(
+                    this.replyQueue,
+                    (msg) => {
+                        if (!msg) return;
 
-                    if (handler) {
-                        const response: LexResponse = JSON.parse(msg.content.toString());
-                        handler(response);
-                        this.responseHandlers.delete(correlationId);
-                        this.channel!.ack(msg);
-                    }
-                },
-                { noAck: false }
-            );
-        } catch (error) {
-            console.error('Failed to initialize RabbitMQ connection:', error);
-            throw error;
-        }
+                        const correlationId = msg.properties.correlationId;
+                        const handler = this.responseHandlers.get(correlationId);
+
+                        if (handler) {
+                            const response: LexResponse = JSON.parse(msg.content.toString());
+                            handler(response);
+                            this.responseHandlers.delete(correlationId);
+                            this.channel!.ack(msg);
+                        }
+                    },
+                    {noAck: false}
+                );
+
+                this.connection.on('close', async () => {
+                    console.log('RabbitMQ connection closed.');
+                    await this.reconnect();
+                });
+
+                this.connection.on('error', (err) => {
+                    console.error('RabbitMQ connection error: ', err);
+                });
+            } catch (error) {
+                console.error('Failed to initialize RabbitMQ connection:', error);
+                setTimeout(connect, reconnectDelay);
+            }
+        };
+
+        await connect();
+    }
+
+    private async reconnect(): Promise<void> {
+        console.log('Reconnecting in 3 seconds...');
+        setTimeout(async () => {
+            await this.initialize();
+        }, 3000);
     }
 
     private async sendRequest(request: LexRequest): Promise<LexResponse> {
