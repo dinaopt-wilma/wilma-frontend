@@ -119,11 +119,6 @@ export class LexServClient {
                     persistent: true
                 }
             );
-
-            setTimeout(() => {
-                this.responseHandlers.delete(request.correlationId);
-                reject(new Error('Request timeout'));
-            }, 10000);
         });
     }
 
