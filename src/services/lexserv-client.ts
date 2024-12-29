@@ -54,11 +54,8 @@ export class LexServClient {
                 this.connection = await amqp.connect(process.env.RABBITMQ_URL!);
                 this.channel = await this.connection.createChannel();
 
-                const q = await this.channel.assertQueue('', {
-                    exclusive: true,
-                    autoDelete: true
-                });
-                this.replyQueue = q.queue;
+                // use Direct Reply-to pseudo-queue
+                this.replyQueue = 'amq.rabbitmq.reply-to';
 
                 await this.channel.consume(
                     this.replyQueue,
@@ -72,10 +69,9 @@ export class LexServClient {
                             const response: LexResponse = JSON.parse(msg.content.toString());
                             handler(response);
                             this.responseHandlers.delete(correlationId);
-                            this.channel!.ack(msg);
                         }
                     },
-                    {noAck: false}
+                    { noAck: true } // must be true for Direct Reply-to
                 );
 
                 this.connection.on('close', async () => {
