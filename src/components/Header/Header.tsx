@@ -4,8 +4,8 @@ import React, {useEffect, useState} from "react";
 import "./Header.css";
 import Link from "next/link";
 import {logout} from "@/auth/keycloak";
-import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
+import ProgressBar from "@/components/Progressbar/ProgressBar";
 
 export const Header = (props: {
     area: string,
@@ -41,6 +41,10 @@ export const Header = (props: {
                         <ProgressBar current={currentTotalProgress} total={totalTotalProgress}/>
                     </div>
 
+
+                    <button className={"m-5"}>
+                        <Link href={"/wiki"}>Wiki</Link>
+                    </button>
 
                     <button className={"m-5"}>
                         <Link href={"/wilma"}>Über Wilma</Link>

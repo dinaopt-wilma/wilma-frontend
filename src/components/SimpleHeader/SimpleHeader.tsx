@@ -15,7 +15,9 @@ export default function SimpleHeader() {
                     </Link>
 
                     <div>
-                        <Link href={"/wilma"}>Über Wilma</Link>
+                        <Link className={"m-5"} href={"/wiki"}>Wiki</Link>
+
+                        <Link className={"m-5"} href={"/wilma"}>Über Wilma</Link>
                         <button
                                 className={"m-5"}
                                 style={{color: "var(--clr-primary-dkr)"}}
