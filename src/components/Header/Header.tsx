@@ -5,7 +5,7 @@ import "./Header.css";
 import Link from "next/link";
 import {logout} from "@/auth/keycloak";
 import {getProgress} from "@/api/progress";
-import ProgressBar from "@/components/Progressbar/ProgressBar";
+import ProgressBar from "@/components/ProgressBar/ProgressBar";
 
 export const Header = (props: {
     area: string,
@@ -38,7 +38,7 @@ export const Header = (props: {
                     <div className={"grow"}/>
 
                     <div className="mr-10">
-                        <ProgressBar current={currentTotalProgress} total={totalTotalProgress}/>
+                        <ProgressBar current={currentTotalProgress} total={totalTotalProgress} asSteps={true} />
                     </div>
 
 
