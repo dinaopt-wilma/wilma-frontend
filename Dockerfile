@@ -6,6 +6,8 @@ ENV KEYCLOAK_REALM="wilma"
 ENV KEYCLOAK_CLIENT_ID="wilma-frontend"
 ENV ENABLE_AUTH="1"
 
+ENV RABBITMQ_URL="amqp://guest:guest@172.17.0.1:5672/"
+
 WORKDIR /usr/src/app
 
 # install dependencies
