@@ -7,7 +7,7 @@ export default function Home() {
     return (
             <main className="flex flex-col h-screen">
                 <SimpleHeader/>
-                <div className="flex flex-col items-center flex-grow">
+                <div className="flex flex-col items-center flex-grow mb-5">
                     <Image
                             src={"/images/wilma/multitask.png"}
                             alt={"Wilma thumbs up"}
