@@ -5,6 +5,7 @@ import {getChosenTopics, putFullTopic} from "@/api/topics";
 import {NO} from "@/constants/topic_status";
 import {IROView} from "@/components/IROs/IROView/IROView";
 import AreaHeader, {Area} from "@/components/AreaHeader/AreaHeader";
+import LexChat from "@/components/LexChat/LexChat";
 
 export default function IROPage() {
     const [topics, setTopics] = useState<full_topic[]>([]);
@@ -15,6 +16,7 @@ export default function IROPage() {
 
     let [currentProgress, setCurrentProgress] = useState(0);
     let [totalProgress, setTotalProgress] = useState(0);
+    let [showLex, setShowLex] = useState<boolean>(false);
 
 
     useEffect(() => {
@@ -49,7 +51,12 @@ export default function IROPage() {
 
     return (
             <div className={"overflow-hidden"}>
-                <Header area={"Schritt 2: Formulierung von IROs"} currentProgress={currentProgress}/>
+                <LexChat enabled={showLex} setShowLex={setShowLex}/>
+                <Header
+                        area={"Schritt 2: Formulierung von IROs"}
+                        currentProgress={currentProgress}
+                        setShowLex={setShowLex}
+                />
                 <div className="flex flex-col items-center pt-5 h-[85vh]">
                     <AreaHeader area={area} setArea={setArea}/>
                     <IROView topics={currentTopics} deleteTopic={removeTopic} currentProgress={currentProgress}

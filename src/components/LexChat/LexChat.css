@@ -1,0 +1,135 @@
+.lexchat-container {
+    border-radius: 8px;
+    background: var(--clr-primary-lt);
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    height: 100%;
+    z-index: 1000;
+}
+
+.lexchat-content {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+    max-width: 100%;
+    flex-grow: 1;
+}
+
+.lexchat-content button {
+    color: white;
+}
+
+.lexchat-content button:hover {
+    color: black;
+}
+
+.lexchat-header {
+    padding: 10px;
+    background: var(--wilma-green);
+    color: #fff;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    cursor: move;
+    display: flex;
+    flex-direction: row;
+    text-align: center;
+    justify-content: center;
+}
+
+.lexchat-history {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    background: #f9f9f9;
+}
+
+.lexchat-message {
+    margin-bottom: 10px;
+}
+
+.lexchat-message.user {
+    text-align: right;
+}
+
+.lexchat-message.bot {
+    text-align: left;
+}
+
+.lexchat-bubble {
+    display: inline-block;
+    padding: 10px;
+    border-radius: 12px;
+    background: #e5e5ea;
+    color: #000;
+}
+
+.lexchat-message.user .lexchat-bubble {
+    background: var(--wilma-lighter-blue);
+    color: #fff;
+}
+
+.lexchat-input-container {
+    padding: 10px;
+    border-top: 1px solid #ccc;
+}
+
+.lexchat-input-wrapper {
+    position: relative;
+}
+
+.lexchat-input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+}
+
+.lexchat-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 100%;
+    z-index: 1001;
+}
+
+.lexchat-suggestion {
+    padding: 10px;
+    cursor: pointer;
+    background: #fff;
+}
+
+.lexchat-suggestion:hover {
+    background: #f0f0f0;
+}
+
+.lexchat-send-button {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px;
+    border-radius: 20px;
+    background: var(--wilma-green);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+}
+
+.lexchat-suggestion.selected {
+    background-color: var(--wilma-light-grey);
+    cursor: pointer;
+}
+
+.react-resizable-handle {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    cursor: se-resize;
+    z-index: 9999999;
+}
