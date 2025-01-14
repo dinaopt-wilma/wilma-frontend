@@ -4,9 +4,11 @@ import {putFullTopic} from "@/api/topics";
 import './ChoiceList.css';
 import {deleteAllIROs} from "@/api/iros";
 import {deleteKPIRatings} from "@/api/kpis";
+import {ConfirmationDialogue} from "@/components/Popup/ConfirmationDialogue";
 
 export const ChoiceList = (props: any) => {
     let [sortedTopics, setSortedTopics] = useState<full_topic[]>([]);
+    const [isDialogueOpen, setIsDialogueOpen] = useState(false);
 
     useEffect(() => {
         sortTopics();
@@ -79,9 +81,16 @@ export const ChoiceList = (props: any) => {
                             })}
                         </ul>
                     </div>
-                    <button onClick={resetAllChoices} className="mb-5 mt-5">
+                    <button onClick={() => setIsDialogueOpen(true)} className="mb-5 mt-5">
                         Themenliste zurücksetzen
                     </button>
+
+                    <ConfirmationDialogue
+                            isOpen={isDialogueOpen}
+                            message="Dies wird alle Ihre Themenauswahlen, IROs und KPI-Angaben löschen. Möchten Sie fortfahren?"
+                            onConfirm={resetAllChoices}
+                            onCancel={() => setIsDialogueOpen(false)}
+                    />
                 </div>
         );
 }
