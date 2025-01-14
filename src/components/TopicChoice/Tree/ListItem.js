@@ -4,13 +4,26 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faCheck, faXmark} from "@fortawesome/free-solid-svg-icons";
 
 export const ListItem = (props) => {
-    let topic = props.item.SubSubTopic !== null ? props.item.SubSubTopic : props.item.SubTopic;
     let [comment, setComment] = useState(props.item.comment !== null ? props.item.comment : "");
 
     return (
         <li key={useId()}>
-            <b>{props.item.Topic.name}{topic ? ":" : ""}</b> <br/>
-            {topic?.name}
+            <b>({props.item.Topic.code}) {props.item.Topic.name}{props.item.SubTopic? ":" : ""}</b> <br/>
+            {
+                props.item.SubTopic && (
+                    <div>
+                        {props.item.SubTopic?.name}{props.item.SubSubTopic? ":" : ""} <br />
+                    </div>
+                )
+            }
+            {
+                props.item.SubSubTopic && (
+                    <div>
+                        {props.item.SubSubTopic?.name} <br />
+                    </div>
+                )
+            }
+            <br />
             <input
                 type={"text"}
                 value={comment}
