@@ -9,20 +9,11 @@ export const Footer = () => {
             <div className="flex justify-start items-center w-full max-w-full gap-4 sm:gap-6 flex-wrap">
                 <a target="_blank" href="https://ec.europa.eu/regional_policy/home_de">
                     <Image
-                        src="/images/Kofinanziert_EU_Logo.png"
-                        alt="Logo EU"
-                        width={256}
+                        src="/images/EU_MWIKE.png"
+                        alt="Gefördert durch EU und Ministerium für Wirtschaft"
+                        width={512}
                         height={128}
-                        className="w-36 sm:w-44 md:w-52 lg:w-60 xl:w-68 2xl:w-80"
-                    />
-                </a>
-                <a target="_blank" href="https://wirtschaft.nrw/">
-                    <Image
-                        src="/images/Ministeriumn_für_Wirtschaft.png"
-                        alt="Logo NRW"
-                        width={256}
-                        height={128}
-                        className="w-36 sm:w-44 md:w-52 lg:w-60 xl:w-68 2xl:w-80"
+                        className="w-64 sm:w-80 md:w-96 lg:w-[450px]"
                     />
                 </a>
             </div>
