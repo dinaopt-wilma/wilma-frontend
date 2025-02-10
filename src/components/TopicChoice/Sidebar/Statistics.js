@@ -7,6 +7,10 @@ import "../TopicContainer.css";
 const Plot = dynamic(() => import("react-plotly.js"), {ssr: false});
 
 export const Statistics = (props) => {
+    const rootStyles = getComputedStyle(document.documentElement);
+    const colorEnviroment = rootStyles.getPropertyValue('--enviroment').trim();
+    const colorSocial = rootStyles.getPropertyValue('--social').trim();
+    const colorGovernance = rootStyles.getPropertyValue('--governance').trim();
     return (
         <div className={"plot"}>
             <Plot
@@ -30,7 +34,7 @@ export const Statistics = (props) => {
                         ],
                         type: 'bar',
                         marker: {
-                            color: ['#B01E45', '#71b127', '#3892B0']
+                            color: [colorEnviroment, colorSocial,colorGovernance]
                         }
                     },
                 ]}
