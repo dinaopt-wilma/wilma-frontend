@@ -187,7 +187,6 @@ export default function MatrixView() {
 
     return (
             <>
-                <Header area="Schritt 4: Wesentlichkeitsmatrix" />
                 <div className="flex justify-between p-5">
                     <div className="flex-1">{renderPlot()}</div>
 
