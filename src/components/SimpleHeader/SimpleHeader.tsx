@@ -6,15 +6,6 @@ import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
 
 export default function SimpleHeader(props: { currentProgress?: number }) {
-    const [currentTotalProgress, setCurrentTotalProgress] = useState(0);
-    const [totalTotalProgress, setTotalTotalProgress] = useState(0);
-
-    useEffect(() => {
-        getProgress("total").then((progress) => {
-            setCurrentTotalProgress(progress.current);
-            setTotalTotalProgress(progress.total);
-        });
-    }, [props.currentProgress]);
 
     return (
             <div className="py-4">
@@ -27,11 +18,6 @@ export default function SimpleHeader(props: { currentProgress?: number }) {
                     </Link>
 
                     <div className="flex items-center gap-4">
-                        <div>
-                            <ProgressBar current={currentTotalProgress} total={totalTotalProgress} asSteps={true}/>
-
-                        </div>
-
                         <Link className={"m-5"} href={"/wiki"}>Wiki</Link>
                         <Link className={"m-5"} href={"/wilma"}>Über Wilma</Link>
                         <button

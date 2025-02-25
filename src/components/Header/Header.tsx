@@ -1,26 +1,16 @@
 'use client'
 import Image from "next/image";
-import React, {useEffect, useState} from "react";
+import React from "react";
 import "./Header.css";
 import Link from "next/link";
 import {logout} from "@/auth/keycloak";
-import {getProgress} from "@/api/progress";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 
 export const Header = (props: {
     area: string,
-    currentProgress?: number
+    step: number,
     setShowLex?: (show: boolean) => void
 }) => {
-    let [currentTotalProgress, setCurrentTotalProgress] = useState(0);
-    let [totalTotalProgress, setTotalTotalProgress] = useState(0);
-
-    useEffect(() => {
-        getProgress("total").then(r => {
-            setCurrentTotalProgress(r.current)
-            setTotalTotalProgress(r.total)
-        })
-    }, [props.currentProgress])
 
     return (
             <>
@@ -34,13 +24,11 @@ export const Header = (props: {
                                 style={{padding: "5px"}}
                         />
                     </Link>
-                    <span>Wesentlichkeitsanalyse mit Wilma &gt;&gt; {props.area}</span>
+
+                    <ProgressBar asSteps={true} current={props.step} total={6}/>
+                    <span>{props.area}</span>
 
                     <div className={"grow"}/>
-
-                    <div className="mr-10">
-                        <ProgressBar current={currentTotalProgress} total={totalTotalProgress} asSteps={true} />
-                    </div>
 
                     {
                         props.setShowLex ?
@@ -48,7 +36,6 @@ export const Header = (props: {
                                     Wortsuche
                                 </button> : null
                     }
-
 
                     <button className={"m-5"}>
                         <Link href={"/wiki"}>Wiki</Link>

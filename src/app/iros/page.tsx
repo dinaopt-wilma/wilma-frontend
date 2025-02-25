@@ -51,12 +51,6 @@ export default function IROPage() {
 
     return (
             <div className={"overflow-hidden"}>
-                <LexChat enabled={showLex} setShowLex={setShowLex}/>
-                <Header
-                        area={"Schritt 2: Formulierung von IROs"}
-                        currentProgress={currentProgress}
-                        setShowLex={setShowLex}
-                />
                 <div className="flex flex-col items-center pt-5 h-[85vh]">
                     <AreaHeader area={area} setArea={setArea}/>
                     <IROView topics={currentTopics} deleteTopic={removeTopic} currentProgress={currentProgress}
