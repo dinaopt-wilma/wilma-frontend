@@ -15,6 +15,8 @@ import '@/components/TopicChoice/TopicContainer.css';
 import {CustomTopics} from "@/components/TopicChoice/CustomTopic/CustomTopics";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
+import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
+import {faForwardStep, faHouse} from "@fortawesome/free-solid-svg-icons";
 
 function TopicContainer({currentProgress, setCurrentProgress, totalProgress, setTotalProgress}) {
     let [topics, setTopics] = useState(null);
@@ -103,7 +105,7 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
                     <div className={"topics-main"}>
                         {
                             done ?
-                                <div className="flex flex-col items-center w-full max-h-full h-full">
+                                <div className="flex flex-col items-center w-full">
                                     <Image
                                         src={"/images/wilma/thumbs_up.png"}
                                         alt={"wilma thumbs"}
@@ -113,16 +115,28 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
                                     <a>Sie haben alle Themen erfolgreich bewertet. Sie können jetzt eigene Themen
                                         hinzufügen/löschen oder mit der Analyse fortfahren.</a>
                                     <CustomTopics topics={topics} setTopics={setTopics.bind(this)}/>
-                                    <div className={"grow"}/>
-                                    <Link href={"/iros"}>
-                                        <button className={"mb-10"}>
-                                            Weiter
-                                        </button>
-                                    </Link>
+
+
+                                    <div className="flex space-x-4 mt-4">
+                                        <Link href={"/"}>
+                                            <button
+                                                className="font-semibold py-2 px-4 rounded">
+                                                <FontAwesomeIcon icon={faHouse}/> Startseite
+                                            </button>
+                                        </Link>
+                                        <Link href={"/iros"}>
+                                            <button
+                                                className="font-semibold py-2 px-4 rounded">
+                                                Nächster Schritt <FontAwesomeIcon icon={faForwardStep}/>
+                                            </button>
+                                        </Link>
+                                    </div>
+
+
                                 </div>
                                 : (
                                     <div>
-                                        <div className={"method-choice"}>
+                                    <div className={"method-choice"}>
                                             <button
                                                 className={list ? "active" : null}
                                                 onClick={() => setList(true)}

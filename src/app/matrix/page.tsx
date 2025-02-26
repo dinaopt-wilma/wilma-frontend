@@ -4,6 +4,7 @@ import { Header } from "@/components/Header/Header";
 // Importiere die API-Methoden (setThreshold wird hier als updateThresholdApi genutzt)
 import { getMatrixValues, getThreshold, setThreshold as updateThresholdApi } from "../../api/matrix";
 import Matrix from "../../components/Matrix/Matrix";
+import NavButtons from "@/components/NavButtons/NavButtons";
 
 export default function MatrixView() {
     const [data, setData] = useState<matrix[]>([]);
@@ -327,6 +328,10 @@ export default function MatrixView() {
                                         </div>
                                 ))}
                             </div>
+                        </div>
+
+                        <div className={"mt-5"}>
+                            <NavButtons currProg={1} totalProg={1} prevUrl={"/rating"} nextUrl={"/kpis"}/>
                         </div>
                     </div>
                 </div>
