@@ -7,6 +7,7 @@ import "@/components/TopicChoice/TopicContainer.css";
 import {MainView} from "@/components/KPIs/MainView/MainView";
 import {KPIView} from "@/components/KPIs/KPIView/KPIView";
 import AreaHeader, {Area} from "@/components/AreaHeader/AreaHeader";
+import NavButtons from "@/components/NavButtons/NavButtons";
 
 export default function KPI_Home(this: any) {
     const [topics, setTopics] = useState<full_topic[]>([]);
@@ -76,6 +77,10 @@ export default function KPI_Home(this: any) {
                 }
 
                 <KPIFooter topics={currentTopics} selected={selected} setSelected={setSelected.bind(this)}/>
+
+                <div className={"mb-3"}>
+                    <NavButtons currProg={1} totalProg={1} prevUrl={"/matrix"} nextUrl={"/summary"}/>
+                </div>
             </div>
     );
 }

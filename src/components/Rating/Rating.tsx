@@ -8,6 +8,7 @@ import "@/components/IROs/IROView/IROView.css";
 import {RatingField} from "@/components/Rating/RatingField/RatingField";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
+import NavButtons from "@/components/NavButtons/NavButtons";
 
 type joined_iro = {
     iro: iro,
@@ -150,6 +151,10 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                                     )
                             }
                         </div>
+                    </div>
+
+                    <div className="absolute bottom-4 w-full flex justify-center">
+                        <NavButtons currProg={currentProgress} totalProg={totalProgress} prevUrl={"/iros"} nextUrl={"/matrix"}/>
                     </div>
                 </div>
             </>

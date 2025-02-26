@@ -40,7 +40,7 @@
 .iro-input {
     display: flex;
     flex-direction: row;
-    padding: 25px 15px 75px;
+    padding: 25px 15px 50px;
 }
 
 .iro-input .Dropdown-control {

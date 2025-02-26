@@ -7,6 +7,8 @@ import Dropdown from "react-dropdown";
 import IROSuggestions from "@/components/IROs/IROSuggestions/IROSuggestions";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
+import Link from "next/link";
+import NavButtons from "@/components/NavButtons/NavButtons";
 
 interface IROViewProps {
     topics: full_topic[],
@@ -177,6 +179,7 @@ export const IROView = ({
                                         <FontAwesomeIcon icon={faPlus}/>
                                     </button>
                                 </div>
+                                <NavButtons currProg={currentProgress} totalProg={totalProgress} prevUrl={"/topics"} nextUrl={"/rating"}/>
                             </div>
                             <div>
                                 <div className={"mb-3"}>
