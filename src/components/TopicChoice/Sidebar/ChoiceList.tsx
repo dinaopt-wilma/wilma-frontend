@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from "react";
 import {MAYBE, NO, YES} from "@/constants/topic_status";
-import {putFullTopic} from "@/api/topics";
+import {deleteTopic, putFullTopic} from "@/api/topics";
 import './ChoiceList.css';
 import {deleteAllIROs} from "@/api/iros";
 import {deleteKPIRatings} from "@/api/kpis";
@@ -27,6 +27,7 @@ export const ChoiceList = (props: any) => {
     async function resetChoice(topic: full_topic) {
         let updated: full_topic = topic;
         updated.status = null;
+        updated.comment = "";
         await putFullTopic(updated)
 
         const newList = props.topics.map((item: full_topic) => {
@@ -49,12 +50,21 @@ export const ChoiceList = (props: any) => {
     }
 
     async function resetAllChoices() {
+        let newList = props.topics;
+
         for (const topic of props.topics) {
+            if (topic.SubTopic === null && topic.SubSubTopic === null) { // custom topics don't have subtopics
+                await deleteTopic(topic.id);
+                newList = newList.filter((item: full_topic) => item.id !== topic.id);
+                continue;
+            }
+
             if (topic.status !== null) {
                 await resetChoice(topic);
             }
         }
 
+        props.setTopics(newList);
         await deleteAllIROs();
         await deleteKPIRatings();
     }
