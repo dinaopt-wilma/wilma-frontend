@@ -82,7 +82,7 @@ export const ChoiceList = (props: any) => {
                         </ul>
                     </div>
                     <button onClick={() => setIsDialogueOpen(true)} className="mb-5 mt-5">
-                        Themenliste zurücksetzen
+                        Datenbank zurücksetzen
                     </button>
 
                     <ConfirmationDialogue
