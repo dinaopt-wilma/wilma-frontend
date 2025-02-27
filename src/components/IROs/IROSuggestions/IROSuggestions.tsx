@@ -22,6 +22,12 @@ export default function IROSuggestions({topic, acceptSuggestion}: IROSuggestionP
         }
     }, [topic]);
 
+    useEffect(() => {
+        if (topic !== null) {
+            updateSuggestions();
+        }
+    }, []);
+
     async function updateSuggestions() {
         try {
             let suggestions = await fetchIROSuggestions(topic!);
