@@ -9,18 +9,18 @@ export let RatingField = (props: {
 }) => {
     let [init, setInit] = useState(false);
     let [isRisk, setIsRisk] = useState<boolean>(props.iro.type.includes("Risiko"));
-    let [financialImpact, setFinancialImpact] = useState<number>(1);
-    let [financialProbability, setFinancialProbability] = useState<number>(0);
+    let [financialImpact, setFinancialImpact] = useState<number | "">(1);
+    let [financialProbability, setFinancialProbability] = useState<number | "">(0);
 
     let [isPositive, setIsPositive] = useState<boolean>(false);
     let [isReality, setIsReality] = useState<boolean>(false);
 
-    let [impactProbability, setImpactProbability] = useState<number>(0);
-    let [impactExtent, setImpactExtent] = useState<number>(1);
-    let [impactScope, setImpactScope] = useState<number>(1);
+    let [impactProbability, setImpactProbability] = useState<number | "">(0);
+    let [impactExtent, setImpactExtent] = useState<number | "">(1);
+    let [impactScope, setImpactScope] = useState<number | "">(1);
 
-    let [impactSeverity, setImpactSeverity] = useState<number>(1);
-    let [impactImmutability, setImpactImmutability] = useState<number>(1);
+    let [impactSeverity, setImpactSeverity] = useState<number | "">(1);
+    let [impactImmutability, setImpactImmutability] = useState<number | "">(1);
 
     function initState() {
         if (props.rating !== undefined) {
@@ -61,6 +61,13 @@ export let RatingField = (props: {
     }, [props.iro, props.rating]);
 
     async function onChange() {
+        if (
+                financialImpact === "" || financialProbability === "" || impactProbability === "" || impactExtent === ""
+                || impactScope === "" || impactSeverity === "" || impactImmutability === ""
+        ) {
+            return;
+        }
+
         props.updateRating({
             id: props.rating?.id ?? undefined,
             iro_id: props.iro.id!,
@@ -113,9 +120,16 @@ export let RatingField = (props: {
                                                     min={1}
                                                     max={5}
                                                     step={1}
-                                                    value={financialImpact ?? 1}
+                                                    value={financialImpact ?? ""}
                                                     onChange={e => {
-                                                        let num = parseFloat(e.target.value);
+                                                        let value = e.target.value;
+
+                                                        if (value === "") {
+                                                            setFinancialImpact("");
+                                                            return;
+                                                        }
+
+                                                        let num = parseFloat(value);
                                                         if (1 <= num && num <= 5)
                                                             setFinancialImpact(num);
                                                         else if (num < 1)
@@ -132,9 +146,22 @@ export let RatingField = (props: {
                                                     min={0}
                                                     max={100}
                                                     step={0.01}
-                                                    value={financialProbability ?? 0}
+                                                    value={financialProbability ?? ""}
                                                     onChange={e => {
-                                                        setFinancialProbability(parseFloat(e.target.value));
+                                                        let value = e.target.value;
+
+                                                        if (value === "") {
+                                                            setFinancialProbability("");
+                                                            return;
+                                                        }
+
+                                                        let num = parseFloat(value);
+                                                        if (0 <= num && num <= 100)
+                                                            setFinancialProbability(num);
+                                                        else if (num < 0)
+                                                            setFinancialProbability(0);
+                                                        else if (num > 100)
+                                                            setFinancialProbability(100);
                                                     }}
                                                     onBlur={onChange}
                                             />
@@ -170,9 +197,17 @@ export let RatingField = (props: {
                                                     min={1}
                                                     max={5}
                                                     step={1}
-                                                    value={impactExtent ?? 1}
+                                                    value={impactExtent ?? ""}
                                                     onChange={e => {
-                                                        let num = parseFloat(e.target.value);
+                                                        let value = e.target.value;
+
+                                                        if (value === "") {
+                                                            setImpactExtent("");
+                                                            return;
+                                                        }
+
+                                                        let num = parseFloat(value);
+
                                                         if (1 <= num && num <= 5)
                                                             setImpactExtent(num);
                                                         else if (num < 1)
@@ -189,9 +224,17 @@ export let RatingField = (props: {
                                                     min={1}
                                                     max={5}
                                                     step={1}
-                                                    value={impactScope ?? 1}
+                                                    value={impactScope ?? ""}
                                                     onChange={e => {
-                                                        let num = parseFloat(e.target.value);
+                                                        let value = e.target.value;
+
+                                                        if (value === "") {
+                                                            setImpactScope("");
+                                                            return;
+                                                        }
+
+                                                        let num = parseFloat(value);
+
                                                         if (1 <= num && num <= 5)
                                                             setImpactScope(num);
                                                         else if (num < 1)
@@ -211,9 +254,17 @@ export let RatingField = (props: {
                                                                         min={1}
                                                                         max={5}
                                                                         step={1}
-                                                                        value={impactSeverity ?? 1}
+                                                                        value={impactSeverity ?? ""}
                                                                         onChange={e => {
-                                                                            let num = parseFloat(e.target.value);
+                                                                            let value = e.target.value;
+
+                                                                            if (value === "") {
+                                                                                setImpactSeverity("");
+                                                                                return;
+                                                                            }
+
+                                                                            let num = parseFloat(value);
+
                                                                             if (1 <= num && num <= 5)
                                                                                 setImpactSeverity(num);
                                                                             else if (num < 1)
@@ -230,9 +281,17 @@ export let RatingField = (props: {
                                                                         min={1}
                                                                         max={5}
                                                                         step={1}
-                                                                        value={impactImmutability ?? 1}
+                                                                        value={impactImmutability ?? ""}
                                                                         onChange={e => {
-                                                                            let num = parseFloat(e.target.value);
+                                                                            let value = e.target.value;
+
+                                                                            if (value === "") {
+                                                                                setImpactImmutability("");
+                                                                                return;
+                                                                            }
+
+                                                                            let num = parseFloat(value);
+
                                                                             if (1 <= num && num <= 5)
                                                                                 setImpactImmutability(num);
                                                                             else if (num < 1)
@@ -255,9 +314,22 @@ export let RatingField = (props: {
                                                                     min={0}
                                                                     max={100}
                                                                     step={0.01}
-                                                                    value={impactProbability ?? 0}
+                                                                    value={impactProbability ?? ""}
                                                                     onChange={e => {
-                                                                        setImpactProbability(parseFloat(e.target.value));
+                                                                        let value = e.target.value;
+
+                                                                        if (value === "") {
+                                                                            setImpactProbability("");
+                                                                            return;
+                                                                        }
+
+                                                                        let num = parseFloat(value);
+                                                                        if (0 <= num && num <= 100)
+                                                                            setImpactProbability(num);
+                                                                        else if (num < 0)
+                                                                            setImpactProbability(0);
+                                                                        else if (num > 100)
+                                                                            setImpactProbability(100);
                                                                     }}
                                                                     onBlur={onChange}
                                                             />
