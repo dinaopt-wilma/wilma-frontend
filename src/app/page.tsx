@@ -85,7 +85,7 @@ export default function Home() {
                                         <button
                                                 className={`pt-[3vh] pb-[3vh] relative ${
                                                         !isDev && step.id !== 6 && step.id > currentTotalProgress
-                                                                ? "bg-[var(--wilma-lighter-grey)] hover:!bg-[var(--wilma-grey)]"
+                                                                ? "bg-[var(--wilma-lighter-grey)] hover:!bg-[var(--wilma-grey)] cursor-default"
                                                                 : ""
                                                 }`}
                                                 title={

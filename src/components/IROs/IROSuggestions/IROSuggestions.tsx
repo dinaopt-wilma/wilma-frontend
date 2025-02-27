@@ -72,6 +72,7 @@ export default function IROSuggestions({topic, acceptSuggestion}: IROSuggestionP
                                                     </div>
                                                     <TextareaAutosize
                                                             value={item.iro}
+                                                            // @ts-ignore
                                                             onChange={e => {
                                                                 let newSuggestions = [...currentSuggestions]
                                                                 newSuggestions[i].iro = e.target.value;
