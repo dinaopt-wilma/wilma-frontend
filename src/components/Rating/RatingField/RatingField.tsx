@@ -23,12 +23,8 @@ export let RatingField = (props: {
     let [impactImmutability, setImpactImmutability] = useState<number>(1);
 
     function initState() {
-        if (props.iro.type.includes("Risiko")) {
-            setIsRisk(true);
-        }
-
         if (props.rating !== undefined) {
-            setIsRisk(props.rating.is_risk ?? false);
+            setIsRisk(props.iro.type.includes("Risiko"));
             setFinancialImpact(props.rating.financial_impact ?? 1);
             setFinancialProbability(props.rating.financial_probability ?? 0);
             setIsPositive(props.rating.is_positive ?? false);
@@ -44,7 +40,7 @@ export let RatingField = (props: {
     }
 
     function setDefaultState() {
-        setIsRisk(false);
+        setIsRisk(props.iro.type.includes("Risiko"));
         setFinancialImpact(1);
         setFinancialProbability(0);
         setIsPositive(false);
