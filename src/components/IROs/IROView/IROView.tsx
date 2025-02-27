@@ -42,6 +42,8 @@ export const IROView = ({
     useEffect(() => {
         if (iros.length > 0) {
             setCurrentIros(iros.filter((iro) => iro.fulltopic_id === currentTopic?.id));
+        } else {
+            setCurrentIros([]);
         }
     }, [currentTopic, iros]);
 
