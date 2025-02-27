@@ -33,6 +33,7 @@ export const IROView = ({
     const [currentIros, setCurrentIros] = useState<iro[]>([]);
     const [input, setInput] = useState('');
     const [type, setType] = useState<string>("Chance");
+    const [showSuggestions, setShowSuggestions] = useState(false);
 
     useEffect(() => {
         getIROs().then(r => setIros(r));
@@ -186,7 +187,22 @@ export const IROView = ({
                                 <div className={"mb-3"}>
                                     <ProgressBar current={currentProgress} total={totalProgress}/>
                                 </div>
-                                <IROSuggestions topic={currentTopic} acceptSuggestion={acceptSuggestion}/>
+                                {
+                                    showSuggestions ? (
+                                            <div className={"flex flex-col items-center"}>
+                                                <button className={"m-2"} onClick={() => setShowSuggestions(false)}>
+                                                    Vorschläge ausblenden
+                                                </button>
+                                                <IROSuggestions topic={currentTopic} acceptSuggestion={acceptSuggestion}/>
+                                            </div>
+                                    ) : (
+                                            <div className={"w-[15vw] h-full flex items-start justify-center"}>
+                                                <button onClick={() => setShowSuggestions(true)} className={"mt-[30vh]"}>
+                                                    KI-Vorschläge anzeigen
+                                                </button>
+                                            </div>
+                                    )
+                                }
                             </div>
                         </>
                 ) : (
