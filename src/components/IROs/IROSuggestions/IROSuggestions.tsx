@@ -2,7 +2,7 @@ import {useEffect, useState} from "react";
 import "./IROSuggestions.css";
 import {fetchIROSuggestions} from "@/api/openai";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
+import {faPlus, faRotate, faTrash} from "@fortawesome/free-solid-svg-icons";
 import TextareaAutosize from 'react-textarea-autosize';
 
 interface IROSuggestionProps {
@@ -29,6 +29,8 @@ export default function IROSuggestions({topic, acceptSuggestion}: IROSuggestionP
     }, []);
 
     async function updateSuggestions() {
+        setCurrentSuggestions([]);
+
         try {
             let suggestions = await fetchIROSuggestions(topic!);
             setCurrentSuggestions(suggestions?.suggestions!);
@@ -52,8 +54,11 @@ export default function IROSuggestions({topic, acceptSuggestion}: IROSuggestionP
 
     return (
             <div className={"w-[25vw] h-full"}>
-                <div className={"w-full text-center mb-4"}>
+                <div className={"w-full text-center mb-4 mt-2"}>
                     <b>KI-Vorschläge</b>
+                    <button onClick={updateSuggestions} className={"rounded-full px-2 py-1 ml-2"}>
+                        <FontAwesomeIcon icon={faRotate} />
+                    </button>
                 </div>
                 <div className={"h-[85%] overflow-x-scroll"}>
                     {
