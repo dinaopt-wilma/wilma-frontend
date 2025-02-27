@@ -97,5 +97,18 @@ function formatTopics(topics: any[]): full_topic[] {
         })
     }
 
+    formatted.sort((a, b) => {
+        let numA = parseInt(a.Topic.code.slice(1))
+        let numB = parseInt(b.Topic.code.slice(1))
+
+        numA = isNaN(numA) ? 0 : numA;
+        numB = isNaN(numB) ? 0 : numB;
+
+        if (numA === numB) {
+            return 0;
+        }
+        return numA < numB ? -1 : 1;
+    })
+
     return formatted;
 }
