@@ -29,9 +29,14 @@ export const ListItem = (props) => {
     };
 
     async function fetchHelpMessage() {
-        let help = await get_definition(topic.name, "udb");
+        let help = await get_definition(topic.name, "custom");
+
         if (help.error !== "" && help.error !== undefined) {
-            help = await get_definition(topic.name, "wiktionary");
+            help = await get_definition(topic.name, "udb");
+
+            if (help.error !== "" && help.error !== undefined) {
+                help = await get_definition(topic.name, "wiktionary");
+            }
         }
 
         setHelp(help);

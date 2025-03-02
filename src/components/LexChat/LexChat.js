@@ -19,9 +19,14 @@ const LexChat = ({enabled, setShowLex}) => {
     const [dimensions, setDimensions] = useState({width: 400, height: 500});
 
     async function getDefinition(word) {
-        let definition = await get_definition(word, "udb");
+        let definition = await get_definition(word, "custom");
+
         if (definition.error !== "" && definition.error !== undefined) {
-            definition = await get_definition(word, "wiktionary");
+            definition = await get_definition(word, "udb");
+
+            if (definition.error !== "" && definition.error !== undefined) {
+                definition = await get_definition(word, "wiktionary");
+            }
         }
 
         if (definition.error !== "" && definition.error !== undefined) {
