@@ -61,7 +61,7 @@ deployMain:
       -e "openai_api_key=${OPENAI_API_KEY}"
       -e "pipeline_id=${CI_PIPELINE_IID}"
       -e "container_name=wilma-frontend"
-      -e "tag=latest"
+      -e "tag=v${CI_PIPELINE_IID}"
       -e "ansible_password=${SERVER_PASSWORD}"
       -e "ansible_become_password=${SERVER_PASSWORD}"
 
@@ -84,7 +84,7 @@ deployMultiUser:
       -e "openai_api_key=${OPENAI_API_KEY}"
       -e "pipeline_id=${CI_PIPELINE_IID}"
       -e "container_name=wilma-frontend_ALT"
-      -e "tag=ALT_latest"
+      -e "tag=ALT_v${CI_PIPELINE_IID}"
       -e "ansible_password=${SERVER_PASSWORD}"
       -e "ansible_become_password=${SERVER_PASSWORD}"
       -e "ansible_network=wilma-network"
