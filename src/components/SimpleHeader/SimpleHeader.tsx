@@ -2,8 +2,6 @@
 import Link from "next/link";
 import {logout} from "@/auth/keycloak";
 import React, {useEffect, useState} from "react";
-import ProgressBar from "@/components/ProgressBar/ProgressBar";
-import {getProgress} from "@/api/progress";
 
 export default function SimpleHeader(props: { currentProgress?: number }) {
 
