@@ -10,7 +10,7 @@ export default function SimpleHeader(props: { currentProgress?: number }) {
                 <header className="container mx-auto flex items-center justify-between gap-4">
                     <Link href={"/"}>
                         <div className="flex items-center">
-                            <img src="/images/wilma/multitask.png" alt="Wilma Logo" className="h-16 mr-4" />
+                            <img src="/images/wilma/multitask.png" alt="Wilma Logo" className="h-16 mr-4" title="Zurück zur Startseite"/>
                             <span className="text-4xl font-bold">Wilma</span>
                         </div>
                     </Link>

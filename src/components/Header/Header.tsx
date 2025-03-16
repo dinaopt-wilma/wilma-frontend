@@ -22,6 +22,7 @@ export const Header = (props: {
                                 height={120}
                                 width={120}
                                 style={{padding: "5px"}}
+                                title="Zurück zur Startseite"
                         />
                     </Link>
 
