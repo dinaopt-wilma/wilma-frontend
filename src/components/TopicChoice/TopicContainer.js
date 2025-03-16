@@ -17,6 +17,7 @@ import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faForwardStep, faHouse} from "@fortawesome/free-solid-svg-icons";
+import NavButtons from "@/components/NavButtons/NavButtons";
 
 function TopicContainer({currentProgress, setCurrentProgress, totalProgress, setTotalProgress}) {
     let [topics, setTopics] = useState(null);
@@ -116,27 +117,16 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
                                         hinzufügen/löschen oder mit der Analyse fortfahren.</a>
                                     <CustomTopics topics={topics} setTopics={setTopics.bind(this)}/>
 
-
-                                    <div className="flex space-x-4 mt-4">
-                                        <Link href={"/"}>
-                                            <button
-                                                className="font-semibold py-2 px-4 rounded">
-                                                <FontAwesomeIcon icon={faHouse}/> Startseite
-                                            </button>
-                                        </Link>
-                                        <Link href={"/iros"}>
-                                            <button
-                                                className="font-semibold py-2 px-4 rounded">
-                                                Nächster Schritt <FontAwesomeIcon icon={faForwardStep}/>
-                                            </button>
-                                        </Link>
+                                    <div className="w-full flex justify-center">
+                                        <NavButtons currProg={currentProgress} totalProg={totalProgress} prevUrl={"/"}
+                                                    nextUrl={"/iros"} disablePrevious={true}/>
                                     </div>
 
 
                                 </div>
                                 : (
                                     <div>
-                                    <div className={"method-choice"}>
+                                        <div className={"method-choice"}>
                                             <button
                                                 className={list ? "active" : null}
                                                 onClick={() => setList(true)}
