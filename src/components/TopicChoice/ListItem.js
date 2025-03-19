@@ -9,6 +9,7 @@ import Link from "next/link";
 export const ListItem = (props) => {
     let topic = props.item.SubSubTopic !== null ? props.item.SubSubTopic : props.item.SubTopic;
     let [comment, setComment] = useState(props.item.comment !== null ? props.item.comment : "");
+    let [supplyChain, setSupplyChain] = useState(props.item.supply_chain !== null ? props.item.supply_chain : "");
     const [showHelp, setShowHelp] = useState(false);
     const [helpPosition, setHelpPosition] = useState({x: 0, y: 0});
     let [help, setHelp] = useState(null);
@@ -93,36 +94,55 @@ export const ListItem = (props) => {
             </div>
             <input
                 type={"text"}
+                value={supplyChain}
+                placeholder={"Hinweis Lieferkette"}
+                className={"w-full mt-1"}
+                onChange={e => {
+                    setSupplyChain(e.target.value);
+                }}
+
+                onBlur={() => {
+                    props.updateTopic(props.item, props.item.status, comment, supplyChain);
+                }}
+
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                        props.updateTopic(props.item, props.item.status, comment, supplyChain);
+                    }
+                }}
+            />
+            <input
+                type={"text"}
                 value={comment}
                 placeholder={"Kommentar (optional)"}
-                className={"w-full mt-1"}
+                className={"w-full mt-5"}
                 onChange={e => {
                     setComment(e.target.value);
                 }}
 
                 onBlur={() => {
-                    props.updateTopic(props.item, props.item.status, comment);
+                    props.updateTopic(props.item, props.item.status, comment, supplyChain);
                 }}
 
                 onKeyDown={(e) => {
                     if (e.key === 'Enter') {
-                        props.updateTopic(props.item, props.item.status, comment);
+                        props.updateTopic(props.item, props.item.status, comment, supplyChain);
                     }
                 }}
             />
             <div className={"topic-responses"}>
-                <button onClick={() => props.updateTopic(props.item, YES, comment)} title={'Ja'}>
+                <button onClick={() => props.updateTopic(props.item, YES, comment, supplyChain)} title={'Ja'}>
                     <FontAwesomeIcon icon={faCheck}/>
                 </button>
                 {
                     props.showMaybe && (
-                        <button onClick={() => props.updateTopic(props.item, MAYBE, comment)}
+                        <button onClick={() => props.updateTopic(props.item, MAYBE, comment, supplyChain)}
                                 title={'Vielleicht'}>
                             <FontAwesomeIcon icon={faQuestion}/>
                         </button>
                     )
                 }
-                <button onClick={() => props.updateTopic(props.item, NO, comment)}
+                <button onClick={() => props.updateTopic(props.item, NO, comment, supplyChain)}
                         title={'Nein'}>
                     <FontAwesomeIcon icon={faXmark}/>
                 </button>

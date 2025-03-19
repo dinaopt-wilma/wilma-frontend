@@ -93,7 +93,8 @@ function formatTopics(topics: any[]): full_topic[] {
             SubTopic: topic.SubTopic,
             SubSubTopic: topic.SubSubTopic,
             status: topic.FullTopic.status,
-            comment: topic.FullTopic.comment
+            comment: topic.FullTopic.comment,
+            supply_chain: topic.FullTopic.supply_chain
         })
     }
 
