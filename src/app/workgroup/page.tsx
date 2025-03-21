@@ -77,10 +77,6 @@ export default function WorkGroupPage() {
                 original.is_primarily_responsible !== edited.is_primarily_responsible;
     };
 
-    // Save all changes:
-    // - rows with id are only updated if something has changed
-    // - rows without id, but with at least one completed field, are newly created
-    // - rows that existed in the original state but are missing in editedWorkGroups are deleted
     const handleSave = async () => {
         setLoading(true);
         try {
@@ -134,8 +130,37 @@ export default function WorkGroupPage() {
             <div className="min-h-screen flex flex-col">
                 <Header area="Kernteam" step={0}/>
                 <main className="flex-grow container mx-auto px-4 py-8">
-                    <h1 className="text-3xl font-bold mb-4">Kernteam</h1>
-                    {error && <div className="mb-4 text-red-500">{error}</div>}
+
+                    <div className="flex justify-between items-center mb-4">
+                        <h1 className="text-3xl font-bold">Kernteam</h1>
+                        {!isEditing ? (
+                                <button
+                                        onClick={() => setIsEditing(true)}
+                                        className="text-[var(--white)] bg-[var(--wilma-green)] hover:!text-[var(--wilma-grey)] px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
+                                >
+                                    Bearbeiten
+                                </button>
+                        ) : (
+                                <div className="flex gap-4">
+                                    <button
+                                            onClick={handleCancel}
+                                            className="text-[var(--white)] bg-[var(--red)] hover:!bg-[var(--red)] hover:!text-[var(--wilma-gray)] px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
+                                            disabled={loading}
+                                    >
+                                        Abbrechen
+                                    </button>
+                                    <button
+                                            onClick={handleSave}
+                                            className="text-[var(--white)] bg-[var(--wilma-green)] hover:!text-[var(--wilma-grey)]  px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
+                                            disabled={loading}
+                                    >
+                                        Speichern
+                                    </button>
+                                </div>
+                        )}
+                    </div>
+
+                    {error && <div className="mb-4 text-[var(--red)]">{error}</div>}
                     {loading && <div className="mb-4">Lade...</div>}
 
                     {!isEditing ? (
@@ -143,7 +168,7 @@ export default function WorkGroupPage() {
                                 <div className="max-h-[600px] overflow-y-auto">
                                     <table className="w-full rounded-lg border-collapse">
                                         <thead>
-                                        <tr className="bg-[var(--wilma-green)] text-white">
+                                        <tr className="bg-[var(--wilma-green)] text-[var(--white)]">
                                             <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Nachname</th>
                                             <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Vorname</th>
                                             <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Funktion</th>
@@ -168,15 +193,6 @@ export default function WorkGroupPage() {
                                         </tbody>
                                     </table>
                                 </div>
-
-                                <div className="mt-4">
-                                    <button
-                                            onClick={handleEditClick}
-                                            className="bg-[var(--wilma-green)] text-white px-4 py-2 rounded"
-                                    >
-                                        Bearbeiten
-                                    </button>
-                                </div>
                             </div>
 
                     ) : (
@@ -184,7 +200,7 @@ export default function WorkGroupPage() {
                                 <div className="max-h-[600px] overflow-y-auto">
                                     <table className="w-full rounded-lg border-collapse">
                                         <thead>
-                                        <tr className="bg-[var(--wilma-green)] text-white">
+                                        <tr className="bg-[var(--wilma-green)] text-[var(--white)]">
                                             <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Nachname</th>
                                             <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Vorname</th>
                                             <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Funktion</th>
@@ -247,17 +263,17 @@ export default function WorkGroupPage() {
                                                                 className="w-full p-1 border rounded"
                                                         />
                                                     </td>
-                                                    <td className="border p-2 rounded">
+                                                    <td className="border p-2 rounded text-center">
                                                         <input
                                                                 type="checkbox"
                                                                 checked={group.is_primarily_responsible}
                                                                 onChange={(e) =>
                                                                         handleFieldChange(index, 'is_primarily_responsible', e.target.checked)
                                                                 }
-                                                                className="w-full p-1 border rounded"
+                                                                className="w-7 h-7"
                                                         />
                                                     </td>
-                                                    <td className="p-2 text-center">
+                                                    <td className="border rounded p-2 text-center">
                                                         <button
                                                                 onClick={() => handleDeleteRow(index)}
                                                                 className="text-xl"
@@ -270,27 +286,14 @@ export default function WorkGroupPage() {
                                         </tbody>
                                     </table>
                                 </div>
+
                                 <div className="mt-4 flex items-center justify-between">
                                     <button
                                             onClick={handleAddRow}
-                                            className="bg-[var(--wilma-green)] text-white px-4 py-2 rounded"
+                                            className="text-[var(--white)] bg-[var(--wilma-green)] hover:!text-[var(--wilma-grey)] px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
                                     >
                                         Neue Zeile hinzufügen
                                     </button>
-                                    <div className="flex gap-4">
-                                        <button
-                                                onClick={handleCancel}
-                                                className="bg-red-500 text-white px-4 py-2 rounded"
-                                        >
-                                            Abbrechen
-                                        </button>
-                                        <button
-                                                onClick={handleSave}
-                                                className="bg-[var(--wilma-green)] text-white px-4 py-2 rounded"
-                                        >
-                                            Speichern
-                                        </button>
-                                    </div>
                                 </div>
 
                             </div>

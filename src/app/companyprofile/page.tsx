@@ -1,27 +1,23 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, {ChangeEvent, useEffect, useState} from 'react';
 import { getCompanyProfile, updateCompanyProfile } from "@/api/companyprofile";
 import { Header } from "@/components/Header/Header";
 import { Footer } from "@/components/Footer/Footer";
 import NavButtons from '@/components/NavButtons/NavButtons';
 
-// Annahme: Es gibt immer nur ein CompanyProfile mit ID 1
-const COMPANY_PROFILE_ID = 1;
-
-const CompanyProfilePage: React.FC = () => {
+export default function CompanyProfilePage() {
     const [companyProfile, setCompanyProfile] = useState<CompanyProfile | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const [isEditing, setIsEditing] = useState<boolean>(false);
     const [formData, setFormData] = useState<CompanyProfile | null>(null);
 
-    // Lade das CompanyProfile beim ersten Rendern
     useEffect(() => {
         const loadCompanyProfile = async () => {
             try {
                 setLoading(true);
-                const profile = await getCompanyProfile(COMPANY_PROFILE_ID);
+                const profile = await getCompanyProfile();
                 setCompanyProfile(profile);
                 setFormData(profile);
             } catch (err) {
@@ -35,32 +31,27 @@ const CompanyProfilePage: React.FC = () => {
         loadCompanyProfile();
     }, []);
 
-    // Handler für Formularänderungen
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
 
-        // Konvertiere numerische Werte
         let processedValue: string | number = value;
         if (name === 'employee_count') {
-            // Stellen sicher, dass die Mitarbeiteranzahl nicht negativ ist
-            processedValue = parseInt(value) || 0;
+            processedValue = Number(value) || 0;
             if (processedValue < 0) processedValue = 0;
         } else if (name === 'revenue') {
-            // Stellen sicher, dass Umsatzsumme und Bilanzsumme nicht negativ sind
-            processedValue = parseFloat(value) || 0;
+            processedValue = Number(value) || 0;
             if (processedValue < 0) processedValue = 0;
         }
 
         setFormData(prev => prev ? { ...prev, [name]: processedValue } : null);
     };
 
-    // Handler für das Speichern von Änderungen
     const handleSave = async () => {
         if (!formData) return;
 
         try {
             setLoading(true);
-            const updatedProfile = await updateCompanyProfile(COMPANY_PROFILE_ID, formData);
+            const updatedProfile = await updateCompanyProfile(formData);
             setCompanyProfile(updatedProfile);
             setIsEditing(false);
             setError(null);
@@ -80,7 +71,6 @@ const CompanyProfilePage: React.FC = () => {
         });
     };
 
-    // Handler für den Abbruch der Bearbeitung
     const handleCancel = () => {
         setFormData(companyProfile);
         setIsEditing(false);
@@ -128,32 +118,33 @@ const CompanyProfilePage: React.FC = () => {
             <div className="min-h-screen flex flex-col">
                 <Header area={"Unternehmensprofil"} step={0}/>
 
-                <main className="flex-grow">
+                <main className="flex-grow container mx-auto px-4 py-8">
                     <div className="w-full max-w-7xl mx-auto px-8 py-10">
+
                         <div className="flex justify-between items-center mb-10">
                             <h1 className="text-5xl font-bold">Unternehmensprofil</h1>
                             {!isEditing ? (
                                     <button
                                             onClick={() => setIsEditing(true)}
-                                            className="text-[var(--white)] bg-[var(--wilma-green)] hover:!text-[var(--wilma-grey)] px-10 py-5 rounded-lg text-2xl font-medium shadow-md"
+                                            className="text-[var(--white)] bg-[var(--wilma-green)] hover:!text-[var(--wilma-grey)] px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
                                     >
                                         Bearbeiten
                                     </button>
                             ) : (
                                     <div className="flex gap-4">
                                         <button
-                                                onClick={handleSave}
-                                                className="text-[var(--white)] bg-[var(--wilma-green)] hover:!text-[var(--wilma-grey)] px-10 py-5 rounded-lg text-2xl font-medium shadow-md"
-                                                disabled={loading}
-                                        >
-                                            Speichern
-                                        </button>
-                                        <button
                                                 onClick={handleCancel}
-                                                className="text-[var(--white)] bg-[var(--red)] hover:!bg-[var(--red)] hover:!text-[var(--wilma-gray)] px-10 py-5 rounded-lg text-2xl font-medium shadow-md"
+                                                className="text-[var(--white)] bg-[var(--red)] hover:!bg-[var(--red)] hover:!text-[var(--wilma-gray)] px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
                                                 disabled={loading}
                                         >
                                             Abbrechen
+                                        </button>
+                                        <button
+                                                onClick={handleSave}
+                                                className="text-[var(--white)] bg-[var(--wilma-green)] hover:!text-[var(--wilma-grey)]  px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
+                                                disabled={loading}
+                                        >
+                                            Speichern
                                         </button>
                                     </div>
                             )}
@@ -335,58 +326,58 @@ const CompanyProfilePage: React.FC = () => {
                                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
                                         <div className="mb-6">
                                             <h3 className="text-2xl font-bold text-[var(--wilma-green)]">Unternehmensname</h3>
-                                            <p className="mt-3 text-2xl bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.company_name}</p>
+                                            <p className="mt-3 min-h-16 text-2xl bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.company_name}</p>
                                         </div>
                                         <div className="mb-6">
                                             <h3 className="text-2xl font-bold text-[var(--wilma-green)]">Rechtsform</h3>
-                                            <p className="mt-3 text-2xl bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.legal_form}</p>
+                                            <p className="mt-3 min-h-16 text-2xl bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.legal_form}</p>
                                         </div>
                                         <div className="mb-6">
                                             <h3 className="text-2xl font-bold text-[var(--wilma-green)]">Mitarbeiteranzahl</h3>
-                                            <p className="mt-3 text-2xl bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.employee_count}</p>
+                                            <p className="mt-3 min-h-16 text-2xl bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.employee_count}</p>
                                         </div>
                                         <div className="mb-6">
                                             <h3 className="text-2xl font-bold text-[var(--wilma-green)]">Umsatzsumme</h3>
-                                            <p className="mt-3 text-2xl bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">
+                                            <p className="mt-3 min-h-16 text-2xl bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">
                                                 {formatCurrency(companyProfile.revenue)}
                                             </p>
                                         </div>
                                         <div className="mb-6">
                                             <h3 className="text-2xl font-bold text-[var(--wilma-green)]">Bilanzsumme</h3>
-                                            <p className="mt-3 text-2xl bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">
+                                            <p className="mt-3 min-h-16 text-2xl bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">
                                                 {formatCurrency(companyProfile.balance_sum)}
                                             </p>
                                         </div>
                                         <div className="mb-6">
                                             <h3 className="text-2xl font-bold text-[var(--wilma-green)]">Branche</h3>
-                                            <p className="mt-3 text-2xl bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.industry}</p>
+                                            <p className="mt-3 min-h-16 text-2xl bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.industry}</p>
                                         </div>
                                         <div className="lg:col-span-2 mb-6">
                                             <h3 className="text-2xl font-bold text-[var(--wilma-green)]">Sitz der Firma
                                                 bzw. Standorte</h3>
-                                            <p className="mt-3 text-2xl whitespace-pre-line leading-relaxed bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.sites}</p>
+                                            <p className="mt-3 min-h-16 text-2xl whitespace-pre-line leading-relaxed bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.sites}</p>
                                         </div>
                                         <div className="lg:col-span-2 mb-6">
                                             <h3 className="text-2xl font-bold text-[var(--wilma-green)]">Produkte /
                                                 Dienstleistungen</h3>
-                                            <p className="mt-3 text-2xl whitespace-pre-line leading-relaxed bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.products_services}</p>
+                                            <p className="mt-3 min-h-16 text-2xl whitespace-pre-line leading-relaxed bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.products_services}</p>
                                         </div>
                                         <div className="lg:col-span-2 mb-6">
                                             <h3 className="text-2xl font-bold text-[var(--wilma-green)]">Lieferkette</h3>
-                                            <p className="mt-3 text-2xl whitespace-pre-line leading-relaxed bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.supply_chain}</p>
+                                            <p className="mt-3 min-h-16 text-2xl whitespace-pre-line leading-relaxed bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.supply_chain}</p>
                                         </div>
                                         <div className="mb-6">
                                             <h3 className="text-2xl font-bold text-[var(--wilma-green)]">Zertifizierungen</h3>
-                                            <p className="mt-3 text-2xl whitespace-pre-line leading-relaxed bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.certifications}</p>
+                                            <p className="mt-3 min-h-16 text-2xl whitespace-pre-line leading-relaxed bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.certifications}</p>
                                         </div>
                                         <div className="mb-6">
                                             <h3 className="text-2xl font-bold text-[var(--wilma-green)]">Auszeichnungen
                                                 / Annerkennungen</h3>
-                                            <p className="mt-3 text-2xl whitespace-pre-line leading-relaxed bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.awards}</p>
+                                            <p className="mt-3 min-h-16 text-2xl whitespace-pre-line leading-relaxed bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.awards}</p>
                                         </div>
                                         <div className="lg:col-span-2 mb-6">
                                             <h3 className="text-2xl font-bold text-[var(--wilma-green)]">Kontaktinformationen</h3>
-                                            <p className="mt-3 text-2xl whitespace-pre-line leading-relaxed bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.contact_information}</p>
+                                            <p className="mt-3 min-h-16 text-2xl whitespace-pre-line leading-relaxed bg-gray-100 p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.contact_information}</p>
                                         </div>
                                     </div>
                             )}
@@ -402,5 +393,3 @@ const CompanyProfilePage: React.FC = () => {
             </div>
     );
 };
-
-export default CompanyProfilePage

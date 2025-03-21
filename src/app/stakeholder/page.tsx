@@ -23,7 +23,6 @@ export default function StakeholderPage() {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
 
-    // Stakeholder laden
     const loadStakeholders = async () => {
         try {
             setLoading(true);
@@ -40,13 +39,11 @@ export default function StakeholderPage() {
         loadStakeholders();
     }, []);
 
-    // Wechsle in den Bearbeitungsmodus, kopiere die aktuellen Daten in den Editierzustand
     const handleEditClick = () => {
         setEditedStakeholders([...stakeholders]);
         setIsEditing(true);
     };
 
-    // Ändert ein Feld in einer Zeile im Editiermodus
     const handleFieldChange = (
         index: number,
         field: keyof Stakeholder,
@@ -54,12 +51,9 @@ export default function StakeholderPage() {
     ) => {
     const newEdited = [...editedStakeholders];
 
-    // Konvertiere numerische Felder
     if (field === 'impact' || field === 'interest') {
-        // Wert in eine Zahl umwandeln
         let numValue = Number(value);
 
-        // Begrenze den Wert auf den Bereich 1-5
         if (numValue < 1) numValue = 1;
         if (numValue > 5) numValue = 5;
 
@@ -71,13 +65,11 @@ export default function StakeholderPage() {
     setEditedStakeholders(newEdited);
 };
 
-    // Entfernt eine Zeile aus dem Editierzustand
     const handleDeleteRow = (index: number) => {
         const newEdited = editedStakeholders.filter((_, i) => i !== index);
         setEditedStakeholders(newEdited);
     };
 
-    // Fügt eine neue Zeile hinzu
     const handleAddRow = () => {
         const newRow: Stakeholder = {
             type: '',
@@ -89,11 +81,9 @@ export default function StakeholderPage() {
         setEditedStakeholders([...editedStakeholders, newRow]);
     };
 
-    // Speichern aller Änderungen
     const handleSave = async () => {
         setLoading(true);
         try {
-            // Ermitteln, welche Zeilen gelöscht wurden
             const editedIds = editedStakeholders.filter((row) => row.id).map((row) => row.id);
             const deletedRows = stakeholders.filter(
                     (row) => row.id && !editedIds.includes(row.id)
@@ -104,14 +94,10 @@ export default function StakeholderPage() {
                 }
             }
 
-            // Bestehende Zeilen nur updaten, wenn sie tatsächlich geändert wurden
-            // oder neue Zeilen anlegen (nur wenn mindestens ein Feld ausgefüllt ist)
             for (const row of editedStakeholders) {
                 if (row.id) {
-                    // Finde die ursprüngliche Version dieser Zeile
                     const originalRow = stakeholders.find(s => s.id === row.id);
 
-                    // Prüfe, ob sich die Zeile tatsächlich geändert hat
                     if (originalRow && (
                             originalRow.type !== row.type ||
                             originalRow.category !== row.category ||
@@ -122,7 +108,6 @@ export default function StakeholderPage() {
                         await updateStakeholder(row.id, row);
                     }
                 } else {
-                    // Prüfe, ob mindestens ein Feld nicht leer ist
                     if (
                             row.type.trim() ||
                             row.reason.trim() ||
@@ -134,7 +119,6 @@ export default function StakeholderPage() {
                 }
             }
 
-            // Neu laden und den Bearbeitungsmodus verlassen
             await loadStakeholders();
             setIsEditing(false);
             setEditedStakeholders([]);
@@ -145,7 +129,6 @@ export default function StakeholderPage() {
         setLoading(false);
     };
 
-    // Änderungen verwerfen
     const handleCancel = () => {
         setIsEditing(false);
         setEditedStakeholders([]);
@@ -168,28 +151,41 @@ export default function StakeholderPage() {
             <div className="min-h-screen flex flex-col">
                 <Header area="Stakeholder" step={0}/>
                 <main className="flex-grow container mx-auto px-4 py-8 flex flex-col md:flex-row">
-                    {/* Linke Hälfte für die Tabelle */}
                     <div className="w-full md:w-1/2 pr-0 md:pr-4 mb-8 md:mb-0">
                         <div className="flex justify-between items-center mb-4">
                             <h1 className="text-3xl font-bold">Stakeholder</h1>
-                            {!isEditing && (
+                            {!isEditing ? (
                                     <button
                                             onClick={handleEditClick}
-                                            className="bg-[var(--wilma-green)] text-white px-4 py-2 rounded"
+                                            className="text-[var(--white)] bg-[var(--wilma-green)] hover:!text-[var(--wilma-grey)] px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
                                     >
                                         Bearbeiten
                                     </button>
+                            ): (
+                                <div className="flex gap-4">
+                                    <button
+                                        onClick={handleCancel}
+                                        className="text-[var(--white)] bg-[var(--red)] hover:!bg-[var(--red)] hover:!text-[var(--wilma-gray)] px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
+                                    >
+                                        Abbrechen
+                                    </button>
+                                    <button
+                                        onClick={handleSave}
+                                        className="text-[var(--white)] bg-[var(--wilma-green)] hover:!text-[var(--wilma-grey)]  px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
+                                    >
+                                        Speichern
+                                    </button>
+                                </div>
                             )}
                         </div>
-                        {error && <div className="mb-4 text-red-500">{error}</div>}
+                        {error && <div className="mb-4 text-[var(--red)]">{error}</div>}
                         {loading && <div className="mb-4">Lade...</div>}
 
-                        {/* Ansichtsmodus */}
                         {!isEditing ? (
                                 <div className="max-h-[600px] overflow-y-auto">
                                     <table className="w-full rounded-lg border-collapse">
                                         <thead>
-                                        <tr className="bg-[var(--wilma-green)] text-white">
+                                        <tr className="bg-[var(--wilma-green)] text-[var(--white)]">
                                             <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Typ</th>
                                             <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Kategorie</th>
                                             <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Einfluss</th>
@@ -211,12 +207,11 @@ export default function StakeholderPage() {
                                     </table>
                                 </div>
                         ) : (
-                                // Bearbeitungsmodus
                                 <div>
                                     <div className="max-h-[600px] overflow-y-auto">
                                         <table className="w-full rounded-lg border-collapse">
                                             <thead className="top-0 z-10">
-                                            <tr className="bg-[var(--wilma-green)] text-white">
+                                            <tr className="bg-[var(--wilma-green)] text-[var(--white)]">
                                                 <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Typ</th>
                                                 <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Kategorie</th>
                                                 <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Einfluss</th>
@@ -303,24 +298,10 @@ export default function StakeholderPage() {
                                     <div className="mt-4 flex items-center justify-between">
                                         <button
                                                 onClick={handleAddRow}
-                                                className="bg-[var(--wilma-green)] text-white px-4 py-2 rounded"
+                                                className="text-[var(--white)] bg-[var(--wilma-green)] hover:!text-[var(--wilma-grey)]  px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
                                         >
                                             Neuen Stakeholder hinzufügen
                                         </button>
-                                        <div className="flex gap-4">
-                                            <button
-                                                    onClick={handleCancel}
-                                                    className="bg-red-500 text-white px-4 py-2 rounded"
-                                            >
-                                                Abbrechen
-                                            </button>
-                                            <button
-                                                    onClick={handleSave}
-                                                    className="bg-[var(--wilma-green)] text-white px-4 py-2 rounded"
-                                            >
-                                                Speichern
-                                            </button>
-                                        </div>
                                     </div>
                                 </div>
                         )}
