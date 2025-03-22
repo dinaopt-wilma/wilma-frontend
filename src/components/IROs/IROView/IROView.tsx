@@ -94,7 +94,7 @@ export const IROView = ({
         setIros(prev => [...prev, newIRO]);
     }
 
-    function handleTopicClick(topic: full_topic, index: number) {
+    function handleTopicClick(topic: full_topic) {
         setCurrentTopic(topic);
     }
 
@@ -116,7 +116,7 @@ export const IROView = ({
                                     {topics.map((topic, index) => (
                                             <li
                                                     key={topic.id}
-                                                    onClick={() => handleTopicClick(topic, index)}
+                                                    onClick={() => handleTopicClick(topic)}
                                                     className={"flex flex-col items-start w-full"}
                                                     style={currentTopic === topic ? {fontWeight: "bold"} : {opacity: "0.6"}}
                                             >
