@@ -1,4 +1,4 @@
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import "./IROSuggestions.css";
 import {fetchIROSuggestions} from "@/api/openai";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
@@ -14,6 +14,7 @@ interface IROSuggestionProps {
 export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSuggestionProps) {
     let [currentSuggestions, setCurrentSuggestions] = useState<{ type: string, iro: string }[] | null>([]);
     let [currentTopic, setCurrentTopic] = useState<full_topic | null>(topic);
+    const abortControllerRef = useRef<AbortController | null>(null);
 
     useEffect(() => {
         setCurrentSuggestions([]);
@@ -34,11 +35,20 @@ export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSu
     }, [visible]);
 
     async function updateSuggestions() {
+        if (abortControllerRef.current) {
+            abortControllerRef.current.abort();
+        }
+
+        const controller = new AbortController();
+        abortControllerRef.current = controller;
+
         setCurrentSuggestions([]);
 
         try {
             let suggestions = await fetchIROSuggestions(topic!);
-            setCurrentSuggestions(suggestions?.suggestions!);
+            if (!controller.signal.aborted) {
+                setCurrentSuggestions(suggestions?.suggestions!);
+            }
         } catch (error) {
             setCurrentSuggestions(null);
         }
