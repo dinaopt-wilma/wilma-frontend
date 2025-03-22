@@ -190,10 +190,10 @@ export const IROView = ({
                                 <div className={"mb-3"}>
                                     <ProgressBar current={currentProgress} total={totalProgress}/>
                                 </div>
-                                <div className={"flex flex-col items-center"}>
-                                    <button className={"m-2"} onClick={() => setShowSuggestions(!showSuggestions)}>
-                                        Vorschläge {showSuggestions ? "ausblenden" : "einblenden"}
-                                    </button>
+                                <button className={"m-2"} onClick={() => setShowSuggestions(!showSuggestions)}>
+                                    Vorschläge {showSuggestions ? "ausblenden" : "einblenden"}
+                                </button>
+                                <div className={"flex flex-col items-center overflow-y-scroll"}>
                                     <IROSuggestions topic={currentTopic} acceptSuggestion={acceptSuggestion}
                                                     visible={showSuggestions}/>
                                 </div>
