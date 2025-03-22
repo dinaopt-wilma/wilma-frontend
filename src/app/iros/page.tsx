@@ -1,11 +1,9 @@
 'use client'
-import {Header} from "@/components/Header/Header";
 import React, {useEffect, useState} from "react";
 import {getChosenTopics, putFullTopic} from "@/api/topics";
 import {NO} from "@/constants/topic_status";
 import {IROView} from "@/components/IROs/IROView/IROView";
 import AreaHeader, {Area} from "@/components/AreaHeader/AreaHeader";
-import LexChat from "@/components/LexChat/LexChat";
 
 export default function IROPage() {
     const [topics, setTopics] = useState<full_topic[]>([]);
@@ -13,10 +11,8 @@ export default function IROPage() {
 
     let [area, setArea] = useState<Area>('E');
 
-
     let [currentProgress, setCurrentProgress] = useState(0);
     let [totalProgress, setTotalProgress] = useState(0);
-    let [showLex, setShowLex] = useState<boolean>(false);
 
 
     useEffect(() => {
