@@ -8,25 +8,30 @@ import TextareaAutosize from 'react-textarea-autosize';
 interface IROSuggestionProps {
     topic: full_topic | null;
     acceptSuggestion: (type: string, iro: string) => void;
+    visible: boolean;
 }
 
-export default function IROSuggestions({topic, acceptSuggestion}: IROSuggestionProps) {
+export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSuggestionProps) {
     let [currentSuggestions, setCurrentSuggestions] = useState<{ type: string, iro: string }[] | null>([]);
     let [currentTopic, setCurrentTopic] = useState<full_topic | null>(topic);
 
     useEffect(() => {
         setCurrentSuggestions([]);
-        if (topic !== null && topic !== currentTopic) {
+        if (topic !== null && topic !== currentTopic && visible) {
             setCurrentTopic(topic);
             updateSuggestions();
         }
     }, [topic]);
 
     useEffect(() => {
-        if (topic !== null) {
+        if (!visible) {
+            setCurrentSuggestions([]);
+        }
+
+        if (topic !== null && visible) {
             updateSuggestions();
         }
-    }, []);
+    }, [visible]);
 
     async function updateSuggestions() {
         setCurrentSuggestions([]);
@@ -52,18 +57,22 @@ export default function IROSuggestions({topic, acceptSuggestion}: IROSuggestionP
         }
     }
 
+    if (!visible) {
+        return null;
+    }
+
     return (
-            <div className={"w-[25vw] h-full"}>
+            <div className={"w-full h-full"}>
                 <div className={"w-full text-center mb-4 mt-2"}>
                     <b>KI-Vorschläge</b>
                     <button onClick={updateSuggestions} className={"rounded-full px-2 py-1 ml-2"}>
-                        <FontAwesomeIcon icon={faRotate} />
+                        <FontAwesomeIcon icon={faRotate}/>
                     </button>
                 </div>
-                <div className={"h-[85%] overflow-x-scroll"}>
+                <div className={"max-h-full overflow-y-scroll"}>
                     {
                         currentSuggestions !== null ? (
-                                <ul className={"p-2 h-full"}>
+                                <ul className={"p-2 max-h-full overflow-y-scroll"}>
                                     {
                                             currentSuggestions.length === 0 && (
                                                     <div className={"h-full flex flex-col"}>

@@ -8,7 +8,6 @@ import IROSuggestions from "@/components/IROs/IROSuggestions/IROSuggestions";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
 import TextareaAutosize from "react-textarea-autosize";
-import Link from "next/link";
 import NavButtons from "@/components/NavButtons/NavButtons";
 
 interface IROViewProps {
@@ -122,7 +121,8 @@ export const IROView = ({
                                                     style={currentTopic === topic ? {fontWeight: "bold"} : {opacity: "0.6"}}
                                             >
                                                 <div>
-                                                    <b>({topic.Topic.code}) {topic.Topic.name}{topic.SubTopic && ":"}</b> <br/>
+                                                    <b>({topic.Topic.code}) {topic.Topic.name}{topic.SubTopic && ":"}</b>
+                                                    <br/>
                                                     {topic.SubTopic?.name}{topic.SubSubTopic && ":"} <br/>
                                                     {topic.SubSubTopic?.name}
                                                 </div>
@@ -183,28 +183,20 @@ export const IROView = ({
                                         <FontAwesomeIcon icon={faPlus}/>
                                     </button>
                                 </div>
-                                <NavButtons currProg={currentProgress} totalProg={totalProgress} prevUrl={"/topics"} nextUrl={"/rating"}/>
+                                <NavButtons currProg={currentProgress} totalProg={totalProgress} prevUrl={"/topics"}
+                                            nextUrl={"/rating"}/>
                             </div>
-                            <div>
+                            <div className={"ai-suggestions"}>
                                 <div className={"mb-3"}>
                                     <ProgressBar current={currentProgress} total={totalProgress}/>
                                 </div>
-                                {
-                                    showSuggestions ? (
-                                            <div className={"flex flex-col items-center"}>
-                                                <button className={"m-2"} onClick={() => setShowSuggestions(false)}>
-                                                    Vorschläge ausblenden
-                                                </button>
-                                                <IROSuggestions topic={currentTopic} acceptSuggestion={acceptSuggestion}/>
-                                            </div>
-                                    ) : (
-                                            <div className={"w-[15vw] h-full flex items-start justify-center"}>
-                                                <button onClick={() => setShowSuggestions(true)} className={"mt-[30vh]"}>
-                                                    KI-Vorschläge anzeigen
-                                                </button>
-                                            </div>
-                                    )
-                                }
+                                <div className={"flex flex-col items-center"}>
+                                    <button className={"m-2"} onClick={() => setShowSuggestions(!showSuggestions)}>
+                                        Vorschläge {showSuggestions ? "ausblenden" : "einblenden"}
+                                    </button>
+                                    <IROSuggestions topic={currentTopic} acceptSuggestion={acceptSuggestion}
+                                                    visible={showSuggestions}/>
+                                </div>
                             </div>
                         </>
                 ) : (
