@@ -113,7 +113,7 @@ export const IROView = ({
                         <>
                             <div className={"iro-sidebar"}>
                                 <ul>
-                                    {topics.map((topic, index) => (
+                                    {topics.map((topic) => (
                                             <li
                                                     key={topic.id}
                                                     onClick={() => handleTopicClick(topic)}
