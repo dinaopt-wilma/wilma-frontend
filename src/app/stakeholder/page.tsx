@@ -1,15 +1,15 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
     getAllStakeholders,
     createStakeholder,
     updateStakeholder,
     deleteStakeholder,
 } from '@/api/stakeholder';
-import { Header } from '@/components/Header/Header';
-import { Footer } from '@/components/Footer/Footer';
-import {Stakeholder,StakeholderCategory } from '@/types/stakeholder';
+import {Header} from '@/components/Header/Header';
+import {Footer} from '@/components/Footer/Footer';
+import {Stakeholder, StakeholderCategory} from '@/types/stakeholder';
 import NavButtons from "@/components/NavButtons/NavButtons";
 import StakeholderMatrix from '@/components/Stakeholder/StakeholderMatrix';
 import {faTrashCan} from "@fortawesome/free-solid-svg-icons";
@@ -22,6 +22,7 @@ export default function StakeholderPage() {
     const [editedStakeholders, setEditedStakeholders] = useState<Stakeholder[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
+    const [lastSavedStakeholders, setLastSavedStakeholders] = useState<Stakeholder[]>([]);
 
     const loadStakeholders = async () => {
         try {
@@ -40,34 +41,69 @@ export default function StakeholderPage() {
     }, []);
 
     const handleEditClick = () => {
-        setEditedStakeholders([...stakeholders]);
+        const stakeholdersCopy = JSON.parse(JSON.stringify(stakeholders));
+        setEditedStakeholders(stakeholdersCopy);
+        setLastSavedStakeholders(stakeholdersCopy);
         setIsEditing(true);
     };
 
     const handleFieldChange = (
-        index: number,
-        field: keyof Stakeholder,
-        value: any
+            index: number,
+            field: keyof Stakeholder,
+            value: any
     ) => {
-    const newEdited = [...editedStakeholders];
+        const newEdited = [...editedStakeholders];
 
-    if (field === 'impact' || field === 'interest') {
-        let numValue = Number(value);
+        if (field === 'impact' || field === 'interest') {
+            let numValue = Number(value);
 
-        if (numValue < 1) numValue = 1;
-        if (numValue > 5) numValue = 5;
+            if (numValue < 1) numValue = 1;
+            if (numValue > 5) numValue = 5;
 
-        newEdited[index] = { ...newEdited[index], [field]: numValue };
-    } else {
-        newEdited[index] = { ...newEdited[index], [field]: value };
-    }
+            newEdited[index] = {...newEdited[index], [field]: numValue};
+        } else {
+            newEdited[index] = {...newEdited[index], [field]: value};
+        }
 
-    setEditedStakeholders(newEdited);
-};
+        setEditedStakeholders(newEdited);
+    };
 
-    const handleDeleteRow = (index: number) => {
+    const handleCategoryChange = async (index: number, value: string) => {
+        handleFieldChange(index, 'category', value);
+
+        const currentStakeholder = {
+            ...editedStakeholders[index],
+            category: value as StakeholderCategory
+        };
+
+        const savedStakeholder = lastSavedStakeholders[index];
+
+        const hasChanges = !savedStakeholder ||
+                currentStakeholder.category !== savedStakeholder.category;
+
+        if (hasChanges) {
+            await saveStakeholder(currentStakeholder, index);
+        }
+    };
+
+    const handleDeleteRow = async (index: number) => {
+        const stakeholderToDelete = editedStakeholders[index];
+
+        if (stakeholderToDelete.id) {
+            try {
+                await deleteStakeholder(stakeholderToDelete.id);
+            } catch (err) {
+                console.error(err);
+                setError('Fehler beim Löschen des Stakeholders');
+                return;
+            }
+        }
+
         const newEdited = editedStakeholders.filter((_, i) => i !== index);
         setEditedStakeholders(newEdited);
+
+        const newLastSaved = lastSavedStakeholders.filter((_, i) => i !== index);
+        setLastSavedStakeholders(newLastSaved);
     };
 
     const handleAddRow = () => {
@@ -81,57 +117,59 @@ export default function StakeholderPage() {
         setEditedStakeholders([...editedStakeholders, newRow]);
     };
 
-    const handleSave = async () => {
-        setLoading(true);
-        try {
-            const editedIds = editedStakeholders.filter((row) => row.id).map((row) => row.id);
-            const deletedRows = stakeholders.filter(
-                    (row) => row.id && !editedIds.includes(row.id)
-            );
-            for (const row of deletedRows) {
-                if (row.id) {
-                    await deleteStakeholder(row.id);
-                }
-            }
-
-            for (const row of editedStakeholders) {
-                if (row.id) {
-                    const originalRow = stakeholders.find(s => s.id === row.id);
-
-                    if (originalRow && (
-                            originalRow.type !== row.type ||
-                            originalRow.category !== row.category ||
-                            originalRow.impact !== row.impact ||
-                            originalRow.interest !== row.interest ||
-                            originalRow.reason !== row.reason
-                    )) {
-                        await updateStakeholder(row.id, row);
-                    }
-                } else {
-                    if (
-                            row.type.trim() ||
-                            row.reason.trim() ||
-                            row.impact > 0 ||
-                            row.interest > 0
-                    ) {
-                        await createStakeholder(row);
-                    }
-                }
-            }
-
-            await loadStakeholders();
-            setIsEditing(false);
-            setEditedStakeholders([]);
-        } catch (err) {
-            console.error(err);
-            setError('Fehler beim Speichern der Änderungen');
-        }
-        setLoading(false);
-    };
-
-    const handleCancel = () => {
+    const handleDone = async () => {
+        await loadStakeholders();
         setIsEditing(false);
         setEditedStakeholders([]);
+        setLastSavedStakeholders([]);
+    };
+
+    const handleBlur = async (index: number) => {
+        const currentStakeholder = editedStakeholders[index];
+        const savedStakeholder = lastSavedStakeholders[index];
+
+        const hasChanges = !savedStakeholder ||
+                currentStakeholder.type !== savedStakeholder.type ||
+                currentStakeholder.category !== savedStakeholder.category ||
+                currentStakeholder.impact !== savedStakeholder.impact ||
+                currentStakeholder.interest !== savedStakeholder.interest ||
+                currentStakeholder.reason !== savedStakeholder.reason;
+
+        if (hasChanges) {
+            await saveStakeholder(currentStakeholder, index);
+        }
+    };
+
+    const saveStakeholder = async (stakeholder: Stakeholder, index: number) => {
+        try {
+            if (stakeholder.id) {
+                await updateStakeholder(stakeholder.id, stakeholder);
+
+                const newLastSaved = [...lastSavedStakeholders];
+                newLastSaved[index] = {...stakeholder};
+                setLastSavedStakeholders(newLastSaved);
+            } else {
+                if (
+                        stakeholder.type.trim() ||
+                        stakeholder.reason.trim() ||
+                        stakeholder.impact > 0 ||
+                        stakeholder.interest > 0
+                ) {
+                    const newStakeholder = await createStakeholder(stakeholder);
+
+                    const newEdited = [...editedStakeholders];
+                    newEdited[index] = newStakeholder;
+                    setEditedStakeholders(newEdited);
+
+                    const newLastSaved = [...lastSavedStakeholders];
+                    newLastSaved[index] = {...newStakeholder};
+                    setLastSavedStakeholders(newLastSaved);
+                }
+            }
+        } catch (err) {
+            console.error(err);
+            setError('Fehler beim Speichern des Stakeholders');
+        }
     };
 
     const translatedCategory = (category: StakeholderCategory) => {
@@ -161,21 +199,15 @@ export default function StakeholderPage() {
                                     >
                                         Bearbeiten
                                     </button>
-                            ): (
-                                <div className="flex gap-4">
-                                    <button
-                                        onClick={handleCancel}
-                                        className="text-[var(--white)] bg-[var(--red)] hover:!bg-[var(--red)] hover:!text-[var(--wilma-gray)] px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
-                                    >
-                                        Abbrechen
-                                    </button>
-                                    <button
-                                        onClick={handleSave}
-                                        className="text-[var(--white)] bg-[var(--wilma-green)] hover:!text-[var(--wilma-grey)]  px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
-                                    >
-                                        Speichern
-                                    </button>
-                                </div>
+                            ) : (
+                                    <div className="flex gap-4">
+                                        <button
+                                                onClick={handleDone}
+                                                className="text-[var(--white)] bg-[var(--wilma-green)] hover:!text-[var(--wilma-grey)]  px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
+                                        >
+                                            Fertig
+                                        </button>
+                                    </div>
                             )}
                         </div>
                         {error && <div className="mb-4 text-[var(--red)]">{error}</div>}
@@ -227,18 +259,15 @@ export default function StakeholderPage() {
                                                             <input
                                                                     type="text"
                                                                     value={stakeholder.type}
-                                                                    onChange={(e) =>
-                                                                            handleFieldChange(index, 'type', e.target.value)
-                                                                    }
+                                                                    onChange={(e) => handleFieldChange(index, 'type', e.target.value)}
+                                                                    onBlur={() => handleBlur(index)}
                                                                     className="w-full p-1 border rounded"
                                                             />
                                                         </td>
                                                         <td className="border p-2 rounded">
                                                             <select
                                                                     value={stakeholder.category}
-                                                                    onChange={(e) =>
-                                                                            handleFieldChange(index, 'category', e.target.value)
-                                                                    }
+                                                                    onChange={(e) => handleCategoryChange(index, e.target.value)}
                                                                     className="w-full p-1 border rounded"
                                                             >
                                                                 <option value={StakeholderCategory.INTERNAL}>intern</option>
@@ -253,9 +282,8 @@ export default function StakeholderPage() {
                                                                     max="5"
                                                                     step="1"
                                                                     value={stakeholder.impact}
-                                                                    onChange={(e) =>
-                                                                            handleFieldChange(index, 'impact', e.target.value)
-                                                                    }
+                                                                    onChange={(e) => handleFieldChange(index, 'impact', e.target.value)}
+                                                                    onBlur={() => handleBlur(index)}
                                                                     className="w-full p-1 border rounded"
                                                             />
                                                         </td>
@@ -266,9 +294,8 @@ export default function StakeholderPage() {
                                                                     max="5"
                                                                     step="1"
                                                                     value={stakeholder.interest}
-                                                                    onChange={(e) =>
-                                                                            handleFieldChange(index, 'interest', e.target.value)
-                                                                    }
+                                                                    onChange={(e) => handleFieldChange(index, 'interest', e.target.value)}
+                                                                    onBlur={() => handleBlur(index)}
                                                                     className="w-full p-1 border rounded"
                                                             />
                                                         </td>
@@ -276,9 +303,8 @@ export default function StakeholderPage() {
                                                             <input
                                                                     type="text"
                                                                     value={stakeholder.reason}
-                                                                    onChange={(e) =>
-                                                                            handleFieldChange(index, 'reason', e.target.value)
-                                                                    }
+                                                                    onChange={(e) => handleFieldChange(index, 'reason', e.target.value)}
+                                                                    onBlur={() => handleBlur(index)}
                                                                     className="w-full p-1 border rounded"
                                                             />
                                                         </td>
