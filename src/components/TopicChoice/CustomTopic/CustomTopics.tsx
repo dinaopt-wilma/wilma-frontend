@@ -19,7 +19,7 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
     let [message, setMessage] = useState<string>("");
 
     useEffect(() => {
-        setCustomTopics(topics.filter((topic) => topic.id > 92))
+        setCustomTopics(topics.filter((topic) => topic.SubTopic === null))
         setTakenNames();
     }, []);
 
