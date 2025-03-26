@@ -60,11 +60,12 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
             setDone(false)
     }, [topics]);
 
-    async function updateTopic(topic, status, comment) {
+    async function updateTopic(topic, status, comment, supplyChain) {
         let updated = topic;
 
         updated.status = status;
         updated.comment = comment;
+        updated.supply_chain = supplyChain;
         await putFullTopic(updated)
 
         const newList = topics.map((item) => {

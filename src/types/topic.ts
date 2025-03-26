@@ -22,5 +22,6 @@ type full_topic = {
     SubTopic: sub_topic,
     SubSubTopic: sub_sub_topic | null
     status: number | null,
-    comment: string | null
+    comment: string | null,
+    supply_chain: string | null
 }

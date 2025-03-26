@@ -65,8 +65,8 @@ export const TopicCards = (props: any) => {
         setComments(currentComments);
     }
 
-    function updateTopic(topic: full_topic, status: number | null, comment: string | null) {
-        props.updateTopic(topic, status, comment);
+    function updateTopic(topic: full_topic, status: number | null, comment: string | null, supply_chain: string | null) {
+        props.updateTopic(topic, status, comment,supply_chain);
         if (status !== null)
             setCurrentTopics(currentTopics.filter((item: full_topic) => {
                 return topic.id !== item.id;
