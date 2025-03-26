@@ -128,7 +128,7 @@ export default function CompanyProfilePage() {
                             {!isEditing ? (
                                     <button
                                             onClick={() => setIsEditing(true)}
-                                            className="text-[var(--white)] bg-[var(--wilma-green)] hover:!text-[var(--wilma-grey)] px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
+                                            className="text-[var(--white)] bg-[var(--wilma-green)] hover:!bg-[var(--wilam-darker-green)] px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
                                     >
                                         Bearbeiten
                                     </button>
@@ -136,7 +136,7 @@ export default function CompanyProfilePage() {
                                     <div className="flex gap-4">
                                         <button
                                                 onClick={handleDone}
-                                                className="text-[var(--white)] bg-[var(--wilma-green)] hover:!text-[var(--wilma-grey)]  px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
+                                                className="text-[var(--white)] bg-[var(--wilma-green)] hover:!bg-[var(--wilam-darker-green)]  px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
                                                 disabled={loading}
                                         >
                                             Fertig
