@@ -1,9 +1,9 @@
 'use client';
 
 import React, {ChangeEvent, useEffect, useState} from 'react';
-import { getCompanyProfile, updateCompanyProfile } from "@/api/companyprofile";
-import { Header } from "@/components/Header/Header";
-import { Footer } from "@/components/Footer/Footer";
+import {getCompanyProfile, updateCompanyProfile} from "@/api/companyprofile";
+import {Header} from "@/components/Header/Header";
+import {Footer} from "@/components/Footer/Footer";
 import NavButtons from '@/components/NavButtons/NavButtons';
 
 export default function CompanyProfilePage() {
@@ -32,7 +32,7 @@ export default function CompanyProfilePage() {
     }, []);
 
     const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const { name, value } = e.target;
+        const {name, value} = e.target;
 
         let processedValue: string | number = value;
         if (name === 'employee_count') {
@@ -41,12 +41,12 @@ export default function CompanyProfilePage() {
         } else if (name === 'revenue') {
             processedValue = Number(value) || 0;
             if (processedValue < 0) processedValue = 0;
-        } else if(name === 'balance_sum') {
+        } else if (name === 'balance_sum') {
             processedValue = Number(value) || 0;
             if (processedValue < 0) processedValue = 0;
         }
 
-        setFormData(prev => prev ? { ...prev, [name]: processedValue } : null);
+        setFormData(prev => prev ? {...prev, [name]: processedValue} : null);
     };
 
     const handleDone = () => {
@@ -58,7 +58,7 @@ export default function CompanyProfilePage() {
     const handleFieldBlur = async () => {
         if (!formData) return;
 
-        if(JSON.stringify(formData) === JSON.stringify(companyProfile)) return;
+        if (JSON.stringify(formData) === JSON.stringify(companyProfile)) return;
 
         try {
             const updatedProfile = await updateCompanyProfile(formData);
@@ -71,7 +71,7 @@ export default function CompanyProfilePage() {
     }
 
     const formatCurrency = (value: number | null | undefined): string => {
-        if (value === null || value === undefined) return '€0,00';
+        if (value === null || value === undefined || value === 0) return '';
         return value.toLocaleString('de-DE', {
             style: 'currency',
             currency: 'EUR'
@@ -81,11 +81,11 @@ export default function CompanyProfilePage() {
     if (loading && !companyProfile) {
         return (
                 <div className="min-h-screen flex flex-col">
-                    <Header area={"Unternehmensprofil"} step={0} />
+                    <Header area={"Unternehmensprofil"} step={0}/>
                     <div className="flex-grow flex items-center justify-center">
                         <div className="text-center p-6 text-2xl">Lade Unternehmensprofil...</div>
                     </div>
-                    <Footer />
+                    <Footer/>
                 </div>
         );
     }
@@ -93,13 +93,13 @@ export default function CompanyProfilePage() {
     if (error && !companyProfile) {
         return (
                 <div className="min-h-screen flex flex-col">
-                    <Header area={"Unternehmensprofil"} step={0} />
+                    <Header area={"Unternehmensprofil"} step={0}/>
                     <div className="flex-grow flex items-center justify-center">
                         <div className="border-l-4 p-6 max-w-4xl mx-auto text-2xl" role="alert">
                             <p>{error}</p>
                         </div>
                     </div>
-                    <Footer />
+                    <Footer/>
                 </div>
         );
     }
@@ -107,11 +107,11 @@ export default function CompanyProfilePage() {
     if (!companyProfile) {
         return (
                 <div className="min-h-screen flex flex-col">
-                    <Header area={"Unternehmensprofil"} step={0} />
+                    <Header area={"Unternehmensprofil"} step={0}/>
                     <div className="flex-grow flex items-center justify-center">
                         <div className="text-center p-6 text-2xl">Kein Unternehmensprofil gefunden.</div>
                     </div>
-                    <Footer />
+                    <Footer/>
                 </div>
         );
     }
@@ -195,7 +195,7 @@ export default function CompanyProfilePage() {
                                                     id="employee_count"
                                                     type="number"
                                                     name="employee_count"
-                                                    value={formData?.employee_count || 0}
+                                                    value={formData?.employee_count === 0 ? "" : formData?.employee_count}
                                                     onChange={handleInputChange}
                                                     onBlur={handleFieldBlur}
                                                     min="0"
@@ -210,7 +210,7 @@ export default function CompanyProfilePage() {
                                                     id="revenue"
                                                     type="number"
                                                     name="revenue"
-                                                    value={formData?.revenue || 0}
+                                                    value={formData?.revenue === 0 ? "" : formData?.revenue}
                                                     onChange={handleInputChange}
                                                     onBlur={handleFieldBlur}
                                                     min="0"
@@ -226,7 +226,7 @@ export default function CompanyProfilePage() {
                                                     id="balance_sum"
                                                     type="number"
                                                     name="balance_sum"
-                                                    value={formData?.balance_sum || 0}
+                                                    value={formData?.balance_sum === 0 ? "" : formData?.balance_sum}
                                                     onChange={handleInputChange}
                                                     onBlur={handleFieldBlur}
                                                     className="w-full p-5 border-2 rounded-lg text-2xl"
@@ -303,7 +303,7 @@ export default function CompanyProfilePage() {
                                         <div>
                                             <label htmlFor="awards"
                                                    className="block text-2xl font-medium mb-4">Auszeichnungen /
-                                                Annerkennungen</label>
+                                                Anerkennungen</label>
                                             <textarea
                                                     id="awards"
                                                     name="awards"
@@ -341,7 +341,7 @@ export default function CompanyProfilePage() {
                                         </div>
                                         <div className="mb-6">
                                             <h3 className="text-2xl font-bold text-[var(--wilma-green)]">Mitarbeiteranzahl</h3>
-                                            <p className="mt-3 min-h-16 text-2xl bg-[var(--wilma-light-grey)] p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.employee_count}</p>
+                                            <p className="mt-3 min-h-16 text-2xl bg-[var(--wilma-light-grey)] p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.employee_count === 0 ? "" : companyProfile.employee_count}</p>
                                         </div>
                                         <div className="mb-6">
                                             <h3 className="text-2xl font-bold text-[var(--wilma-green)]">Umsatzsumme</h3>
@@ -379,7 +379,7 @@ export default function CompanyProfilePage() {
                                         </div>
                                         <div className="mb-6">
                                             <h3 className="text-2xl font-bold text-[var(--wilma-green)]">Auszeichnungen
-                                                / Annerkennungen</h3>
+                                                / Anerkennungen</h3>
                                             <p className="mt-3 min-h-16 text-2xl whitespace-pre-line leading-relaxed bg-[var(--wilma-light-grey)] p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.awards}</p>
                                         </div>
                                         <div className="lg:col-span-2 mb-6">

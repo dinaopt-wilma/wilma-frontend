@@ -12,7 +12,7 @@ import {Footer} from '@/components/Footer/Footer';
 import {Stakeholder, StakeholderCategory} from '@/types/stakeholder';
 import NavButtons from "@/components/NavButtons/NavButtons";
 import StakeholderMatrix from '@/components/Stakeholder/StakeholderMatrix';
-import {faTrashCan} from "@fortawesome/free-solid-svg-icons";
+import {faTrash} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 
 
@@ -313,7 +313,7 @@ export default function StakeholderPage() {
                                                                     onClick={() => handleDeleteRow(index)}
                                                                     className="text-xl"
                                                             >
-                                                                <FontAwesomeIcon icon={faTrashCan}/>
+                                                                <FontAwesomeIcon icon={faTrash}/>
                                                             </button>
                                                         </td>
                                                     </tr>

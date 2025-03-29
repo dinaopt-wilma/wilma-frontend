@@ -1,16 +1,16 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
     getAllWorkGroups,
     createWorkGroup,
     updateWorkGroup,
     deleteWorkGroup,
 } from '@/api/workgroup';
-import { Header } from '@/components/Header/Header';
-import { Footer } from '@/components/Footer/Footer';
+import {Header} from '@/components/Header/Header';
+import {Footer} from '@/components/Footer/Footer';
 import NavButtons from "@/components/NavButtons/NavButtons";
-import {faTrashCan} from "@fortawesome/free-solid-svg-icons";
+import {faTrash} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 
 export default function WorkGroupPage() {
@@ -47,7 +47,7 @@ export default function WorkGroupPage() {
             value: string | boolean
     ) => {
         const newEdited = [...editedWorkGroups];
-        newEdited[index] = { ...newEdited[index], [field]: value };
+        newEdited[index] = {...newEdited[index], [field]: value};
         setEditedWorkGroups(newEdited);
     };
 
@@ -64,7 +64,7 @@ export default function WorkGroupPage() {
 
                     setWorkGroups(prev => prev.filter(row => row.id !== rowToDelete.id));
                 } catch (err) {
-                    console.error('Löschen fehlgeschlagen:', err);
+                    console.error('Delete failed:', err);
                     setError('Zeile konnte nicht gelöscht werden.');
                     setTimeout(() => setError(null), 5000);
                 }
@@ -99,7 +99,7 @@ export default function WorkGroupPage() {
     };
 
     const handleCheckboxChange = async (index: number, checked: boolean) => {
-        const editedRow = { ...editedWorkGroups[index], is_primarily_responsible: checked };
+        const editedRow = {...editedWorkGroups[index], is_primarily_responsible: checked};
         handleFieldChange(index, 'is_primarily_responsible', checked);
         await saveWorkGroupChanges(editedRow, index);
     };
@@ -116,8 +116,7 @@ export default function WorkGroupPage() {
                             prevGroups.map(row => row.id === editedRow.id ? updatedRow : row)
                     );
                 }
-            }
-            else {
+            } else {
                 if (
                         editedRow.last_name.trim() ||
                         editedRow.first_name.trim() ||
@@ -233,7 +232,7 @@ export default function WorkGroupPage() {
                                                         <input
                                                                 type="text"
                                                                 value={group.last_name}
-                                                                onChange={(e) =>handleFieldChange(index, 'last_name', e.target.value)}
+                                                                onChange={(e) => handleFieldChange(index, 'last_name', e.target.value)}
                                                                 onBlur={() => handleFieldBlur(index)}
                                                                 className="w-full p-1 border rounded"
                                                         />
@@ -287,7 +286,7 @@ export default function WorkGroupPage() {
                                                                 onClick={() => handleDeleteRow(index)}
                                                                 className="text-xl"
                                                         >
-                                                            <FontAwesomeIcon icon={faTrashCan}/>
+                                                            <FontAwesomeIcon icon={faTrash}/>
                                                         </button>
                                                     </td>
                                                 </tr>
@@ -304,10 +303,8 @@ export default function WorkGroupPage() {
                                         Neue Zeile hinzufügen
                                     </button>
                                 </div>
-
                             </div>
                     )}
-
                 </main>
                 <div className="w-full flex justify-center">
                     <NavButtons currProg={1} totalProg={1} prevUrl={"/companyprofile"}
