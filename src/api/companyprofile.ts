@@ -15,16 +15,16 @@ export async function createCompanyProfile(companyProfile: CompanyProfile): Prom
     return await response.json();
 }
 
-export async function getCompanyProfile(id: number): Promise<CompanyProfile> {
-    const response = await fetch(`${API_URL}companyprofile/${id}`, {
+export async function getCompanyProfile(): Promise<CompanyProfile> {
+    const response = await fetch(`${API_URL}companyprofile/`, {
         mode: 'cors',
     });
 
     return await response.json();
 }
 
-export async function updateCompanyProfile(id: number, companyProfile: CompanyProfile): Promise<CompanyProfile> {
-    const response = await fetch(`${API_URL}companyprofile/${id}`, {
+export async function updateCompanyProfile(companyProfile: CompanyProfile): Promise<CompanyProfile> {
+    const response = await fetch(`${API_URL}companyprofile/`, {
         method: 'PUT',
         mode: 'cors',
         headers: {
@@ -36,8 +36,8 @@ export async function updateCompanyProfile(id: number, companyProfile: CompanyPr
     return await response.json();
 }
 
-export async function deleteCompanyProfile(id: number): Promise<DeleteResponse> {
-    const response = await fetch(`${API_URL}companyprofile/${id}`, {
+export async function deleteCompanyProfile(): Promise<DeleteResponse> {
+    const response = await fetch(`${API_URL}companyprofile/`, {
         method: 'DELETE',
         mode: 'cors',
     });

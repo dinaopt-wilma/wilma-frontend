@@ -1,16 +1,16 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
     getAllWorkGroups,
     createWorkGroup,
     updateWorkGroup,
     deleteWorkGroup,
 } from '@/api/workgroup';
-import { Header } from '@/components/Header/Header';
-import { Footer } from '@/components/Footer/Footer';
+import {Header} from '@/components/Header/Header';
+import {Footer} from '@/components/Footer/Footer';
 import NavButtons from "@/components/NavButtons/NavButtons";
-import {faTrashCan} from "@fortawesome/free-solid-svg-icons";
+import {faTrash} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 
 export default function WorkGroupPage() {
@@ -47,13 +47,29 @@ export default function WorkGroupPage() {
             value: string | boolean
     ) => {
         const newEdited = [...editedWorkGroups];
-        newEdited[index] = { ...newEdited[index], [field]: value };
+        newEdited[index] = {...newEdited[index], [field]: value};
         setEditedWorkGroups(newEdited);
     };
 
     const handleDeleteRow = (index: number) => {
+        const rowToDelete = editedWorkGroups[index];
+
         const newEdited = editedWorkGroups.filter((_, i) => i !== index);
         setEditedWorkGroups(newEdited);
+
+        if (rowToDelete.id) {
+            (async () => {
+                try {
+                    await deleteWorkGroup(rowToDelete.id);
+
+                    setWorkGroups(prev => prev.filter(row => row.id !== rowToDelete.id));
+                } catch (err) {
+                    console.error('Delete failed:', err);
+                    setError('Zeile konnte nicht gelöscht werden.');
+                    setTimeout(() => setError(null), 5000);
+                }
+            })();
+        }
     };
 
     const handleAddRow = () => {
@@ -77,55 +93,57 @@ export default function WorkGroupPage() {
                 original.is_primarily_responsible !== edited.is_primarily_responsible;
     };
 
-    // Save all changes:
-    // - rows with id are only updated if something has changed
-    // - rows without id, but with at least one completed field, are newly created
-    // - rows that existed in the original state but are missing in editedWorkGroups are deleted
-    const handleSave = async () => {
-        setLoading(true);
-        try {
-            const editedIds = editedWorkGroups.filter((row) => row.id).map((row) => row.id);
-            const deletedRows = workGroups.filter(
-                    (row) => row.id && !editedIds.includes(row.id)
-            );
-            for (const row of deletedRows) {
-                if (row.id) {
-                    await deleteWorkGroup(row.id);
-                }
-            }
-
-            for (const editedRow of editedWorkGroups) {
-                if (editedRow.id) {
-                    const originalRow = workGroups.find(row => row.id === editedRow.id);
-
-                    if (originalRow && isWorkGroupChanged(originalRow, editedRow)) {
-                        await updateWorkGroup(editedRow.id, editedRow);
-                    }
-                } else {
-                    if (
-                            editedRow.last_name.trim() ||
-                            editedRow.first_name.trim() ||
-                            editedRow.function.trim() ||
-                            editedRow.department.trim() ||
-                            editedRow.comment.trim() ||
-                            editedRow.is_primarily_responsible
-                    ) {
-                        await createWorkGroup(editedRow);
-                    }
-                }
-            }
-
-            await loadWorkGroups();
-            setIsEditing(false);
-            setEditedWorkGroups([]);
-        } catch (err) {
-            console.error(err);
-            setError('Fehler beim Speichern der Änderungen');
-        }
-        setLoading(false);
+    const handleFieldBlur = async (index: number) => {
+        const editedRow = editedWorkGroups[index];
+        await saveWorkGroupChanges(editedRow, index);
     };
 
-    const handleCancel = () => {
+    const handleCheckboxChange = async (index: number, checked: boolean) => {
+        const editedRow = {...editedWorkGroups[index], is_primarily_responsible: checked};
+        handleFieldChange(index, 'is_primarily_responsible', checked);
+        await saveWorkGroupChanges(editedRow, index);
+    };
+
+    const saveWorkGroupChanges = async (editedRow: WorkGroup, index: number): Promise<void> => {
+        try {
+            if (editedRow.id) {
+                const originalRow = workGroups.find(row => row.id === editedRow.id);
+
+                if (originalRow && isWorkGroupChanged(originalRow, editedRow)) {
+                    const updatedRow = await updateWorkGroup(editedRow.id, editedRow);
+
+                    setWorkGroups(prevGroups =>
+                            prevGroups.map(row => row.id === editedRow.id ? updatedRow : row)
+                    );
+                }
+            } else {
+                if (
+                        editedRow.last_name.trim() ||
+                        editedRow.first_name.trim() ||
+                        editedRow.function.trim() ||
+                        editedRow.department.trim() ||
+                        editedRow.comment.trim() ||
+                        editedRow.is_primarily_responsible
+                ) {
+                    const newRow = await createWorkGroup(editedRow);
+
+                    setEditedWorkGroups(prev => {
+                        const updated = [...prev];
+                        updated[index] = newRow;
+                        return updated;
+                    });
+
+                    setWorkGroups(prev => [...prev, newRow]);
+                }
+            }
+        } catch (err) {
+            console.error('Error during save operation:', err);
+            setError('Änderungen konnten nicht gespeichert werden. Bitte erneut versuchen.');
+            setTimeout(() => setError(null), 5000);
+        }
+    };
+
+    const handleDone = async () => {
         setIsEditing(false);
         setEditedWorkGroups([]);
     };
@@ -134,8 +152,30 @@ export default function WorkGroupPage() {
             <div className="min-h-screen flex flex-col">
                 <Header area="Kernteam" step={0}/>
                 <main className="flex-grow container mx-auto px-4 py-8">
-                    <h1 className="text-3xl font-bold mb-4">Kernteam</h1>
-                    {error && <div className="mb-4 text-red-500">{error}</div>}
+
+                    <div className="flex justify-between items-center mb-4">
+                        <h1 className="text-3xl font-bold">Kernteam</h1>
+                        {!isEditing ? (
+                                <button
+                                        onClick={() => handleEditClick()}
+                                        className="text-[var(--white)] bg-[var(--wilma-green)] hover:!bg-[var(--wilam-darker-green)] px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
+                                >
+                                    Bearbeiten
+                                </button>
+                        ) : (
+                                <div className="flex gap-4">
+                                    <button
+                                            onClick={handleDone}
+                                            className="text-[var(--white)] bg-[var(--wilma-green)] hover:!bg-[var(--wilam-darker-green)]  px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
+                                            disabled={loading}
+                                    >
+                                        Fertig
+                                    </button>
+                                </div>
+                        )}
+                    </div>
+
+                    {error && <div className="mb-4 text-[var(--red)]">{error}</div>}
                     {loading && <div className="mb-4">Lade...</div>}
 
                     {!isEditing ? (
@@ -143,7 +183,7 @@ export default function WorkGroupPage() {
                                 <div className="max-h-[600px] overflow-y-auto">
                                     <table className="w-full rounded-lg border-collapse">
                                         <thead>
-                                        <tr className="bg-[var(--wilma-green)] text-white">
+                                        <tr className="bg-[var(--wilma-green)] text-[var(--white)]">
                                             <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Nachname</th>
                                             <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Vorname</th>
                                             <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Funktion</th>
@@ -168,15 +208,6 @@ export default function WorkGroupPage() {
                                         </tbody>
                                     </table>
                                 </div>
-
-                                <div className="mt-4">
-                                    <button
-                                            onClick={handleEditClick}
-                                            className="bg-[var(--wilma-green)] text-white px-4 py-2 rounded"
-                                    >
-                                        Bearbeiten
-                                    </button>
-                                </div>
                             </div>
 
                     ) : (
@@ -184,7 +215,7 @@ export default function WorkGroupPage() {
                                 <div className="max-h-[600px] overflow-y-auto">
                                     <table className="w-full rounded-lg border-collapse">
                                         <thead>
-                                        <tr className="bg-[var(--wilma-green)] text-white">
+                                        <tr className="bg-[var(--wilma-green)] text-[var(--white)]">
                                             <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Nachname</th>
                                             <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Vorname</th>
                                             <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Funktion</th>
@@ -201,9 +232,8 @@ export default function WorkGroupPage() {
                                                         <input
                                                                 type="text"
                                                                 value={group.last_name}
-                                                                onChange={(e) =>
-                                                                        handleFieldChange(index, 'last_name', e.target.value)
-                                                                }
+                                                                onChange={(e) => handleFieldChange(index, 'last_name', e.target.value)}
+                                                                onBlur={() => handleFieldBlur(index)}
                                                                 className="w-full p-1 border rounded"
                                                         />
                                                     </td>
@@ -211,9 +241,8 @@ export default function WorkGroupPage() {
                                                         <input
                                                                 type="text"
                                                                 value={group.first_name}
-                                                                onChange={(e) =>
-                                                                        handleFieldChange(index, 'first_name', e.target.value)
-                                                                }
+                                                                onChange={(e) => handleFieldChange(index, 'first_name', e.target.value)}
+                                                                onBlur={() => handleFieldBlur(index)}
                                                                 className="w-full p-1 border rounded"
                                                         />
                                                     </td>
@@ -221,9 +250,8 @@ export default function WorkGroupPage() {
                                                         <input
                                                                 type="text"
                                                                 value={group.function}
-                                                                onChange={(e) =>
-                                                                        handleFieldChange(index, 'function', e.target.value)
-                                                                }
+                                                                onChange={(e) => handleFieldChange(index, 'function', e.target.value)}
+                                                                onBlur={() => handleFieldBlur(index)}
                                                                 className="w-full p-1 border rounded"
                                                         />
                                                     </td>
@@ -231,9 +259,8 @@ export default function WorkGroupPage() {
                                                         <input
                                                                 type="text"
                                                                 value={group.department}
-                                                                onChange={(e) =>
-                                                                        handleFieldChange(index, 'department', e.target.value)
-                                                                }
+                                                                onChange={(e) => handleFieldChange(index, 'department', e.target.value)}
+                                                                onBlur={() => handleFieldBlur(index)}
                                                                 className="w-full p-1 border rounded"
                                                         />
                                                     </td>
@@ -241,28 +268,25 @@ export default function WorkGroupPage() {
                                                         <input
                                                                 type="text"
                                                                 value={group.comment}
-                                                                onChange={(e) =>
-                                                                        handleFieldChange(index, 'comment', e.target.value)
-                                                                }
+                                                                onChange={(e) => handleFieldChange(index, 'comment', e.target.value)}
+                                                                onBlur={() => handleFieldBlur(index)}
                                                                 className="w-full p-1 border rounded"
                                                         />
                                                     </td>
-                                                    <td className="border p-2 rounded">
+                                                    <td className="border p-2 rounded text-center">
                                                         <input
                                                                 type="checkbox"
                                                                 checked={group.is_primarily_responsible}
-                                                                onChange={(e) =>
-                                                                        handleFieldChange(index, 'is_primarily_responsible', e.target.checked)
-                                                                }
-                                                                className="w-full p-1 border rounded"
+                                                                onChange={(e) => handleCheckboxChange(index, e.target.checked)}
+                                                                className="w-7 h-7"
                                                         />
                                                     </td>
-                                                    <td className="p-2 text-center">
+                                                    <td className="border rounded p-2 text-center">
                                                         <button
                                                                 onClick={() => handleDeleteRow(index)}
                                                                 className="text-xl"
                                                         >
-                                                            <FontAwesomeIcon icon={faTrashCan}/>
+                                                            <FontAwesomeIcon icon={faTrash}/>
                                                         </button>
                                                     </td>
                                                 </tr>
@@ -270,32 +294,17 @@ export default function WorkGroupPage() {
                                         </tbody>
                                     </table>
                                 </div>
+
                                 <div className="mt-4 flex items-center justify-between">
                                     <button
                                             onClick={handleAddRow}
-                                            className="bg-[var(--wilma-green)] text-white px-4 py-2 rounded"
+                                            className="text-[var(--white)] bg-[var(--wilma-green)] hover:!bg-[var(--wilam-darker-green)] px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
                                     >
                                         Neue Zeile hinzufügen
                                     </button>
-                                    <div className="flex gap-4">
-                                        <button
-                                                onClick={handleCancel}
-                                                className="bg-red-500 text-white px-4 py-2 rounded"
-                                        >
-                                            Abbrechen
-                                        </button>
-                                        <button
-                                                onClick={handleSave}
-                                                className="bg-[var(--wilma-green)] text-white px-4 py-2 rounded"
-                                        >
-                                            Speichern
-                                        </button>
-                                    </div>
                                 </div>
-
                             </div>
                     )}
-
                 </main>
                 <div className="w-full flex justify-center">
                     <NavButtons currProg={1} totalProg={1} prevUrl={"/companyprofile"}
