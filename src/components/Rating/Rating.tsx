@@ -28,6 +28,7 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
     let [ratings, setRatings] = useState<rating[]>([]);
     let [topics, setTopics] = useState<full_topic[]>([]);
     let [currentIros, setCurrentIros] = useState<joined_iro[]>([]);
+    let [currentTopics, setCurrentTopics] = useState<full_topic[]>([]);
     let [tutorial, setTutorial] = useState(false);
     let [area, setArea] = useState<Area>("E");
 
@@ -46,6 +47,7 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
         setTopics(topics);
         setIros(joined);
         setCurrentIros(joined.filter((iro) => iro.topic?.Topic.code.startsWith(area)));
+        setCurrentTopics(topics.filter((topic) => topic.Topic.code.startsWith(area)));
 
         getRatings().then(r => setRatings(r));
     }
@@ -97,6 +99,7 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
 
     useEffect(() => {
         setCurrentIros(iros.filter((iro) => iro.topic?.Topic.code.startsWith(area)));
+        setCurrentTopics(topics.filter((topic) => topic.Topic.code.startsWith(area)));
     }, [area]);
 
     useEffect(() => {
@@ -124,23 +127,29 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                         <div className={"iro-sidebar"}>
                             <ul>
                                 {
-                                    topics.map((topic) => {
-                                        let cur_topic: sub_topic | sub_sub_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
-                                        if (!topic.Topic.code.startsWith(area)) return null;
+                                        currentTopics.length > 0 &&
+                                        currentTopics.map((topic) => {
+                                            let cur_topic: sub_topic | sub_sub_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
 
-                                        return (
-                                                <div className={"p-5"} key={topic.id}>
-                                                    <div>
-                                                        <b>{topic.Topic.name}</b>{cur_topic !== null ? ":" : ""} {cur_topic?.name}
+                                            return (
+                                                    <div className={"p-5"} key={topic.id}>
+                                                        <div>
+                                                            <b>{topic.Topic.name}</b>{cur_topic !== null ? ":" : ""} {cur_topic?.name}
+                                                        </div>
+                                                        {renderIroList(topic)}
                                                     </div>
-                                                    {renderIroList(topic)}
-                                                </div>
-                                        )
-                                    })
+                                            )
+                                        })
                                 }
                             </ul>
                         </div>
-                        <div className={"w-full h-full"}>
+                        <div className={"h-full grow"}>
+                            {
+                                    currentIros.length === 0 &&
+                                    <div className={"absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"}>
+                                        Keine Themen.
+                                    </div>
+                            }
                             {
                                     selectedIro !== null && selectedIro !== undefined && (
                                             <RatingField
@@ -151,10 +160,13 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                                     )
                             }
                         </div>
+
+                        <div className={"grow"}/>
                     </div>
 
                     <div className="absolute bottom-4 w-full flex justify-center">
-                        <NavButtons currProg={currentProgress} totalProg={totalProgress} prevUrl={"/iros"} nextUrl={"/matrix"}/>
+                        <NavButtons currProg={currentProgress} totalProg={totalProgress} prevUrl={"/iros"}
+                                    nextUrl={"/matrix"}/>
                     </div>
                 </div>
             </>

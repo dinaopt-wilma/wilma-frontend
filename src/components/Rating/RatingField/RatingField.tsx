@@ -173,7 +173,7 @@ export let RatingField = (props: {
                         props.iro.type.includes("Auswirkung") && (
                                 <div className={"flex flex-col justify-center w-auto h-auto pt-10"}>
                                     <b>Auswirkungswesentlichkeit</b>
-                                    <div className={"flex flex-row"}>
+                                    <div className={"flex flex-row justify-center w-full"}>
                                         <div className={"flex flex-col p-5"}>
                                             Positiv oder negativ?
                                             <Dropdown
@@ -190,6 +190,8 @@ export let RatingField = (props: {
                                                     options={["Tatsächlich", "Potenziell"]}
                                             />
                                         </div>
+                                    </div>
+                                    <div className={"flex flex-row justify-center w-full"}>
                                         <div className={"flex flex-col p-5"}>
                                             Ausmaß
                                             <input
