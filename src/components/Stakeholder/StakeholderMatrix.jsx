@@ -243,8 +243,7 @@ const StakeholderMatrix = ({ stakeholders = [] }) => {
                         layout={graphData.layout}
                         config={{
                             displayModeBar: false,
-                            responsive: true,
-                            staticPlot: true
+                            responsive: true
                         }}
                         className="w-full h-full"
                         useResizeHandler={true}
