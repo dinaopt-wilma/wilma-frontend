@@ -1,5 +1,17 @@
 import React, {useEffect, useState} from "react";
 import Dropdown from "react-dropdown";
+import {Help} from "@/components/Help/Help";
+
+const helpMessages = {
+    "impact": "Ausmaß, d. h. wie schwerwiegend die Auswirkungen sind oder wie nützlich positive Auswirkungen für" +
+            " Mensch oder Umwelt sind.",
+    "extent": "Umfang, d. h. wie weitverbreitet die negativen oder positiven Auswirkungen sind. Im Falle von" +
+            " Umweltauswirkungen kann der Umfang als das von Umweltschäden betroffene Gebiet oder als ein bestimmter" +
+            " geografischer Bereich verstanden werden. Im Falle von Auswirkungen auf Menschen kann der Umfang als die" +
+            " Anzahl der betroffenen Personen verstanden werden.",
+    "immutability": "Die Unabänderlichkeit, d. h. ob und in welchem Umfang die negativen Auswirkungen verbessert werden" +
+            " könnten, indem die Umwelt oder die betroffenen Menschen in ihren ursprünglichen Zustand zurückversetzt werden."
+}
 
 
 export let RatingField = (props: {
@@ -98,7 +110,10 @@ export let RatingField = (props: {
 
     return (
             <div className={"h-full w-full flex flex-col text-center content-between items-center pt-20"}>
-                Ausmaß, Umfang, Schweregrad etc. sind von 1-5 zu bewerten.
+                <div className={"flex flex-row items-center"}>
+                    Ausmaß, <Help message={helpMessages.impact}/> Umfang, <Help message={helpMessages.extent}/>
+                    Schweregrad und Unabänderlichkeit <Help message={helpMessages.immutability}/> sind von 1-5 zu bewerten.
+                </div>
 
                 {
                         !props.iro.type.includes("Auswirkung") && (

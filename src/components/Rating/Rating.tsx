@@ -123,7 +123,7 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                         </div>
                     </div>
 
-                    <div className={"flex flex-row w-full max-h-full"}>
+                    <div className={"flex flex-row w-full h-[80%]"}>
                         <div className={"iro-sidebar"}>
                             <ul>
                                 {
@@ -161,7 +161,22 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                             }
                         </div>
 
-                        <div className={"grow"}/>
+                        <div className={"grow h-full"}>
+                            {
+                                    currentIros.length > 0 && (
+                                            <div className={"flex flex-col items-center text-center mt-20"}>
+                                                Die Bewertungen entsprechen:<br/>
+                                                <div className={"text-start"}>
+                                                    1 - sehr gering,<br/>
+                                                    2 - gering,<br/>
+                                                    3 - mittel,<br/>
+                                                    4 - hoch,<br/>
+                                                    5 - sehr hoch
+                                                </div>
+                                            </div>
+                                    )
+                            }
+                        </div>
                     </div>
 
                     <div className="absolute bottom-4 w-full flex justify-center">

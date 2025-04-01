@@ -8,3 +8,9 @@
     border-radius: var(--br-base);
     box-shadow: var(--bs-base);
 }
+
+.help-wrapper button:hover {
+    background-color: unset;
+    color: unset;
+    transition: none;
+}

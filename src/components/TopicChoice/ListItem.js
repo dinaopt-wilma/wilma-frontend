@@ -1,33 +1,21 @@
 import React, {useEffect, useId, useState} from "react";
 import {MAYBE, NO, YES} from "@/constants/topic_status";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faCheck, faInfo, faQuestion, faXmark} from "@fortawesome/free-solid-svg-icons";
-import "./ListItem.css";
+import {faCheck, faQuestion, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {get_definition} from "@/api/definitions";
 import Link from "next/link";
+import {Help} from "@/components/Help/Help";
 
 export const ListItem = (props) => {
     let topic = props.item.SubSubTopic !== null ? props.item.SubSubTopic : props.item.SubTopic;
     let [comment, setComment] = useState(props.item.comment !== null ? props.item.comment : "");
     let [supplyChain, setSupplyChain] = useState(props.item.supply_chain !== null ? props.item.supply_chain : "");
-    const [showHelp, setShowHelp] = useState(false);
-    const [helpPosition, setHelpPosition] = useState({x: 0, y: 0});
     let [help, setHelp] = useState(null);
     let [helpMessage, setHelpMessage] = useState(null);
 
     useEffect(() => {
         fetchHelpMessage().then(r => setHelpMessage(r));
     }, []);
-
-    const handleMouseEnter = (e) => {
-        const rect = e.target.getBoundingClientRect();
-        setHelpPosition({x: rect.left, y: rect.top + rect.height});
-        setShowHelp(true);
-    };
-
-    const handleMouseLeave = () => {
-        setShowHelp(false);
-    };
 
     async function fetchHelpMessage() {
         let help = await get_definition(topic.name, "custom");
@@ -79,16 +67,8 @@ export const ListItem = (props) => {
 
                 {
                     helpMessage !== null ?
-                        <Link href={help.payload.source}>
-                            <button
-                                onMouseEnter={handleMouseEnter}
-                                onMouseLeave={handleMouseLeave}
-                                onClick={() => {
-
-                                }}
-                            >
-                                <FontAwesomeIcon icon={faInfo}/>
-                            </button>
+                        <Link href={help.payload.source !== "Eigene Definition" ? help.payload.source : ""}>
+                            <Help message={helpMessage}/>
                         </Link> : null
                 }
             </div>
@@ -147,18 +127,6 @@ export const ListItem = (props) => {
                     <FontAwesomeIcon icon={faXmark}/>
                 </button>
             </div>
-
-            {showHelp && (
-                <div
-                    className={"help-box"}
-                    style={{
-                        top: helpPosition.y,
-                        left: helpPosition.x
-                    }}
-                >
-                    {helpMessage}
-                </div>
-            )}
         </li>
     );
 };
