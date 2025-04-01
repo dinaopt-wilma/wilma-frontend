@@ -77,7 +77,7 @@ export default function Summary() {
                     }
 
                     {
-                            !generated && error && (
+                            error && (
                                     <div className={"text-center"}>
                                         Fehler beim generieren des Berichts.
                                     </div>
