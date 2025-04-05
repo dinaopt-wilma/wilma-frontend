@@ -14,6 +14,7 @@ import NavButtons from "@/components/NavButtons/NavButtons";
 import StakeholderMatrix from '@/components/Stakeholder/StakeholderMatrix';
 import {faTrash} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
+import {keycloak} from "@/auth/keycloak";
 
 
 export default function StakeholderPage() {
@@ -27,7 +28,7 @@ export default function StakeholderPage() {
     const loadStakeholders = async () => {
         try {
             setLoading(true);
-            const data = await getAllStakeholders();
+            const data = await getAllStakeholders(keycloak.token ?? '');
             setStakeholders(data);
         } catch (err) {
             setError('Fehler beim Laden der Stakeholder');
@@ -91,7 +92,7 @@ export default function StakeholderPage() {
 
         if (stakeholderToDelete.id) {
             try {
-                await deleteStakeholder(stakeholderToDelete.id);
+                await deleteStakeholder(stakeholderToDelete.id, keycloak.token ?? '');
             } catch (err) {
                 console.error(err);
                 setError('Fehler beim Löschen des Stakeholders');
@@ -143,7 +144,7 @@ export default function StakeholderPage() {
     const saveStakeholder = async (stakeholder: Stakeholder, index: number) => {
         try {
             if (stakeholder.id) {
-                await updateStakeholder(stakeholder.id, stakeholder);
+                await updateStakeholder(stakeholder.id, stakeholder, keycloak.token ?? '');
 
                 const newLastSaved = [...lastSavedStakeholders];
                 newLastSaved[index] = {...stakeholder};
@@ -155,7 +156,7 @@ export default function StakeholderPage() {
                         stakeholder.impact > 0 ||
                         stakeholder.interest > 0
                 ) {
-                    const newStakeholder = await createStakeholder(stakeholder);
+                    const newStakeholder = await createStakeholder(stakeholder, keycloak.token ?? '');
 
                     const newEdited = [...editedStakeholders];
                     newEdited[index] = newStakeholder;

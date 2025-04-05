@@ -2,11 +2,12 @@
 import Keycloak from 'keycloak-js';
 import {fetchKeycloakConfig} from "@/api/config";
 
-let keycloak;
+let keycloak: Keycloak;
 
 if (typeof window !== 'undefined') {
     keycloak = new Keycloak();
     keycloak.onTokenExpired = () => {
+        // @ts-ignore
         keycloak.updateToken(30).success(() => {
             console.log('token refreshed');
         }).error(() => {

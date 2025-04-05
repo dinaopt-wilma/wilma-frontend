@@ -3,6 +3,7 @@ import React, {useState} from 'react';
 import {sendmail} from '@/api/mail';
 import SimpleHeader from "@/components/SimpleHeader/SimpleHeader";
 import {Footer} from "@/components/Footer/Footer";
+import {keycloak} from "@/auth/keycloak";
 
 interface FormEvent extends React.FormEvent<HTMLFormElement> {
 }
@@ -38,7 +39,7 @@ export default function Contact() {
         setMessage('');
 
         try {
-            await sendmail(mail);
+            await sendmail(mail, keycloak.token ?? '');
             setError(false);
             setMessage('Deine Nachricht wurde erfolgreich gesendet!');
             setMail({name: '', sender: '', subject: '', body: ''});

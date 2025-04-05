@@ -5,6 +5,7 @@ import { Header } from "@/components/Header/Header";
 import { getMatrixValues, getThreshold, setThreshold as updateThresholdApi } from "../../api/matrix";
 import Matrix from "../../components/Matrix/Matrix";
 import NavButtons from "@/components/NavButtons/NavButtons";
+import {keycloak} from "@/auth/keycloak";
 
 export default function MatrixView() {
     const [data, setData] = useState<matrix[]>([]);
@@ -32,7 +33,7 @@ export default function MatrixView() {
     // Abrufen der Matrix-Daten
     const fetchData = async () => {
         try {
-            const result = await getMatrixValues(category);
+            const result = await getMatrixValues(category, keycloak.token ?? '');
             if (Array.isArray(result)) {
                 setData(result);
             } else {
@@ -49,7 +50,7 @@ export default function MatrixView() {
     const fetchThreshold = async () => {
         try {
             const thresholdId = category === "topic" ? 0 : 1;
-            const result = await getThreshold(thresholdId);
+            const result = await getThreshold(thresholdId, keycloak.token ?? '');
             setThreshold(result);
         } catch (error) {
             console.error("Error fetching threshold data:", error);
@@ -65,7 +66,7 @@ export default function MatrixView() {
     const updateThresholdInBackend = async (newThreshold: treshold) => {
         try {
             const thresholdId = category === "topic" ? 0 : 1;
-            const updatedThreshold = await updateThresholdApi(thresholdId, newThreshold);
+            const updatedThreshold = await updateThresholdApi(thresholdId, newThreshold, keycloak.token ?? '');
             setThreshold(updatedThreshold);
         } catch (error) {
             console.error("Error updating threshold in backend:", error);

@@ -33,7 +33,8 @@ export const Header = (props: {
 
                     {
                         props.setShowLex ?
-                                <button className={"m-5"} onClick={() => props.setShowLex?.(true)}>
+                                // @ts-ignore
+                                <button className={"m-5"} onClick={() => props.setShowLex(true)}>
                                     Wortsuche
                                 </button> : null
                     }

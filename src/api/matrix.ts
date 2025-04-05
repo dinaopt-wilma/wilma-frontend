@@ -1,11 +1,12 @@
 'use server'
+import {UseFetch} from "@/api/util/fetchWrapper";
+
 const API_URL: string | undefined = process.env.API_URL;
 
-export async function getMatrixValues(category: string): Promise<matrix[]> {
+export async function getMatrixValues(category: string, jwt: string): Promise<matrix[]> {
     try {
-        const result = await fetch(API_URL + "matrix?category=" + category, {
+        const result = await UseFetch(API_URL + "matrix?category=" + category, jwt, {
             method: "GET",
-            mode: "cors",
         });
 
         if (!result.ok) {
@@ -17,11 +18,10 @@ export async function getMatrixValues(category: string): Promise<matrix[]> {
         return [];
     }
 }
-export async function getThreshold(id: number) : Promise<treshold>{
+export async function getThreshold(id: number, jwt: string) : Promise<treshold>{
     try {
-        const result = await fetch(API_URL + "matrix/threshold/" + id, {
+        const result = await UseFetch(API_URL + "matrix/threshold/" + id, jwt, {
             method: "GET",
-            mode: "cors",
         });
 
         if (!result.ok) {
@@ -39,14 +39,10 @@ export async function getThreshold(id: number) : Promise<treshold>{
     }
 }
 
-export async function setThreshold(id: number, threshold: treshold): Promise<treshold> {
+export async function setThreshold(id: number, threshold: treshold, jwt: string): Promise<treshold> {
     try {
-        const result = await fetch(API_URL + "matrix/threshold/" + id, {
+        const result = await UseFetch(API_URL + "matrix/threshold/" + id, jwt, {
             method: "PUT", // Je nach Backend kann auch POST passend sein
-            mode: "cors",
-            headers: {
-                "Content-Type": "application/json",
-            },
             body: JSON.stringify(threshold),
         });
 

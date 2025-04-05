@@ -5,6 +5,7 @@ import {getCompanyProfile, updateCompanyProfile} from "@/api/companyprofile";
 import {Header} from "@/components/Header/Header";
 import {Footer} from "@/components/Footer/Footer";
 import NavButtons from '@/components/NavButtons/NavButtons';
+import {keycloak} from "@/auth/keycloak";
 
 export default function CompanyProfilePage() {
     const [companyProfile, setCompanyProfile] = useState<CompanyProfile | null>(null);
@@ -17,7 +18,7 @@ export default function CompanyProfilePage() {
         const loadCompanyProfile = async () => {
             try {
                 setLoading(true);
-                const profile = await getCompanyProfile();
+                const profile = await getCompanyProfile(keycloak.token ?? '');
                 setCompanyProfile(profile);
                 setFormData(profile);
             } catch (err) {
@@ -61,7 +62,7 @@ export default function CompanyProfilePage() {
         if (JSON.stringify(formData) === JSON.stringify(companyProfile)) return;
 
         try {
-            const updatedProfile = await updateCompanyProfile(formData);
+            const updatedProfile = await updateCompanyProfile(formData, keycloak.token ?? '');
             setCompanyProfile(updatedProfile);
             setError(null);
         } catch (err) {

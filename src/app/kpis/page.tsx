@@ -8,6 +8,7 @@ import {MainView} from "@/components/KPIs/MainView/MainView";
 import {KPIView} from "@/components/KPIs/KPIView/KPIView";
 import AreaHeader, {Area} from "@/components/AreaHeader/AreaHeader";
 import NavButtons from "@/components/NavButtons/NavButtons";
+import {keycloak} from "@/auth/keycloak";
 
 export default function KPI_Home(this: any) {
     const [topics, setTopics] = useState<full_topic[]>([]);
@@ -34,21 +35,22 @@ export default function KPI_Home(this: any) {
             },
             SubSubTopic: null,
             status: null,
-            comment: null
+            comment: null,
+            supply_chain: null
         }
     }
 
     useEffect(() => {
-        getChosenTopics().then(r => {
+        getChosenTopics(keycloak.token ?? '').then(r => {
             let temp_topics = [getBaseTopic('E'), getBaseTopic('S'), getBaseTopic('G'), ...r];
             setTopics(temp_topics);
             setCurrentTopics(temp_topics.filter((topic) => topic.Topic.code.startsWith(area)));
         });
-        getBaseKPIs().then(r => {
+        getBaseKPIs(keycloak.token ?? '').then(r => {
             setBase(r);
             setCurrentBase(r.filter((kpi) => kpi.KPI.category_code.startsWith(area)));
         });
-        getChosenKPIs().then(r => {
+        getChosenKPIs(keycloak.token ?? '').then(r => {
             setChosen(r);
             setCurrentChosen(r.filter((kpi) => kpi.KPI.category_code.startsWith(area)));
         });

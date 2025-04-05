@@ -1,15 +1,12 @@
 'use server'
 import { Stakeholder } from '@/types/stakeholder'
+import {UseFetch} from "@/api/util/fetchWrapper";
 const API_URL: string | undefined = process.env.API_URL
 
-export async function createStakeholder(stakeholder: Stakeholder): Promise<Stakeholder> {
+export async function createStakeholder(stakeholder: Stakeholder, jwt: string): Promise<Stakeholder> {
     try {
-        const response = await fetch(`${API_URL}stakeholder/`, {
+        const response = await UseFetch(`${API_URL}stakeholder/`, jwt, {
             method: 'POST',
-            mode: 'cors',
-            headers: {
-                'Content-Type': 'application/json',
-            },
             body: JSON.stringify(stakeholder),
         });
 
@@ -29,8 +26,8 @@ export async function createStakeholder(stakeholder: Stakeholder): Promise<Stake
     }
 }
 
-export async function getAllStakeholders(): Promise<Stakeholder[]> {
-    const response = await fetch(`${API_URL}stakeholder/`, {
+export async function getAllStakeholders(jwt: string): Promise<Stakeholder[]> {
+    const response = await UseFetch(`${API_URL}stakeholder/`, jwt, {
         method: 'GET',
         mode: 'cors',
         cache: 'no-store',  // Add this to prevent caching
@@ -43,13 +40,9 @@ export async function getAllStakeholders(): Promise<Stakeholder[]> {
     return await response.json();
 }
 
-export async function updateStakeholder(id: number, stakeholder: Stakeholder): Promise<Stakeholder> {
-    const response = await fetch(`${API_URL}stakeholder/${id}`, {
+export async function updateStakeholder(id: number, stakeholder: Stakeholder, jwt: string): Promise<Stakeholder> {
+    const response = await UseFetch(`${API_URL}stakeholder/${id}`, jwt, {
         method: 'PUT',
-        mode: 'cors',
-        headers: {
-            'Content-Type': 'application/json',
-        },
         body: JSON.stringify(stakeholder),
     });
 
@@ -60,10 +53,9 @@ export async function updateStakeholder(id: number, stakeholder: Stakeholder): P
     return await response.json();
 }
 
-export async function deleteStakeholder(id: number): Promise<any> {
-    const response = await fetch(`${API_URL}stakeholder/${id}`, {
+export async function deleteStakeholder(id: number, jwt: string): Promise<any> {
+    const response = await UseFetch(`${API_URL}stakeholder/${id}`, jwt, {
         method: 'DELETE',
-        mode: 'cors',
     });
 
     if (!response.ok) {

@@ -3,6 +3,7 @@
 import NavButtons from "@/components/NavButtons/NavButtons";
 import React, {useEffect, useState} from "react";
 import {fetchReportData, requestReportGeneration} from "@/api/report";
+import {keycloak} from "@/auth/keycloak";
 
 export default function Summary() {
     const [generated, setGenerated] = useState<boolean>(false);
@@ -13,7 +14,7 @@ export default function Summary() {
     })
 
     async function requestGeneration() {
-        const result = await requestReportGeneration();
+        const result = await requestReportGeneration(keycloak.token ?? '');
 
         if (result !== 200) {
             setError(true);
@@ -22,7 +23,7 @@ export default function Summary() {
 
     async function getReport(format: string) {
         try {
-            const result = await fetchReportData(format);
+            const result = await fetchReportData(format, keycloak.token ?? '');
 
             if (!result.success || !result.data) {
                 return;

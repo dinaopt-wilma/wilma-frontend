@@ -8,6 +8,7 @@ import "@/components/IROs/IROView/IROView.css";
 import {RatingField} from "@/components/Rating/RatingField/RatingField";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
+import {keycloak} from "@/auth/keycloak";
 import NavButtons from "@/components/NavButtons/NavButtons";
 
 type joined_iro = {
@@ -33,8 +34,8 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
     let [area, setArea] = useState<Area>("E");
 
     async function initState() {
-        let iros = await getIROs();
-        let topics = await getChosenTopics();
+        let iros = await getIROs(keycloak.token ?? '');
+        let topics = await getChosenTopics(keycloak.token ?? '');
         let joined = iros.map((iro) => {
             let cur_topic = topics.find((topic) => iro.fulltopic_id === topic.id);
 
@@ -49,15 +50,15 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
         setCurrentIros(joined.filter((iro) => iro.topic?.Topic.code.startsWith(area)));
         setCurrentTopics(topics.filter((topic) => topic.Topic.code.startsWith(area)));
 
-        getRatings().then(r => setRatings(r));
+        getRatings(keycloak.token ?? '').then(r => setRatings(r));
     }
 
     async function updateRating(rating: rating) {
         if (rating.id === null || rating.id === undefined) {
-            let new_rating = await postRating(rating);
+            let new_rating = await postRating(rating, keycloak.token ?? '');
             setRatings([...ratings, new_rating]);
         } else {
-            await putRating(rating);
+            await putRating(rating, keycloak.token ?? '');
             setRatings(ratings.map((r) => {
                 if (r.id === rating.id)
                     return rating
@@ -107,7 +108,7 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
     }, [currentIros]);
 
     useEffect(() => {
-        getProgress("rating").then(r => {
+        getProgress("rating", keycloak.token ?? '').then(r => {
             setCurrentProgress(r.current)
             setTotalProgress(r.total)
         })

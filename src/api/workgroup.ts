@@ -1,44 +1,35 @@
 'use server'
+import {UseFetch} from "@/api/util/fetchWrapper";
+
 const API_URL: string | undefined = process.env.API_URL
 
-export async function createWorkGroup(workGroup: WorkGroup): Promise<WorkGroup> {
-    const response = await fetch(`${API_URL}workgroup/`, {
+export async function createWorkGroup(workGroup: WorkGroup, jwt: string): Promise<WorkGroup> {
+    const response = await UseFetch(`${API_URL}workgroup/`, jwt, {
         method: 'POST',
-        mode: 'cors',
-        headers: {
-            'Content-Type': 'application/json',
-        },
         body: JSON.stringify(workGroup),
     });
 
     return await response.json();
 }
 
-export async function getAllWorkGroups(): Promise<WorkGroup[]> {
-    const response = await fetch(`${API_URL}workgroup/`, {
-        mode: 'cors',
-    });
+export async function getAllWorkGroups(jwt: string): Promise<WorkGroup[]> {
+    const response = await UseFetch(`${API_URL}workgroup/`, jwt, {});
 
     return await response.json();
 }
 
-export async function updateWorkGroup(id: number, workGroup: WorkGroup): Promise<WorkGroup> {
-    const response = await fetch(`${API_URL}workgroup/${id}`, {
+export async function updateWorkGroup(id: number, workGroup: WorkGroup, jwt: string): Promise<WorkGroup> {
+    const response = await UseFetch(`${API_URL}workgroup/${id}`, jwt, {
         method: 'PUT',
-        mode: 'cors',
-        headers: {
-            'Content-Type': 'application/json',
-        },
         body: JSON.stringify(workGroup),
     });
 
     return await response.json();
 }
 
-export async function deleteWorkGroup(id: number | undefined): Promise<DeleteResponse> {
-    const response = await fetch(`${API_URL}workgroup/${id}`, {
+export async function deleteWorkGroup(id: number | undefined, jwt: string): Promise<DeleteResponse> {
+    const response = await UseFetch(`${API_URL}workgroup/${id}`, jwt, {
         method: 'DELETE',
-        mode: 'cors',
     });
 
     return await response.json();

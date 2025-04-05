@@ -18,6 +18,7 @@ import {getProgress} from "@/api/progress";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faForwardStep, faHouse} from "@fortawesome/free-solid-svg-icons";
 import NavButtons from "@/components/NavButtons/NavButtons";
+import {keycloak} from "@/auth/keycloak";
 
 function TopicContainer({currentProgress, setCurrentProgress, totalProgress, setTotalProgress}) {
     let [topics, setTopics] = useState(null);
@@ -27,7 +28,7 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
     let [done, setDone] = useState(false);
 
     useEffect(() => {
-        getTopics().then(r => {
+        getTopics(keycloak.token).then(r => {
             setTopics(r);
             const unrankedTopics = r.filter((item) => {
                 if (item.status !== YES && item.status !== NO)
@@ -40,7 +41,7 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
     }, []);
 
     useEffect(() => {
-        getProgress("topic").then(r => {
+        getProgress("topic", keycloak.token ?? '').then(r => {
             setCurrentProgress(r.current)
             setTotalProgress(r.total)
         })
@@ -66,7 +67,7 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
         updated.status = status;
         updated.comment = comment;
         updated.supply_chain = supplyChain;
-        await putFullTopic(updated)
+        await putFullTopic(updated, keycloak.token);
 
         const newList = topics.map((item) => {
             if (topic.id === item.id) {

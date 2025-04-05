@@ -12,6 +12,7 @@ import {Footer} from '@/components/Footer/Footer';
 import NavButtons from "@/components/NavButtons/NavButtons";
 import {faTrash} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
+import {keycloak} from "@/auth/keycloak";
 
 export default function WorkGroupPage() {
     const [workGroups, setWorkGroups] = useState<WorkGroup[]>([]);
@@ -23,7 +24,7 @@ export default function WorkGroupPage() {
     const loadWorkGroups = async () => {
         try {
             setLoading(true);
-            const data = await getAllWorkGroups();
+            const data = await getAllWorkGroups(keycloak.token ?? '');
             setWorkGroups(data);
         } catch (err) {
             setError('Fehler beim Laden des Kernteam');
@@ -60,7 +61,7 @@ export default function WorkGroupPage() {
         if (rowToDelete.id) {
             (async () => {
                 try {
-                    await deleteWorkGroup(rowToDelete.id);
+                    await deleteWorkGroup(rowToDelete.id, keycloak.token ?? '');
 
                     setWorkGroups(prev => prev.filter(row => row.id !== rowToDelete.id));
                 } catch (err) {
@@ -110,7 +111,7 @@ export default function WorkGroupPage() {
                 const originalRow = workGroups.find(row => row.id === editedRow.id);
 
                 if (originalRow && isWorkGroupChanged(originalRow, editedRow)) {
-                    const updatedRow = await updateWorkGroup(editedRow.id, editedRow);
+                    const updatedRow = await updateWorkGroup(editedRow.id, editedRow, keycloak.token ?? '');
 
                     setWorkGroups(prevGroups =>
                             prevGroups.map(row => row.id === editedRow.id ? updatedRow : row)
@@ -125,7 +126,7 @@ export default function WorkGroupPage() {
                         editedRow.comment.trim() ||
                         editedRow.is_primarily_responsible
                 ) {
-                    const newRow = await createWorkGroup(editedRow);
+                    const newRow = await createWorkGroup(editedRow, keycloak.token ?? '');
 
                     setEditedWorkGroups(prev => {
                         const updated = [...prev];
