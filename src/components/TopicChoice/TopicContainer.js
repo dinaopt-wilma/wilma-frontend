@@ -105,7 +105,7 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
                     <div className={"topics-main"}>
                         {
                             done ?
-                                <div className="flex flex-col items-center w-full">
+                                <div className="flex flex-col items-center w-full h-full">
                                     <Image
                                         src={"/images/wilma/thumbs_up.png"}
                                         alt={"wilma thumbs"}
@@ -116,7 +116,7 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
                                         hinzufügen/löschen oder mit der Analyse fortfahren.</a>
                                     <CustomTopics topics={topics} setTopics={setTopics.bind(this)}/>
 
-                                    <div className="w-full flex justify-center">
+                                    <div className="w-full flex justify-center mb-10">
                                         <NavButtons currProg={currentProgress} totalProg={totalProgress} prevUrl={"/"}
                                                     nextUrl={"/iros"} disablePrevious={true}/>
                                     </div>
