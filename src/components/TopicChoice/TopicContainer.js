@@ -25,7 +25,7 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
     let [done, setDone] = useState(false);
 
     useEffect(() => {
-        getTopics(keycloak.token).then(r => {
+        getTopics(keycloak.token ?? '').then(r => {
             setTopics(r);
             const unrankedTopics = r.filter((item) => {
                 if (item.status !== YES && item.status !== NO)
@@ -64,7 +64,7 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
         updated.status = status;
         updated.comment = comment;
         updated.supply_chain = supplyChain;
-        await putFullTopic(updated, keycloak.token);
+        await putFullTopic(updated, keycloak.token ?? '');
 
         const newList = topics.map((item) => {
             if (topic.id === item.id) {

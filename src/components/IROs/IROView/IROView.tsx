@@ -83,7 +83,7 @@ export const IROView = ({
                 fulltopic_id: currentTopic!.id,
                 type: type,
                 text: input
-            }, keycloak.token!);
+            }, keycloak.token ?? '');
 
             setIros(prev => [...prev, newIRO]);
             setType("Chance");
