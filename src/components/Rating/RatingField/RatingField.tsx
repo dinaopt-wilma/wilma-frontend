@@ -3,14 +3,16 @@ import Dropdown from "react-dropdown";
 import {Help} from "@/components/Help/Help";
 
 const helpMessages = {
-    "impact": "Ausmaß, d. h. wie schwerwiegend die Auswirkungen sind oder wie nützlich positive Auswirkungen für" +
-            " Mensch oder Umwelt sind.",
-    "extent": "Umfang, d. h. wie weitverbreitet die negativen oder positiven Auswirkungen sind. Im Falle von" +
-            " Umweltauswirkungen kann der Umfang als das von Umweltschäden betroffene Gebiet oder als ein bestimmter" +
-            " geografischer Bereich verstanden werden. Im Falle von Auswirkungen auf Menschen kann der Umfang als die" +
-            " Anzahl der betroffenen Personen verstanden werden.",
-    "immutability": "Die Unabänderlichkeit, d. h. ob und in welchem Umfang die negativen Auswirkungen verbessert werden" +
-            " könnten, indem die Umwelt oder die betroffenen Menschen in ihren ursprünglichen Zustand zurückversetzt werden."
+    "auswirkungswesentlichkeit": "Ein Nachhaltigkeitsaspekt ist hinsichtlich der Auswirkungen wesentlich, wenn er sich " +
+            "auf die kurz-, mittel- und langfristigen wesentlichen tatsächlichen oder potenziellen, positiven oder " +
+            "negativen Auswirkungen des Unternehmens auf Menschen oder die Umwelt bezieht. Ein wesentlicher " +
+            "Nachhaltigkeitsaspekt aus der Wirkungsperspektive umfasst Auswirkungen im Zusammenhang mit der eigenen " +
+            "Geschäftstätigkeit und der vor- und nachgelagerten Wertschöpfungskette des Unternehmens, auch durch seine " +
+            "Produkte und Dienstleistungen sowie durch seine Geschäftsbeziehungen.",
+    "finanzielle_wesentlichkeit": "Nachhaltigkeitsaspekte sind aus finanzieller Sicht wesentlich, wenn sie Risiken oder " +
+            "Chancen mit sich bringen, die sich kurz-, mittel- oder langfristig auf die Finanzlage, die Ertragslage, die " +
+            "Zahlungsströme, den Zugang zu Finanzmitteln oder die Kapitalkosten des Unternehmens auswirken (oder nach " +
+            "vernünftigem Ermessen davon ausgegangen werden kann)."
 }
 
 
@@ -111,14 +113,16 @@ export let RatingField = (props: {
     return (
             <div className={"h-full w-full flex flex-col text-center content-between items-center pt-20"}>
                 <div className={"flex flex-row items-center"}>
-                    Ausmaß, <Help message={helpMessages.impact}/> Umfang, <Help message={helpMessages.extent}/>
-                    Schweregrad und Unabänderlichkeit <Help message={helpMessages.immutability}/> sind von 1-5 zu bewerten.
+                    Ausmaß, Umfang, Schweregrad und Unabänderlichkeit sind von 1-5 zu bewerten.
                 </div>
 
                 {
                         !props.iro.type.includes("Auswirkung") && (
                                 <div className={"flex flex-col justify-center w-full h-auto flex-wrap pt-10"}>
-                                    <b>Finanzielle Wesentlichkeit</b>
+                                    <div className={"flex flex-row items-center justify-center w-full"}>
+                                        <b>Finanzielle Wesentlichkeit </b>
+                                        <Help message={helpMessages.finanzielle_wesentlichkeit}/>
+                                    </div>
                                     <div className={"flex flex-row justify-center w-full"}>
                                         <div className={"flex flex-col p-5"}>
                                             Risiko oder Chance?
@@ -187,7 +191,10 @@ export let RatingField = (props: {
                 {
                         props.iro.type.includes("Auswirkung") && (
                                 <div className={"flex flex-col justify-center w-auto h-auto pt-10"}>
-                                    <b>Auswirkungswesentlichkeit</b>
+                                    <div className={"flex flex-row items-center justify-center w-full"}>
+                                        <b>Auswirkungswesentlichkeit</b>
+                                        <Help message={helpMessages.auswirkungswesentlichkeit}/>
+                                    </div>
                                     <div className={"flex flex-row justify-center w-full"}>
                                         <div className={"flex flex-col p-5"}>
                                             Positiv oder negativ?
