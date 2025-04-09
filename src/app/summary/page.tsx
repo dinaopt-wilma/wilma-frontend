@@ -72,7 +72,7 @@ export default function Summary() {
                             !generated && (
 
                                     <div className={"text-center"}>
-                                        Bericht wird generiert...
+                                        Dokumentation wird generiert...
                                     </div>
                             )
                     }
@@ -80,7 +80,7 @@ export default function Summary() {
                     {
                             error && (
                                     <div className={"text-center"}>
-                                        Fehler beim generieren des Berichts.
+                                        Fehler beim generieren der Dokumentation.
                                     </div>
                             )
                     }
@@ -88,7 +88,7 @@ export default function Summary() {
                     {
                             generated && !error && (
                                     <div className={"text-center flex flex-col mb-10"}>
-                                        Der Bericht steht zum Download bereit.
+                                        Die Dokumentation steht zum Download bereit.
 
                                         <div className={"flex flex-row justify-center mt-5"}>
                                             <button
