@@ -40,6 +40,10 @@ export const IROView = ({
     }, []);
 
     useEffect(() => {
+        setShowSuggestions(false);
+    }, [currentTopic]);
+
+    useEffect(() => {
         if (iros.length > 0) {
             setCurrentIros(iros.filter((iro) => iro.fulltopic_id === currentTopic?.id));
         } else {
