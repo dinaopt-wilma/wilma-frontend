@@ -10,13 +10,10 @@ import {TopicCards} from "@/components/TopicChoice/Cards/TopicCards";
 import {getTopics, putFullTopic} from "@/api/topics";
 import {NO, YES} from "@/constants/topic_status";
 import Image from "next/image";
-import Link from "next/link";
 import '@/components/TopicChoice/TopicContainer.css';
 import {CustomTopics} from "@/components/TopicChoice/CustomTopic/CustomTopics";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
-import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faForwardStep, faHouse} from "@fortawesome/free-solid-svg-icons";
 import NavButtons from "@/components/NavButtons/NavButtons";
 import {keycloak} from "@/auth/keycloak";
 
