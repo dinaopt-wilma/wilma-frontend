@@ -35,6 +35,15 @@ export const initKeycloak = async () => {
         console.log("Initialising Keycloak...");
 
         keycloak = new Keycloak(keycloakConfig);
+        keycloak.onTokenExpired = () => {
+            // @ts-ignore
+            keycloak.updateToken(30).then(() => {
+                console.log('token refreshed');
+            }).catch(() => {
+                console.log('error while refreshing token.')
+                keycloak.logout();
+            })
+        };
 
         isInitialized = true;
         return keycloak

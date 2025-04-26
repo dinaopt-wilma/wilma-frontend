@@ -40,6 +40,10 @@ export const IROView = ({
     }, []);
 
     useEffect(() => {
+        setShowSuggestions(false);
+    }, [currentTopic]);
+
+    useEffect(() => {
         if (iros.length > 0) {
             setCurrentIros(iros.filter((iro) => iro.fulltopic_id === currentTopic?.id));
         } else {
@@ -79,7 +83,7 @@ export const IROView = ({
                 fulltopic_id: currentTopic!.id,
                 type: type,
                 text: input
-            }, keycloak.token!);
+            }, keycloak.token ?? '');
 
             setIros(prev => [...prev, newIRO]);
             setType("Chance");
@@ -195,7 +199,7 @@ export const IROView = ({
                                     <ProgressBar current={currentProgress} total={totalProgress}/>
                                 </div>
                                 <button className={"m-2"} onClick={() => setShowSuggestions(!showSuggestions)}>
-                                    Vorschläge {showSuggestions ? "ausblenden" : "einblenden"}
+                                    KI-Vorschläge {showSuggestions ? "ausblenden" : "einblenden"}
                                 </button>
                                 <div className={"flex flex-col items-center overflow-y-scroll"}>
                                     <IROSuggestions topic={currentTopic} acceptSuggestion={acceptSuggestion}
