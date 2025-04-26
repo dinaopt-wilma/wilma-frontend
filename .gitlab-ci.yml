@@ -89,3 +89,4 @@ deployDev:
       -e "ansible_become_password=${TEST_SERVER_PASSWORD}"
       -e "ansible_network=wilma-network"
       -e "ansible_volumes=/var/run/docker.sock:/var/run/docker.sock"
+      -e "keycloak_url=${KEYCLOAK_URL}"
