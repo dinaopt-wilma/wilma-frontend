@@ -1,4 +1,5 @@
 'use client'
+
 import React, {useEffect, useState} from "react";
 import {getIROs} from "@/api/iros";
 import {getRatings, postRating, putRating} from "@/api/ratings";
@@ -8,7 +9,30 @@ import "@/components/IROs/IROView/IROView.css";
 import {RatingField} from "@/components/Rating/RatingField/RatingField";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
+import {keycloak} from "@/auth/keycloak";
+import {Help} from "@/components/Help/Help";
 import NavButtons from "@/components/NavButtons/NavButtons";
+
+const helpMessages = {
+    "chance": "Die Eintrittswahrscheinlichkeit ist die Wahrscheinlichkeit, mit der bestimmte Risiken, Chancen oder " +
+            "Auswirkungen, die mit der Nachhaltigkeit eines Unternehmens verbunden sind, eintreten können.",
+    "severity": "Der Schweregrad wird anhand der Faktoren Ausmaß, Umfang und Unabänderlichkeit bestimmt. Jedes der " +
+            "drei Merkmale (Ausmaß, Umfang und Unabänderlichkeit) kann eine negative Auswirkung schwerwiegend machen. " +
+            "Im Falle möglicher negativer Auswirkungen auf die Menschenrechte hat der Schweregrad der Auswirkungen " +
+            "Vorrang vor ihrer Wahrscheinlichkeit. Bei tatsächlichen negativen Auswirkungen richtet sich die " +
+            "Wesentlichkeit nach dem Schweregrad der Auswirkungen, bei potenziellen negativen Auswirkungen nach dem " +
+            "Schweregrad und der Wahrscheinlichkeit der Auswirkungen. ",
+    "impact": "Ausmaß, d. h. wie schwerwiegend die Auswirkungen sind oder wie nützlich positive Auswirkungen für" +
+            " Mensch oder Umwelt sind.",
+    "extent": "Umfang, d. h. wie weitverbreitet die negativen oder positiven Auswirkungen sind. Im Falle von" +
+            " Umweltauswirkungen kann der Umfang als das von Umweltschäden betroffene Gebiet oder als ein bestimmter" +
+            " geografischer Bereich verstanden werden. Im Falle von Auswirkungen auf Menschen kann der Umfang als die" +
+            " Anzahl der betroffenen Personen verstanden werden.",
+    "immutability": "Die Unabänderlichkeit, d. h. ob und in welchem Umfang die negativen Auswirkungen verbessert werden" +
+            " könnten, indem die Umwelt oder die betroffenen Menschen in ihren ursprünglichen Zustand zurückversetzt werden.",
+    "actual": "Tatsächlich beinhaltet bereits eingetretene Effekte.",
+    "potential": "Potenziell bezieht sich auf zukünftige Effekte, die möglicherweise eintreten könnten."
+}
 
 type joined_iro = {
     iro: iro,
@@ -33,8 +57,8 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
     let [area, setArea] = useState<Area>("E");
 
     async function initState() {
-        let iros = await getIROs();
-        let topics = await getChosenTopics();
+        let iros = await getIROs(keycloak.token ?? '');
+        let topics = await getChosenTopics(keycloak.token ?? '');
         let joined = iros.map((iro) => {
             let cur_topic = topics.find((topic) => iro.fulltopic_id === topic.id);
 
@@ -49,15 +73,15 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
         setCurrentIros(joined.filter((iro) => iro.topic?.Topic.code.startsWith(area)));
         setCurrentTopics(topics.filter((topic) => topic.Topic.code.startsWith(area)));
 
-        getRatings().then(r => setRatings(r));
+        getRatings(keycloak.token ?? '').then(r => setRatings(r));
     }
 
     async function updateRating(rating: rating) {
         if (rating.id === null || rating.id === undefined) {
-            let new_rating = await postRating(rating);
+            let new_rating = await postRating(rating, keycloak.token ?? '');
             setRatings([...ratings, new_rating]);
         } else {
-            await putRating(rating);
+            await putRating(rating, keycloak.token ?? '');
             setRatings(ratings.map((r) => {
                 if (r.id === rating.id)
                     return rating
@@ -107,76 +131,112 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
     }, [currentIros]);
 
     useEffect(() => {
-        getProgress("rating").then(r => {
+        getProgress("rating", keycloak.token ?? '').then(r => {
             setCurrentProgress(r.current)
             setTotalProgress(r.total)
         })
     }, [ratings])
 
     return (
-            <>
-                <div className={"flex flex-col items-center pt-5 h-[85vh] overflow-hidden"}>
-                    <div className={"flex items-center justify-between"}>
-                        <AreaHeader area={area} setArea={setArea}/>
-                        <div className={"absolute right-20"}>
-                            <ProgressBar current={currentProgress} total={totalProgress}/>
-                        </div>
+            <div className={"flex flex-col items-center pt-5 h-[85vh] overflow-hidden"}>
+                <div className={"flex items-center justify-between"}>
+                    <AreaHeader area={area} setArea={setArea}/>
+                    <div className={"absolute right-20"}>
+                        <ProgressBar current={currentProgress} total={totalProgress}/>
+                    </div>
+                </div>
+
+                <div className={"flex flex-row w-full h-[80%]"}>
+                    <div className={"iro-sidebar"}>
+                        <ul>
+                            {
+                                    currentTopics.length > 0 &&
+                                    currentTopics.map((topic) => {
+                                        let cur_topic: sub_topic | sub_sub_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
+
+                                        return (
+                                                <div className={"p-5"} key={topic.id}>
+                                                    <div>
+                                                        <b>{topic.Topic.name}</b>{cur_topic !== null ? ":" : ""} {cur_topic?.name}
+                                                    </div>
+                                                    {renderIroList(topic)}
+                                                </div>
+                                        )
+                                    })
+                            }
+                        </ul>
+                    </div>
+                    <div className={"h-full grow"}>
+                        {
+                                currentIros.length === 0 &&
+                                <div className={"absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"}>
+                                    Keine Themen.
+                                </div>
+                        }
+                        {
+                                selectedIro !== null && selectedIro !== undefined && (
+                                        <RatingField
+                                                iro={selectedIro.iro}
+                                                rating={ratings.find((rating) => selectedIro.iro.id === rating.iro_id)}
+                                                updateRating={updateRating}
+                                        />
+                                )
+                        }
                     </div>
 
-                    <div className={"flex flex-row w-full h-[80%]"}>
-                        <div className={"iro-sidebar"}>
-                            <ul>
-                                {
-                                        currentTopics.length > 0 &&
-                                        currentTopics.map((topic) => {
-                                            let cur_topic: sub_topic | sub_sub_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
+                    <div className={"grow h-full"}>
+                        {
+                                currentIros.length > 0 && (
+                                        <div className={"flex flex-col items-center text-center mt-20"}>
+                                            <b>Die Bewertungen entsprechen:</b><br/>
+                                            <div className={"text-start"}>
+                                                1 - sehr gering,<br/>
+                                                2 - gering,<br/>
+                                                3 - mittel,<br/>
+                                                4 - hoch,<br/>
+                                                5 - sehr hoch
+                                            </div>
+                                            <b className={"pt-5"}>Legende:</b><br/>
+                                            <div className={"flex flex-col"}>
 
-                                            return (
-                                                    <div className={"p-5"} key={topic.id}>
-                                                        <div>
-                                                            <b>{topic.Topic.name}</b>{cur_topic !== null ? ":" : ""} {cur_topic?.name}
-                                                        </div>
-                                                        {renderIroList(topic)}
-                                                    </div>
-                                            )
-                                        })
-                                }
-                            </ul>
-                        </div>
-                        <div className={"h-full grow"}>
-                            {
-                                    currentIros.length === 0 &&
-                                    <div className={"absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"}>
-                                        Keine Themen.
-                                    </div>
-                            }
-                            {
-                                    selectedIro !== null && selectedIro !== undefined && (
-                                            <RatingField
-                                                    iro={selectedIro.iro}
-                                                    rating={ratings.find((rating) => selectedIro.iro.id === rating.iro_id)}
-                                                    updateRating={updateRating}
-                                            />
-                                    )
-                            }
-                        </div>
+                                                <div className={"flex flex-row items-center"}>
+                                                    <Help message={helpMessages.severity}/>
+                                                    Schweregrad
+                                                </div>
 
-                        <div className={"grow h-full"}>
-                            {
-                                    currentIros.length > 0 && (
-                                            <div className={"flex flex-col items-center text-center mt-20"}>
-                                                Die Bewertungen entsprechen:<br/>
-                                                <div className={"text-start"}>
-                                                    1 - sehr gering,<br/>
-                                                    2 - gering,<br/>
-                                                    3 - mittel,<br/>
-                                                    4 - hoch,<br/>
-                                                    5 - sehr hoch
+                                                <div className={"flex flex-row items-center"}>
+                                                    <Help message={helpMessages.impact}/>
+                                                    Ausmaß
+                                                </div>
+
+                                                <div className={"flex flex-row items-center"}>
+                                                    <Help message={helpMessages.extent}/>
+                                                    Umfang
+                                                </div>
+
+                                                <div className={"flex flex-row items-center"}>
+                                                    <Help message={helpMessages.immutability}/>
+                                                    Unabänderlichkeit
+                                                </div>
+
+                                                <div className={"flex flex-row items-center"}>
+                                                    <Help message={helpMessages.chance}/>
+                                                    Eintrittwahrscheinlichkeit
+                                                </div>
+
+                                                <div className={"flex flex-row items-center"}>
+                                                    <Help message={helpMessages.actual}/>
+                                                    Tatsächlich
+                                                </div>
+
+                                                <div className={"flex flex-row items-center"}>
+                                                    <Help message={helpMessages.potential}/>
+                                                    Potenziell
                                                 </div>
                                             </div>
-                                    )
-                            }
-                        </div>
+                                        </div>
+                                )
+                        }
                     </div>
 
                     <div className="absolute bottom-4 w-full flex justify-center">
@@ -184,6 +244,6 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                                     nextUrl={"/matrix"}/>
                     </div>
                 </div>
-            </>
+            </div>
     )
 }

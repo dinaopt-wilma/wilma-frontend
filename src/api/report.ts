@@ -1,13 +1,13 @@
 'use server'
+import {UseFetch} from "@/api/util/fetchWrapper";
+
 const API_URL: string | undefined = process.env.API_URL
 
 /**
  *  Requests report generation by the API
  */
-export async function requestReportGeneration() {
-    let result = await fetch(API_URL + `reports/generate`, {
-        mode: "cors",
-    });
+export async function requestReportGeneration(jwt: string) {
+    let result = await UseFetch(API_URL + `reports/generate`, jwt, {});
 
     return result.status;
 }
@@ -17,12 +17,11 @@ export async function requestReportGeneration() {
  * Currently supported: tex, md, docx
  *
  * @param format The desired report format
+ * @param jwt
  */
-export async function fetchReportData(format: string) {
+export async function fetchReportData(format: string, jwt: string) {
     try {
-        const response = await fetch(API_URL + `reports?file_format=${format}`, {
-            mode: "cors",
-        });
+        const response = await UseFetch(API_URL + `reports?file_format=${format}`, jwt, {});
 
         if (!response.ok) {
             throw new Error("Failed to fetch report");

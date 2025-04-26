@@ -4,6 +4,7 @@ import {getChosenTopics, putFullTopic} from "@/api/topics";
 import {NO} from "@/constants/topic_status";
 import {IROView} from "@/components/IROs/IROView/IROView";
 import AreaHeader, {Area} from "@/components/AreaHeader/AreaHeader";
+import {keycloak} from "@/auth/keycloak";
 
 export default function IROPage() {
     const [topics, setTopics] = useState<full_topic[]>([]);
@@ -16,7 +17,7 @@ export default function IROPage() {
 
 
     useEffect(() => {
-        getChosenTopics().then(r => setTopics(r));
+        getChosenTopics(keycloak.token ?? '').then(r => setTopics(r));
     }, []);
 
     useEffect(() => {
@@ -32,7 +33,7 @@ export default function IROPage() {
         let updated = topic;
 
         updated.status = NO;
-        await putFullTopic(updated)
+        await putFullTopic(updated, keycloak.token ?? '')
 
         const newList = topics.filter((item) =>
                 item.id !== updated.id

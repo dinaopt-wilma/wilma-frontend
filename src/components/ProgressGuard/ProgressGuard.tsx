@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { getProgress } from '@/api/progress';
 import StepError from "@/components/StepError/stepError";
+import {keycloak} from "@/auth/keycloak";
 
 interface ProgressGuardProps {
     requiredStep: number;
@@ -13,7 +14,7 @@ export default function ProgressGuard({ requiredStep, children }: ProgressGuardP
     const isDev = process.env.NEXT_PUBLIC_ISDEV === 'true';
 
     useEffect(() => {
-        getProgress("total")
+        getProgress("total", keycloak.token ?? '')
                 .then((progressData) => {
                     setCurrentProgress(progressData.current);
                 })

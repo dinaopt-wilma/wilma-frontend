@@ -4,6 +4,7 @@ import {faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
 import {deleteTopic, postTopic} from "@/api/topics";
 import Dropdown from "react-dropdown";
 import "./CustomTopics.css";
+import {keycloak} from "@/auth/keycloak";
 
 export interface CustomTopicsProps {
     topics: full_topic[];
@@ -42,8 +43,8 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
         setTaken(topicNames);
     }
 
-    async function handleDelete(topic: full_topic) {
-        await deleteTopic(topic.id);
+    async function handleDelete(topic: full_topic,user_id: string) {
+        await deleteTopic(topic.id,user_id);
         setTopics(topics.filter((item) => item.id !== topic.id));
         setCustomTopics(customTopics.filter((item) => item.id !== topic.id));
     }
@@ -63,7 +64,7 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
             id: null,
             code: area,
             name: input
-        });
+        }, keycloak.token ?? '');
         setTopics([...topics, newTopic]);
         setCustomTopics([...customTopics, newTopic]);
         setArea("E");
@@ -79,7 +80,7 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
                             return (
                                     <div className={"ml-10 text-center"} key={index}>
                                         <a><b>{topic.Topic.code}</b>: {topic.Topic.name}</a>
-                                        <button onClick={() => handleDelete(topic)} className={"ml-10"}>
+                                        <button onClick={() => handleDelete(topic,keycloak.token ?? '')} className={"ml-10"}>
                                             <FontAwesomeIcon icon={faTrash}/>
                                         </button>
                                     </div>

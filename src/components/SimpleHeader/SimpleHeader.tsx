@@ -1,6 +1,6 @@
 'use client';
 import Link from "next/link";
-import {logout} from "@/auth/keycloak";
+import {keycloak, logout} from "@/auth/keycloak";
 import React, {useEffect, useState} from "react";
 
 export default function SimpleHeader(props: { currentProgress?: number }) {

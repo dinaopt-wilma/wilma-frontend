@@ -1,4 +1,6 @@
 'use server'
+import {UseFetch} from "@/api/util/fetchWrapper";
+
 const API_URL: string | undefined = process.env.API_URL
 
 /**
@@ -6,10 +8,8 @@ const API_URL: string | undefined = process.env.API_URL
  *
  * @returns {Promise<iro[]>} The server's response
  */
-export async function getIROs(): Promise<iro[]> {
-    let result = await fetch(API_URL + `iros/`, {
-        mode: "cors",
-    });
+export async function getIROs(jwt: string): Promise<iro[]> {
+    let result = await UseFetch(API_URL + `iros/`, jwt, {});
 
     return await result.json();
 }
@@ -19,9 +19,8 @@ export async function getIROs(): Promise<iro[]> {
  *
  * @param _id The ID of the iro
  */
-export async function deleteIRO(_id: number): Promise<any> {
-    let result = await fetch(API_URL + `iros/${_id}`, {
-        mode: "cors",
+export async function deleteIRO(_id: number, jwt: string): Promise<any> {
+    let result = await UseFetch(API_URL + `iros/${_id}`, jwt, {
         method: "DELETE"
     });
 
@@ -31,9 +30,8 @@ export async function deleteIRO(_id: number): Promise<any> {
 /**
  * Sends a deletion request for all IROs to the API.
  */
-export async function deleteAllIROs(): Promise<any> {
-    let result = await fetch(API_URL + `iros/`, {
-        mode: "cors",
+export async function deleteAllIROs(jwt: string): Promise<any> {
+    let result = await UseFetch(API_URL + `iros/`, jwt, {
         method: "DELETE"
     });
 
@@ -45,16 +43,12 @@ export async function deleteAllIROs(): Promise<any> {
  *
  * @returns {Promise<iro>} the server's response.
  */
-export async function postIRO(iro: iro): Promise<iro> {
-    let result = await fetch(API_URL + `iros/`, {
+export async function postIRO(iro: iro, jwt: string): Promise<iro> {
+    let result = await UseFetch(API_URL + `iros/`, jwt, {
         method: "POST",
-        headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-        },
-        mode: "cors",
         body: JSON.stringify(iro),
     });
+
     return await result.json();
 }
 
@@ -63,15 +57,11 @@ export async function postIRO(iro: iro): Promise<iro> {
  *
  * @returns {Promise<iro>} the server's response.
  */
-export async function putIRO(iro: iro): Promise<iro> {
-    let result = await fetch(API_URL + `iros/${iro.id}`, {
+export async function putIRO(iro: iro, jwt: string): Promise<iro> {
+    let result = await UseFetch(API_URL + `iros/${iro.id}`, jwt, {
         method: "PUT",
-        headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-        },
-        mode: "cors",
         body: JSON.stringify(iro),
     });
+
     return await result.json();
 }

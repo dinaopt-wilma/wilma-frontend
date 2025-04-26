@@ -1,16 +1,15 @@
 'use client'
-import React, {createContext, useContext, useEffect, useState} from 'react';
-import {initKeycloak, keycloak, logout} from './keycloak';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { initKeycloak, keycloak, logout } from './keycloak';
 
 const KeycloakContext = createContext({
     initialized: false,
     authenticated: false,
     user: null,
-    logout: () => {
-    },
+    logout: () => {},
 });
 
-export const KeycloakProvider = ({children}) => {
+export const KeycloakProvider = ({ children }) => {
     const [initialized, setInitialized] = useState(false);
     const [authenticated, setAuthenticated] = useState(false);
     const [user, setUser] = useState(null);
@@ -35,10 +34,10 @@ export const KeycloakProvider = ({children}) => {
     }, []);
 
     return (
-        initialized ?
-            <KeycloakContext.Provider value={{initialized, authenticated, user, logout}}>
-                {children}
-            </KeycloakContext.Provider> : "Loading..."
+        initialized && keycloak.token !== undefined ?
+        <KeycloakContext.Provider value={{ initialized, authenticated, user, logout }}>
+            {children}
+        </KeycloakContext.Provider> : "Loading..."
     );
 };
 

@@ -9,6 +9,7 @@ import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
 import TextareaAutosize from "react-textarea-autosize";
 import NavButtons from "@/components/NavButtons/NavButtons";
+import {keycloak} from "@/auth/keycloak";
 
 interface IROViewProps {
     topics: full_topic[],
@@ -35,8 +36,12 @@ export const IROView = ({
     const [showSuggestions, setShowSuggestions] = useState(false);
 
     useEffect(() => {
-        getIROs().then(r => setIros(r));
+        getIROs(keycloak.token ?? '').then(r => setIros(r));
     }, []);
+
+    useEffect(() => {
+        setShowSuggestions(false);
+    }, [currentTopic]);
 
     useEffect(() => {
         if (iros.length > 0) {
@@ -50,37 +55,40 @@ export const IROView = ({
         setCurrentTopic(topics.length > 0 ? topics[0] : null);
     }, [topics]);
 
+
     useEffect(() => {
-        getProgress("iro").then(r => {
+        getProgress("iro", keycloak.token ?? '').then(r => {
             setCurrentProgress(r.current)
             setTotalProgress(r.total)
         })
     }, [iros])
 
-    const handleDelete = async (iro: iro) => {
-        await deleteIRO(iro.id!);
+    async function handleDelete(iro: iro) {
+        await deleteIRO(iro.id!, keycloak.token ?? '');
         setIros(iros.filter((item: iro) => item.id !== iro.id));
     }
 
     const handleUpdateIro = async (iro: iro, newText: string) => {
         const updated = {...iro, text: newText};
-        await putIRO(updated);
+        await putIRO(updated, keycloak.token ?? '');
         setIros(iros.map((item: iro) => item.id === updated.id ? updated : item));
     }
 
-    const handleAdd = async () => {
+    async function handleAdd() {
         if (input.trim() === "") return;
 
-        const newIRO = await postIRO({
-            id: null,
-            fulltopic_id: currentTopic!.id,
-            type: type,
-            text: input
-        });
+        if (input !== "") {
+            let newIRO = await postIRO({
+                id: null,
+                fulltopic_id: currentTopic!.id,
+                type: type,
+                text: input
+            }, keycloak.token ?? '');
 
-        setIros(prev => [...prev, newIRO]);
-        setType("Chance");
-        setInput("");
+            setIros(prev => [...prev, newIRO]);
+            setType("Chance");
+            setInput("");
+        }
     }
 
     const acceptSuggestion = async (type: string, iro: string) => {
@@ -89,7 +97,7 @@ export const IROView = ({
             fulltopic_id: currentTopic!.id,
             type: type,
             text: iro
-        });
+        }, keycloak.token ?? '');
 
         setIros(prev => [...prev, newIRO]);
     }
@@ -191,13 +199,14 @@ export const IROView = ({
                                     <ProgressBar current={currentProgress} total={totalProgress}/>
                                 </div>
                                 <button className={"m-2"} onClick={() => setShowSuggestions(!showSuggestions)}>
-                                    Vorschläge {showSuggestions ? "ausblenden" : "einblenden"}
+                                    KI-Vorschläge {showSuggestions ? "ausblenden" : "einblenden"}
                                 </button>
                                 <div className={"flex flex-col items-center overflow-y-scroll"}>
                                     <IROSuggestions topic={currentTopic} acceptSuggestion={acceptSuggestion}
                                                     visible={showSuggestions}/>
                                 </div>
                             </div>
+
                         </>
                 ) : (
                         <div className={"text-center m-auto"}>

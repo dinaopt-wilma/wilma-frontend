@@ -38,9 +38,15 @@ export const Statistics = (props) => {
                             ).length / govTopics.length,
                         ],
                         text: [
-                            `${envTopics.filter((topic) => topic.status === YES).length}`,
-                            `${socialTopics.filter((topic) => topic.status === YES).length}`,
-                            `${govTopics.filter((topic) => topic.status === YES).length}`,
+                            `${Number(envTopics.filter((topic) =>
+                                topic.status === YES
+                            ).length / envTopics.length).toFixed(2)}`,
+                            `${Number(socialTopics.filter((topic) =>
+                                topic.status === YES
+                            ).length / socialTopics.length).toFixed(2)}`,
+                            `${Number(govTopics.filter((topic) =>
+                                topic.status === YES
+                            ).length / govTopics.length).toFixed(2)}`,
                         ],
                         type: 'bar',
                         marker: {

@@ -10,14 +10,12 @@ import {TopicCards} from "@/components/TopicChoice/Cards/TopicCards";
 import {getTopics, putFullTopic} from "@/api/topics";
 import {NO, YES} from "@/constants/topic_status";
 import Image from "next/image";
-import Link from "next/link";
 import '@/components/TopicChoice/TopicContainer.css';
 import {CustomTopics} from "@/components/TopicChoice/CustomTopic/CustomTopics";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
-import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faForwardStep, faHouse} from "@fortawesome/free-solid-svg-icons";
 import NavButtons from "@/components/NavButtons/NavButtons";
+import {keycloak} from "@/auth/keycloak";
 
 function TopicContainer({currentProgress, setCurrentProgress, totalProgress, setTotalProgress}) {
     let [topics, setTopics] = useState(null);
@@ -27,7 +25,7 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
     let [done, setDone] = useState(false);
 
     useEffect(() => {
-        getTopics().then(r => {
+        getTopics(keycloak.token ?? '').then(r => {
             setTopics(r);
             const unrankedTopics = r.filter((item) => {
                 if (item.status !== YES && item.status !== NO)
@@ -40,7 +38,7 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
     }, []);
 
     useEffect(() => {
-        getProgress("topic").then(r => {
+        getProgress("topic", keycloak.token ?? '').then(r => {
             setCurrentProgress(r.current)
             setTotalProgress(r.total)
         })
@@ -66,7 +64,7 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
         updated.status = status;
         updated.comment = comment;
         updated.supply_chain = supplyChain;
-        await putFullTopic(updated)
+        await putFullTopic(updated, keycloak.token ?? '');
 
         const newList = topics.map((item) => {
             if (topic.id === item.id) {
@@ -107,7 +105,7 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
                     <div className={"topics-main"}>
                         {
                             done ?
-                                <div className="flex flex-col items-center w-full">
+                                <div className="flex flex-col items-center w-full h-full">
                                     <Image
                                         src={"/images/wilma/thumbs_up.png"}
                                         alt={"wilma thumbs"}
@@ -118,7 +116,7 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
                                         hinzufügen/löschen oder mit der Analyse fortfahren.</a>
                                     <CustomTopics topics={topics} setTopics={setTopics.bind(this)}/>
 
-                                    <div className="w-full flex justify-center">
+                                    <div className="w-full flex justify-center mb-10">
                                         <NavButtons currProg={currentProgress} totalProg={totalProgress} prevUrl={"/"}
                                                     nextUrl={"/iros"} disablePrevious={true}/>
                                     </div>

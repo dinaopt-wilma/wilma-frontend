@@ -1,4 +1,6 @@
 'use server'
+import {UseFetch} from "@/api/util/fetchWrapper";
+
 const API_URL: string | undefined = process.env.API_URL
 
 /**
@@ -6,10 +8,8 @@ const API_URL: string | undefined = process.env.API_URL
  *
  * @returns {Promise<rating[]>} The server's response
  */
-export async function getRatings(): Promise<rating[]> {
-    let result = await fetch(API_URL + `ratings/`, {
-        mode: "cors",
-    });
+export async function getRatings(jwt: string): Promise<rating[]> {
+    let result = await UseFetch(API_URL + `ratings/`, jwt, {});
 
     return await result.json();
 }
@@ -18,10 +18,10 @@ export async function getRatings(): Promise<rating[]> {
  * Sends a deletion request to the API.
  *
  * @param _id The ID of the rating
+ * @param jwt
  */
-export async function deleteRating(_id: number): Promise<any> {
-    let result = await fetch(API_URL + `ratings/${_id}`, {
-        mode: "cors",
+export async function deleteRating(_id: number, jwt: string): Promise<any> {
+    let result = await UseFetch(API_URL + `ratings/${_id}`, jwt, {
         method: "DELETE"
     });
     return result.status;
@@ -32,14 +32,9 @@ export async function deleteRating(_id: number): Promise<any> {
  *
  * @returns {Promise<rating>} the server's response.
  */
-export async function postRating(rating: rating): Promise<rating> {
-    let result = await fetch(API_URL + `ratings/`, {
+export async function postRating(rating: rating, jwt: string): Promise<rating> {
+    let result = await UseFetch(API_URL + `ratings/`, jwt, {
         method: "POST",
-        headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-        },
-        mode: "cors",
         body: JSON.stringify(rating),
     });
     return await result.json();
@@ -50,14 +45,9 @@ export async function postRating(rating: rating): Promise<rating> {
  *
  * @returns {Promise<rating>} the server's response.
  */
-export async function putRating(rating: rating): Promise<rating> {
-    let result = await fetch(API_URL + `ratings/${rating.id}`, {
+export async function putRating(rating: rating, jwt: string): Promise<rating> {
+    let result = await UseFetch(API_URL + `ratings/${rating.id}`, jwt, {
         method: "PUT",
-        headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-        },
-        mode: "cors",
         body: JSON.stringify(rating),
     });
     return await result.json();

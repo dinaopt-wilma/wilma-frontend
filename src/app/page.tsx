@@ -6,13 +6,14 @@ import SimpleHeader from "@/components/SimpleHeader/SimpleHeader";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import React, {useEffect, useState} from "react";
 import {getProgress} from "@/api/progress";
+import {keycloak} from "@/auth/keycloak";
 
 export default function Home() {
     const [currentTotalProgress, setCurrentTotalProgress] = useState(0);
     const [totalTotalProgress, setTotalTotalProgress] = useState(0);
 
     useEffect(() => {
-        getProgress("total").then((progress) => {
+        getProgress("total", keycloak.token ?? '').then((progress) => {
             setCurrentTotalProgress(progress.current);
             setTotalTotalProgress(progress.total);
         });

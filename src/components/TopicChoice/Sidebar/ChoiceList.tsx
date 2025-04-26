@@ -5,6 +5,7 @@ import './ChoiceList.css';
 import {deleteAllIROs} from "@/api/iros";
 import {deleteKPIRatings} from "@/api/kpis";
 import {ConfirmationDialogue} from "@/components/Popup/ConfirmationDialogue";
+import {keycloak} from "@/auth/keycloak";
 
 export const ChoiceList = (props: any) => {
     let [sortedTopics, setSortedTopics] = useState<full_topic[]>([]);
@@ -28,7 +29,7 @@ export const ChoiceList = (props: any) => {
         let updated: full_topic = topic;
         updated.status = null;
         updated.comment = "";
-        await putFullTopic(updated)
+        await putFullTopic(updated,keycloak.token ?? '')
 
         const newList = props.topics.map((item: full_topic) => {
             if (item.id === topic.id) {
@@ -54,7 +55,7 @@ export const ChoiceList = (props: any) => {
 
         for (const topic of props.topics) {
             if (topic.SubTopic === null && topic.SubSubTopic === null) { // custom topics don't have subtopics
-                await deleteTopic(topic.id);
+                await deleteTopic(topic.id, keycloak.token ?? '');
                 newList = newList.filter((item: full_topic) => item.id !== topic.id);
                 continue;
             }
@@ -65,8 +66,10 @@ export const ChoiceList = (props: any) => {
         }
 
         props.setTopics(newList);
-        await deleteAllIROs();
-        await deleteKPIRatings();
+        await deleteAllIROs(keycloak.token ?? '');
+        await deleteKPIRatings(keycloak.token ?? '');
+        await deleteAllIROs(keycloak.token ?? '');
+        await deleteKPIRatings(keycloak.token ?? '');
     }
 
     if (sortedTopics !== null)

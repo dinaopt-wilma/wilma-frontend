@@ -11,6 +11,7 @@ import {
 import "./KPIView.css";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faCheck} from "@fortawesome/free-solid-svg-icons";
+import {keycloak} from "@/auth/keycloak";
 
 interface KPIViewProps {
     topic: full_topic,
@@ -27,7 +28,7 @@ export const KPIView: FC<KPIViewProps> = (props) => {
 
     useEffect(() => {
         if (props.kpis === null) {
-            getKPIsForTopic(props.topic).then(r => {
+            getKPIsForTopic(props.topic, keycloak.token ?? '').then(r => {
                 // @ts-ignore
                 setKpis(r.sort(function (a: chosenKPI, b: chosenKPI) {
                     return a.KPI.id > b.KPI.id
@@ -55,13 +56,13 @@ export const KPIView: FC<KPIViewProps> = (props) => {
 
     useEffect(() => {
         if (selected) {
-            getARsForKPI(selected.KPI.id).then(r => {
+            getARsForKPI(selected.KPI.id, keycloak.token ?? '').then(r => {
                 setArs(r);
             });
-            getMDRsForKPI(selected.KPI.id).then(r => {
+            getMDRsForKPI(selected.KPI.id, keycloak.token ?? '').then(r => {
                 setMdrs(r);
             });
-            getMDRARs().then(r => {
+            getMDRARs(keycloak.token ?? '').then(r => {
                 setMdrArs(r);
             });
         }
@@ -83,7 +84,7 @@ export const KPIView: FC<KPIViewProps> = (props) => {
             let response: KPI_rating = await putKPIRating({
                 ...selected.KPIRating,
                 answer: answer
-            });
+            }, keycloak.token ?? '');
 
             newSelected = {
                 ...selected,
@@ -96,7 +97,7 @@ export const KPIView: FC<KPIViewProps> = (props) => {
                 id: null,
                 kpi_id: selected.KPI.id,
                 answer: answer,
-            });
+            }, keycloak.token ?? '');
 
             newSelected = {
                 ...selected,
@@ -105,7 +106,7 @@ export const KPIView: FC<KPIViewProps> = (props) => {
 
             setSelected(newSelected);
         } else if (selected.KPIRating !== null && selected.KPIRating.id !== null) {
-            await deleteKPIRating(selected.KPIRating.id);
+            await deleteKPIRating(selected.KPIRating.id, keycloak.token ?? '');
 
             newSelected = {
                 ...selected,
