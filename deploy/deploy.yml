@@ -33,6 +33,7 @@
               - "3000:3000"
             env:
               OPENAI_API_KEY: "{{ openai_api_key }}"
+              KEYCLOAK_URL: "{{ keycloak_url | default(omit) }}"
             volumes:
               - "{{ ansible_volumes | default('') }}"
           register: new_container_result
