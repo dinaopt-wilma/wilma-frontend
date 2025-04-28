@@ -130,7 +130,7 @@ export default function Contact() {
                         </div>
                         <button
                                 type="submit"
-                                className="hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+                                className="hover:!bg-[var(--wilam-darker-green)] text-white font-bold py-2 px-4 rounded "
                                 style={{backgroundColor: "var(--wilma-green)"}}
                         >
                             Senden

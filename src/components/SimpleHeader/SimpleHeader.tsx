@@ -16,11 +16,14 @@ export default function SimpleHeader(props: { currentProgress?: number }) {
                     </Link>
 
                     <div className="flex items-center gap-4">
-                        <Link className={"m-5"} href={"/wiki"}>Wiki</Link>
-                        <Link className={"m-5"} href={"/wilma"}>Über Wilma</Link>
+                        <button className={"m-5"}>
+                            <Link href={"/wiki"}>Wiki</Link>
+                        </button>
+                        <button className={"m-5"}>
+                            <Link href={"/wilma"}>Über Wilma</Link>
+                        </button>
                         <button
                                 className={"m-5"}
-                                style={{ color: "var(--clr-primary-dkr)" }}
                                 onClick={() => {
                                     logout();
                                 }}

@@ -4,7 +4,7 @@ import React from "react";
 import "./Header.css";
 import Link from "next/link";
 import {logout} from "@/auth/keycloak";
-import ProgressBar from "@/components/ProgressBar/ProgressBar";
+import ProgressBar from "@/components/Progressbar/ProgressBar";
 
 export const Header = (props: {
     area: string,
