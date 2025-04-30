@@ -56,7 +56,7 @@ export default function MatrixView() {
     useEffect(() => {
         fetchData();
         fetchThreshold();
-    });
+    }, []);
 
     const updateThresholdInBackend = async (newThreshold: treshold) => {
         try {
@@ -85,7 +85,7 @@ export default function MatrixView() {
             y: filteredData.map((d) => d.financial_impact.toFixed(2)),
             marker: {
                 color,
-                size: 10,
+                size: 15,
                 symbol: "circle",
                 cliponaxis : false,
             },
