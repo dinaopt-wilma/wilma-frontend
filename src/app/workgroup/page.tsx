@@ -12,6 +12,7 @@ import {Footer} from '@/components/Footer/Footer';
 import NavButtons from "@/components/NavButtons/NavButtons";
 import {faTrash} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
+import {Stack, UndoItem} from "@/types/stack";
 import {keycloak} from "@/auth/keycloak";
 
 export default function WorkGroupPage() {
@@ -21,15 +22,18 @@ export default function WorkGroupPage() {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
 
+    const [undoStack] = useState(new Stack<UndoItem<WorkGroup>>());
+    const [redoStack] = useState(new Stack<UndoItem<WorkGroup>>());
+
     const loadWorkGroups = async () => {
         try {
-            setLoading(true);
+            //setLoading(true);
             const data = await getAllWorkGroups(keycloak.token ?? '');
             setWorkGroups(data);
         } catch (err) {
             setError('Fehler beim Laden des Kernteam');
         } finally {
-            setLoading(false);
+            //setLoading(false);
         }
     };
 
@@ -55,15 +59,19 @@ export default function WorkGroupPage() {
     const handleDeleteRow = (index: number) => {
         const rowToDelete = editedWorkGroups[index];
 
-        const newEdited = editedWorkGroups.filter((_, i) => i !== index);
-        setEditedWorkGroups(newEdited);
-
         if (rowToDelete.id) {
             (async () => {
                 try {
-                    await deleteWorkGroup(rowToDelete.id, keycloak.token ?? '');
+                    await deleteWorkGroup(rowToDelete.id, keycloak.token ?? '').then(() => {
 
-                    setWorkGroups(prev => prev.filter(row => row.id !== rowToDelete.id));
+                        undoStack.push({index: index, eventType: "delete", item: rowToDelete});
+
+                        const newEdited = editedWorkGroups.filter((_, i) => i !== index);
+                        setEditedWorkGroups(newEdited);
+
+                        setWorkGroups(prev => prev.filter(row => row.id !== rowToDelete.id));
+                    });
+
                 } catch (err) {
                     console.error('Delete failed:', err);
                     setError('Zeile konnte nicht gelöscht werden.');
@@ -73,7 +81,7 @@ export default function WorkGroupPage() {
         }
     };
 
-    const handleAddRow = () => {
+    const handleAddRow = async () => {
         const newRow: WorkGroup = {
             last_name: '',
             first_name: '',
@@ -82,7 +90,7 @@ export default function WorkGroupPage() {
             comment: '',
             is_primarily_responsible: false,
         };
-        setEditedWorkGroups([...editedWorkGroups, newRow]);
+        await saveWorkGroupChanges(newRow, editedWorkGroups.length);
     };
 
     const isWorkGroupChanged = (original: WorkGroup, edited: WorkGroup): boolean => {
@@ -113,20 +121,19 @@ export default function WorkGroupPage() {
                 if (originalRow && isWorkGroupChanged(originalRow, editedRow)) {
                     const updatedRow = await updateWorkGroup(editedRow.id, editedRow, keycloak.token ?? '');
 
-                    setWorkGroups(prevGroups =>
-                            prevGroups.map(row => row.id === editedRow.id ? updatedRow : row)
-                    );
+                    if (updatedRow.id) {
+                        undoStack.push({index: index, eventType: "update", item: originalRow});
+
+                        setWorkGroups(prevGroups =>
+                                prevGroups.map(row => row.id === editedRow.id ? updatedRow : row)
+                        );
+                    }
                 }
             } else {
-                if (
-                        editedRow.last_name.trim() ||
-                        editedRow.first_name.trim() ||
-                        editedRow.function.trim() ||
-                        editedRow.department.trim() ||
-                        editedRow.comment.trim() ||
-                        editedRow.is_primarily_responsible
-                ) {
-                    const newRow = await createWorkGroup(editedRow, keycloak.token ?? '');
+                const newRow = await createWorkGroup(editedRow, keycloak.token ?? '');
+
+                if (newRow.id) {
+                    undoStack.push({index: index, eventType: "add", item: newRow});
 
                     setEditedWorkGroups(prev => {
                         const updated = [...prev];
@@ -145,9 +152,154 @@ export default function WorkGroupPage() {
     };
 
     const handleDone = async () => {
-        setIsEditing(false);
-        setEditedWorkGroups([]);
+        await loadWorkGroups().then(() => {
+            setIsEditing(false);
+            setEditedWorkGroups([]);
+        }).catch((err) => {
+            console.error('Error during save operation: ', err);
+            setError('Änderungen konnten nicht gespeichert werden.');
+        });
     };
+
+
+    {/* Undo */
+    }
+
+    useEffect(() => {
+        const handleKeyDown = async (e: KeyboardEvent) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+                e.preventDefault();
+
+                await handleUndo();
+            } else if ((e.ctrlKey || e.metaKey) && e.key === 'y') {
+                e.preventDefault();
+
+                await handleRedo();
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown);
+        }
+
+    }, [editedWorkGroups]);
+
+    const handleUndo = async () => {
+        if (!undoStack.isEmpty()) {
+            const undoItem = undoStack.pop();
+
+            if (undoItem) {
+                const {index, eventType, item} = undoItem;
+
+                switch (eventType) {
+                    case "delete": {
+                        await revertDelete(undoItem);
+                        redoStack.push({index: index, eventType: "add", item: item});
+
+                        break;
+                    }
+                    case "add": {
+                        await revertAdd(undoItem);
+                        redoStack.push({index: index, eventType: "delete", item: item});
+
+                        break;
+                    }
+                    case "update": {
+                        redoStack.push({index: index, eventType: "update", item: editedWorkGroups[index]});
+                        await revertUpdate(undoItem);
+
+                        break;
+                    }
+                    default: {
+                        console.error("Unknown event type");
+                        setError("Fehler beim Rückgängigmachen der Aktion");
+                        break;
+                    }
+                }
+            }
+        }
+    };
+
+    const handleRedo = async () => {
+        if (!redoStack.isEmpty()) {
+            const redoItem = redoStack.pop();
+
+            if (redoItem) {
+                const {index, eventType, item} = redoItem;
+                switch (eventType) {
+                    case "delete": {
+                        await revertDelete(redoItem);
+                        undoStack.push({index: index, eventType: "add", item: item});
+
+                        break;
+                    }
+                    case "add": {
+                        await revertAdd(redoItem);
+                        undoStack.push({index: index, eventType: "delete", item: item});
+
+                        break;
+                    }
+                    case "update": {
+                        undoStack.push({index: index, eventType: "update", item: editedWorkGroups[index]});
+                        await revertUpdate(redoItem);
+
+                        break;
+                    }
+                    default: {
+                        console.error("Unknown event type");
+                        setError("Fehler beim Rückgängigmachen der Aktion");
+
+                        break;
+                    }
+                }
+            }
+        }
+    };
+
+    const revertDelete = async (revertItem: UndoItem<WorkGroup>) => {
+        const {index, eventType, item} = revertItem;
+
+        setEditedWorkGroups(prev => {
+            const newEdited = [...prev];
+            newEdited.splice(index, 0, item);
+            return newEdited;
+        });
+
+        if (item.id) {
+            await createWorkGroup(item, keycloak.token ?? '');
+            await loadWorkGroups();
+        }
+    };
+
+    const revertAdd = async (revertItem: UndoItem<WorkGroup>) => {
+        const {index, eventType, item} = revertItem;
+
+        setEditedWorkGroups(prev => {
+            const newEdited = [...prev];
+            newEdited.splice(index, 1);
+            return newEdited;
+        });
+
+        if (item.id) {
+            await deleteWorkGroup(item.id, keycloak.token ?? '');
+        }
+    };
+
+    const revertUpdate = async (revertItem: UndoItem<WorkGroup>) => {
+        const {index, eventType, item} = revertItem;
+
+        setEditedWorkGroups(prev => {
+            const newEdited = [...prev];
+            newEdited[index] = item;
+            return newEdited;
+        });
+
+        if (item.id) {
+            await updateWorkGroup(item.id, item, keycloak.token ?? '');
+        }
+    }
 
     return (
             <div className="min-h-screen flex flex-col">
