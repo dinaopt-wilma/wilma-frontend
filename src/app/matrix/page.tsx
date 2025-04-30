@@ -181,10 +181,62 @@ export default function MatrixView() {
         setFilters((prev) => ({ ...prev, [filter]: !prev[filter] }));
     };
 
-    const calculateStatus = (x: number, y: number) => {
-        return y > threshold.inside_out_threshold || x > threshold.outside_in_threshold
-                ? "wesentlich"
-                : "unwesentlich";
+    const renderAspectList = () => {
+        if (!Array.isArray(data) || data.length === 0) {
+            return <div className="text-center py-4">Keine Daten verfügbar</div>;
+        }
+
+        // Filter basierend auf den ausgewählten Kategorien anwenden
+        const filteredData = data.filter((item) => {
+            if (!item.code) return false;
+
+            if (item.code.startsWith("G") && !filters.governance) return false;
+            if (item.code.startsWith("S") && !filters.social) return false;
+            if (item.code.startsWith("E") && !filters.environment) return false;
+
+            const status = classifyStatus(item.external_impact, item.financial_impact);
+            if (status === "wesentlich" && !filters.essential) return false;
+            if (status === "unwesentlich" && !filters.nonEssential) return false;
+
+            return true;
+        });
+
+        return (
+                <div>
+                    <div className="max-h-[600px] overflow-y-auto">
+                        <table className="w-full rounded-lg border-collapse">
+                            <thead>
+                            <tr className="bg-[var(--wilma-green)] text-[var(--white)]">
+                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Thema</th>
+                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Kategorie</th>
+                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Inside-Out</th>
+                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Outside-In</th>
+                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Status</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {filteredData.map((item, index) => {
+                                const status = classifyStatus(item.external_impact, item.financial_impact);
+                                let category = "Unbekannt";
+                                if (item.code.startsWith("E")) category = "Environment";
+                                if (item.code.startsWith("S")) category = "Social";
+                                if (item.code.startsWith("G")) category = "Governance";
+
+                                return (
+                                        <tr key={index}>
+                                            <td className="border p-2 rounded min-w-[200px] h-[40px] text-center">{item.name || "\u00A0"}</td>
+                                            <td className="border p-2 rounded min-w-[120px] h-[40px] text-center">{category}</td>
+                                            <td className="border p-2 rounded min-w-[100px] h-[40px] text-center">{item.external_impact.toFixed(2)}</td>
+                                            <td className="border p-2 rounded min-w-[100px] h-[40px] text-center">{item.financial_impact.toFixed(2)}</td>
+                                            <td className={"border p-2 rounded min-w-[150px] h-[40px] text-center font-medium"}>{status}</td>
+                                        </tr>
+                                );
+                            })}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+        );
     };
 
     return (
@@ -214,13 +266,13 @@ export default function MatrixView() {
                         </div>
                         */}
                         <div className="mb-4">
-                            <label htmlFor="category" className="block text-lg font-semibold">
+                            <label htmlFor="category" className="block text-2xl font-semibold">
                                 Schwellenwert festlegen:
                             </label>
                         </div>
                         {/* Outside-In Slider und Reason */}
                         <div className="mb-4">
-                            <label htmlFor="x-threshold" className="block text-lg font-semibold">
+                            <label htmlFor="x-threshold" className="block text-xl font-semibold">
                                 Outside-In:
                             </label>
                             <input
@@ -237,9 +289,9 @@ export default function MatrixView() {
                                     max="5"
                                     className="w-full mt-2"
                             />
-                            <div className="text-center text-sm mt-2">{threshold.inside_out_threshold}</div>
+                            <div className="text-center text-lg mt-2">{threshold.inside_out_threshold}</div>
                             <div className="mt-2">
-                                <label htmlFor="x-threshold-reason" className="block text-sm font-semibold">
+                                <label htmlFor="x-threshold-reason" className="block text-lg font-semibold">
                                     Begründung:
                                 </label>
                                 <textarea
@@ -262,7 +314,7 @@ export default function MatrixView() {
 
                         {/* Inside-Out Slider und Reason */}
                         <div className="mb-4">
-                            <label htmlFor="y-threshold" className="block text-lg font-semibold">
+                            <label htmlFor="y-threshold" className="block text-xl font-semibold">
                                 Inside-Out:
                             </label>
                             <input
@@ -279,9 +331,9 @@ export default function MatrixView() {
                                     max="5"
                                     className="w-full mt-2"
                             />
-                            <div className="text-center text-sm mt-2">{threshold.outside_in_threshold}</div>
+                            <div className="text-center text-lg mt-2">{threshold.outside_in_threshold}</div>
                             <div className="mt-2">
-                                <label htmlFor="y-threshold-reason" className="block text-sm font-semibold">
+                                <label htmlFor="y-threshold-reason" className="block text-xl font-semibold">
                                     Begrüdung:
                                 </label>
                                 <textarea
@@ -302,17 +354,21 @@ export default function MatrixView() {
                             </div>
                         </div>
                         <div className="mt-4">
-                            <h3 className="text-lg font-semibold">Kategorie:</h3>
+                            <h3 className="text-2xl font-semibold">Kategorie:</h3>
                             <div className="flex flex-col space-y-2 mt-2">
                                 {[
                                     {
-                                        label: "Environment",
+                                        label: "Environment(E)",
                                         color: colorEnviroment,
                                         key: "environment" as keyof filters
                                     },
-                                    {label: "Social", color: colorSocial, key: "social" as keyof filters},
                                     {
-                                        label: "Governance",
+                                        label: "Social(S)",
+                                        color: colorSocial,
+                                        key: "social" as keyof filters
+                                    },
+                                    {
+                                        label: "Governance(G)",
                                         color: colorGovernance,
                                         key: "governance" as keyof filters
                                     },
@@ -336,8 +392,7 @@ export default function MatrixView() {
                         </div>
                     </div>
                 </div>
-                {/* Optional: Tabelle zur Darstellung der Aspektliste */}
-                {/* <div className="m-5">{renderAspectList()}</div> */}
+                <div className="m-5">{renderAspectList()}</div>
             </>
     );
 }
