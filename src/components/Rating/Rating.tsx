@@ -7,11 +7,11 @@ import AreaHeader, {Area} from "@/components/AreaHeader/AreaHeader";
 import {getChosenTopics} from "@/api/topics";
 import "@/components/IROs/IROView/IROView.css";
 import {RatingField} from "@/components/Rating/RatingField/RatingField";
-import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
 import {keycloak} from "@/auth/keycloak";
 import {Help} from "@/components/Help/Help";
 import NavButtons from "@/components/NavButtons/NavButtons";
+import ProgressBar from "@/components/ProgressBar/ProgressBar";
 
 const helpMessages = {
     "chance": "Die Eintrittswahrscheinlichkeit ist die Wahrscheinlichkeit, mit der bestimmte Risiken, Chancen oder " +
