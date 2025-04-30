@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {Footer} from "@/components/Footer/Footer.js";
 import SimpleHeader from "@/components/SimpleHeader/SimpleHeader";
-import ProgressBar from "@/components/ProgressBar/ProgressBar";
+import ProgressBar from "@/components/Progressbar/ProgressBar";
 import React, {useEffect, useState} from "react";
 import {getProgress} from "@/api/progress";
 import {keycloak} from "@/auth/keycloak";
