@@ -131,6 +131,11 @@ export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSu
                             </div>
                     )
                 }
+                <div className={'text-lg text-center mt-2'}>
+                    <b>HINWEIS: </b> <br/>
+                    Bitte denken Sie daran, dass die KI-Vorschläge lediglich Hilfestellungen bieten.
+                    Sie sollten stets vor dem Hintergrund Ihres Unternehmens kritisch hinterfragt werden.
+                </div>
             </div>
     )
 }

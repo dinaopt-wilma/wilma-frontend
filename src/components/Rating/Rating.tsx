@@ -196,7 +196,7 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                                                 4 - hoch,<br/>
                                                 5 - sehr hoch
                                             </div>
-                                            <b className={"pt-5"}>Legende:</b><br/>
+                                            <b className={"pt-12"}>Legende:</b><br/>
                                             <div className={"flex flex-col"}>
 
                                                 <div className={"flex flex-row items-center"}>
