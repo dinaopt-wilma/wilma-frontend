@@ -14,8 +14,8 @@ import NavButtons from "@/components/NavButtons/NavButtons";
 import StakeholderMatrix from '@/components/Stakeholder/StakeholderMatrix';
 import {faTrash} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
+import {Stack, UndoItem} from "@/types/stack";
 import {keycloak} from "@/auth/keycloak";
-
 
 export default function StakeholderPage() {
     const [stakeholders, setStakeholders] = useState<Stakeholder[]>([]);
@@ -25,15 +25,18 @@ export default function StakeholderPage() {
     const [loading, setLoading] = useState<boolean>(false);
     const [lastSavedStakeholders, setLastSavedStakeholders] = useState<Stakeholder[]>([]);
 
+    const [undoStack] = useState(new Stack<UndoItem<Stakeholder>>());
+    const [redoStack] = useState(new Stack<UndoItem<Stakeholder>>());
+
     const loadStakeholders = async () => {
         try {
-            setLoading(true);
+            //setLoading(true);
             const data = await getAllStakeholders(keycloak.token ?? '');
             setStakeholders(data);
         } catch (err) {
             setError('Fehler beim Laden der Stakeholder');
         } finally {
-            setLoading(false);
+            //setLoading(false);
         }
     };
 
@@ -83,12 +86,17 @@ export default function StakeholderPage() {
                 currentStakeholder.category !== savedStakeholder.category;
 
         if (hasChanges) {
+            if (savedStakeholder) {
+                undoStack.push({index: index, eventType: 'update', item: savedStakeholder});
+            }
             await saveStakeholder(currentStakeholder, index);
         }
     };
 
     const handleDeleteRow = async (index: number) => {
         const stakeholderToDelete = editedStakeholders[index];
+
+        undoStack.push({index: index, eventType: 'delete', item: stakeholderToDelete});
 
         if (stakeholderToDelete.id) {
             try {
@@ -107,7 +115,7 @@ export default function StakeholderPage() {
         setLastSavedStakeholders(newLastSaved);
     };
 
-    const handleAddRow = () => {
+    const handleAddRow = async () => {
         const newRow: Stakeholder = {
             type: '',
             category: StakeholderCategory.INTERNAL,
@@ -115,14 +123,19 @@ export default function StakeholderPage() {
             interest: 1,
             reason: '',
         };
-        setEditedStakeholders([...editedStakeholders, newRow]);
+        await saveStakeholder(newRow, editedStakeholders.length);
     };
 
     const handleDone = async () => {
-        await loadStakeholders();
-        setIsEditing(false);
-        setEditedStakeholders([]);
-        setLastSavedStakeholders([]);
+        await loadStakeholders().then(() => {
+            setIsEditing(false);
+            setEditedStakeholders([]);
+            setLastSavedStakeholders([]);
+        }).catch((err) => {
+            console.error('Error during save operation: ', err);
+            setError('Änderungen konnten nicht gespeichert werden.');
+        });
+
     };
 
     const handleBlur = async (index: number) => {
@@ -137,6 +150,9 @@ export default function StakeholderPage() {
                 currentStakeholder.reason !== savedStakeholder.reason;
 
         if (hasChanges) {
+            if (savedStakeholder) {
+                undoStack.push({index: index, eventType: 'update', item: savedStakeholder});
+            }
             await saveStakeholder(currentStakeholder, index);
         }
     };
@@ -158,13 +174,17 @@ export default function StakeholderPage() {
                 ) {
                     const newStakeholder = await createStakeholder(stakeholder, keycloak.token ?? '');
 
-                    const newEdited = [...editedStakeholders];
-                    newEdited[index] = newStakeholder;
-                    setEditedStakeholders(newEdited);
+                    if (newStakeholder.id) {
+                        undoStack.push({index: index, eventType: "add", item: newStakeholder});
 
-                    const newLastSaved = [...lastSavedStakeholders];
-                    newLastSaved[index] = {...newStakeholder};
-                    setLastSavedStakeholders(newLastSaved);
+                        const newEdited = [...editedStakeholders];
+                        newEdited[index] = newStakeholder;
+                        setEditedStakeholders(newEdited);
+
+                        const newLastSaved = [...lastSavedStakeholders];
+                        newLastSaved[index] = {...newStakeholder};
+                        setLastSavedStakeholders(newLastSaved);
+                    }
                 }
             }
         } catch (err) {
@@ -185,6 +205,143 @@ export default function StakeholderPage() {
                 return category;
         }
     }
+
+
+    {/* Undo */
+    }
+
+    useEffect(() => {
+        const handleKeyDown = async (e: KeyboardEvent) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+                e.preventDefault();
+
+                await handleUndo();
+            } else if ((e.ctrlKey || e.metaKey) && e.key === 'y') {
+                e.preventDefault();
+
+                await handleRedo();
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown);
+        }
+    }, [editedStakeholders]);
+
+    const handleUndo = async () => {
+        if (!undoStack.isEmpty()) {
+            const undoItem = undoStack.pop();
+
+            if (undoItem) {
+                const {index, eventType, item} = undoItem;
+                switch (eventType) {
+                    case "delete": {
+                        await revertDelete(undoItem);
+                        redoStack.push({index: index, eventType: "add", item: item});
+
+                        break;
+                    }
+                    case "add": {
+                        await revertAdd(undoItem);
+                        redoStack.push({index: index, eventType: "delete", item: item});
+
+                        break;
+                    }
+                    case "update": {
+                        redoStack.push({index: index, eventType: "update", item: editedStakeholders[index]});
+                        await revertUpdate(undoItem);
+
+                        break;
+                    }
+                    default: {
+                        console.error("Unknown event type");
+                        setError("Fehler beim Rückgängigmachen der Aktion");
+
+                        break;
+                    }
+                }
+            }
+        }
+    };
+
+    const handleRedo = async () => {
+        if (!redoStack.isEmpty()) {
+            const redoItem = redoStack.pop();
+
+            if (redoItem) {
+                const {index, eventType, item} = redoItem;
+                switch (eventType) {
+                    case "delete": {
+                        await revertDelete(redoItem);
+                        undoStack.push({index: index, eventType: "add", item: item});
+
+                        break;
+                    }
+                    case "add": {
+                        await revertAdd(redoItem);
+                        undoStack.push({index: index, eventType: "delete", item: item});
+
+                        break;
+                    }
+                    case "update": {
+                        undoStack.push({index: index, eventType: "update", item: editedStakeholders[index]});
+                        await revertUpdate(redoItem);
+
+                        break;
+                    }
+                    default: {
+                        console.error("Unknown event type");
+                        setError("Fehler beim Rückgängigmachen der Aktion");
+
+                        break;
+                    }
+                }
+            }
+        }
+    };
+
+    const revertDelete = async (revertItem: UndoItem<Stakeholder>) => {
+        const {index, eventType, item} = revertItem;
+
+        setEditedStakeholders(prev => {
+            const newEdited = [...prev];
+            newEdited.splice(index, 0, item);
+            return newEdited;
+        });
+
+        await createStakeholder(item, keycloak.token ?? '');
+        await loadStakeholders();
+    };
+
+    const revertAdd = async (revertItem: UndoItem<Stakeholder>) => {
+        const {index, eventType, item} = revertItem;
+
+        setEditedStakeholders(prev => {
+            const newEdited = [...prev];
+            newEdited.splice(index, 1);
+            return newEdited;
+        });
+
+        if (item.id) {
+            await deleteStakeholder(item.id, keycloak.token ?? '');
+        }
+    };
+
+    const revertUpdate = async (revertItem: UndoItem<Stakeholder>) => {
+        const {index, eventType, item} = revertItem;
+
+        setEditedStakeholders(prev => {
+            const newEdited = [...prev];
+            newEdited[index] = item;
+            return newEdited;
+        })
+
+        if (item.id) {
+            await updateStakeholder(item.id, item, keycloak.token ?? '');
+        }
+    };
+
 
     return (
             <div className="min-h-screen flex flex-col">
