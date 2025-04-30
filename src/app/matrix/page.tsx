@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { Header } from "@/components/Header/Header";
-// Importiere die API-Methoden (setThreshold wird hier als updateThresholdApi genutzt)
 import { getMatrixValues, getThreshold, setThreshold as updateThresholdApi } from "../../api/matrix";
 import Matrix from "../../components/Matrix/Matrix";
 import NavButtons from "@/components/NavButtons/NavButtons";
@@ -9,7 +8,6 @@ import {keycloak} from "@/auth/keycloak";
 
 export default function MatrixView() {
     const [data, setData] = useState<matrix[]>([]);
-    const [category, setCategory] = useState("topic");
     const [threshold, setThreshold] = useState<treshold>({
         inside_out_threshold: 0,
         outside_in_threshold: 0,
@@ -30,10 +28,9 @@ export default function MatrixView() {
     const colorSocial = rootStyles.getPropertyValue("--social").trim();
     const colorGovernance = rootStyles.getPropertyValue("--governance").trim();
 
-    // Abrufen der Matrix-Daten
     const fetchData = async () => {
         try {
-            const result = await getMatrixValues(category, keycloak.token ?? '');
+            const result = await getMatrixValues(keycloak.token ?? '');
             if (Array.isArray(result)) {
                 setData(result);
             } else {
@@ -46,10 +43,9 @@ export default function MatrixView() {
         }
     };
 
-    // Abrufen des Thresholds basierend auf der Kategorie (topic = id 0, subtopic = id 1)
     const fetchThreshold = async () => {
         try {
-            const thresholdId = category === "topic" ? 0 : 1;
+            const thresholdId = 0;
             const result = await getThreshold(thresholdId, keycloak.token ?? '');
             setThreshold(result);
         } catch (error) {
@@ -60,12 +56,11 @@ export default function MatrixView() {
     useEffect(() => {
         fetchData();
         fetchThreshold();
-    }, [category]);
+    });
 
-    // Diese Funktion aktualisiert den Threshold im Backend
     const updateThresholdInBackend = async (newThreshold: treshold) => {
         try {
-            const thresholdId = category === "topic" ? 0 : 1;
+            const thresholdId = 0;
             const updatedThreshold = await updateThresholdApi(thresholdId, newThreshold, keycloak.token ?? '');
             setThreshold(updatedThreshold);
         } catch (error) {
@@ -130,14 +125,14 @@ export default function MatrixView() {
                 title: { text: "Inside-Out", font: { size: 18 } },
                 showgrid: true,
                 zeroline: true,
-                fixedrange: true, // Verhindert Zoom und Pan auf der x-Achse
+                fixedrange: true,
             },
             yaxis: {
                 range: [-0.1, 6],
                 title: { text: "Outside-In", font: { size: 18 } },
                 showgrid: true,
                 zeroline: true,
-                fixedrange: true, // Verhindert Zoom und Pan auf der y-Achse
+                fixedrange: true,
             },
             shapes: [
                 {
@@ -181,99 +176,20 @@ export default function MatrixView() {
         setFilters((prev) => ({ ...prev, [filter]: !prev[filter] }));
     };
 
-    const renderAspectList = () => {
-        if (!Array.isArray(data) || data.length === 0) {
-            return <div className="text-center py-4">Keine Daten verfügbar</div>;
-        }
-
-        // Filter basierend auf den ausgewählten Kategorien anwenden
-        const filteredData = data.filter((item) => {
-            if (!item.code) return false;
-
-            if (item.code.startsWith("G") && !filters.governance) return false;
-            if (item.code.startsWith("S") && !filters.social) return false;
-            if (item.code.startsWith("E") && !filters.environment) return false;
-
-            const status = classifyStatus(item.external_impact, item.financial_impact);
-            if (status === "wesentlich" && !filters.essential) return false;
-            if (status === "unwesentlich" && !filters.nonEssential) return false;
-
-            return true;
-        });
-
-        return (
-                <div>
-                    <div className="max-h-[600px] overflow-y-auto">
-                        <table className="w-full rounded-lg border-collapse">
-                            <thead>
-                            <tr className="bg-[var(--wilma-green)] text-[var(--white)]">
-                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Thema</th>
-                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Kategorie</th>
-                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Inside-Out</th>
-                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Outside-In</th>
-                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Status</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            {filteredData.map((item, index) => {
-                                const status = classifyStatus(item.external_impact, item.financial_impact);
-                                let category = "Unbekannt";
-                                if (item.code.startsWith("E")) category = "Environment";
-                                if (item.code.startsWith("S")) category = "Social";
-                                if (item.code.startsWith("G")) category = "Governance";
-
-                                return (
-                                        <tr key={index}>
-                                            <td className="border p-2 rounded min-w-[200px] h-[40px] text-center">{item.name || "\u00A0"}</td>
-                                            <td className="border p-2 rounded min-w-[120px] h-[40px] text-center">{category}</td>
-                                            <td className="border p-2 rounded min-w-[100px] h-[40px] text-center">{item.external_impact.toFixed(2)}</td>
-                                            <td className="border p-2 rounded min-w-[100px] h-[40px] text-center">{item.financial_impact.toFixed(2)}</td>
-                                            <td className={"border p-2 rounded min-w-[150px] h-[40px] text-center font-medium"}>{status}</td>
-                                        </tr>
-                                );
-                            })}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-        );
-    };
-
     return (
             <>
                 <div className="flex justify-between p-5">
                     <div className="flex-1">{renderPlot()}</div>
 
                     <div className="w-1/4 p-5 bg-gray-50 rounded-lg shadow-md">
-                        {/*Auswahl für Topic und Subtopic*/}
-                        {/*
-                        <div className="mb-4">
-                            <label htmlFor="category" className="block text-lg font-semibold">
-                                Darstellung auswählen:
-                            </label>
-
-
-                            <select
-                                    id="category"
-                                    value={category}
-                                    onChange={(e) => setCategory(e.target.value)}
-                                    className="w-full p-2 mt-2 border border-gray-300 rounded-md"
-                            >
-                                <option value="topic">Themen</option>
-                                <option value="subtopic">Unterthemen</option>
-                            </select>
-
-                        </div>
-                        */}
                         <div className="mb-4">
                             <label htmlFor="category" className="block text-2xl font-semibold">
-                                Schwellenwert festlegen:
+                                Schwellenwert festlegen (1-5):
                             </label>
                         </div>
-                        {/* Outside-In Slider und Reason */}
                         <div className="mb-4">
                             <label htmlFor="x-threshold" className="block text-xl font-semibold">
-                                Outside-In:
+                                Outside-In (Finanzielle Wesentlichkeit):
                             </label>
                             <input
                                     type="range"
@@ -311,11 +227,9 @@ export default function MatrixView() {
                                 />
                             </div>
                         </div>
-
-                        {/* Inside-Out Slider und Reason */}
                         <div className="mb-4">
                             <label htmlFor="y-threshold" className="block text-xl font-semibold">
-                                Inside-Out:
+                                Inside-Out (Auswirkungswesentlichkeit):
                             </label>
                             <input
                                     type="range"
@@ -358,17 +272,17 @@ export default function MatrixView() {
                             <div className="flex flex-col space-y-2 mt-2">
                                 {[
                                     {
-                                        label: "Environment(E)",
+                                        label: "Environment (E)",
                                         color: colorEnviroment,
                                         key: "environment" as keyof filters
                                     },
                                     {
-                                        label: "Social(S)",
+                                        label: "Social (S)",
                                         color: colorSocial,
                                         key: "social" as keyof filters
                                     },
                                     {
-                                        label: "Governance(G)",
+                                        label: "Governance (G)",
                                         color: colorGovernance,
                                         key: "governance" as keyof filters
                                     },
@@ -392,7 +306,6 @@ export default function MatrixView() {
                         </div>
                     </div>
                 </div>
-                <div className="m-5">{renderAspectList()}</div>
             </>
     );
 }

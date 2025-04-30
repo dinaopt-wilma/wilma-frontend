@@ -159,7 +159,7 @@ export let RatingField = (props: {
                                             />
                                         </div>
                                         <div className={"flex flex-col p-5"}>
-                                            Eintrittswahrscheinlichkeit
+                                            Eintrittswahrscheinlichkeit (in %)
                                             <input
                                                     type="number"
                                                     min={0}
@@ -332,7 +332,7 @@ export let RatingField = (props: {
                                         {
                                                 !isReality && (
                                                         <div className={"flex flex-col p-5"}>
-                                                            Eintrittswahrscheinlichkeit
+                                                            Eintrittswahrscheinlichkeit (in %)
                                                             <input
                                                                     type="number"
                                                                     min={0}

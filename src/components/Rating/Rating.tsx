@@ -221,7 +221,7 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
 
                                                 <div className={"flex flex-row items-center"}>
                                                     <Help message={helpMessages.chance}/>
-                                                    Eintrittwahrscheinlichkeit
+                                                    Eintrittwahrscheinlichkeit (in %)
                                                 </div>
 
                                                 <div className={"flex flex-row items-center"}>
