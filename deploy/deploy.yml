@@ -10,7 +10,7 @@
         username: "{{ ci_registry_user }}"
         password: "{{ ci_registry_password }}"
 
-    - name: Image pul
+    - name: Image pull
       community.docker.docker_image:
         name: "{{ ci_registry_image }}"
         tag: "{{ tag }}"
