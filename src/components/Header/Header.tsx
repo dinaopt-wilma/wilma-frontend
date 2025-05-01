@@ -5,11 +5,13 @@ import "./Header.css";
 import Link from "next/link";
 import {logout} from "@/auth/keycloak";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
+import {Help} from "@/components/Help/Help";
 
 export const Header = (props: {
     area: string,
     step: number,
-    setShowLex?: (show: boolean) => void
+    setShowLex?: (show: boolean) => void,
+    helpText?: string,
 }) => {
 
     return (
@@ -28,6 +30,11 @@ export const Header = (props: {
 
                     <ProgressBar asSteps={true} current={props.step} total={6}/>
                     <span>{props.area}</span>
+                    {
+                            props.helpText && (
+                                    <Help message={props.helpText}/>
+                            )
+                    }
 
                     <div className={"grow"}/>
 
