@@ -15,6 +15,7 @@
         name: "{{ ci_registry_image }}"
         tag: "{{ tag }}"
         source: pull
+        force_source: yes
 
     - name: Stop previous Containers
       shell: docker ps -q --filter "name={{ container_name }}_*" | xargs -r docker stop
@@ -27,7 +28,6 @@
             image: "{{ ci_registry_image }}:{{ tag }}"
             state: started
             restart_policy: unless-stopped
-            force_pull: yes
             published_ports:
               - "3000:3000"
             env:
