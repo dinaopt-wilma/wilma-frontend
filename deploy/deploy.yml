@@ -27,6 +27,7 @@
             image: "{{ ci_registry_image }}:{{ tag }}"
             state: started
             restart_policy: unless-stopped
+            force_pull: yes
             published_ports:
               - "3000:3000"
             env:
