@@ -27,13 +27,9 @@
             image: "{{ ci_registry_image }}:{{ tag }}"
             state: started
             restart_policy: unless-stopped
-            networks:
-              - name: "{{ ansible_network | default('') }}"
             published_ports:
               - "3000:3000"
             env:
               OPENAI_API_KEY: "{{ openai_api_key }}"
               KEYCLOAK_URL: "{{ keycloak_url | default(omit) }}"
-            volumes:
-              - "{{ ansible_volumes | default('') }}"
           register: new_container_result
