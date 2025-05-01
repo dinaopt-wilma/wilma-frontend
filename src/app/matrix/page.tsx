@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { Header } from "@/components/Header/Header";
-// Importiere die API-Methoden (setThreshold wird hier als updateThresholdApi genutzt)
 import { getMatrixValues, getThreshold, setThreshold as updateThresholdApi } from "../../api/matrix";
 import Matrix from "../../components/Matrix/Matrix";
 import NavButtons from "@/components/NavButtons/NavButtons";
@@ -9,7 +8,6 @@ import {keycloak} from "@/auth/keycloak";
 
 export default function MatrixView() {
     const [data, setData] = useState<matrix[]>([]);
-    const [category, setCategory] = useState("topic");
     const [threshold, setThreshold] = useState<treshold>({
         inside_out_threshold: 0,
         outside_in_threshold: 0,
@@ -30,10 +28,9 @@ export default function MatrixView() {
     const colorSocial = rootStyles.getPropertyValue("--social").trim();
     const colorGovernance = rootStyles.getPropertyValue("--governance").trim();
 
-    // Abrufen der Matrix-Daten
     const fetchData = async () => {
         try {
-            const result = await getMatrixValues(category, keycloak.token ?? '');
+            const result = await getMatrixValues(keycloak.token ?? '');
             if (Array.isArray(result)) {
                 setData(result);
             } else {
@@ -46,10 +43,9 @@ export default function MatrixView() {
         }
     };
 
-    // Abrufen des Thresholds basierend auf der Kategorie (topic = id 0, subtopic = id 1)
     const fetchThreshold = async () => {
         try {
-            const thresholdId = category === "topic" ? 0 : 1;
+            const thresholdId = 0;
             const result = await getThreshold(thresholdId, keycloak.token ?? '');
             setThreshold(result);
         } catch (error) {
@@ -60,12 +56,11 @@ export default function MatrixView() {
     useEffect(() => {
         fetchData();
         fetchThreshold();
-    }, [category]);
+    }, []);
 
-    // Diese Funktion aktualisiert den Threshold im Backend
     const updateThresholdInBackend = async (newThreshold: treshold) => {
         try {
-            const thresholdId = category === "topic" ? 0 : 1;
+            const thresholdId = 0;
             const updatedThreshold = await updateThresholdApi(thresholdId, newThreshold, keycloak.token ?? '');
             setThreshold(updatedThreshold);
         } catch (error) {
@@ -90,7 +85,7 @@ export default function MatrixView() {
             y: filteredData.map((d) => d.financial_impact.toFixed(2)),
             marker: {
                 color,
-                size: 10,
+                size: 15,
                 symbol: "circle",
                 cliponaxis : false,
             },
@@ -130,14 +125,14 @@ export default function MatrixView() {
                 title: { text: "Inside-Out", font: { size: 18 } },
                 showgrid: true,
                 zeroline: true,
-                fixedrange: true, // Verhindert Zoom und Pan auf der x-Achse
+                fixedrange: true,
             },
             yaxis: {
                 range: [-0.1, 6],
                 title: { text: "Outside-In", font: { size: 18 } },
                 showgrid: true,
                 zeroline: true,
-                fixedrange: true, // Verhindert Zoom und Pan auf der y-Achse
+                fixedrange: true,
             },
             shapes: [
                 {
@@ -181,47 +176,20 @@ export default function MatrixView() {
         setFilters((prev) => ({ ...prev, [filter]: !prev[filter] }));
     };
 
-    const calculateStatus = (x: number, y: number) => {
-        return y > threshold.inside_out_threshold || x > threshold.outside_in_threshold
-                ? "wesentlich"
-                : "unwesentlich";
-    };
-
     return (
             <>
                 <div className="flex justify-between p-5">
                     <div className="flex-1">{renderPlot()}</div>
 
                     <div className="w-1/4 p-5 bg-gray-50 rounded-lg shadow-md">
-                        {/*Auswahl für Topic und Subtopic*/}
-                        {/*
                         <div className="mb-4">
-                            <label htmlFor="category" className="block text-lg font-semibold">
-                                Darstellung auswählen:
-                            </label>
-
-
-                            <select
-                                    id="category"
-                                    value={category}
-                                    onChange={(e) => setCategory(e.target.value)}
-                                    className="w-full p-2 mt-2 border border-gray-300 rounded-md"
-                            >
-                                <option value="topic">Themen</option>
-                                <option value="subtopic">Unterthemen</option>
-                            </select>
-
-                        </div>
-                        */}
-                        <div className="mb-4">
-                            <label htmlFor="category" className="block text-lg font-semibold">
-                                Schwellenwert festlegen:
+                            <label htmlFor="category" className="block text-2xl font-semibold">
+                                Schwellenwert festlegen (1-5):
                             </label>
                         </div>
-                        {/* Outside-In Slider und Reason */}
                         <div className="mb-4">
-                            <label htmlFor="x-threshold" className="block text-lg font-semibold">
-                                Outside-In:
+                            <label htmlFor="x-threshold" className="block text-xl font-semibold">
+                                Outside-In (Finanzielle Wesentlichkeit):
                             </label>
                             <input
                                     type="range"
@@ -237,9 +205,9 @@ export default function MatrixView() {
                                     max="5"
                                     className="w-full mt-2"
                             />
-                            <div className="text-center text-sm mt-2">{threshold.inside_out_threshold}</div>
+                            <div className="text-center text-lg mt-2">{threshold.inside_out_threshold}</div>
                             <div className="mt-2">
-                                <label htmlFor="x-threshold-reason" className="block text-sm font-semibold">
+                                <label htmlFor="x-threshold-reason" className="block text-lg font-semibold">
                                     Begründung:
                                 </label>
                                 <textarea
@@ -259,11 +227,9 @@ export default function MatrixView() {
                                 />
                             </div>
                         </div>
-
-                        {/* Inside-Out Slider und Reason */}
                         <div className="mb-4">
-                            <label htmlFor="y-threshold" className="block text-lg font-semibold">
-                                Inside-Out:
+                            <label htmlFor="y-threshold" className="block text-xl font-semibold">
+                                Inside-Out (Auswirkungswesentlichkeit):
                             </label>
                             <input
                                     type="range"
@@ -279,9 +245,9 @@ export default function MatrixView() {
                                     max="5"
                                     className="w-full mt-2"
                             />
-                            <div className="text-center text-sm mt-2">{threshold.outside_in_threshold}</div>
+                            <div className="text-center text-lg mt-2">{threshold.outside_in_threshold}</div>
                             <div className="mt-2">
-                                <label htmlFor="y-threshold-reason" className="block text-sm font-semibold">
+                                <label htmlFor="y-threshold-reason" className="block text-xl font-semibold">
                                     Begrüdung:
                                 </label>
                                 <textarea
@@ -302,17 +268,21 @@ export default function MatrixView() {
                             </div>
                         </div>
                         <div className="mt-4">
-                            <h3 className="text-lg font-semibold">Kategorie:</h3>
+                            <h3 className="text-2xl font-semibold">Kategorie:</h3>
                             <div className="flex flex-col space-y-2 mt-2">
                                 {[
                                     {
-                                        label: "Environment",
+                                        label: "Environment (E)",
                                         color: colorEnviroment,
                                         key: "environment" as keyof filters
                                     },
-                                    {label: "Social", color: colorSocial, key: "social" as keyof filters},
                                     {
-                                        label: "Governance",
+                                        label: "Social (S)",
+                                        color: colorSocial,
+                                        key: "social" as keyof filters
+                                    },
+                                    {
+                                        label: "Governance (G)",
                                         color: colorGovernance,
                                         key: "governance" as keyof filters
                                     },
@@ -336,8 +306,6 @@ export default function MatrixView() {
                         </div>
                     </div>
                 </div>
-                {/* Optional: Tabelle zur Darstellung der Aspektliste */}
-                {/* <div className="m-5">{renderAspectList()}</div> */}
             </>
     );
 }
