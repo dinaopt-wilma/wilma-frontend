@@ -14,3 +14,10 @@
     color: unset;
     transition: none;
 }
+
+.help-box.above {
+    transform-origin: bottom left;
+}
+.help-box.below {
+    transform-origin: top left;
+}
