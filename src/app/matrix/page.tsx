@@ -184,7 +184,7 @@ export default function MatrixView() {
                     <div className="w-1/4 p-5 bg-gray-50 rounded-lg shadow-md">
                         <div className="mb-4">
                             <label htmlFor="category" className="block text-2xl font-semibold">
-                                Schwellenwert festlegen (1-5):
+                                Schwellenwert festlegen (Bewertungen 1-5):
                             </label>
                         </div>
                         <div className="mb-4">
@@ -247,8 +247,8 @@ export default function MatrixView() {
                             />
                             <div className="text-center text-lg mt-2">{threshold.outside_in_threshold}</div>
                             <div className="mt-2">
-                                <label htmlFor="y-threshold-reason" className="block text-xl font-semibold">
-                                    Begrüdung:
+                                <label htmlFor="y-threshold-reason" className="block text-lg font-semibold">
+                                    Begründung:
                                 </label>
                                 <textarea
                                         id="y-threshold-reason"
