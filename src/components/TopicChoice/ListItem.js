@@ -94,7 +94,7 @@ export const ListItem = (props) => {
             <input
                 type={"text"}
                 value={comment}
-                placeholder={"Kommentar (optional)"}
+                placeholder={"Begründung"}
                 className={"w-full mt-5"}
                 onChange={e => {
                     setComment(e.target.value);
