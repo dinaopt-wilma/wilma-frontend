@@ -137,10 +137,10 @@ export default function Home() {
                             </div>
                         </div>
 
-                        <h3 className="text-3xl font-bold mb-4 text-center mt-5">
+                        <h3 className="text-3xl font-bold mb-4 text-center mt-6">
                             Dokumentation für die Wesentlichkeitsanalyse
                         </h3>
-                        <div className="border border-black mb-6 p-4">
+                        <div className="border border-black p-4">
                             <Link className="flex flex-col h-full" href={"/summary"}>
                                 <button className="pt-[3vh] pb-[3vh] relative w-full h-full hover:bg-gray-100 transition-colors">
                                     <span>Zusammenfassung und Dokumentation</span>
