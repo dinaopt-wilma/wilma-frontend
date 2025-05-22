@@ -112,10 +112,6 @@ export let RatingField = (props: {
 
     return (
             <div className={"h-full w-full flex flex-col text-center content-between items-center pt-20"}>
-                <div className={"flex flex-row items-center"}>
-                    Ausmaß, Umfang, Schweregrad und Unabänderlichkeit sind von 1-5 zu bewerten.
-                </div>
-
                 {
                         !props.iro.type.includes("Auswirkung") && (
                                 <div className={"flex flex-col justify-center w-full h-auto flex-wrap pt-10"}>
@@ -124,14 +120,6 @@ export let RatingField = (props: {
                                         <Help message={helpMessages.finanzielle_wesentlichkeit}/>
                                     </div>
                                     <div className={"flex flex-row justify-center w-full"}>
-                                        <div className={"flex flex-col p-5"}>
-                                            Risiko oder Chance?
-                                            <Dropdown
-                                                    value={isRisk ? "Risiko" : "Chance"}
-                                                    onChange={(e) => setIsRisk(e.value === "Risiko")}
-                                                    options={["Risiko", "Chance"]}
-                                            />
-                                        </div>
                                         <div className={"flex flex-col p-5"}>
                                             Potenzielles Ausmaß
                                             <input
