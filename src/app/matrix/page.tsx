@@ -1,7 +1,6 @@
 "use client";
-import React, { useEffect, useState } from "react";
-import { Header } from "@/components/Header/Header";
-import { getMatrixValues, getThreshold, setThreshold as updateThresholdApi } from "../../api/matrix";
+import React, {useEffect, useState} from "react";
+import {getMatrixValues, getThreshold, setThreshold as updateThresholdApi} from "../../api/matrix";
 import Matrix from "../../components/Matrix/Matrix";
 import NavButtons from "@/components/NavButtons/NavButtons";
 import {keycloak} from "@/auth/keycloak";
@@ -87,7 +86,7 @@ export default function MatrixView() {
                 color,
                 size: 15,
                 symbol: "circle",
-                cliponaxis : false,
+                cliponaxis: false,
             },
             type: "scatter",
             mode: "markers",
@@ -119,17 +118,17 @@ export default function MatrixView() {
             width: 900,
             height: 600,
             title: "Wesentlichkeitsmatrix",
-            titlefont: { size: 24 },
+            titlefont: {size: 24},
             xaxis: {
                 range: [-0.1, 6],
-                title: { text: "Inside-Out", font: { size: 18 } },
+                title: {text: "Inside-Out", font: {size: 18}},
                 showgrid: true,
                 zeroline: true,
                 fixedrange: true,
             },
             yaxis: {
                 range: [-0.1, 6],
-                title: { text: "Outside-In", font: { size: 18 } },
+                title: {text: "Outside-In", font: {size: 18}},
                 showgrid: true,
                 zeroline: true,
                 fixedrange: true,
@@ -141,7 +140,7 @@ export default function MatrixView() {
                     x1: threshold.inside_out_threshold,
                     y0: 0,
                     y1: threshold.outside_in_threshold,
-                    line: { color: "gray", dash: "dot", width: 2 },
+                    line: {color: "gray", dash: "dot", width: 2},
                 },
                 {
                     type: "line",
@@ -149,10 +148,10 @@ export default function MatrixView() {
                     y1: threshold.outside_in_threshold,
                     x0: 0,
                     x1: threshold.inside_out_threshold,
-                    line: { color: "gray", dash: "dot", width: 2 },
+                    line: {color: "gray", dash: "dot", width: 2},
                 },
             ],
-            margin: { l: 50, r: 50, t: 80, b: 50 },
+            margin: {l: 50, r: 50, t: 80, b: 50},
             showlegend: false,
         };
 
@@ -167,13 +166,13 @@ export default function MatrixView() {
 
         return (
                 <div className="flex justify-center items-center">
-                    <Matrix data={traces} layout={layout} config={config} />
+                    <Matrix data={traces} layout={layout} config={config}/>
                 </div>
         );
     };
 
     const handleFilterChange = (filter: keyof filters) => {
-        setFilters((prev) => ({ ...prev, [filter]: !prev[filter] }));
+        setFilters((prev) => ({...prev, [filter]: !prev[filter]}));
     };
 
     return (
@@ -302,7 +301,7 @@ export default function MatrixView() {
                         </div>
 
                         <div className={"mt-5"}>
-                            <NavButtons currProg={1} totalProg={1} prevUrl={"/rating"} nextUrl={"/kpis"}/>
+                            <NavButtons currProg={1} totalProg={1} prevUrl={"/rating"} nextUrl={"/summary"}/>
                         </div>
                     </div>
                 </div>

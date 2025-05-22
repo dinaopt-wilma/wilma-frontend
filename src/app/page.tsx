@@ -41,17 +41,7 @@ export default function Home() {
             id: 4,
             route: "/matrix",
             text: <>Schritt 4:<br/>Anzeigen der Wesentlichkeitsmatrix</>,
-        },
-        {
-            id: 5,
-            route: "/kpis",
-            text: <>Schritt 5:<br/>Zusammenstellung wesentliche Themen und KPIs</>,
-        },
-        {
-            id: 6,
-            route: "/summary",
-            text: <>Schritt 6:<br/>Zusammenfassung und Dokumentation</>,
-        },
+        }
     ];
 
     return (
@@ -72,7 +62,8 @@ export default function Home() {
                     </div>
 
                     <div>
-                        <h3 className="text-3xl font-bold mb-4 text-center">Vorbereitungen für die Wesentlichkeitsanalyse</h3>
+                        <h3 className="text-3xl font-bold mb-4 text-center">Vorbereitungen für die
+                            Wesentlichkeitsanalyse</h3>
                         <div className="border border-black mb-6 p-4">
                             <div className="flex flex-col md:flex-row md:flex-nowrap">
                                 <div className="flex-1 md:w-1/3">
@@ -133,7 +124,6 @@ export default function Home() {
                                             {step.text}
                                         </span>
                                                 {!isDev &&
-                                                        step.id !== 6 &&
                                                         step.id > currentTotalProgress && (
                                                                 <img
                                                                         className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-8 h-8 opacity-100"
@@ -145,6 +135,17 @@ export default function Home() {
                                         </Link>
                                 ))}
                             </div>
+                        </div>
+
+                        <h3 className="text-3xl font-bold mb-4 text-center mt-5">
+                            Dokumentation für die Wesentlichkeitsanalyse
+                        </h3>
+                        <div className="border border-black mb-6 p-4">
+                            <Link className="flex flex-col h-full" href={"/summary"}>
+                                <button className="pt-[3vh] pb-[3vh] relative w-full h-full hover:bg-gray-100 transition-colors">
+                                    <span>Zusammenfassung und Dokumentation</span>
+                                </button>
+                            </Link>
                         </div>
                     </div>
                 </div>
