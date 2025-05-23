@@ -213,3 +213,12 @@ span {
     background-color: #f2f9fc;
     color: #333;
 }
+
+textarea {
+    border: 1px solid var(--clr-primary);
+    border-radius: var(--br-base);
+    box-shadow: var(--bs-base);
+    outline-color: var(--clr-primary-dk);
+    overflow: scroll;
+    padding: 1rem;
+}

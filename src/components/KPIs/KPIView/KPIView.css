@@ -43,16 +43,6 @@
     height: auto;
 }
 
-.kpi-view textarea {
-    border: 1px solid var(--clr-primary);
-    border-radius: var(--br-base);
-    box-shadow: var(--bs-base);
-    outline-color: var(--clr-primary-dk);
-    overflow: scroll;
-    padding: 1rem;
-    margin-top: 1rem;
-}
-
 .kpi-list-answered {
     color: var(--wilma-green);
 }

@@ -115,6 +115,13 @@ export const IROView = ({
         }
     }
 
+    const handleInputKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            handleAdd();
+        }
+    }
+
     return (
             <div className={"iro-wrapper"}>
                 {topics.length > 0 ? (
@@ -175,18 +182,19 @@ export const IROView = ({
                                             <div className={"text-center"}>Keine IROs hinzugefügt.</div>
                                     )}
                                 </div>
-                                <div className={"grow"}/>
                                 <div className={"iro-input"}>
                                     <Dropdown
                                             options={["Chance", "Risiko", "Auswirkung"]}
                                             onChange={(e) => setType(e.value)}
                                             value={type}/>
-                                    <input
-                                            type={"text"}
+                                    <TextareaAutosize
                                             value={input}
-                                            placeholder={"IRO text"}
+                                            placeholder={"IRO Text"}
                                             onChange={(e) => setInput(e.target.value)}
-                                            className={"grow"}/>
+                                            onKeyDown={handleInputKeyDown}
+                                            className={"grow"}
+                                            minRows={1}
+                                    />
                                     <button onClick={handleAdd}>
                                         <FontAwesomeIcon icon={faPlus}/>
                                     </button>
