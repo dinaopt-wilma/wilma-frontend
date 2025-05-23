@@ -157,7 +157,7 @@ export const IROView = ({
                             <div className={"iro-content"}>
                                 <div className={"iro-list"}>
                                     {currentIros.length > 0 ? (
-                                            <div className={"w-[100%] pl-[55px] pr-[15px] pt-3 self-start overflow-x-scroll"}>
+                                            <div className={"w-[100%] pl-[55px] pr-[15px] pt-3 self-start overflow-auto"}>
                                                 {currentIros.map((iro) => (
                                                         <div className={"flex flex-row items-center p-2"}
                                                              key={iro.id}>
@@ -168,6 +168,7 @@ export const IROView = ({
                                                                         onBlur={(e) => handleUpdateIro(iro, e.target.value)}
                                                                         onKeyDown={(e) => handleKeyDown(e, iro)}
                                                                         className={"w-full inline-block p-1"}
+                                                                        style={{overflow: "auto"}}
                                                                 />
                                                             </li>
                                                             <div className={"grow"}/>
@@ -194,6 +195,7 @@ export const IROView = ({
                                             onKeyDown={handleInputKeyDown}
                                             className={"grow"}
                                             minRows={1}
+                                            style={{overflow: "auto"}}
                                     />
                                     <button onClick={handleAdd}>
                                         <FontAwesomeIcon icon={faPlus}/>

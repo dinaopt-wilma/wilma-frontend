@@ -76,7 +76,7 @@ export const ChoiceList = (props: any) => {
         return (
                 <div className={"choice-list"}>
                     <a className="m-15">Aktuelle Themenliste:</a>
-                    <div className="overflow-scroll grow">
+                    <div className="overflow-auto grow">
                         <ul className="ml-35">
                             {sortedTopics.map((item: full_topic, index: number) => {
                                 let cur_topic: sub_topic | sub_sub_topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic;

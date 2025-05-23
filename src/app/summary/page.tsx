@@ -121,7 +121,7 @@ export default function Summary() {
                     }
                 </div>
                 <div className={"mt-5"}>
-                    <NavButtons currProg={0} totalProg={1} prevUrl={"/kpis"} nextUrl={"/"}/>
+                    <NavButtons currProg={0} totalProg={1} prevUrl={"/"} nextUrl={"/"}/>
                 </div>
             </div>
     )
