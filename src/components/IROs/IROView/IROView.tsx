@@ -167,7 +167,7 @@ export const IROView = ({
                                                                         defaultValue={iro.text}
                                                                         onBlur={(e) => handleUpdateIro(iro, e.target.value)}
                                                                         onKeyDown={(e) => handleKeyDown(e, iro)}
-                                                                        className={"w-full resize-none inline-block p-1"}
+                                                                        className={"w-full inline-block p-1"}
                                                                 />
                                                             </li>
                                                             <div className={"grow"}/>

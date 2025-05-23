@@ -221,4 +221,5 @@ textarea {
     outline-color: var(--clr-primary-dk);
     overflow: scroll;
     padding: 1rem;
+    resize: none;
 }
