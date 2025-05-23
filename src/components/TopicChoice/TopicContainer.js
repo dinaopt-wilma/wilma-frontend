@@ -160,7 +160,7 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
                         }
                     </div>
                     <div className="results-container h-full flex flex-col">
-                        <div className="results grow h-full flex flex-col overflow-y-scroll">
+                        <div className="results grow h-full flex flex-col overflow-auto">
                             <ProgressBar current={currentProgress} total={totalProgress}/>
                             <ChoiceList topics={topics} setTopics={setTopics.bind(this)}/>
                             <div className="plot-wrapper">
