@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from "react";
 import Dropdown from "react-dropdown";
 import {Help} from "@/components/Help/Help";
+import {NumberInput} from "@/components/Rating/NumberInput/NumberInput";
 
 const helpMessages = {
     "auswirkungswesentlichkeit": "Ein Nachhaltigkeitsaspekt ist hinsichtlich der Auswirkungen wesentlich, wenn er sich " +
@@ -14,7 +15,6 @@ const helpMessages = {
             "Zahlungsströme, den Zugang zu Finanzmitteln oder die Kapitalkosten des Unternehmens auswirken (oder nach " +
             "vernünftigem Ermessen davon ausgegangen werden kann)."
 }
-
 
 export let RatingField = (props: {
     iro: iro,
@@ -35,6 +35,43 @@ export let RatingField = (props: {
 
     let [impactSeverity, setImpactSeverity] = useState<number | "">(1);
     let [impactImmutability, setImpactImmutability] = useState<number | "">(1);
+
+    const createNumberInputHandler = (
+            setter: (value: number | "") => void,
+            min: number,
+            max: number
+    ) => {
+        return (e: React.ChangeEvent<HTMLInputElement>) => {
+            const value = e.target.value;
+
+            if (value === "") {
+                setter("");
+                return;
+            }
+
+            const num = parseFloat(value);
+
+            if (isNaN(num)) {
+                return;
+            }
+
+            if (num < min) {
+                setter(min);
+            } else if (num > max) {
+                setter(max);
+            } else {
+                setter(num);
+            }
+        };
+    };
+
+    const handleFinancialImpact = createNumberInputHandler(setFinancialImpact, 1, 5);
+    const handleFinancialProbability = createNumberInputHandler(setFinancialProbability, 0, 100);
+    const handleImpactProbability = createNumberInputHandler(setImpactProbability, 0, 100);
+    const handleImpactExtent = createNumberInputHandler(setImpactExtent, 1, 5);
+    const handleImpactScope = createNumberInputHandler(setImpactScope, 1, 5);
+    const handleImpactSeverity = createNumberInputHandler(setImpactSeverity, 1, 5);
+    const handleImpactImmutability = createNumberInputHandler(setImpactImmutability, 1, 5);
 
     function initState() {
         if (props.rating !== undefined) {
@@ -120,59 +157,23 @@ export let RatingField = (props: {
                                         <Help message={helpMessages.finanzielle_wesentlichkeit}/>
                                     </div>
                                     <div className={"flex flex-row justify-center w-full"}>
-                                        <div className={"flex flex-col p-5"}>
-                                            Potenzielles Ausmaß
-                                            <input
-                                                    type="number"
-                                                    min={1}
-                                                    max={5}
-                                                    step={1}
-                                                    value={financialImpact ?? ""}
-                                                    onChange={e => {
-                                                        let value = e.target.value;
-
-                                                        if (value === "") {
-                                                            setFinancialImpact("");
-                                                            return;
-                                                        }
-
-                                                        let num = parseFloat(value);
-                                                        if (1 <= num && num <= 5)
-                                                            setFinancialImpact(num);
-                                                        else if (num < 1)
-                                                            setFinancialImpact(1);
-                                                        else if (num > 5)
-                                                            setFinancialImpact(5);
-                                                    }}
-                                            />
-                                        </div>
-                                        <div className={"flex flex-col p-5"}>
-                                            Eintrittswahrscheinlichkeit (in %)
-                                            <input
-                                                    type="number"
-                                                    min={0}
-                                                    max={100}
-                                                    step={0.01}
-                                                    value={financialProbability ?? ""}
-                                                    onChange={e => {
-                                                        let value = e.target.value;
-
-                                                        if (value === "") {
-                                                            setFinancialProbability("");
-                                                            return;
-                                                        }
-
-                                                        let num = parseFloat(value);
-                                                        if (0 <= num && num <= 100)
-                                                            setFinancialProbability(num);
-                                                        else if (num < 0)
-                                                            setFinancialProbability(0);
-                                                        else if (num > 100)
-                                                            setFinancialProbability(100);
-                                                    }}
-                                                    onBlur={onChange}
-                                            />
-                                        </div>
+                                        <NumberInput
+                                                label="Potenzielles Ausmaß"
+                                                value={financialImpact}
+                                                onChange={handleFinancialImpact}
+                                                min={1}
+                                                max={5}
+                                                step={1}
+                                        />
+                                        <NumberInput
+                                                label="Eintrittswahrscheinlichkeit (in %)"
+                                                value={financialProbability}
+                                                onChange={handleFinancialProbability}
+                                                min={0}
+                                                max={100}
+                                                step={0.01}
+                                                onBlur={onChange}
+                                        />
                                     </div>
                                 </div>
                         )}
@@ -202,150 +203,56 @@ export let RatingField = (props: {
                                         </div>
                                     </div>
                                     <div className={"flex flex-row justify-center w-full"}>
-                                        <div className={"flex flex-col p-5"}>
-                                            Ausmaß
-                                            <input
-                                                    type="number"
-                                                    min={1}
-                                                    max={5}
-                                                    step={1}
-                                                    value={impactExtent ?? ""}
-                                                    onChange={e => {
-                                                        let value = e.target.value;
-
-                                                        if (value === "") {
-                                                            setImpactExtent("");
-                                                            return;
-                                                        }
-
-                                                        let num = parseFloat(value);
-
-                                                        if (1 <= num && num <= 5)
-                                                            setImpactExtent(num);
-                                                        else if (num < 1)
-                                                            setImpactExtent(1);
-                                                        else if (num > 5)
-                                                            setImpactExtent(5);
-                                                    }}
-                                            />
-                                        </div>
-                                        <div className={"flex flex-col p-5"}>
-                                            Umfang
-                                            <input
-                                                    type="number"
-                                                    min={1}
-                                                    max={5}
-                                                    step={1}
-                                                    value={impactScope ?? ""}
-                                                    onChange={e => {
-                                                        let value = e.target.value;
-
-                                                        if (value === "") {
-                                                            setImpactScope("");
-                                                            return;
-                                                        }
-
-                                                        let num = parseFloat(value);
-
-                                                        if (1 <= num && num <= 5)
-                                                            setImpactScope(num);
-                                                        else if (num < 1)
-                                                            setImpactScope(1);
-                                                        else if (num > 5)
-                                                            setImpactScope(5);
-                                                    }}
-                                            />
-                                        </div>
+                                        <NumberInput
+                                                label="Ausmaß"
+                                                value={impactExtent}
+                                                onChange={handleImpactExtent}
+                                                min={1}
+                                                max={5}
+                                                step={1}
+                                        />
+                                        <NumberInput
+                                                label="Umfang"
+                                                value={impactScope}
+                                                onChange={handleImpactScope}
+                                                min={1}
+                                                max={5}
+                                                step={1}
+                                        />
                                         {
                                                 !isPositive && (
                                                         <div className={"flex flex-row"}>
-                                                            <div className={"flex flex-col p-5"}>
-                                                                Schweregrad
-                                                                <input
-                                                                        type="number"
-                                                                        min={1}
-                                                                        max={5}
-                                                                        step={1}
-                                                                        value={impactSeverity ?? ""}
-                                                                        onChange={e => {
-                                                                            let value = e.target.value;
-
-                                                                            if (value === "") {
-                                                                                setImpactSeverity("");
-                                                                                return;
-                                                                            }
-
-                                                                            let num = parseFloat(value);
-
-                                                                            if (1 <= num && num <= 5)
-                                                                                setImpactSeverity(num);
-                                                                            else if (num < 1)
-                                                                                setImpactSeverity(1);
-                                                                            else if (num > 5)
-                                                                                setImpactSeverity(5);
-                                                                        }}
-                                                                />
-                                                            </div>
-                                                            <div className={"flex flex-col p-5"}>
-                                                                Unabänderlichkeit
-                                                                <input
-                                                                        type="number"
-                                                                        min={1}
-                                                                        max={5}
-                                                                        step={1}
-                                                                        value={impactImmutability ?? ""}
-                                                                        onChange={e => {
-                                                                            let value = e.target.value;
-
-                                                                            if (value === "") {
-                                                                                setImpactImmutability("");
-                                                                                return;
-                                                                            }
-
-                                                                            let num = parseFloat(value);
-
-                                                                            if (1 <= num && num <= 5)
-                                                                                setImpactImmutability(num);
-                                                                            else if (num < 1)
-                                                                                setImpactImmutability(1);
-                                                                            else if (num > 5)
-                                                                                setImpactImmutability(5);
-                                                                        }}
-                                                                />
-                                                            </div>
+                                                            <NumberInput
+                                                                    label="Schweregrad"
+                                                                    value={impactSeverity}
+                                                                    onChange={handleImpactSeverity}
+                                                                    min={1}
+                                                                    max={5}
+                                                                    step={1}
+                                                            />
+                                                            <NumberInput
+                                                                    label="Unabänderlichkeit"
+                                                                    value={impactImmutability}
+                                                                    onChange={handleImpactImmutability}
+                                                                    min={1}
+                                                                    max={5}
+                                                                    step={1}
+                                                            />
                                                         </div>
                                                 )
                                         }
 
                                         {
                                                 !isReality && (
-                                                        <div className={"flex flex-col p-5"}>
-                                                            Eintrittswahrscheinlichkeit (in %)
-                                                            <input
-                                                                    type="number"
-                                                                    min={0}
-                                                                    max={100}
-                                                                    step={0.01}
-                                                                    value={impactProbability ?? ""}
-                                                                    onChange={e => {
-                                                                        let value = e.target.value;
-
-                                                                        if (value === "") {
-                                                                            setImpactProbability("");
-                                                                            return;
-                                                                        }
-
-                                                                        let num = parseFloat(value);
-                                                                        if (0 <= num && num <= 100)
-                                                                            setImpactProbability(num);
-                                                                        else if (num < 0)
-                                                                            setImpactProbability(0);
-                                                                        else if (num > 100)
-                                                                            setImpactProbability(100);
-                                                                    }}
-                                                                    onBlur={onChange}
-                                                            />
-                                                        </div>
+                                                        <NumberInput
+                                                                label="Eintrittswahrscheinlichkeit (in %)"
+                                                                value={impactProbability}
+                                                                onChange={handleImpactProbability}
+                                                                min={0}
+                                                                max={100}
+                                                                step={0.01}
+                                                                onBlur={onChange}
+                                                        />
                                                 )
                                         }
                                     </div>
