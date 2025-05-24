@@ -1,12 +1,13 @@
 import React from "react";
 
-export const NumberInput = ({label, value, onChange, min, max, step, onBlur}: {
+export const NumberInput = ({label, value, onChange, min, max, step, placeholder, onBlur}: {
     label: string;
     value: number | "";
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     min: number;
     max: number;
     step: number;
+    placeholder: string;
     onBlur?: () => void;
 }) => {
 
@@ -30,6 +31,7 @@ export const NumberInput = ({label, value, onChange, min, max, step, onBlur}: {
                         max={max}
                         step={step}
                         value={value}
+                        placeholder={placeholder}
                         onChange={onChange}
                         onKeyDown={handleKeyPress}
                         onBlur={onBlur}

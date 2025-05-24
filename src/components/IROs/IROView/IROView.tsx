@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from "react";
 import {deleteIRO, getIROs, postIRO, putIRO} from "@/api/iros";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
+import {faPlus, faTrash, faCheck} from "@fortawesome/free-solid-svg-icons";
 import "./IROView.css";
 import Dropdown from "react-dropdown";
 import IROSuggestions from "@/components/IROs/IROSuggestions/IROSuggestions";
@@ -122,6 +122,10 @@ export const IROView = ({
         }
     }
 
+    function hasTopicIro(topic: full_topic) {
+        return iros.find((iro) => iro.fulltopic_id === topic.id);
+    }
+
     return (
             <div className={"iro-wrapper"}>
                 {topics.length > 0 ? (
@@ -133,10 +137,15 @@ export const IROView = ({
                                                     key={topic.id}
                                                     onClick={() => handleTopicClick(topic)}
                                                     className={"flex flex-col items-start w-full"}
-                                                    style={currentTopic === topic ? {fontWeight: "bold"} : {opacity: "0.6"}}
+                                                    style={{
+                                                        ...(hasTopicIro(topic) ? {color: "var(--wilma-green)"} : {}),
+                                                        ...(currentTopic === topic ? {fontWeight: "bold"} : {opacity: "85%"}),
+                                                        padding: "5px",
+                                                        borderRadius: "5px",
+                                                    }}
                                             >
                                                 <div>
-                                                    <b>({topic.Topic.code}) {topic.Topic.name}{topic.SubTopic && ":"}</b>
+                                                    <b>({topic.Topic.code}) {topic.Topic.name}{topic.SubTopic && ":"}</b> {hasTopicIro(topic) ? <FontAwesomeIcon icon={faCheck}/> : ""}
                                                     <br/>
                                                     {topic.SubTopic?.name}{topic.SubSubTopic && ":"} <br/>
                                                     {topic.SubSubTopic?.name}

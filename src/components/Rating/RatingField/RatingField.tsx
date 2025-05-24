@@ -23,18 +23,20 @@ export let RatingField = (props: {
 }) => {
     let [init, setInit] = useState(false);
     let [isRisk, setIsRisk] = useState<boolean>(props.iro.type.includes("Risiko"));
-    let [financialImpact, setFinancialImpact] = useState<number | "">(1);
-    let [financialProbability, setFinancialProbability] = useState<number | "">(0);
+    let [financialImpact, setFinancialImpact] = useState<number | "">("");
+    let [financialProbability, setFinancialProbability] = useState<number | "">("");
 
     let [isPositive, setIsPositive] = useState<boolean>(false);
     let [isReality, setIsReality] = useState<boolean>(false);
 
-    let [impactProbability, setImpactProbability] = useState<number | "">(0);
-    let [impactExtent, setImpactExtent] = useState<number | "">(1);
-    let [impactScope, setImpactScope] = useState<number | "">(1);
+    let [impactProbability, setImpactProbability] = useState<number | "">("");
+    let [impactExtent, setImpactExtent] = useState<number | "">("");
+    let [impactScope, setImpactScope] = useState<number | "">("");
 
-    let [impactSeverity, setImpactSeverity] = useState<number | "">(1);
-    let [impactImmutability, setImpactImmutability] = useState<number | "">(1);
+    let [impactSeverity, setImpactSeverity] = useState<number | "">("");
+    let [impactImmutability, setImpactImmutability] = useState<number | "">("");
+
+    const [comment, setComment] = useState<string>();
 
     const createNumberInputHandler = (
             setter: (value: number | "") => void,
@@ -76,15 +78,16 @@ export let RatingField = (props: {
     function initState() {
         if (props.rating !== undefined) {
             setIsRisk(props.iro.type.includes("Risiko"));
-            setFinancialImpact(props.rating.financial_impact ?? 1);
-            setFinancialProbability(props.rating.financial_probability ?? 0);
+            setFinancialImpact(props.rating.financial_impact ?? "");
+            setFinancialProbability(props.rating.financial_probability ?? "");
             setIsPositive(props.rating.is_positive ?? false);
             setIsReality(props.rating.is_reality ?? false);
-            setImpactProbability(props.rating.impact_probability ?? 0);
-            setImpactExtent(props.rating.impact_extent ?? 1);
-            setImpactScope(props.rating.impact_scope ?? 1);
-            setImpactSeverity(props.rating.impact_severity ?? 1);
-            setImpactImmutability(props.rating.impact_immutability ?? 1);
+            setImpactProbability(props.rating.impact_probability ?? "");
+            setImpactExtent(props.rating.impact_extent ?? "");
+            setImpactScope(props.rating.impact_scope ?? "");
+            setImpactSeverity(props.rating.impact_severity ?? "");
+            setImpactImmutability(props.rating.impact_immutability ?? "");
+            setComment(props.rating.comment ?? "")
         } else {
             setDefaultState();
         }
@@ -92,15 +95,16 @@ export let RatingField = (props: {
 
     function setDefaultState() {
         setIsRisk(props.iro.type.includes("Risiko"));
-        setFinancialImpact(1);
-        setFinancialProbability(0);
+        setFinancialImpact("");
+        setFinancialProbability("");
         setIsPositive(false);
         setIsReality(false);
-        setImpactProbability(0);
-        setImpactExtent(1);
-        setImpactScope(1);
-        setImpactSeverity(1);
-        setImpactImmutability(1);
+        setImpactProbability("");
+        setImpactExtent("");
+        setImpactScope("");
+        setImpactSeverity("");
+        setImpactImmutability("");
+        setComment("");
     }
 
     useEffect(() => {
@@ -112,30 +116,25 @@ export let RatingField = (props: {
     }, [props.iro, props.rating]);
 
     async function onChange() {
-        if (
-                financialImpact === "" || financialProbability === "" || impactProbability === "" || impactExtent === ""
-                || impactScope === "" || impactSeverity === "" || impactImmutability === ""
-        ) {
-            return;
-        }
-
         props.updateRating({
             id: props.rating?.id ?? undefined,
             iro_id: props.iro.id!,
 
             is_risk: isRisk,
-            financial_impact: financialImpact,
-            financial_probability: financialProbability,
+            financial_impact: financialImpact === "" ? undefined : financialImpact,
+            financial_probability: financialProbability === "" ? undefined : financialProbability,
 
             is_positive: isPositive,
             is_reality: isReality,
 
-            impact_probability: impactProbability,
-            impact_extent: impactExtent,
-            impact_scope: impactScope,
+            impact_probability: impactProbability === "" ? undefined : impactProbability,
+            impact_extent: impactExtent === "" ? undefined : impactExtent,
+            impact_scope: impactScope === "" ? undefined : impactScope,
 
-            impact_severity: impactSeverity,
-            impact_immutability: impactImmutability
+            impact_severity: impactSeverity === "" ? undefined : impactSeverity,
+            impact_immutability: impactImmutability === "" ? undefined : impactImmutability,
+
+            comment: comment
         })
     }
 
@@ -145,7 +144,7 @@ export let RatingField = (props: {
             return
         }
         onChange();
-    }, [isRisk, financialImpact, isPositive, isReality, impactExtent, impactScope, impactSeverity, impactImmutability]);
+    }, [isPositive, isReality]);
 
     return (
             <div className={"h-full w-full flex flex-col text-center content-between items-center pt-20"}>
@@ -164,6 +163,8 @@ export let RatingField = (props: {
                                                 min={1}
                                                 max={5}
                                                 step={1}
+                                                placeholder={"1 - 5"}
+                                                onBlur={onChange}
                                         />
                                         <NumberInput
                                                 label="Eintrittswahrscheinlichkeit (in %)"
@@ -172,6 +173,7 @@ export let RatingField = (props: {
                                                 min={0}
                                                 max={100}
                                                 step={0.01}
+                                                placeholder={"0 - 100%"}
                                                 onBlur={onChange}
                                         />
                                     </div>
@@ -210,6 +212,8 @@ export let RatingField = (props: {
                                                 min={1}
                                                 max={5}
                                                 step={1}
+                                                placeholder={"1 - 5"}
+                                                onBlur={onChange}
                                         />
                                         <NumberInput
                                                 label="Umfang"
@@ -218,6 +222,8 @@ export let RatingField = (props: {
                                                 min={1}
                                                 max={5}
                                                 step={1}
+                                                placeholder={"1 - 5"}
+                                                onBlur={onChange}
                                         />
                                         {
                                                 !isPositive && (
@@ -229,6 +235,8 @@ export let RatingField = (props: {
                                                                     min={1}
                                                                     max={5}
                                                                     step={1}
+                                                                    placeholder={"1 - 5"}
+                                                                    onBlur={onChange}
                                                             />
                                                             <NumberInput
                                                                     label="Unabänderlichkeit"
@@ -237,6 +245,8 @@ export let RatingField = (props: {
                                                                     min={1}
                                                                     max={5}
                                                                     step={1}
+                                                                    placeholder={"1 - 5"}
+                                                                    onBlur={onChange}
                                                             />
                                                         </div>
                                                 )
@@ -251,6 +261,7 @@ export let RatingField = (props: {
                                                                 min={0}
                                                                 max={100}
                                                                 step={0.01}
+                                                                placeholder={"0 - 100%"}
                                                                 onBlur={onChange}
                                                         />
                                                 )
@@ -259,6 +270,23 @@ export let RatingField = (props: {
                                 </div>
                         )
                 }
+
+                <div className={"mt-10"}>
+                    <div><b>Kommentar</b></div>
+                    <textarea
+                            placeholder={"Bitte geben Sie eine Begründung ein!"}
+                            className={"mt-5"}
+                            style={{boxShadow: "var(--bs-base)"}}
+                            onChange={(e) => {
+                                setComment(e.target.value);
+                            }}
+                            onBlur={onChange}
+                            value={comment}
+                            rows={4}
+                            cols={50}
+                    />
+                </div>
+
             </div>
     )
 }

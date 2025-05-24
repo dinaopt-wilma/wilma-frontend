@@ -84,7 +84,7 @@ export default function MatrixView() {
             y: filteredData.map((d) => d.financial_impact.toFixed(2)),
             marker: {
                 color,
-                size: 15,
+                size: 18,
                 symbol: "circle",
                 cliponaxis: false,
             },
@@ -212,6 +212,7 @@ export default function MatrixView() {
                                 <textarea
                                         id="x-threshold-reason"
                                         value={threshold.inside_out_threshold_reason}
+                                        placeholder={"Begründung für den Schwellenwert"}
                                         onChange={(e) => {
                                             const newReason = e.target.value;
                                             const newThreshold = {
@@ -252,6 +253,7 @@ export default function MatrixView() {
                                 <textarea
                                         id="y-threshold-reason"
                                         value={threshold.outside_in_threshold_reason}
+                                        placeholder={"Begründung für den Schwellenwert"}
                                         onChange={(e) => {
                                             const newReason = e.target.value;
                                             const newThreshold = {

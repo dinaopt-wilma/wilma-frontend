@@ -12,6 +12,8 @@ import {keycloak} from "@/auth/keycloak";
 import {Help} from "@/components/Help/Help";
 import NavButtons from "@/components/NavButtons/NavButtons";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
+import {faCheck} from "@fortawesome/free-solid-svg-icons/faCheck";
+import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 
 const helpMessages = {
     "Ausmaß": "Ausmaß, d. h. wie schwerwiegend die Auswirkungen sind oder wie nützlich positive Auswirkungen für" +
@@ -118,13 +120,88 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                     <li
                             key={iro.iro.id}
                             onClick={() => setSelectedIro(iro)}
-                            style={selectedIro === iro ? {"fontWeight": "bold"} : {"opacity": "0.6"}}
+                            style={{
+                                ...(selectedIro === iro ? {"fontWeight": "bold"} : {"opacity": "0.6"}),
+                                ...(isIroRated(iro) ? {"color": "var(--wilma-green)"} : {}),
+                                padding: "5px",
+                                borderRadius: "5px",
+                            }}
                             className={"p-5"}
                     >
                         <b>{iro.iro.type}:</b> {iro.iro.text}
                     </li>
             )
         })
+    }
+
+    function isIroRated(iro: joined_iro) {
+
+
+        return ratings.some(rating => {
+            if (rating.iro_id !== iro.iro.id) {
+                return false;
+            }
+
+            let isRated = Boolean(rating.comment && rating.comment.trim() !== "");
+
+            switch (iro.iro.type) {
+                case "Chance":
+                case "Risiko":
+                    isRated = isRated
+                            && rating.financial_impact != null
+                            && rating.financial_probability != null;
+                    break;
+
+                case "Auswirkung":
+
+                    const { is_positive, is_reality } = rating;
+
+                    if (is_positive && is_reality) {
+                        isRated = isRated
+                                && rating.impact_extent != null
+                                && rating.impact_scope != null;
+                    }
+                    else if (is_positive && !is_reality) {
+                        isRated = isRated
+                                && rating.impact_extent != null
+                                && rating.impact_scope != null
+                                && rating.impact_probability != null;
+                    }
+                    else if (!is_positive && is_reality) {
+                        isRated = isRated
+                                && rating.impact_extent != null
+                                && rating.impact_scope != null
+                                && rating.impact_severity != null
+                                && rating.impact_immutability != null;
+                    }
+                    else {
+                        isRated = isRated
+                                && rating.impact_extent != null
+                                && rating.impact_scope != null
+                                && rating.impact_severity != null
+                                && rating.impact_immutability != null
+                                && rating.impact_probability != null;
+                    }
+                    break;
+
+                default:
+                    return false;
+            }
+
+            return isRated;
+        });
+    }
+
+    function allIrosRated(topic: full_topic) {
+        let current_iros = currentIros.filter((iro) => iro.topic === topic)
+
+        if (current_iros.length === 0) {
+            return false;
+        }
+
+        const allRated = current_iros.every((iro) => isIroRated(iro));
+
+        return allRated;
     }
 
     useEffect(() => {
@@ -166,8 +243,13 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
 
                                         return (
                                                 <div className={"p-5"} key={topic.id}>
-                                                    <div>
-                                                        <b>{topic.Topic.name}</b>{cur_topic !== null ? ":" : ""} {cur_topic?.name}
+                                                    <div style={{
+                                                        ...(allIrosRated(topic) ? {"color": "var(--wilma-green)"} : {}),
+                                                        padding: "5px",
+                                                        borderRadius: "5px",
+                                                    }}>
+                                                        <b>{topic.Topic.name}</b>{cur_topic !== null ? ":" : ""} {cur_topic?.name} {allIrosRated(topic) ?
+                                                            <FontAwesomeIcon icon={faCheck}/> : ""}
                                                     </div>
                                                     {renderIroList(topic)}
                                                 </div>
