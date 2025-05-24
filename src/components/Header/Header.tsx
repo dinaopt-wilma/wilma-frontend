@@ -28,7 +28,7 @@ export const Header = (props: {
                         />
                     </Link>
 
-                    <ProgressBar asSteps={true} current={props.step} total={6}/>
+                    <ProgressBar asSteps={true} current={props.step} total={5}/>
                     <span>{props.area}</span>
                     {
                             props.helpText && (

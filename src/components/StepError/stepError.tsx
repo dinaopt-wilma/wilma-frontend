@@ -40,15 +40,8 @@ export default function StepError({ currentStep }: SchrittProps) {
             break;
         case 5:
             stepLink = (
-                    <Link href="/kpis" className="text-blue-500 hover:underline">
-                        Gehe zu Schritt 5
-                    </Link>
-            );
-            break;
-        case 6:
-            stepLink = (
                     <Link href="/summary" className="text-blue-500 hover:underline">
-                        Gehe zu Schritt 6
+                        Gehe zu Schritt 5
                     </Link>
             );
             break;
