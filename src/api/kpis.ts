@@ -1,4 +1,6 @@
 'use server'
+import {UseFetch} from "@/api/util/fetchWrapper";
+
 const API_URL: string | undefined = process.env.API_URL
 
 /**
@@ -6,10 +8,8 @@ const API_URL: string | undefined = process.env.API_URL
  *
  * @returns {Promise<baseKPI[]>} The server's response
  */
-export async function getBaseKPIs(): Promise<baseKPI[]> {
-    let result = await fetch(API_URL + `kpis/base`, {
-        mode: "cors",
-    });
+export async function getBaseKPIs(jwt: string): Promise<baseKPI[]> {
+    let result = await UseFetch(API_URL + `kpis/base`, jwt, {});
 
     return await result.json();
 }
@@ -19,10 +19,8 @@ export async function getBaseKPIs(): Promise<baseKPI[]> {
  *
  * @returns {Promise<mdr_ar[]>} The server's response
  */
-export async function getMDRARs(): Promise<mdr_ar[]> {
-    let result = await fetch(API_URL + `kpis/mdr-ars`, {
-        mode: "cors",
-    });
+export async function getMDRARs(jwt: string): Promise<mdr_ar[]> {
+    let result = await UseFetch(API_URL + `kpis/mdr-ars`, jwt, {});
 
     return await result.json();
 }
@@ -32,10 +30,8 @@ export async function getMDRARs(): Promise<mdr_ar[]> {
  *
  * @returns {Promise<chosenKPI[]>} The server's response
  */
-export async function getChosenKPIs(): Promise<chosenKPI[]> {
-    let result = await fetch(API_URL + `kpis/chosen`, {
-        mode: "cors",
-    });
+export async function getChosenKPIs(jwt: string): Promise<chosenKPI[]> {
+    let result = await UseFetch(API_URL + `kpis/chosen`, jwt, {});
 
     let results = await result.json();
     return formatChosenKPIs(results);
@@ -46,10 +42,8 @@ export async function getChosenKPIs(): Promise<chosenKPI[]> {
  *
  * @returns {Promise<ar[]>} The server's response
  */
-export async function getARsForKPI(kpi_id: number): Promise<ar[]> {
-    let result = await fetch(API_URL + `kpis/${kpi_id}/ars`, {
-        mode: "cors",
-    });
+export async function getARsForKPI(kpi_id: number, jwt: string): Promise<ar[]> {
+    let result = await UseFetch(API_URL + `kpis/${kpi_id}/ars`, jwt, {});
 
     let results = await result.json();
     let ars: ar[] = []
@@ -67,10 +61,8 @@ export async function getARsForKPI(kpi_id: number): Promise<ar[]> {
  *
  * @returns {Promise<ar[]>} The server's response
  */
-export async function getMDRsForKPI(kpi_id: number): Promise<mdr[]> {
-    let result = await fetch(API_URL + `kpis/${kpi_id}/mdrs`, {
-        mode: "cors",
-    });
+export async function getMDRsForKPI(kpi_id: number, jwt: string): Promise<mdr[]> {
+    let result = await UseFetch(API_URL + `kpis/${kpi_id}/mdrs`, jwt, {});
 
     let results = await result.json();
     let mdrs: mdr[] = []
@@ -88,14 +80,9 @@ export async function getMDRsForKPI(kpi_id: number): Promise<mdr[]> {
  *
  * @returns {Promise<KPI_rating>} the server's response.
  */
-export async function postKPIRating(rating: KPI_rating): Promise<KPI_rating> {
-    let result = await fetch(API_URL + `kpi-ratings/`, {
+export async function postKPIRating(rating: KPI_rating, jwt: string): Promise<KPI_rating> {
+    let result = await UseFetch(API_URL + `kpi-ratings/`, jwt, {
         method: "POST",
-        headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-        },
-        mode: "cors",
         body: JSON.stringify(rating),
     });
     return await result.json();
@@ -106,14 +93,9 @@ export async function postKPIRating(rating: KPI_rating): Promise<KPI_rating> {
  *
  * @returns {Promise<KPI_rating>} the server's response.
  */
-export async function putKPIRating(rating: KPI_rating): Promise<KPI_rating> {
-    let result = await fetch(API_URL + `kpi-ratings/${rating.id}`, {
+export async function putKPIRating(rating: KPI_rating, jwt: string): Promise<KPI_rating> {
+    let result = await UseFetch(API_URL + `kpi-ratings/${rating.id}`, jwt, {
         method: "PUT",
-        headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-        },
-        mode: "cors",
         body: JSON.stringify(rating),
     });
     return await result.json();
@@ -123,11 +105,10 @@ export async function putKPIRating(rating: KPI_rating): Promise<KPI_rating> {
  * Requests all stored KPIs that match the given topic from the API.
  *
  * @param topic The chosen topic
+ * @param jwt
  */
-export async function getKPIsForTopic(topic: full_topic): Promise<chosenKPI[]> {
-    let result = await fetch(API_URL + `kpis/topic-kpi/${topic.id}`, {
-        mode: "cors",
-    });
+export async function getKPIsForTopic(topic: full_topic, jwt: string): Promise<chosenKPI[]> {
+    let result = await UseFetch(API_URL + `kpis/topic-kpi/${topic.id}`, jwt, {});
 
     return formatChosenKPIs(await result.json());
 }
@@ -136,12 +117,24 @@ export async function getKPIsForTopic(topic: full_topic): Promise<chosenKPI[]> {
  * Sends a deletion request to the API.
  *
  * @param _id The ID of the KPI rating
+ * @param jwt
  */
-export async function deleteKPIRating(_id: number): Promise<any> {
-    let result = await fetch(API_URL + `kpi-ratings/${_id}`, {
-        mode: "cors",
+export async function deleteKPIRating(_id: number, jwt: string): Promise<any> {
+    let result = await UseFetch(API_URL + `kpi-ratings/${_id}`, jwt, {
         method: "DELETE"
     });
+    return result.status;
+}
+
+
+/**
+ * Requests the deletion of all KPI ratings
+ */
+export async function deleteKPIRatings(jwt: string): Promise<any> {
+    let result = await UseFetch(API_URL + `kpi-ratings/`, jwt, {
+        method: "DELETE"
+    });
+
     return result.status;
 }
 
@@ -165,7 +158,8 @@ function formatChosenKPIs(kpis: any) {
                 SubTopic: kpi.SubTopic,
                 SubSubTopic: kpi.SubSubTopic,
                 status: kpi.FullTopic.status,
-                comment: kpi.FullTopic.comment
+                comment: kpi.FullTopic.comment,
+                supply_chain: kpi.FullTopic.supply_chain
             },
             KPIRating: kpi.KPIRating
         })

@@ -1,6 +1,7 @@
 'use client'
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { initKeycloak, keycloak, logout } from './keycloak';
+import React, {createContext, useContext, useEffect, useState} from 'react';
+import {initKeycloak, keycloak, logout} from './keycloak';
+import {fetchKeycloakConfig} from "@/api/config";
 
 const KeycloakContext = createContext({
     initialized: false,
@@ -9,12 +10,19 @@ const KeycloakContext = createContext({
     logout: () => {},
 });
 
-export const KeycloakProvider = ({ children }) => {
+export const KeycloakProvider = ({children}) => {
     const [initialized, setInitialized] = useState(false);
     const [authenticated, setAuthenticated] = useState(false);
     const [user, setUser] = useState(null);
+    const [config, setConfig] = useState({});
 
     useEffect(() => {
+        async function loadConfig() {
+            fetchKeycloakConfig().then(c => setConfig(c));
+        }
+
+        loadConfig();
+
         initKeycloak()
             .then(auth => {
                 setAuthenticated(auth);
@@ -33,10 +41,19 @@ export const KeycloakProvider = ({ children }) => {
             });
     }, []);
 
+    if (initialized && config.ENABLE_AUTH === "0") {
+        return (
+            <KeycloakContext.Provider value={{initialized, authenticated, user, logout}}>
+                {children}
+            </KeycloakContext.Provider>
+        )
+    }
+
     return (
-        <KeycloakContext.Provider value={{ initialized, authenticated, user, logout }}>
-            {children}
-        </KeycloakContext.Provider>
+        initialized && keycloak.token !== undefined ?
+            <KeycloakContext.Provider value={{initialized, authenticated, user, logout}}>
+                {children}
+            </KeycloakContext.Provider> : "Loading..."
     );
 };
 

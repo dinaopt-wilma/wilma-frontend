@@ -35,8 +35,10 @@ export async function fetchIROSuggestions(topic: full_topic) {
         context.push(
             {
                 role: "user",
-                content: `Gib mir jeweils drei Chancen, Risiken und Auswirkungen für das Thema: 
-                ${topic.Topic.name} ${topic.SubSubTopic !== null ? topic.SubSubTopic.name : topic.SubTopic.name}`
+                content: `Gib mir jeweils eine Chance, Risiko und eine positive und eine negative Auswirkung für das Thema: 
+                ${topic.Topic.name} ${topic.SubSubTopic !== null ? topic.SubSubTopic?.name : topic.SubTopic?.name}.
+                Du brauchst nicht zu spezifizieren, was positiv und was negativ ist.
+                `
             }
         )
         const response = await openai.beta.chat.completions.parse({

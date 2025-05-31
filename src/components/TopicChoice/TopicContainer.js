@@ -10,19 +10,22 @@ import {TopicCards} from "@/components/TopicChoice/Cards/TopicCards";
 import {getTopics, putFullTopic} from "@/api/topics";
 import {NO, YES} from "@/constants/topic_status";
 import Image from "next/image";
-import Link from "next/link";
 import '@/components/TopicChoice/TopicContainer.css';
 import {CustomTopics} from "@/components/TopicChoice/CustomTopic/CustomTopics";
+import ProgressBar from "@/components/ProgressBar/ProgressBar";
+import {getProgress} from "@/api/progress";
+import NavButtons from "@/components/NavButtons/NavButtons";
+import {keycloak} from "@/auth/keycloak";
 
-function TopicContainer() {
+function TopicContainer({currentProgress, setCurrentProgress, totalProgress, setTotalProgress}) {
     let [topics, setTopics] = useState(null);
     let [tutorial, setTutorial] = useState(true);
-    let [showStatistics, setShowStatistics] = useState(false);
+    let [showStatistics, setShowStatistics] = useState(true);
     let [list, setList] = useState(true);
     let [done, setDone] = useState(false);
 
     useEffect(() => {
-        getTopics().then(r => {
+        getTopics(keycloak.token ?? '').then(r => {
             setTopics(r);
             const unrankedTopics = r.filter((item) => {
                 if (item.status !== YES && item.status !== NO)
@@ -33,6 +36,13 @@ function TopicContainer() {
                 setTutorial(false);
         });
     }, []);
+
+    useEffect(() => {
+        getProgress("topic", keycloak.token ?? '').then(r => {
+            setCurrentProgress(r.current)
+            setTotalProgress(r.total)
+        })
+    }, [topics])
 
     useEffect(() => {
         if (topics === null)
@@ -48,12 +58,13 @@ function TopicContainer() {
             setDone(false)
     }, [topics]);
 
-    async function updateTopic(topic, status, comment) {
+    async function updateTopic(topic, status, comment, supplyChain) {
         let updated = topic;
 
         updated.status = status;
         updated.comment = comment;
-        await putFullTopic(updated)
+        updated.supply_chain = supplyChain;
+        await putFullTopic(updated, keycloak.token ?? '');
 
         const newList = topics.map((item) => {
             if (topic.id === item.id) {
@@ -90,25 +101,27 @@ function TopicContainer() {
                         },
                     }}
                 />
-                <div className="topics-wrapper">
+                <div className="topics-wrapper mt-4">
                     <div className={"topics-main"}>
                         {
                             done ?
-                                <div className="flex flex-col items-center w-full max-h-full h-full">
+                                <div className="flex flex-col items-center w-full h-full">
                                     <Image
                                         src={"/images/wilma/thumbs_up.png"}
                                         alt={"wilma thumbs"}
                                         width={250}
                                         height={250}
                                     />
-                                    <a>Sie haben alle Themen erfolgreich bewertet. Sie können jetzt eigene Themen hinzufügen/löschen oder mit der Analyse fortfahren.</a>
-                                    <CustomTopics topics={topics} setTopics={setTopics.bind(this)} />
-                                    <div className={"grow"}/>
-                                    <Link href={"/iros"}>
-                                        <button className={"mb-10"}>
-                                            Weiter
-                                        </button>
-                                    </Link>
+                                    <a>Sie haben alle Themen erfolgreich bewertet. Sie können jetzt eigene Themen
+                                        hinzufügen/löschen oder mit der Analyse fortfahren.</a>
+                                    <CustomTopics topics={topics} setTopics={setTopics.bind(this)}/>
+
+                                    <div className="w-full flex justify-center mb-10">
+                                        <NavButtons currProg={currentProgress} totalProg={totalProgress} prevUrl={"/"}
+                                                    nextUrl={"/iros"} disablePrevious={true}/>
+                                    </div>
+
+
                                 </div>
                                 : (
                                     <div>
@@ -146,17 +159,16 @@ function TopicContainer() {
                                 )
                         }
                     </div>
-                    <div className={"results"}>
-                        <ChoiceList topics={topics} setTopics={setTopics.bind(this)}/>
-                        <div className={"plot-wrapper"}>
-                            <button onClick={() => setShowStatistics(!showStatistics)} style={{marginTop: "10px"}}>
-                                Fokus einblenden
-                            </button>
-                            {
-                                showStatistics ?
-                                    <Statistics topics={topics}/>
-                                    : null
-                            }
+                    <div className="results-container h-full flex flex-col">
+                        <div className="results grow h-full flex flex-col overflow-auto">
+                            <ProgressBar current={currentProgress} total={totalProgress}/>
+                            <ChoiceList topics={topics} setTopics={setTopics.bind(this)}/>
+                            <div className="plot-wrapper">
+                                <button onClick={() => setShowStatistics(!showStatistics)} style={{marginTop: "10px"}}>
+                                    Fokus {showStatistics ? "ausblenden" : "einblenden"}
+                                </button>
+                                {showStatistics ? <Statistics topics={topics}/> : null}
+                            </div>
                         </div>
                     </div>
                 </div>

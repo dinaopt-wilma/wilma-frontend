@@ -4,68 +4,68 @@ import Link from "next/link";
 
 export const Footer = () => {
     return (
-        <footer className="footer flex flex-col items-center py-10 mb-4">
-            <div className="flex justify-center items-center gap-8 flex-wrap max-w-screen-xl">
+        <footer className="footer flex flex-col items-center gap-y-4 mb-4 px-4">
+            {/* Top Logos */}
+            <div className="flex justify-start items-center w-full max-w-full gap-4 sm:gap-6 flex-wrap">
                 <a target="_blank" href="https://ec.europa.eu/regional_policy/home_de">
                     <Image
-                        src="/images/Kofinanziert_EU_Logo.png"
-                        alt="Logo EU"
-                        width={256}
+                        src="/images/EU_MWIKE.png"
+                        alt="Gefördert durch EU und Ministerium für Wirtschaft"
+                        width={512}
                         height={128}
-                        className="w-32 sm:w-40 md:w-48 lg:w-56 xl:w-72 2xl:w-80"
-                    />
-                </a>
-
-                <a target="_blank" href="https://wirtschaft.nrw/">
-                    <Image
-                        src="/images/Ministeriumn_für_Wirtschaft.png"
-                        alt="Logo NRW"
-                        width={256}
-                        height={128}
-                        className="w-32 sm:w-40 md:w-48 lg:w-56 xl:w-72 2xl:w-80"
+                        className="w-64 sm:w-80 md:w-96 lg:w-[450px]"
                     />
                 </a>
             </div>
 
-            <div className="flex flex-col items-center space-y-2 mt-4 text-center">
-                <div className="flex space-x-4 text-sm sm:text-base lg:text-lg xl:text-xl">
-                    <a target="_blank" href="https://www.w-hs.de/service/impressum/" className="hover:underline">
+            {/* Middle Text Section */}
+            <div className="flex flex-col items-center w-full max-w-full space-y-2 text-center">
+                <div
+                    className="flex flex-wrap justify-center space-x-2 sm:space-x-4 text-xs sm:text-sm md:text-base lg:text-lg xl:text-xl">
+                    <a
+                        target="_blank"
+                        href="https://www.w-hs.de/service/impressum/"
+                        className="hover:underline whitespace-nowrap"
+                    >
                         Impressum
                     </a>
                     <a
                         target="_blank"
                         href="https://www.w-hs.de/service/impressum/datenschutzerklaerung/"
-                        className="hover:underline"
+                        className="hover:underline whitespace-nowrap"
                     >
                         Datenschutzerklärung
                     </a>
-                    <Link href="/disclaimer" className="hover:underline">
+                    <Link href="/disclaimer" className="hover:underline whitespace-nowrap">
                         Disclaimer
                     </Link>
+                    <Link href="/contact" className="hover:underline">
+                        Kontakt
+                    </Link>
                 </div>
-                <p className="text-center mt-2 text-xs sm:text-sm lg:text-base xl:text-lg">
+                <p className="text-xs sm:text-sm md:text-base lg:text-lg xl:text-xl">
                     &copy; Westfälische Hochschule Gelsenkirchen Bocholt Recklinghausen
                 </p>
             </div>
 
-            <div className="flex justify-center items-center gap-8 flex-wrap max-w-screen-xl mt-4">
+            {/* Bottom Logos */}
+            <div className="flex justify-end items-center w-full max-w-full gap-4 sm:gap-6 flex-wrap">
                 <a target="_blank" href="https://www.w-hs.de/win/forschungsprojekt-dinaopt4kmu/ueber-das-projekt/">
                     <Image
                         src="/images/Logo_DiNaOpt4KMU_RGB.png"
                         alt="DiNaOpt4KMU"
                         width={160}
                         height={90}
-                        className="w-28 sm:w-36 md:w-44 lg:w-52 xl:w-60 2xl:w-72"
+                        className="w-24 sm:w-32 md:w-40 lg:w-48 xl:w-56 2xl:w-64"
                     />
                 </a>
-
                 <a target="_blank" href="https://www.w-hs.de/">
                     <Image
                         src="/images/whs_logo.png"
                         alt="w-hs logo"
                         width={200}
                         height={100}
-                        className="w-28 sm:w-36 md:w-44 lg:w-52 xl:w-60 2xl:w-72"
+                        className="w-24 sm:w-32 md:w-40 lg:w-48 xl:w-56 2xl:w-64"
                     />
                 </a>
             </div>

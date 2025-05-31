@@ -1,4 +1,5 @@
 'use server'
+
 export async function fetchKeycloakConfig(): Promise<{
     KEYCLOAK_URL: string,
     KEYCLOAK_REALM: string,

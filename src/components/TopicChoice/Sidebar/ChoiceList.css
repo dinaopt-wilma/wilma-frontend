@@ -3,12 +3,13 @@
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    height: 40%;
     border: 1px solid var(--clr-primary);
+    height: 90%;
     border-radius: var(--br-base);
     box-shadow: var(--bs-base);
     outline-color: var(--clr-primary-dk);
     margin-top: 10px;
+    overflow-y: auto;
 }
 
 .topic-yes {

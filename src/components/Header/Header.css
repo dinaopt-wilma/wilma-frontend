@@ -13,8 +13,3 @@
     margin-left: 15px;
     height: 100%;
 }
-
-.analysis-header button:hover:enabled {
-    background-color: #e6e6e6;
-    color: black;
-}

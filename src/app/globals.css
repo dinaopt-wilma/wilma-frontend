@@ -8,10 +8,14 @@
     --wilma-lighter-blue: #80C2D6;
     --wilma-light-blue: #cde9f9;
     --wilma-green: #71b127;
+    --wilam-darker-green: #55851f;
     --wilma-grey: #75757d;
     --wilma-light-grey: #e9e9e9;
     --wilma-lighter-grey: #CDD9DC;
     --white: #ffffff;
+
+    --red: #EF4444;
+    --black: #000000;
 
     --clr-primary: #e8e8ef;
     --clr-primary-lt: #fbfbfb;
@@ -34,6 +38,12 @@
     --bs-assembly: 0 0.6rem 2rem rgba(34, 34, 87, 0.12);
 
     --small-font-size: 12px;
+
+
+    --enviroment: #B01E45;
+    --social: #71b127;
+    --governance: #3892B0;
+
 }
 
 /* remove outline */
@@ -202,4 +212,14 @@ span {
 .Dropdown-option.is-selected {
     background-color: #f2f9fc;
     color: #333;
+}
+
+textarea {
+    border: 1px solid var(--clr-primary);
+    border-radius: var(--br-base);
+    box-shadow: var(--bs-base);
+    outline-color: var(--clr-primary-dk);
+    overflow: auto;
+    padding: 1rem;
+    resize: none;
 }

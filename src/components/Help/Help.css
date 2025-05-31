@@ -1,0 +1,23 @@
+.help-box {
+    position: absolute;
+    z-index: 1000;
+    padding: 5px;
+    max-width: 30vw;
+    background-color: var(--clr-primary-lt);
+    border: 1px solid var(--clr-primary);
+    border-radius: var(--br-base);
+    box-shadow: var(--bs-base);
+}
+
+.help-wrapper button:hover {
+    background-color: unset;
+    color: unset;
+    transition: none;
+}
+
+.help-box.above {
+    transform-origin: bottom left;
+}
+.help-box.below {
+    transform-origin: top left;
+}

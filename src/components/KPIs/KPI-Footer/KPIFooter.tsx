@@ -47,32 +47,32 @@ export const KPIFooter: FC<KPIFooterProps> = (props) => {
     }
 
     return (
-        <div className={"kpi-footer"}>
-            <button onClick={() => onPrev()}>
-                <FontAwesomeIcon
-                    icon={faAngleLeft}
-                    size="2x"
-                />
-            </button>
+            <div className={"kpi-footer"}>
+                <button onClick={() => onPrev()}>
+                    <FontAwesomeIcon
+                            icon={faAngleLeft}
+                            size="2x"
+                    />
+                </button>
 
-            <a className={"text-center"}>
-                {
-                    props.selected === null ?
-                        "Übersicht" :
-                        props.topics.length > 0 && props.selected < props.topics.length && (
-                            props.topics[props.selected].SubSubTopic !== null ?
-                                props.topics[props.selected].SubSubTopic?.name :
-                                props.topics[props.selected].SubTopic.name
-                        )
-                }
-            </a>
+                <a className={"text-center"}>
+                    {
+                        props.selected === null ?
+                                "Übersicht" :
+                                props.topics.length > 0 && props.selected < props.topics.length && (
+                                        props.topics[props.selected].SubSubTopic !== null ?
+                                                props.topics[props.selected].SubSubTopic?.name :
+                                                props.topics[props.selected].SubTopic.name
+                                )
+                    }
+                </a>
 
-            <button onClick={() => onNext()}>
-                <FontAwesomeIcon
-                    icon={faAngleRight}
-                    size="2x"
-                />
-            </button>
-        </div>
+                <button onClick={() => onNext()}>
+                    <FontAwesomeIcon
+                            icon={faAngleRight}
+                            size="2x"
+                    />
+                </button>
+            </div>
     )
 }

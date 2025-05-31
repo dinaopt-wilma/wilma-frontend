@@ -15,4 +15,6 @@ type rating = {
 
     impact_severity?: number;
     impact_immutability?: number;
+
+    comment?: string;
 };
