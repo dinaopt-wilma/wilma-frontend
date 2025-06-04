@@ -76,7 +76,7 @@ export const ListItem = (props) => {
                 type={"text"}
                 value={supplyChain}
                 placeholder={"Hinweis Lieferkette"}
-                className={"w-full mt-1"}
+                className={"w-full"}
                 onChange={e => {
                     setSupplyChain(e.target.value);
                 }}
@@ -95,7 +95,7 @@ export const ListItem = (props) => {
                 type={"text"}
                 value={comment}
                 placeholder={"Begründung"}
-                className={"w-full mt-5"}
+                className={"w-full mt-2 mb-5"}
                 onChange={e => {
                     setComment(e.target.value);
                 }}
