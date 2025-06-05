@@ -37,6 +37,17 @@
     justify-content: center;
 }
 
+.iro-list li {
+    list-style-type: none;
+    display: flex;
+    align-items: center;
+}
+
+.iro-list li:before {
+    content: "•";
+    margin-right: 15px;
+}
+
 .iro-input {
     display: flex;
     flex-direction: row;

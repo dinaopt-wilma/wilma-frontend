@@ -1,4 +1,5 @@
 'use client'
+
 import Image from "next/image";
 import React from "react";
 import "./Header.css";
@@ -16,7 +17,7 @@ export const Header = (props: {
 
     return (
             <>
-                <header className="analysis-header flex justify-between items-center">
+                <header className={"analysis-header"}>
                     <Link href={"/"}>
                         <Image
                                 src="/images/wilma/multitask.png"
@@ -39,23 +40,22 @@ export const Header = (props: {
                     <div className={"grow"}/>
 
                     {
-                        props.setShowLex ?
+                        props.setShowLex &&
                                 // @ts-ignore
-                                <button className={"m-5"} onClick={() => props.setShowLex(true)}>
+                                <button onClick={() => props.setShowLex(true)}>
                                     Wortsuche
-                                </button> : null
+                                </button>
                     }
 
-                    <button className={"m-5"}>
+                    <button>
                         <Link href={"/wiki"}>Wiki</Link>
                     </button>
 
-                    <button className={"m-5"}>
+                    <button>
                         <Link href={"/wilma"}>Über Wilma</Link>
                     </button>
 
                     <button
-                            className={"m-5"}
                             onClick={() => {
                                 logout();
                             }}

@@ -36,7 +36,7 @@ export const IROView = ({
     const [showSuggestions, setShowSuggestions] = useState(false);
 
     useEffect(() => {
-        getIROs(keycloak.token ?? '').then(r => setIros(r));
+        getIROs(keycloak.token ?? '').then(setIros);
     }, []);
 
     useEffect(() => {
@@ -126,66 +126,92 @@ export const IROView = ({
         return iros.find((iro) => iro.fulltopic_id === topic.id);
     }
 
+    const iroTypesOrder = ["Chance", "Risiko", "Auswirkung"];
+    const groupedIros: { [key: string]: iro[] } = {};
+    iroTypesOrder.forEach(type => {
+        groupedIros[type] = currentIros
+                .filter(iro => iro.type === type)
+                .sort((a, b) => a.text.localeCompare(b.text));
+    });
+
     return (
             <div className={"iro-wrapper"}>
                 {topics.length > 0 ? (
                         <>
                             <div className={"iro-sidebar"}>
                                 <ul>
-                                    {topics.map((topic) => (
-                                            <li
-                                                    key={topic.id}
-                                                    onClick={() => handleTopicClick(topic)}
-                                                    className={"flex flex-col items-start w-full"}
-                                                    style={{
-                                                        ...(hasTopicIro(topic) ? {color: "var(--wilma-green)"} : {}),
-                                                        ...(currentTopic === topic ? {fontWeight: "bold"} : {opacity: "85%"}),
-                                                        padding: "5px",
-                                                        borderRadius: "5px",
-                                                    }}
-                                            >
-                                                <div>
-                                                    <b>({topic.Topic.code}) {topic.Topic.name}{topic.SubTopic && ":"}</b> {hasTopicIro(topic) ? <FontAwesomeIcon icon={faCheck}/> : ""}
-                                                    <br/>
-                                                    {topic.SubTopic?.name}{topic.SubSubTopic && ":"} <br/>
-                                                    {topic.SubSubTopic?.name}
-                                                </div>
-                                                <div className={"flex flex-row w-full justify-start"}>
-                                                    <div className={"grow"}/>
-                                                    <button onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        deleteTopic(topic);
-                                                    }}>
-                                                        <FontAwesomeIcon icon={faTrash}/>
-                                                    </button>
-                                                </div>
-                                            </li>
-                                    ))}
+                                    {
+                                        topics.map((topic) => (
+                                                <li
+                                                        key={topic.id}
+                                                        onClick={() => handleTopicClick(topic)}
+                                                        className={"flex flex-col items-start w-full"}
+                                                        style={{
+                                                            ...(hasTopicIro(topic) ? {color: "var(--wilma-green)"} : {}),
+                                                            ...(currentTopic === topic ? {fontWeight: "bold"} : {opacity: "85%"}),
+                                                            padding: "5px",
+                                                            borderRadius: "5px",
+                                                        }}
+                                                >
+                                                    <div>
+                                                        <b>({topic.Topic.code}) {topic.Topic.name}{topic.SubTopic && ":"}</b>
+                                                        {
+                                                                hasTopicIro(topic) &&
+                                                                <FontAwesomeIcon className={"ml-5"} icon={faCheck}/>
+                                                        }
+                                                        <br/>
+                                                        {topic.SubTopic?.name}{topic.SubSubTopic && ":"} <br/>
+                                                        {topic.SubSubTopic?.name}
+                                                    </div>
+
+                                                    {
+                                                            !hasTopicIro(topic) && (
+                                                                    <div className={"flex flex-row w-full justify-start"}>
+                                                                        <div className={"grow"}/>
+                                                                        <button
+                                                                                onClick={(e) => {
+                                                                                    e.stopPropagation();
+                                                                                    deleteTopic(topic);
+                                                                                }}
+                                                                        >
+                                                                            <FontAwesomeIcon icon={faTrash}/>
+                                                                        </button>
+                                                                    </div>
+                                                            )
+                                                    }
+                                                </li>
+                                        ))
+                                    }
                                 </ul>
                             </div>
                             <div className={"iro-content"}>
                                 <div className={"iro-list"}>
                                     {currentIros.length > 0 ? (
                                             <div className={"w-[100%] pl-[55px] pr-[15px] pt-3 self-start overflow-auto"}>
-                                                {currentIros.map((iro) => (
-                                                        <div className={"flex flex-row items-center p-2"}
-                                                             key={iro.id}>
-                                                            <li className={"w-full"} key={iro.id}>
-                                                                <b>{iro.type}</b>: <br/>
-                                                                <TextareaAutosize
-                                                                        defaultValue={iro.text}
-                                                                        onBlur={(e) => handleUpdateIro(iro, e.target.value)}
-                                                                        onKeyDown={(e) => handleKeyDown(e, iro)}
-                                                                        className={"w-full inline-block p-1"}
-                                                                        style={{overflow: "auto"}}
-                                                                />
-                                                            </li>
-                                                            <div className={"grow"}/>
-                                                            <button onClick={() => handleDelete(iro)}
-                                                                    className={"ml-5"}>
-                                                                <FontAwesomeIcon icon={faTrash}/>
-                                                            </button>
-                                                        </div>
+                                                {iroTypesOrder.map(type => (
+                                                        groupedIros[type].length > 0 && (
+                                                                <div key={type} className={"mb-6"}>
+                                                                    <b>{type}</b>: <br/>
+                                                                    {groupedIros[type].map((iro) => (
+                                                                            <div className={"flex flex-row items-center p-2"}
+                                                                                 key={iro.id}>
+                                                                                <li className={"w-full"} key={iro.id}>
+                                                                                    <TextareaAutosize
+                                                                                            defaultValue={iro.text}
+                                                                                            onBlur={(e) => handleUpdateIro(iro, e.target.value)}
+                                                                                            onKeyDown={(e) => handleKeyDown(e, iro)}
+                                                                                            className={"w-full inline-block p-1"}
+                                                                                    />
+                                                                                </li>
+                                                                                <div className={"grow"}/>
+                                                                                <button onClick={() => handleDelete(iro)}
+                                                                                        className={"ml-5"}>
+                                                                                    <FontAwesomeIcon icon={faTrash}/>
+                                                                                </button>
+                                                                            </div>
+                                                                    ))}
+                                                                </div>
+                                                        )
                                                 ))}
                                             </div>
                                     ) : (
@@ -204,7 +230,6 @@ export const IROView = ({
                                             onKeyDown={handleInputKeyDown}
                                             className={"grow"}
                                             minRows={1}
-                                            style={{overflow: "auto"}}
                                     />
                                     <button onClick={handleAdd}>
                                         <FontAwesomeIcon icon={faPlus}/>
@@ -221,8 +246,11 @@ export const IROView = ({
                                     KI-Vorschläge {showSuggestions ? "ausblenden" : "einblenden"}
                                 </button>
                                 <div className={"flex flex-col items-center overflow-y-scroll"}>
-                                    <IROSuggestions topic={currentTopic} acceptSuggestion={acceptSuggestion}
-                                                    visible={showSuggestions}/>
+                                    <IROSuggestions
+                                            topic={currentTopic}
+                                            acceptSuggestion={acceptSuggestion}
+                                            visible={showSuggestions}
+                                    />
                                 </div>
                             </div>
 
