@@ -1,8 +1,6 @@
 'use client'
 import TopicContainer from "@/components/TopicChoice/TopicContainer";
 import React, {useState} from "react";
-import {Header} from "@/components/Header/Header";
-import LexChat from "@/components/LexChat/LexChat";
 
 
 export default function Topics() {
