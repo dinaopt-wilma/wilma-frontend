@@ -1,4 +1,5 @@
 'use client'
+
 import Image from "next/image";
 import React from "react";
 import "./Header.css";
@@ -39,11 +40,11 @@ export const Header = (props: {
                     <div className={"grow"}/>
 
                     {
-                        props.setShowLex ?
+                        props.setShowLex &&
                                 // @ts-ignore
                                 <button onClick={() => props.setShowLex(true)}>
                                     Wortsuche
-                                </button> : null
+                                </button>
                     }
 
                     <button>
