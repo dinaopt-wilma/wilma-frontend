@@ -13,16 +13,16 @@ type StatisticsProps = {
 };
 
 export const Statistics: React.FC<StatisticsProps> = ({topics}) => {
+    const envTopics = useMemo(() => topics.filter(t => t.Topic.code.startsWith('E')), [topics]);
+    const socialTopics = useMemo(() => topics.filter(t => t.Topic.code.startsWith('S')), [topics]);
+    const govTopics = useMemo(() => topics.filter(t => t.Topic.code.startsWith('G')), [topics]);
+
     if (!topics || topics.length === 0) return null;
 
     const rootStyles = getComputedStyle(document.documentElement);
     const colorEnvironment = rootStyles.getPropertyValue('--enviroment').trim();
     const colorSocial = rootStyles.getPropertyValue('--social').trim();
     const colorGovernance = rootStyles.getPropertyValue('--governance').trim();
-
-    const envTopics = useMemo(() => topics.filter(t => t.Topic.code.startsWith('E')), [topics]);
-    const socialTopics = useMemo(() => topics.filter(t => t.Topic.code.startsWith('S')), [topics]);
-    const govTopics = useMemo(() => topics.filter(t => t.Topic.code.startsWith('G')), [topics]);
 
     const computeRatio = (arr: typeof topics) => {
         const yesCount = arr.filter(t => t.status === YES).length;
