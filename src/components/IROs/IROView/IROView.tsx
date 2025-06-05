@@ -126,6 +126,14 @@ export const IROView = ({
         return iros.find((iro) => iro.fulltopic_id === topic.id);
     }
 
+    const iroTypesOrder = ["Chance", "Risiko", "Auswirkung"];
+    const groupedIros: { [key: string]: iro[] } = {};
+    iroTypesOrder.forEach(type => {
+        groupedIros[type] = currentIros
+                .filter(iro => iro.type === type)
+                .sort((a, b) => a.text.localeCompare(b.text));
+    });
+
     return (
             <div className={"iro-wrapper"}>
                 {topics.length > 0 ? (
@@ -180,24 +188,30 @@ export const IROView = ({
                                 <div className={"iro-list"}>
                                     {currentIros.length > 0 ? (
                                             <div className={"w-[100%] pl-[55px] pr-[15px] pt-3 self-start overflow-auto"}>
-                                                {currentIros.map((iro) => (
-                                                        <div className={"flex flex-row items-center p-2"}
-                                                             key={iro.id}>
-                                                            <li className={"w-full"} key={iro.id}>
-                                                                <b>{iro.type}</b>: <br/>
-                                                                <TextareaAutosize
-                                                                        defaultValue={iro.text}
-                                                                        onBlur={(e) => handleUpdateIro(iro, e.target.value)}
-                                                                        onKeyDown={(e) => handleKeyDown(e, iro)}
-                                                                        className={"w-full inline-block p-1"}
-                                                                />
-                                                            </li>
-                                                            <div className={"grow"}/>
-                                                            <button onClick={() => handleDelete(iro)}
-                                                                    className={"ml-5"}>
-                                                                <FontAwesomeIcon icon={faTrash}/>
-                                                            </button>
-                                                        </div>
+                                                {iroTypesOrder.map(type => (
+                                                        groupedIros[type].length > 0 && (
+                                                                <div key={type} className={"mb-6"}>
+                                                                    <b>{type}</b>: <br/>
+                                                                    {groupedIros[type].map((iro) => (
+                                                                            <div className={"flex flex-row items-center p-2"}
+                                                                                 key={iro.id}>
+                                                                                <li className={"w-full"} key={iro.id}>
+                                                                                    <TextareaAutosize
+                                                                                            defaultValue={iro.text}
+                                                                                            onBlur={(e) => handleUpdateIro(iro, e.target.value)}
+                                                                                            onKeyDown={(e) => handleKeyDown(e, iro)}
+                                                                                            className={"w-full inline-block p-1"}
+                                                                                    />
+                                                                                </li>
+                                                                                <div className={"grow"}/>
+                                                                                <button onClick={() => handleDelete(iro)}
+                                                                                        className={"ml-5"}>
+                                                                                    <FontAwesomeIcon icon={faTrash}/>
+                                                                                </button>
+                                                                            </div>
+                                                                    ))}
+                                                                </div>
+                                                        )
                                                 ))}
                                             </div>
                                     ) : (
