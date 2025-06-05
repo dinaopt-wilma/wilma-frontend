@@ -16,8 +16,10 @@ export default function KPI_Layout({children,}: Readonly<{
                         step={2}
                         area={"Formulierung von IROs"}
                         setShowLex={setShowLex}
+                        helpText={"Im Rahmen der doppelten Wesentlichkeitsanalyse ist es empfehlenswert, sowohl " +
+                                "Chancen und Risiken als auch Auswirkungen zu formulieren."}
                 />
-                <div className={"h-[83vh] max-h-[83vh]"}>
+                <div className={"h-[85vh]"}>
                     <ProgressGuard requiredStep={2}>
                         {children}
                     </ProgressGuard>

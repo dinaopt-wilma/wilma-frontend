@@ -50,9 +50,14 @@ export default function IROPage() {
             <div className={"overflow-hidden"}>
                 <div className="flex flex-col items-center pt-5 h-[85vh]">
                     <AreaHeader area={area} setArea={setArea}/>
-                    <IROView topics={currentTopics} deleteTopic={removeTopic} currentProgress={currentProgress}
-                             setCurrentProgress={setCurrentProgress} totalProgress={totalProgress}
-                             setTotalProgress={setTotalProgress}/>
+                    <IROView
+                            topics={currentTopics}
+                            deleteTopic={removeTopic}
+                            currentProgress={currentProgress}
+                            setCurrentProgress={setCurrentProgress}
+                            totalProgress={totalProgress}
+                            setTotalProgress={setTotalProgress}
+                    />
                 </div>
             </div>
     )
