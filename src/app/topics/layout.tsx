@@ -20,7 +20,7 @@ export default function Topics_Layout({children,}: Readonly<{
                                 "eigene Unternehmen birgt. Aber auch, wenn es große Auswirkungen auf die Gesellschaft " +
                                 "und die Umwelt hat."}
                 />
-                    <div className={"h-[83vh] max-h-[83vh]"}>
+                    <div className={"h-[85vh]"}>
                         <ProgressGuard requiredStep={1}>
                             {children}
                         </ProgressGuard>

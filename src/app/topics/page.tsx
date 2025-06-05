@@ -12,11 +12,9 @@ export default function Topics() {
 
     return (
             <div className={"overflow-hidden"}>
-                <div>
-                    <TopicContainer totalProgress={totalProgress} setTotalProgress={setTotalProgress}
-                                    currentProgress={currentProgress} setCurrentProgress={setCurrentProgress}
-                    />
-                </div>
+                <TopicContainer totalProgress={totalProgress} setTotalProgress={setTotalProgress}
+                                currentProgress={currentProgress} setCurrentProgress={setCurrentProgress}
+                />
             </div>
     )
 }

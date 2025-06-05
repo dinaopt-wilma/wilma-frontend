@@ -85,7 +85,7 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
 
     if (topics !== null)
         return (
-            <div className={"max-h-[85vh]"}>
+            <div className={"max-h-full"}>
                 <ReactJoyride
                     steps={joyrideState.steps}
                     callback={handleJoyrideCallback}
@@ -101,11 +101,11 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
                         },
                     }}
                 />
-                <div className="topics-wrapper mt-4">
+                <div className={"topics-wrapper"}>
                     <div className={"topics-main"}>
                         {
                             done ?
-                                <div className="flex flex-col items-center w-full h-full">
+                                <div className={"flex flex-col items-center w-full h-full"}>
                                     <Image
                                         src={"/images/wilma/thumbs_up.png"}
                                         alt={"wilma thumbs"}
@@ -116,7 +116,7 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
                                         hinzufügen/löschen oder mit der Analyse fortfahren.</a>
                                     <CustomTopics topics={topics} setTopics={setTopics.bind(this)}/>
 
-                                    <div className="w-full flex justify-center mb-10">
+                                    <div className={"w-full flex justify-center mb-10"}>
                                         <NavButtons currProg={currentProgress} totalProg={totalProgress} prevUrl={"/"}
                                                     nextUrl={"/iros"} disablePrevious={true}/>
                                     </div>
@@ -159,15 +159,15 @@ function TopicContainer({currentProgress, setCurrentProgress, totalProgress, set
                                 )
                         }
                     </div>
-                    <div className="results-container h-full flex flex-col">
-                        <div className="results grow h-full flex flex-col overflow-auto">
+                    <div className={"results-container"}>
+                        <div className={"results"}>
                             <ProgressBar current={currentProgress} total={totalProgress}/>
                             <ChoiceList topics={topics} setTopics={setTopics.bind(this)}/>
-                            <div className="plot-wrapper">
+                            <div className={"plot-wrapper"}>
                                 <button onClick={() => setShowStatistics(!showStatistics)} style={{marginTop: "10px"}}>
                                     Fokus {showStatistics ? "ausblenden" : "einblenden"}
                                 </button>
-                                {showStatistics ? <Statistics topics={topics}/> : null}
+                                {showStatistics && <Statistics topics={topics}/>}
                             </div>
                         </div>
                     </div>
