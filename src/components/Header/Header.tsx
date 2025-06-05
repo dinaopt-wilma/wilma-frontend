@@ -5,7 +5,6 @@ import React from "react";
 import "./Header.css";
 import Link from "next/link";
 import {logout} from "@/auth/keycloak";
-import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {Help} from "@/components/Help/Help";
 
 export const Header = (props: {
@@ -40,11 +39,11 @@ export const Header = (props: {
                     <div className={"grow"}/>
 
                     {
-                        props.setShowLex &&
-                                // @ts-ignore
-                                <button onClick={() => props.setShowLex(true)}>
-                                    Wortsuche
-                                </button>
+                            props.setShowLex &&
+                            // @ts-ignore
+                            <button onClick={() => props.setShowLex(true)}>
+                                Wortsuche
+                            </button>
                     }
 
                     <button>
