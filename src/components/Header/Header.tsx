@@ -29,7 +29,7 @@ export const Header = (props: {
                         />
                     </Link>
 
-                    <ProgressBar asSteps={true} current={props.step} total={5}/>
+                    <b className={"ml-5"}>Schritt {props.step} von 5:</b>
                     <span>{props.area}</span>
                     {
                             props.helpText && (

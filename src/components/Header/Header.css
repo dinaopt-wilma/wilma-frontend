@@ -18,3 +18,7 @@
 .analysis-header button {
     margin: 20px;
 }
+
+.analysis-header .help-wrapper button {
+    margin: 0;
+}
