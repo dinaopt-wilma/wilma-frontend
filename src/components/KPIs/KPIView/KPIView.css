@@ -20,7 +20,7 @@
     border-radius: var(--br-base);
     box-shadow: var(--bs-base);
     outline-color: var(--clr-primary-dk);
-    overflow: scroll;
+    overflow: auto;
 }
 
 .kpi-list ul {

@@ -10,6 +10,7 @@
     box-shadow: var(--bs-base);
     outline-color: var(--clr-primary-dk);
     background: var(--wilma-green);
+    margin: 10px 0;
 }
 
 .list-header:last-child {
@@ -42,5 +43,6 @@
 
 .list {
     height: calc(100% - 50px);
-    overflow: scroll;
+    overflow: auto;
+    list-style: none;
 }
