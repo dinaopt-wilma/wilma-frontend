@@ -53,6 +53,10 @@
     justify-content: center;
 }
 
+.method-choice > button {
+    width: 100px;
+}
+
 .active {
     background-color: var(--wilma-green);
     color: var(--clr-primary-ltr);
