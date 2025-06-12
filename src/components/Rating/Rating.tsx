@@ -199,9 +199,7 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
             return false;
         }
 
-        const allRated = current_iros.every((iro) => isIroRated(iro));
-
-        return allRated;
+        return current_iros.every((iro) => isIroRated(iro));
     }
 
     useEffect(() => {

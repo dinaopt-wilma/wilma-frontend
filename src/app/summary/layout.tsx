@@ -1,10 +1,7 @@
 'use client'
 import {Header} from "@/components/Header/Header";
-import React, {useEffect, useState} from "react";
+import React, {useState} from "react";
 import LexChat from "@/components/LexChat/LexChat";
-import {getProgress} from "@/api/progress";
-import StepError from "@/components/StepError/stepError";
-import ProgressGuard from "@/components/ProgressGuard/ProgressGuard";
 
 export default function Summary_Layout({children,}: Readonly<{
     children: React.ReactNode;
@@ -19,7 +16,7 @@ export default function Summary_Layout({children,}: Readonly<{
                         setShowLex={setShowLex}
                 />
                 <div className={"h-[83vh] max-h-[83vh]"}>
-                        {children}
+                    {children}
                 </div>
             </div>
     )
