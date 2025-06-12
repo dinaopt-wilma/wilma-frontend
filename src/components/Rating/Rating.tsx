@@ -142,7 +142,7 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                 return false;
             }
 
-            let isRated = Boolean(rating.comment && rating.comment.trim() !== "");
+            let isRated = true;
 
             switch (iro.iro.type) {
                 case "Chance":
