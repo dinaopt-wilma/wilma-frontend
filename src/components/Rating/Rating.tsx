@@ -199,9 +199,7 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
             return false;
         }
 
-        const allRated = current_iros.every((iro) => isIroRated(iro));
-
-        return allRated;
+        return current_iros.every((iro) => isIroRated(iro));
     }
 
     useEffect(() => {
@@ -276,7 +274,7 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                         }
                     </div>
 
-                    <div className={"grow h-full"}>
+                    <div className={"grow h-full overflow-auto"}>
                         {
                                 currentIros.length > 0 && (
                                         <div className={"flex flex-col items-center text-center mt-20"}>

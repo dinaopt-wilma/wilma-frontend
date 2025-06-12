@@ -100,7 +100,7 @@ export const ChoiceList = (props: any) => {
 
                     <ConfirmationDialogue
                             isOpen={isDialogueOpen}
-                            message="Dies wird alle Ihre Themenauswahlen, IROs und KPI-Angaben löschen. Möchten Sie fortfahren?"
+                            message="Dies wird alle Ihre Themenauswahlen, IROs und IRO Bewertungen löschen. Möchten Sie fortfahren?"
                             onConfirm={resetAllChoices}
                             onCancel={() => setIsDialogueOpen(false)}
                     />
