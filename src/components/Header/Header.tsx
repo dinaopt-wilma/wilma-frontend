@@ -9,7 +9,7 @@ import {Help} from "@/components/Help/Help";
 
 export const Header = (props: {
     area: string,
-    step: number,
+    step?: number,
     setShowLex?: (show: boolean) => void,
     helpText?: string,
 }) => {
@@ -28,7 +28,11 @@ export const Header = (props: {
                         />
                     </Link>
 
-                    <b className={"ml-5"}>Schritt {props.step} von 5:</b>
+                    {
+                            props.step && (
+                                    <b className={"ml-5"}>Schritt {props.step} von 4:</b>
+                            )
+                    }
                     <span>{props.area}</span>
                     {
                             props.helpText && (

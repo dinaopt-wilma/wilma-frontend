@@ -15,7 +15,6 @@ export default function Summary_Layout({children,}: Readonly<{
             <div className={"h-[100vh] flex flex-col"}>
                 <LexChat enabled={showLex} setShowLex={setShowLex}/>
                 <Header
-                        step={5}
                         area="Zusammenfassung und Dokumentation"
                         setShowLex={setShowLex}
                 />
