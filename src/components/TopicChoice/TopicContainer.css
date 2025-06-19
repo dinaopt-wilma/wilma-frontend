@@ -8,6 +8,19 @@
 
 .results {
     height: 85vh;
+
+    margin-top: 10px;
+
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+}
+
+.results-container {
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
 }
 
 .results button {
@@ -38,6 +51,10 @@
 .method-choice {
     display: flex;
     justify-content: center;
+}
+
+.method-choice > button {
+    width: 100px;
 }
 
 .active {

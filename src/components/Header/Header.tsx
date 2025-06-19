@@ -1,22 +1,22 @@
 'use client'
+
 import Image from "next/image";
 import React from "react";
 import "./Header.css";
 import Link from "next/link";
 import {logout} from "@/auth/keycloak";
-import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {Help} from "@/components/Help/Help";
 
 export const Header = (props: {
     area: string,
-    step: number,
+    step?: number,
     setShowLex?: (show: boolean) => void,
     helpText?: string,
 }) => {
 
     return (
             <>
-                <header className="analysis-header flex justify-between items-center">
+                <header className={"analysis-header"}>
                     <Link href={"/"}>
                         <Image
                                 src="/images/wilma/multitask.png"
@@ -28,7 +28,11 @@ export const Header = (props: {
                         />
                     </Link>
 
-                    <ProgressBar asSteps={true} current={props.step} total={5}/>
+                    {
+                            props.step && (
+                                    <b className={"ml-5"}>Schritt {props.step} von 4:</b>
+                            )
+                    }
                     <span>{props.area}</span>
                     {
                             props.helpText && (
@@ -39,23 +43,22 @@ export const Header = (props: {
                     <div className={"grow"}/>
 
                     {
-                        props.setShowLex ?
-                                // @ts-ignore
-                                <button className={"m-5"} onClick={() => props.setShowLex(true)}>
-                                    Wortsuche
-                                </button> : null
+                            props.setShowLex &&
+                            // @ts-ignore
+                            <button onClick={() => props.setShowLex(true)}>
+                                Wortsuche
+                            </button>
                     }
 
-                    <button className={"m-5"}>
+                    <button>
                         <Link href={"/wiki"}>Wiki</Link>
                     </button>
 
-                    <button className={"m-5"}>
+                    <button>
                         <Link href={"/wilma"}>Über Wilma</Link>
                     </button>
 
                     <button
-                            className={"m-5"}
                             onClick={() => {
                                 logout();
                             }}

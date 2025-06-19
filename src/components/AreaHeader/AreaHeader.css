@@ -3,6 +3,6 @@
     color: var(--clr-primary-ltr);
 }
 
-.area-header {
-
+.area-header button {
+    width: 200px;
 }
