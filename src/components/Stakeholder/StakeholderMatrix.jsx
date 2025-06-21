@@ -31,6 +31,7 @@ const StakeholderMatrix = ({ stakeholders = [] }) => {
 
     useEffect(() => {
         if (!stakeholders || stakeholders.length === 0 || containerSize.width === 0) {
+            setGraphData(null);
             return;
         }
 
@@ -233,7 +234,7 @@ const StakeholderMatrix = ({ stakeholders = [] }) => {
     }, [stakeholders, containerSize]);
 
     if (!graphData) {
-        return <div className="w-full h-96" ref={containerRef}>Lade Matrix...</div>;
+        return <div className="w-full h-96" ref={containerRef}>Keine Stakeholder.</div>;
     }
 
     return (
