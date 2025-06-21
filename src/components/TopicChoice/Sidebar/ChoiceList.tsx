@@ -6,6 +6,7 @@ import {deleteAllIROs} from "@/api/iros";
 import {deleteKPIRatings} from "@/api/kpis";
 import {ConfirmationDialogue} from "@/components/Popup/ConfirmationDialogue";
 import {keycloak} from "@/auth/keycloak";
+import {resetThreshold} from "@/api/matrix";
 
 export const ChoiceList = (props: any) => {
     let [sortedTopics, setSortedTopics] = useState<full_topic[]>([]);
@@ -70,6 +71,7 @@ export const ChoiceList = (props: any) => {
         await deleteKPIRatings(keycloak.token ?? '');
         await deleteAllIROs(keycloak.token ?? '');
         await deleteKPIRatings(keycloak.token ?? '');
+        await resetThreshold(keycloak.token ?? '');
     }
 
     if (sortedTopics !== null)
