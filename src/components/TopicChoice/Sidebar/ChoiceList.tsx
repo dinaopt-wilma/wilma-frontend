@@ -87,6 +87,7 @@ export const ChoiceList = (props: any) => {
                                                 className={getTopicClass(item)}
                                                 key={index}
                                                 onClick={() => resetChoice(item)}
+                                                title={item.comment ?? undefined}
                                         >
                                             {item.Topic.name}{cur_topic !== null ? ":" : ""} {cur_topic?.name}
                                         </li>

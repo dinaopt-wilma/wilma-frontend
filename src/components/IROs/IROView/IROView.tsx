@@ -145,6 +145,7 @@ export const IROView = ({
                                                 <li
                                                         key={topic.id}
                                                         onClick={() => handleTopicClick(topic)}
+                                                        title={topic.comment ?? undefined}
                                                         className={"flex flex-col items-start w-full"}
                                                         style={{
                                                             ...(hasTopicIro(topic) ? {color: "var(--wilma-green)"} : {}),

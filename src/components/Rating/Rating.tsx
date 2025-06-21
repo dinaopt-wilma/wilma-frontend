@@ -154,27 +154,24 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
 
                 case "Auswirkung":
 
-                    const { is_positive, is_reality } = rating;
+                    const {is_positive, is_reality} = rating;
 
                     if (is_positive && is_reality) {
                         isRated = isRated
                                 && rating.impact_extent != null
                                 && rating.impact_scope != null;
-                    }
-                    else if (is_positive && !is_reality) {
+                    } else if (is_positive && !is_reality) {
                         isRated = isRated
                                 && rating.impact_extent != null
                                 && rating.impact_scope != null
                                 && rating.impact_probability != null;
-                    }
-                    else if (!is_positive && is_reality) {
+                    } else if (!is_positive && is_reality) {
                         isRated = isRated
                                 && rating.impact_extent != null
                                 && rating.impact_scope != null
                                 && rating.impact_severity != null
                                 && rating.impact_immutability != null;
-                    }
-                    else {
+                    } else {
                         isRated = isRated
                                 && rating.impact_extent != null
                                 && rating.impact_scope != null
@@ -240,7 +237,11 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                                         let cur_topic: sub_topic | sub_sub_topic = topic.SubSubTopic !== null ? topic.SubSubTopic : topic.SubTopic;
 
                                         return (
-                                                <div className={"p-5"} key={topic.id}>
+                                                <div
+                                                        className={"p-5"}
+                                                        key={topic.id}
+                                                        title={topic.comment ?? undefined}
+                                                >
                                                     <div style={{
                                                         ...(allIrosRated(topic) ? {"color": "var(--wilma-green)"} : {}),
                                                         padding: "5px",
