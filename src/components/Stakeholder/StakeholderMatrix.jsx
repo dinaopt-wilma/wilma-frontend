@@ -234,7 +234,7 @@ const StakeholderMatrix = ({ stakeholders = [] }) => {
     }, [stakeholders, containerSize]);
 
     if (!graphData) {
-        return <div className="w-full h-96" ref={containerRef}>Keine Stakeholder.</div>;
+        return <div className="w-full h-96" ref={containerRef}>Keine Daten verfügbar.</div>;
     }
 
     return (
