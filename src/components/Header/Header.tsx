@@ -29,8 +29,13 @@ export const Header = (props: {
                     </Link>
 
                     {
-                            props.step && (
+                            props.step !== undefined && props.step !== 0 && (
                                     <b className={"ml-5"}>Schritt {props.step} von 4:</b>
+                            )
+                    }
+                    {
+                        props.step === 0 && (
+                                <b className={"ml-5"}>Vorbereitung:</b>
                             )
                     }
                     <span>{props.area}</span>
