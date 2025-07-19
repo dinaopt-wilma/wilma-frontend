@@ -65,7 +65,6 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
     let [topics, setTopics] = useState<full_topic[]>([]);
     let [currentIros, setCurrentIros] = useState<joined_iro[]>([]);
     let [currentTopics, setCurrentTopics] = useState<full_topic[]>([]);
-    let [tutorial, setTutorial] = useState(false);
     let [area, setArea] = useState<Area>("E");
 
     async function initState() {

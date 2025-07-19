@@ -27,6 +27,7 @@ export const NumberInput = ({label, value, onChange, min, max, step, placeholder
                 {label}
                 <input
                         type="number"
+                        className={"text-center"}
                         min={min}
                         max={max}
                         step={step}
