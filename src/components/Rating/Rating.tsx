@@ -46,6 +46,8 @@ const helpMessages = {
             " könnten, indem die Umwelt oder die betroffenen Menschen in ihren ursprünglichen Zustand zurückversetzt werden.",
 }
 
+const iroTypesOrder = ["Chance", "Risiko", "Auswirkung"];
+
 type joined_iro = {
     iro: iro,
     topic: full_topic
@@ -65,7 +67,6 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
     let [topics, setTopics] = useState<full_topic[]>([]);
     let [currentIros, setCurrentIros] = useState<joined_iro[]>([]);
     let [currentTopics, setCurrentTopics] = useState<full_topic[]>([]);
-    let [tutorial, setTutorial] = useState(false);
     let [area, setArea] = useState<Area>("E");
 
     async function initState() {
@@ -103,6 +104,18 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
         }
     }
 
+    function sortJoinedIros(iros: joined_iro[]) {
+        const groupedIros: { [key: string]: joined_iro[] } = {};
+
+        iroTypesOrder.forEach(type => {
+            groupedIros[type] = iros
+                    .filter(iro => iro.iro.type === type)
+                    .sort((a, b) => a.iro.text.localeCompare(b.iro.text));
+        });
+
+        return groupedIros;
+    }
+
     function renderIroList(topic: full_topic) {
         let current_iros = currentIros.filter((iro) => iro.topic === topic)
 
@@ -114,29 +127,37 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
             )
         }
 
+        const groupedIros = sortJoinedIros(current_iros);
 
-        return current_iros.map((iro) => {
-            return (
-                    <li
-                            key={iro.iro.id}
-                            onClick={() => setSelectedIro(iro)}
-                            style={{
-                                ...(selectedIro === iro ? {"fontWeight": "bold"} : {"opacity": "0.6"}),
-                                ...(isIroRated(iro) ? {"color": "var(--wilma-green)"} : {}),
-                                padding: "5px",
-                                borderRadius: "5px",
-                            }}
-                            className={"p-5"}
-                    >
-                        <b>{iro.iro.type}:</b> {iro.iro.text}
-                    </li>
-            )
-        })
+        return iroTypesOrder.map(type => (
+                <div key={type} className={"mb-4"}>
+                    {groupedIros[type].length > 0 && (
+                            <div className={"ml-10"}>
+                                <div>{type}:</div>
+                                <ul className="list-disc list-inside">
+                                    {groupedIros[type].map((iro) => (
+                                            <li
+                                                    key={iro.iro.id}
+                                                    onClick={() => setSelectedIro(iro)}
+                                                    style={{
+                                                        ...(selectedIro === iro ? {"fontWeight": "bold"} : {"opacity": "0.6"}),
+                                                        ...(isIroRated(iro) ? {"color": "var(--wilma-green)"} : {}),
+                                                        padding: "5px",
+                                                        borderRadius: "5px",
+                                                    }}
+                                                    className={"p-2 ml-4 cursor-pointer"}
+                                            >
+                                                {iro.iro.text}
+                                            </li>
+                                    ))}
+                                </ul>
+                            </div>
+                    )}
+                </div>
+        ));
     }
 
     function isIroRated(iro: joined_iro) {
-
-
         return ratings.some(rating => {
             if (rating.iro_id !== iro.iro.id) {
                 return false;
