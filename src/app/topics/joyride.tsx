@@ -15,8 +15,10 @@ export const topicsJoyride = {
             content: (
                     <div>
                         Hier werden alle Themen aufgelistet. <br/>
-                        Diese sind jeweils in eigene Karten unterteilt. Nutzen Sie die jeweiligen Symbole, um die Themen zu
-                        bewerten.
+                        Diese sind jeweils in eigene Karten unterteilt. Nutzen Sie die jeweiligen Symbole, um die Themen
+                        zu bewerten. <br/>
+                        Zusätzlich können Sie Hinweise zur Lieferkette und optional Kommentare eintragen, die
+                        wichtig für Ihre Dokumentation und die Wirtschaftsprüfer sind.
                     </div>
             ),
             width: '50%',
@@ -27,10 +29,7 @@ export const topicsJoyride = {
                     <div>
                         Hinweis zur Lieferkette: <br/>
                         Bitte betrachten Sie die gesamte Lieferkette / Wertschöpfungskette (vorgelagerte als auch
-                        nachgelagerte Aktivitäten) Ihres Unternehmens. Sie können hier einen Hinweis zur Lieferkette
-                        eintragen. <br/> <br/>
-                        Sie können zusätzliche Kommentare oder auch Hinweise hinterlegen, die wichtig für Ihre
-                        Dokumentation und die Wirtschaftsprüfer sind. Diese sind optional.
+                        nachgelagerte Aktivitäten) Ihres Unternehmens.
                     </div>
             )
         },
