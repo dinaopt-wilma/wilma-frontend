@@ -11,7 +11,7 @@ export const Header = (props: {
     area: string,
     step?: number,
     setShowLex?: (show: boolean) => void,
-    helpText?: string,
+    helpText?: string | React.ReactElement,
     setTutorial?: (show: boolean) => void,
 }) => {
 
