@@ -1,6 +1,5 @@
 import React, {useEffect, useState} from "react";
 import {MAYBE, NO, YES} from "@/constants/topic_status";
-import Image from "next/image";
 import './TopicCards.css';
 import {ListItem} from "@/components/TopicChoice/ListItem";
 
@@ -77,18 +76,6 @@ export const TopicCards = (props: any) => {
         return (
                 <div>
                     <div className={"topic-cards"}>
-                        {
-                            props.showWilma ?
-                                    <div className={"wilma"}>
-                                        <Image
-                                                src="/images/wilma/thumbs_up.png"
-                                                alt="wilma_thumb"
-                                                height={256}
-                                                width={256}
-                                        />
-                                    </div>
-                                    : null
-                        }
                         <ul style={{listStyleType: "none"}}>
                             {currentTopics.map((item: full_topic) => {
                                 return (
