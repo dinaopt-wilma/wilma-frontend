@@ -1,6 +1,5 @@
 import React, {useState} from "react";
 import {ListContainer} from "./ListContainer";
-import Image from "next/image";
 import './TopicTree.css';
 
 export const TopicTree = (props: any) => {
@@ -12,18 +11,6 @@ export const TopicTree = (props: any) => {
     if (props.topics !== null)
         return (
                 <div className={"topic-tree"}>
-                    {
-                        props.showWilma ?
-                                <div className={"wilma"}>
-                                    <Image
-                                            src="/images/wilma/thumbs_up.png"
-                                            alt="wilma_thumbs"
-                                            height={256}
-                                            width={256}
-                                    />
-                                </div>
-                                : null
-                    }
                     <div className={"item-container"}>
                         <ListContainer
                                 var={economic}
