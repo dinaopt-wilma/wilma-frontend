@@ -45,7 +45,7 @@
 }
 
 .iro-list li:before {
-    content: "•";
+    content: none;
     margin-right: 15px;
 }
 
