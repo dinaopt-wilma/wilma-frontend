@@ -16,6 +16,13 @@ import {faTrash} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {Stack, UndoItem} from "@/types/stack";
 import {keycloak} from "@/auth/keycloak";
+import {Help} from "@/components/Help/Help";
+import "@/app/stakeholder/Stakeholder.css";
+
+const helpMessages = {
+    "interesse": "Der Grad, in dem ein Stakeholder von den Ergebnissen des Projekts betroffen ist und welche Erwartungen er an das Projekt hat.",
+    "einfluss": "Die Fähigkeit eines Stakeholders, Entscheidungen zu beeinflussen oder Ressourcen bereitzustellen, die für das Projekt relevant sind."
+}
 
 export default function StakeholderPage() {
     const [stakeholders, setStakeholders] = useState<Stakeholder[]>([]);
@@ -378,8 +385,16 @@ export default function StakeholderPage() {
                                         <tr className="bg-[var(--wilma-green)] text-[var(--white)]">
                                             <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Typ</th>
                                             <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Kategorie</th>
-                                            <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Einfluss</th>
-                                            <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Interesse</th>
+                                            <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">
+                                                <span className="help-I-tableheader">
+                                                    Einfluss <Help message={helpMessages.einfluss}/>
+                                                </span>
+                                            </th>
+                                            <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">
+                                                <span className="help-I-tableheader">
+                                                    Interesse <Help message={helpMessages.interesse}/>
+                                                </span>
+                                            </th>
                                             <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Begründung</th>
                                         </tr>
                                         </thead>
@@ -404,8 +419,16 @@ export default function StakeholderPage() {
                                             <tr className="bg-[var(--wilma-green)] text-[var(--white)]">
                                                 <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Typ</th>
                                                 <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Kategorie</th>
-                                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Einfluss</th>
-                                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Interesse</th>
+                                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">
+                                                    <span className="help-I-tableheader">
+                                                        Einfluss <Help message={helpMessages.einfluss}/>
+                                                    </span>
+                                                </th>
+                                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">
+                                                    <span className="help-I-tableheader">
+                                                        Interesse <Help message={helpMessages.interesse}/>
+                                                    </span>
+                                                </th>
                                                 <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Begründung</th>
                                                 <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Löschen</th>
                                             </tr>
