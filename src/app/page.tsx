@@ -7,6 +7,7 @@ import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import React, {useEffect, useState} from "react";
 import {getProgress} from "@/api/progress";
 import {keycloak} from "@/auth/keycloak";
+import  "@/app/homeScreen.css";
 
 export default function Home() {
     const [currentTotalProgress, setCurrentTotalProgress] = useState(0);
@@ -45,59 +46,59 @@ export default function Home() {
     ];
 
     return (
-            <main className="flex flex-col h-screen">
+            <main className="main">
                 <SimpleHeader/>
-                <div className="flex flex-col items-center flex-grow mb-12">
+                <div className="home-screen">
                     <Image
                             src={"/images/wilma/multitask.png"}
                             alt={"Wilma thumbs up"}
                             width={250}
                             height={250}
                     />
-                    <h2 className="text-4xl">Hallo!</h2> <br/>
-                    <h2 className="text-3xl mb-[2vh]">Was möchten Sie heute tun?</h2>
+                    <h1>Hallo!</h1> <br/>
+                    <h2>Was möchten Sie heute tun?</h2>
 
-                    <div className="mb-[5vh]">
+                    <div className="progress-bar">
                         <ProgressBar current={currentTotalProgress} total={totalTotalProgress} asSteps={true}/>
                     </div>
 
                     <div>
-                        <h3 className="text-3xl font-bold mb-4 text-center">Vorbereitungen für die
-                            Wesentlichkeitsanalyse</h3>
-                        <div className="border border-black mb-6 p-4">
-                            <div className="flex flex-col md:flex-row">
-                                <div className="md:w-1/3">
-                                    <Link className="flex flex-col" href={"/companyprofile"}>
-                                        <button className="py-[3vh] h-full w-full transition-colors">
+                        <h3>
+                            Vorbereitungen für die Wesentlichkeitsanalyse
+                        </h3>
+                        <div className="box">
+                            <div className="step-container">
+                                <div className="colThird">
+                                    <Link href={"/companyprofile"}>
+                                        <button>
                                             <span>Beschreibung<br/>Unternehmensprofil</span>
                                         </button>
                                     </Link>
                                 </div>
-                                <div className="md:w-1/3 ">
-                                    <Link className="flex flex-col h-full" href={"/workgroup"}>
-                                        <button className="py-[3vh] h-full w-full transition-colors">
+                                <div className="colThird">
+                                    <Link href={"/workgroup"}>
+                                        <button>
                                             <span>Festlegung Kernteam</span>
                                         </button>
                                     </Link>
                                 </div>
-                                <div className="md:w-1/3">
-                                    <Link className="flex flex-col h-full" href={"/stakeholder"}>
-                                        <button className="py-[3vh] h-full w-full transition-colors">
+                                <div className="colThird">
+                                    <Link href={"/stakeholder"}>
+                                        <button>
                                             <span>Identifikation Stakeholder</span>
                                         </button>
                                     </Link>
                                 </div>
                             </div>
                         </div>
-                        <h3 className="text-3xl font-bold mb-4 text-center">
+                        <h3>
                             Durchführung einer doppelten Wesentlichkeitsanalyse
                         </h3>
-                        <div className="border border-black p-4">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="box">
+                            <div className="home-screen-grid">
                                 {steps.map((step) => (
                                         <Link
                                                 key={step.id}
-                                                className="flex flex-col"
                                                 href={
                                                     isDev || step.id === 6 || step.id <= currentTotalProgress
                                                             ? step.route
@@ -105,9 +106,9 @@ export default function Home() {
                                                 }
                                         >
                                             <button
-                                                    className={`pt-[3vh] pb-[3vh] ${
+                                                    className={` ${
                                                             !isDev && step.id > currentTotalProgress
-                                                                    ? "bg-[var(--wilma-lighter-grey)] hover:!bg-[var(--wilma-grey)] cursor-default"
+                                                                    ? "blocked"
                                                                     : ""
                                                     }`}
                                                     title={
@@ -119,7 +120,7 @@ export default function Home() {
                                         <span
                                                 className={
                                                     !isDev && step.id > currentTotalProgress
-                                                            ? "opacity-50"
+                                                            ? "opacity-05"
                                                             : ""
                                                 }
                                         >
@@ -137,30 +138,30 @@ export default function Home() {
                                         </Link>
                                 ))}
                             </div>
-                            <Link className="flex flex-col mt-4" href={"/summary"}>
-                                <button className="py-[3vh] hover:bg-gray-100 transition-colors">
+                            <Link className="margintop-1rem" href={"/summary"}>
+                                <button>
                                     <span>Schritt 5: <br/> Zusammenfassung und Dokumentation</span>
                                 </button>
                             </Link>
                         </div>
 
-                        <h3 className="text-3xl font-bold mb-4 text-center mt-6">
+                        <h3>
                             Nachhaltigkeitssteuerung auf Basis der doppelten Wesentlichkeitsanalyse
                         </h3>
-                        <div className="border border-black mb-6 p-4">
-                            <div className="flex flex-col md:flex-row">
-                                <div className="md:w-1/3">
-                                    <button className="py-[3vh] h-full w-full transition-colors">
+                        <div className="box">
+                            <div className="step-container">
+                                <div className="colThird">
+                                    <button>
                                         <span>Coming soon</span>
                                     </button>
                                 </div>
-                                <div className="md:w-1/3 ">
-                                    <button className="py-[3vh] h-full w-full transition-colors">
+                                <div className="colThird">
+                                    <button>
                                         <span>Coming soon</span>
                                     </button>
                                 </div>
-                                <div className="md:w-1/3">
-                                    <button className="py-[3vh] h-full w-full transition-colors">
+                                <div className="colThird">
+                                    <button>
                                         <span>Comming Soon</span>
                                     </button>
                                 </div>

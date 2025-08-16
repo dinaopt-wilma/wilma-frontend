@@ -1,0 +1,91 @@
+.main {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+.home-screen {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.home-screen h1 {
+    font-size: 2.25rem;
+    line-height: 2.5rem;
+}
+
+.home-screen h2 {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+    margin-bottom: 2vh;
+}
+
+.home-screen h3 {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+    margin-bottom: 1rem;
+    text-align: center;
+    font-weight: 700;
+}
+
+.progress-bar {
+    margin-bottom: 5vh;
+}
+
+.box {
+    border-width: 1px;
+    border-color: black;
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+}
+
+.step-container {
+    display: flex;
+    flex-direction: row;
+}
+
+
+.colThird {
+    width: 33.333333%;
+}
+
+.home-screen Link {
+    display: flex;
+    flex-direction: column;
+}
+
+.home-screen button {
+    padding-bottom: 3vh;
+    padding-top: 3vh;
+    width: 100%;
+    height: 100%;
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+}
+
+.home-screen-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.margintop-1rem {
+    margin-top: 1rem;
+}
+
+.blocked {
+    background-color: var(--wilma-lighter-grey);
+    position: relative;
+    cursor: default;
+}
+
+.blocked:hover {
+    background-color: var(--wilma-grey) !important;
+}
+
+.opacity-05 {
+    opacity: 0.5;
+}
