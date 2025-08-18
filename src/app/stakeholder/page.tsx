@@ -383,12 +383,12 @@ export default function StakeholderPage() {
                                             <th>Kategorie</th>
                                             <th>
                                                 <span className="help-icon-table-header">
-                                                    Einfluss(1-5) <Help message={helpMessages.einfluss}/>
+                                                    Einfluss (1-5) <Help message={helpMessages.einfluss}/>
                                                 </span>
                                             </th>
                                             <th>
                                                 <span className="help-icon-table-header">
-                                                    Interesse(1-5) <Help message={helpMessages.interesse}/>
+                                                    Interesse (1-5) <Help message={helpMessages.interesse}/>
                                                 </span>
                                             </th>
                                             <th>Begründung</th>
