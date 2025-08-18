@@ -4,6 +4,7 @@ import {sendmail} from '@/api/mail';
 import SimpleHeader from "@/components/SimpleHeader/SimpleHeader";
 import {Footer} from "@/components/Footer/Footer";
 import {keycloak} from "@/auth/keycloak";
+import "@/app/contact/contact.css"
 
 interface FormEvent extends React.FormEvent<HTMLFormElement> {
 }
@@ -54,31 +55,31 @@ export default function Contact() {
 
 
     return (
-            <div className="about min-h-screen flex flex-col">
+            <div className="contact-page">
                 <SimpleHeader/>
-                <div className="container mx-auto p-4">
-                    <h1 className="text-6xl font-bold mb-6">Kontakt</h1>
-                    <p className="mb-8 text-2xl">
+                <div className="contact-container container">
+                    <h1>Kontakt</h1>
+                    <p>
                         Westfälische Hochschule <br/>
                         Standort Bocholt <br/>
                         Fachbereich Wirtschaft und Informationstechnik <br/>
                         Münsterstr. 265 <br/>
                         DE-46397 Bocholt <br/>
                         E-Mail:{" "}
-                        <a className={"underline"} href={"mailto:dinaopt@w-hs.de"}>
+                        <a className={"contact-link"} href={"mailto:dinaopt@w-hs.de"}>
                             dinaopt@w-hs.de
-                        </a>{" "}
+                        </a>
                         <br/>
                         Homepage:{" "}
-                        <a className="underline"
+                        <a className={"contact-link"}
                            href={"https://www.w-hs.de/win/forschungsprojekt-dinaopt4kmu/ueber-das-projekt/"}>
                             www.dinaopt.w-hs.de
                         </a>
                     </p>
                     <form onSubmit={handleSubmit}>
-                        <h2 className="text-5xl font-bold mb-4">Kontaktformular</h2>
-                        <div className="mb-4">
-                            <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+                        <h1>Kontaktformular</h1>
+                        <div className="section">
+                            <label htmlFor="name">
                                 Name
                             </label>
                             <input
@@ -87,11 +88,10 @@ export default function Contact() {
                                     name="name"
                                     value={mail?.name}
                                     onChange={(e) => setMail({...mail, name: e.target.value})}
-                                    className="mt-1 p-2 w-1/2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                             />
                         </div>
-                        <div className="mb-4">
-                            <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+                        <div className="section">
+                            <label htmlFor="email">
                                 Absender-E-Mail
                             </label>
                             <input
@@ -100,11 +100,10 @@ export default function Contact() {
                                     name="email"
                                     value={mail.sender}
                                     onChange={(e) => setMail({...mail, sender: e.target.value})}
-                                    className="mt-1 p-2 w-1/2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                             />
                         </div>
-                        <div className="mb-4">
-                            <label htmlFor="subject" className="block text-sm font-medium text-gray-700">
+                        <div className="section">
+                            <label htmlFor="subject">
                                 Betreff
                             </label>
                             <input
@@ -113,11 +112,10 @@ export default function Contact() {
                                     name="subject"
                                     value={mail.subject}
                                     onChange={(e) => setMail({...mail, subject: e.target.value})}
-                                    className="mt-1 p-2 w-1/2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                             />
                         </div>
-                        <div className="mb-4">
-                            <label htmlFor="message" className="block text-sm font-medium text-gray-700">
+                        <div className="section">
+                            <label htmlFor="message">
                                 Nachricht
                             </label>
                             <textarea
@@ -125,19 +123,14 @@ export default function Contact() {
                                     name="message"
                                     value={mail.body}
                                     onChange={(e) => setMail({...mail, body: e.target.value})}
-                                    className="mt-1 p-2 w-1/2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 h-80 resize-none"
                             />
                         </div>
-                        <button
-                                type="submit"
-                                className="hover:!bg-[var(--wilam-darker-green)] text-white font-bold py-2 px-4 rounded "
-                                style={{backgroundColor: "var(--wilma-green)"}}
-                        >
+                        <button type="submit" className={"submit-btn"}>
                             Senden
                         </button>
                         {isSubmitting && <p>Deine Nachricht wird gesendet...</p>}
-                        {message && error ? <p className="text-red-500">{message}</p> :
-                                <p className="text-green-500">{message}</p>}
+                        {message && error ? <p className="error">{message}</p> :
+                                <p className="success">{message}</p>}
                     </form>
                 </div>
                 <Footer/>

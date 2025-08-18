@@ -17,12 +17,13 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {Stack, UndoItem} from "@/types/stack";
 import {keycloak} from "@/auth/keycloak";
 import {Help} from "@/components/Help/Help";
-import "@/app/stakeholder/Stakeholder.css";
+import "@/app/stakeholder/stakeholder.css"
 
 const helpMessages = {
     "interesse": "Der Grad, in dem ein Stakeholder von den Ergebnissen des Projekts betroffen ist und welche Erwartungen er an das Projekt hat.",
     "einfluss": "Die Fähigkeit eines Stakeholders, Entscheidungen zu beeinflussen oder Ressourcen bereitzustellen, die für das Projekt relevant sind."
 }
+
 
 export default function StakeholderPage() {
     const [stakeholders, setStakeholders] = useState<Stakeholder[]>([]);
@@ -351,61 +352,66 @@ export default function StakeholderPage() {
 
 
     return (
-            <div className="min-h-screen flex flex-col">
+            <div className="stakeholder-page">
                 <Header area="Stakeholder" step={0}/>
-                <main className="flex-grow container mx-auto px-4 py-8 flex flex-col md:flex-row">
-                    <div className="w-full md:w-1/2 pr-0 md:pr-4 mb-8 md:mb-0">
-                        <div className="flex justify-between items-center mb-4">
-                            <h1 className="text-3xl font-bold">Stakeholder</h1>
+                <div className="stakeholder-main container">
+                    <div className="stakeholder-table-section">
+                        <div className="stakeholder-table-header">
+                            <h2>Stakeholder</h2>
                             {!isEditing ? (
                                     <button
                                             onClick={handleEditClick}
-                                            className="text-[var(--white)] bg-[var(--wilma-green)] hover:!bg-[var(--wilam-darker-green)] px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
+                                            className="table-control-button"
                                     >
                                         Bearbeiten
                                     </button>
                             ) : (
-                                    <div className="flex gap-4">
-                                        <button
-                                                onClick={handleDone}
-                                                className="text-[var(--white)] bg-[var(--wilma-green)] hover:!bg-[var(--wilam-darker-green)]  px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
-                                        >
-                                            Fertig
-                                        </button>
-                                    </div>
+                                    <button
+                                            onClick={handleDone}
+                                            className="table-control-button"
+                                    >
+                                        Fertig
+                                    </button>
                             )}
                         </div>
-                        {error && <div className="mb-4 text-[var(--red)]">{error}</div>}
-                        {loading && <div className="mb-4">Lade...</div>}
+                        {error && <div className="error">{error}</div>}
+                        {loading && <div className="">Lade...</div>}
 
                         {!isEditing ? (
-                                <div className="max-h-[600px] overflow-y-auto">
-                                    <table className="w-full rounded-lg border-collapse">
+                                <div className="table-container">
+                                    <table>
+                                        <colgroup>
+                                            <col/>
+                                            <col/>
+                                            <col/>
+                                            <col/>
+                                            <col/>
+                                        </colgroup>
                                         <thead>
-                                        <tr className="bg-[var(--wilma-green)] text-[var(--white)]">
-                                            <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Typ</th>
-                                            <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Kategorie</th>
-                                            <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">
-                                                <span className="help-I-tableheader">
-                                                    Einfluss <Help message={helpMessages.einfluss}/>
+                                        <tr>
+                                            <th>Bezeichnung</th>
+                                            <th>Kategorie</th>
+                                            <th>
+                                                <span className="help-icon-table-header">
+                                                    Einfluss(1-5) <Help message={helpMessages.einfluss}/>
                                                 </span>
                                             </th>
-                                            <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">
-                                                <span className="help-I-tableheader">
-                                                    Interesse <Help message={helpMessages.interesse}/>
+                                            <th>
+                                                <span className="help-icon-table-header">
+                                                    Interesse(1-5) <Help message={helpMessages.interesse}/>
                                                 </span>
                                             </th>
-                                            <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Begründung</th>
+                                            <th>Begründung</th>
                                         </tr>
                                         </thead>
                                         <tbody>
                                         {stakeholders.map((stakeholder, index) => (
                                                 <tr key={stakeholder.id ?? index}>
-                                                    <td className="border p-2 rounded">{stakeholder.type}</td>
-                                                    <td className="border p-2 rounded">{translatedCategory(stakeholder.category)}</td>
-                                                    <td className="border p-2 rounded">{stakeholder.impact}</td>
-                                                    <td className="border p-2 rounded">{stakeholder.interest}</td>
-                                                    <td className="border p-2 rounded">{stakeholder.reason}</td>
+                                                    <td>{stakeholder.type}</td>
+                                                    <td>{translatedCategory(stakeholder.category)}</td>
+                                                    <td>{stakeholder.impact}</td>
+                                                    <td>{stakeholder.interest}</td>
+                                                    <td>{stakeholder.reason}</td>
                                                 </tr>
                                         ))}
                                         </tbody>
@@ -413,62 +419,70 @@ export default function StakeholderPage() {
                                 </div>
                         ) : (
                                 <div>
-                                    <div className="max-h-[600px] overflow-y-auto">
-                                        <table className="w-full rounded-lg border-collapse">
-                                            <thead className="top-0 z-10">
-                                            <tr className="bg-[var(--wilma-green)] text-[var(--white)]">
-                                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Typ</th>
-                                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Kategorie</th>
-                                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">
-                                                    <span className="help-I-tableheader">
-                                                        Einfluss <Help message={helpMessages.einfluss}/>
+                                    <div className="table-container">
+                                        <table>
+                                            <colgroup>
+                                                <col/>
+                                                <col/>
+                                                <col/>
+                                                <col/>
+                                                <col/>
+                                            </colgroup>
+                                            <thead>
+                                            <tr>
+                                                <th>Bezeichnung</th>
+                                                <th>Kategorie</th>
+                                                <th>
+                                                    <span className="help-icon-table-header">
+                                                        Einfluss(1-5)<Help message={helpMessages.einfluss}/>
                                                     </span>
                                                 </th>
-                                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">
-                                                    <span className="help-I-tableheader">
-                                                        Interesse <Help message={helpMessages.interesse}/>
+                                                <th>
+                                                    <span className="help-icon-table-header">
+                                                        Interesse(1-5) <Help message={helpMessages.interesse}/>
                                                     </span>
                                                 </th>
-                                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Begründung</th>
-                                                <th className="sticky top-0 z-10 bg-[var(--wilma-green)] border p-2 rounded">Löschen</th>
+                                                <th>Begründung</th>
+                                                <th>Löschen</th>
                                             </tr>
                                             </thead>
                                             <tbody>
                                             {editedStakeholders.map((stakeholder, index) => (
                                                     <tr key={stakeholder.id ?? index}>
-                                                        <td className="border p-2 rounded">
+                                                        <td>
                                                             <input
                                                                     type="text"
                                                                     value={stakeholder.type}
                                                                     onChange={(e) => handleFieldChange(index, 'type', e.target.value)}
                                                                     onBlur={() => handleBlur(index)}
-                                                                    className="w-full p-1 border rounded"
+                                                                    className="edit-input"
                                                             />
                                                         </td>
-                                                        <td className="border p-2 rounded">
+                                                        <td>
                                                             <select
                                                                     value={stakeholder.category}
                                                                     onChange={(e) => handleCategoryChange(index, e.target.value)}
-                                                                    className="w-full p-1 border rounded"
+                                                                    className="edit-input"
                                                             >
                                                                 <option value={StakeholderCategory.INTERNAL}>intern</option>
                                                                 <option value={StakeholderCategory.EXTERNAL}>extern</option>
                                                                 <option value={StakeholderCategory.QUIET}>still</option>
                                                             </select>
                                                         </td>
-                                                        <td className="border p-2 rounded">
+                                                        <td>
                                                             <input
                                                                     type="number"
                                                                     min="1"
                                                                     max="5"
                                                                     step="1"
+                                                                    placeholder={"1-5"}
                                                                     value={stakeholder.impact}
                                                                     onChange={(e) => handleFieldChange(index, 'impact', e.target.value)}
                                                                     onBlur={() => handleBlur(index)}
-                                                                    className="w-full p-1 border rounded"
+                                                                    className="edit-input"
                                                             />
                                                         </td>
-                                                        <td className="border p-2 rounded">
+                                                        <td>
                                                             <input
                                                                     type="number"
                                                                     min="1"
@@ -477,19 +491,19 @@ export default function StakeholderPage() {
                                                                     value={stakeholder.interest}
                                                                     onChange={(e) => handleFieldChange(index, 'interest', e.target.value)}
                                                                     onBlur={() => handleBlur(index)}
-                                                                    className="w-full p-1 border rounded"
+                                                                    className="edit-input"
                                                             />
                                                         </td>
-                                                        <td className="border p-2 rounded">
+                                                        <td>
                                                             <input
                                                                     type="text"
                                                                     value={stakeholder.reason}
                                                                     onChange={(e) => handleFieldChange(index, 'reason', e.target.value)}
                                                                     onBlur={() => handleBlur(index)}
-                                                                    className="w-full p-1 border rounded"
+                                                                    className="edit-input"
                                                             />
                                                         </td>
-                                                        <td className="p-2 text-center">
+                                                        <td className="text-center">
                                                             <button
                                                                     onClick={() => handleDeleteRow(index)}
                                                                     className="text-xl"
@@ -502,10 +516,10 @@ export default function StakeholderPage() {
                                             </tbody>
                                         </table>
                                     </div>
-                                    <div className="mt-4 flex items-center justify-between">
+                                    <div className="stakeholder-button-container">
                                         <button
                                                 onClick={handleAddRow}
-                                                className="text-[var(--white)] bg-[var(--wilma-green)] hover:!bg-[var(--wilam-darker-green)]  px-6 py-3 rounded-lg text-2xl font-medium shadow-md"
+                                                className="table-control-button"
                                         >
                                             Neuen Stakeholder hinzufügen
                                         </button>
@@ -514,14 +528,12 @@ export default function StakeholderPage() {
                         )}
                     </div>
 
-                    <div className="w-1/2 pl-4">
-                        <h1 className="text-3xl font-bold mb-4">Stakeholder-Matrix</h1>
-                        <div className="h-full">
-                            <StakeholderMatrix stakeholders={stakeholders}/>
-                        </div>
+                    <div className="matrix-container">
+                        <h2>Stakeholder-Matrix</h2>
+                        <StakeholderMatrix stakeholders={stakeholders}/>
                     </div>
-                </main>
-                <div className="w-full flex justify-center">
+                </div>
+                <div className="nav-section">
                     <NavButtons currProg={1} totalProg={1} prevUrl={"/workgroup"}
                                 nextUrl={"/topics"}/>
                 </div>

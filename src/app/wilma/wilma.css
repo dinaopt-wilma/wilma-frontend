@@ -1,0 +1,32 @@
+.wilma-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.wilma-container {
+    margin-left: auto;
+    margin-right: auto;
+    text-align: justify;
+}
+
+.wilma-container h1 {
+    margin-bottom: 1.5rem;
+    font-size: 4rem;
+}
+
+.wilma-container p {
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.wilma-container a {
+    text-decoration-line: underline;
+}
+
+.first-letter-highlight {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-left: 0;
+    color: var(--wilma-green);
+}

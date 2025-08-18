@@ -1,0 +1,30 @@
+.wiki-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.wiki-container {
+    margin-left: auto;
+    margin-right: auto;
+    padding: 1.5rem;
+    text-align: justify;
+}
+
+.wiki-container h1 {
+    font-size: 3.75rem;
+    line-height: 1;
+    margin-bottom: 1.5rem;
+}
+
+.wiki-container h2 {
+    color: var(--wilma-green);
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+}
+
+.wiki-container part {
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+    line-height: 1.6;
+}

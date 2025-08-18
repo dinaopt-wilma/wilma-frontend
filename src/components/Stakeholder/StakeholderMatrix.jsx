@@ -1,36 +1,15 @@
 'use client';
-import React, { useEffect, useState } from 'react';
-import { StakeholderCategory } from '@/types/stakeholder';
+import React, {useEffect, useState} from 'react';
+import {StakeholderCategory} from '@/types/stakeholder';
 import dynamic from "next/dynamic";
 
-const Plot = dynamic(() => import("react-plotly.js"), { ssr: false });
+const Plot = dynamic(() => import("react-plotly.js"), {ssr: false});
 
-const StakeholderMatrix = ({ stakeholders = [] }) => {
+const StakeholderMatrix = ({stakeholders = []}) => {
     const [graphData, setGraphData] = useState(null);
-    const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
-    const containerRef = React.useRef(null);
-
-    // Track container size for responsive rendering
-    useEffect(() => {
-        if (!containerRef.current) return;
-
-        const updateSize = () => {
-            if (containerRef.current) {
-                const width = containerRef.current.clientWidth;
-                setContainerSize({
-                    width: width,
-                    height: Math.min(width, 600) // Keep reasonable aspect ratio
-                });
-            }
-        };
-
-        updateSize();
-        window.addEventListener('resize', updateSize);
-        return () => window.removeEventListener('resize', updateSize);
-    }, []);
 
     useEffect(() => {
-        if (!stakeholders || stakeholders.length === 0 || containerSize.width === 0) {
+        if (!stakeholders) {
             setGraphData(null);
             return;
         }
@@ -40,41 +19,12 @@ const StakeholderMatrix = ({ stakeholders = [] }) => {
         const quietStakeholders = stakeholders.filter(s => s.category === StakeholderCategory.QUIET);
 
         const traces = [
-            {
-                x: internalStakeholders.map(s => s.interest),
-                y: internalStakeholders.map(s => s.impact),
-                text: internalStakeholders.map(s => s.type),
-                mode: 'markers+text',
-                textposition: 'top center',
-                type: 'scatter',
-                name: 'Intern',
-                marker: { size: 12, color: 'rgb(75, 192, 192)' }
-            },
-            {
-                x: externalStakeholders.map(s => s.interest),
-                y: externalStakeholders.map(s => s.impact),
-                text: externalStakeholders.map(s => s.type),
-                mode: 'markers+text',
-                textposition: 'top center',
-                type: 'scatter',
-                name: 'Extern',
-                marker: { size: 12, color: 'rgb(255, 159, 64)' }
-            },
-            {
-                x: quietStakeholders.map(s => s.interest),
-                y: quietStakeholders.map(s => s.impact),
-                text: quietStakeholders.map(s => s.type),
-                mode: 'markers+text',
-                textposition: 'top center',
-                type: 'scatter',
-                name: 'Still',
-                marker: { size: 12, color: 'rgb(153, 102, 255)' }
-            }
+            createTrace(internalStakeholders, 'Intern', 'rgb(75, 192, 192)'),
+            createTrace(externalStakeholders, 'Extern', 'rgb(255, 159, 64)'),
+            createTrace(quietStakeholders, 'Still', 'rgb(153, 102, 255)')
         ];
 
-        // Main quadrant lines
         const shapes = [
-            // Horizontal line at y=3
             {
                 type: 'line',
                 x0: 0.5,
@@ -86,9 +36,8 @@ const StakeholderMatrix = ({ stakeholders = [] }) => {
                     width: 2,
                     dash: 'dash'
                 },
-                layer: 'below'  // Add this line
+                layer: 'below'
             },
-            // Vertical line at x=3
             {
                 type: 'line',
                 x0: 3,
@@ -100,9 +49,8 @@ const StakeholderMatrix = ({ stakeholders = [] }) => {
                     width: 2,
                     dash: 'dash'
                 },
-                layer: 'below'  // Add this line
+                layer: 'below'
             },
-            // X-axis
             {
                 type: 'line',
                 x0: 0.5,
@@ -113,9 +61,8 @@ const StakeholderMatrix = ({ stakeholders = [] }) => {
                     color: 'rgba(0, 0, 0, 1)',
                     width: 2
                 },
-                layer: 'below'  // Add this line
+                layer: 'below'
             },
-            // Y-axis
             {
                 type: 'line',
                 x0: 0.5,
@@ -126,68 +73,19 @@ const StakeholderMatrix = ({ stakeholders = [] }) => {
                     color: 'rgba(0, 0, 0, 1)',
                     width: 2
                 },
-                layer: 'below'  // Add this line
+                layer: 'below'
             }
         ];
 
-        // Annotations for the quadrants
         const annotations = [
-            {
-                x: 2,
-                y: 2,
-                xref: 'x',
-                yref: 'y',
-                text: 'Überwachen',
-                showarrow: false,
-                font: {
-                    family: 'Arial',
-                    size: 16,
-                    color: 'rgba(150, 150, 150, 0.7)'
-                }
-            },
-            {
-                x: 4,
-                y: 2,
-                xref: 'x',
-                yref: 'y',
-                text: 'Informieren',
-                showarrow: false,
-                font: {
-                    family: 'Arial',
-                    size: 16,
-                    color: 'rgba(150, 150, 150, 0.7)'
-                }
-            },
-            {
-                x: 2,
-                y: 4,
-                xref: 'x',
-                yref: 'y',
-                text: 'Zufriedenstellen',
-                showarrow: false,
-                font: {
-                    family: 'Arial',
-                    size: 16,
-                    color: 'rgba(150, 150, 150, 0.7)'
-                }
-            },
-            {
-                x: 4,
-                y: 4,
-                xref: 'x',
-                yref: 'y',
-                text: 'Schlüsselfiguren',
-                showarrow: false,
-                font: {
-                    family: 'Arial',
-                    size: 16,
-                    color: 'rgba(150, 150, 150, 0.7)'
-                }
-            }
+            createAnnotation(2, 2, 'Überwachen'),
+            createAnnotation(4, 2, 'Informieren'),
+            createAnnotation(2, 4, 'Zufriedenstellen'),
+            createAnnotation(4, 4, 'Schlüsselfiguren')
         ];
 
         const layout = {
-            title: 'Stakeholder Matrix',
+            title: 'Stakeholder-Matrix',
             showlegend: true,
             legend: {
                 x: 1.05,
@@ -216,8 +114,6 @@ const StakeholderMatrix = ({ stakeholders = [] }) => {
             },
             shapes: shapes,
             annotations: annotations,
-            width: containerSize.width,
-            height: containerSize.height,
             margin: {
                 l: 50,
                 r: 50,
@@ -231,14 +127,38 @@ const StakeholderMatrix = ({ stakeholders = [] }) => {
             data: traces,
             layout: layout
         });
-    }, [stakeholders, containerSize]);
+    }, [stakeholders]);
+
+    const createTrace = (stakeholders, name, color) => ({
+        x: stakeholders.map(s => s.interest),
+        y: stakeholders.map(s => s.impact),
+        text: stakeholders.map(s => s.type),
+        mode: 'markers+text',
+        textposition: 'top center',
+        type: 'scatter',
+        name,
+        marker: {size: 12, color}
+    });
+
+    const createAnnotation = (x, y, text) => ({
+        x, y,
+        xref: 'x',
+        yref: 'y',
+        text,
+        showarrow: false,
+        font: {
+            family: 'Arial',
+            size: 16,
+            color: 'rgba(150, 150, 150, 0.7)'
+        }
+    });
 
     if (!graphData) {
-        return <div className="w-full h-96" ref={containerRef}>Keine Daten verfügbar.</div>;
+        return <div className="h-96">Keine Daten verfügbar.</div>;
     }
 
     return (
-            <div className="border rounded-lg shadow-md w-full" ref={containerRef}>
+            <div className="border rounded-lg shadow-md w-full">
                 <Plot
                         data={graphData.data}
                         layout={graphData.layout}
@@ -246,9 +166,8 @@ const StakeholderMatrix = ({ stakeholders = [] }) => {
                             displayModeBar: false,
                             responsive: true
                         }}
-                        className="w-full h-full"
                         useResizeHandler={true}
-                        style={{ width: '100%', height: '100%' }}
+                        style={{width: '100%', height: '100%'}}
                 />
             </div>
     );
