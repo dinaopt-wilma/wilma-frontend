@@ -1,8 +1,9 @@
 import type {Metadata} from "next";
-import {Inter} from "next/font/google";
-import "./globals.css";
-import {KeycloakProvider} from "@/auth/KeycloakProvider";
 import React from "react";
+import {Inter} from "next/font/google";
+import {KeycloakProvider} from "@/auth/KeycloakProvider";
+import "normalize.css/normalize.css";
+import "./globals.css";
 
 const inter = Inter({subsets: ["latin"]});
 
