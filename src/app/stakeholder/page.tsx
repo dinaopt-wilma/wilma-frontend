@@ -1,12 +1,7 @@
 'use client';
 
 import React, {useEffect, useState} from 'react';
-import {
-    getAllStakeholders,
-    createStakeholder,
-    updateStakeholder,
-    deleteStakeholder,
-} from '@/api/stakeholder';
+import {createStakeholder, deleteStakeholder, getAllStakeholders, updateStakeholder,} from '@/api/stakeholder';
 import {Header} from '@/components/Header/Header';
 import {Footer} from '@/components/Footer/Footer';
 import {Stakeholder, StakeholderCategory} from '@/types/stakeholder';
@@ -30,7 +25,6 @@ export default function StakeholderPage() {
     const [isEditing, setIsEditing] = useState<boolean>(false);
     const [editedStakeholders, setEditedStakeholders] = useState<Stakeholder[]>([]);
     const [error, setError] = useState<string | null>(null);
-    const [loading, setLoading] = useState<boolean>(false);
     const [lastSavedStakeholders, setLastSavedStakeholders] = useState<Stakeholder[]>([]);
 
     const [undoStack] = useState(new Stack<UndoItem<Stakeholder>>());
@@ -38,13 +32,10 @@ export default function StakeholderPage() {
 
     const loadStakeholders = async () => {
         try {
-            //setLoading(true);
             const data = await getAllStakeholders(keycloak.token ?? '');
             setStakeholders(data);
         } catch (err) {
             setError('Fehler beim Laden der Stakeholder');
-        } finally {
-            //setLoading(false);
         }
     };
 
@@ -375,7 +366,6 @@ export default function StakeholderPage() {
                             )}
                         </div>
                         {error && <div className="error">{error}</div>}
-                        {loading && <div className="">Lade...</div>}
 
                         {!isEditing ? (
                                 <div className="table-container">
