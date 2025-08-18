@@ -17,7 +17,7 @@ export default function SimpleHeader(props: { currentProgress?: number }) {
 
                     <div className="flex items-center gap-4">
                         <button className={"m-5"}>
-                            <Link href={"/wiki"}>Wiki</Link>
+                            <Link href={"/wiki"}>Anleitung</Link>
                         </button>
                         <button className={"m-5"}>
                             <Link href={"/wilma"}>Über Wilma</Link>

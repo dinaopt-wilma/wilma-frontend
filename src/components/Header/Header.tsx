@@ -67,7 +67,7 @@ export const Header = (props: {
                     }
 
                     <button>
-                        <Link href={"/wiki"}>Wiki</Link>
+                        <Link href={"/wiki"}>Anleitung</Link>
                     </button>
 
                     <button>

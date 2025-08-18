@@ -158,7 +158,7 @@ export let RatingField = (props: {
                                                 onChange={handleFinancialProbability}
                                                 min={0}
                                                 max={100}
-                                                step={0.01}
+                                                step={1}
                                                 placeholder={"0 - 100%"}
                                                 onBlur={onChange}
                                         />
@@ -245,7 +245,7 @@ export let RatingField = (props: {
                                                                 onChange={handleImpactProbability}
                                                                 min={0}
                                                                 max={100}
-                                                                step={0.01}
+                                                                step={1}
                                                                 placeholder={"0 - 100%"}
                                                                 onBlur={onChange}
                                                         />

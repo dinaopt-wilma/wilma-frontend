@@ -48,20 +48,28 @@ export const ChoiceList = (props: any) => {
         );
     }
 
-    async function resetChoice(topic: full_topic) {
+    async function resetChoice(topic: full_topic, removeComments: boolean = false) {
         let updated: full_topic = topic;
-        updated.status = null;
-        updated.comment = "";
-        await putFullTopic(updated, keycloak.token ?? '')
+        if (topic.status !== null) {
+            updated.status = null;
+        }
+        if (removeComments) {
+            updated.comment = null;
+            updated.supply_chain = null;
+        }
+        if (topic.status !== null || removeComments) {
+            await putFullTopic(updated, keycloak.token ?? '')
 
-        const newList = props.topics.map((item: full_topic) => {
-            if (item.id === topic.id) {
-                return updated;
-            }
-            return item;
-        });
+            const newList = props.topics.map((item: full_topic) => {
+                if (item.id === topic.id) {
+                    return updated;
+                }
+                return item;
+            });
 
-        props.setTopics(newList);
+            props.setTopics(newList);
+        }
+
     }
 
     function getTopicClass(topic: full_topic) {
@@ -82,10 +90,7 @@ export const ChoiceList = (props: any) => {
                 newList = newList.filter((item: full_topic) => item.id !== topic.id);
                 continue;
             }
-
-            if (topic.status !== null) {
-                await resetChoice(topic);
-            }
+            await resetChoice(topic, true);
         }
 
         props.setTopics(newList);

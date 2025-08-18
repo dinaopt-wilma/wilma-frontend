@@ -1,0 +1,60 @@
+.contact-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.contact-page label {
+    display: block;
+    font-size: 1.5rem;
+}
+
+.contact-page p {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.contact-page input {
+    width: 50%;
+}
+
+.contact-page textarea {
+    width: 50%;
+    height: 20rem;
+}
+
+.contact-page h1 {
+    font-size: 3rem;
+    margin-bottom: 1.5rem;
+}
+
+.contact-link {
+    text-decoration-line: underline;
+}
+
+.contact-container {
+    margin-left: auto;
+    margin-right: auto;
+    padding: 1rem;
+}
+
+.submit-btn {
+    color: var(--white);
+    background-color: var(--wilma-green);
+}
+
+.submit-btn:hover {
+    background-color: var(--wilam-darker-green) !important;
+}
+
+.section {
+    margin-bottom: 1rem;
+}
+
+.error {
+    color: var(--red);
+}
+
+.success {
+    color: var(--green);
+}
