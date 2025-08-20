@@ -20,7 +20,7 @@ export default function KPI_Layout({children,}: Readonly<{
                             <div>
                                 Im Rahmen der doppelten Wesentlichkeitsanalyse ist es empfehlenswert,
                                 sowohl Chancen und Risiken als auch Auswirkungen zu formulieren. Die IROs sind in ganzen
-                                Sätzen unter Berücksichtigung der nachfolgenden Kriterien zur formulieren: <br/>
+                                Sätzen unter Berücksichtigung der nachfolgenden Kriterien zu formulieren: <br/>
 
                                 <ul className="list-disc list-inside">
                                     <li>
