@@ -14,6 +14,7 @@ import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
 import NavButtons from "@/components/NavButtons/NavButtons";
 import {keycloak} from "@/auth/keycloak";
+import {useTopicContext} from "@/app/topics/context";
 
 type TopicContainerProps = {
     currentProgress: number;
@@ -31,7 +32,7 @@ const TopicContainer: React.FC<TopicContainerProps> = ({
     const [topics, setTopics] = useState<full_topic[] | null>(null);
     const [showStatistics, setShowStatistics] = useState(true);
     const [list, setList] = useState(true);
-    const [done, setDone] = useState(false);
+    const {done, setDone} = useTopicContext();
 
     useEffect(() => {
         getTopics(keycloak.token ?? '').then((r) => {

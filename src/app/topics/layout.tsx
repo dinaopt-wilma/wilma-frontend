@@ -5,6 +5,7 @@ import LexChat from "@/components/LexChat/LexChat";
 import ProgressGuard from "@/components/ProgressGuard/ProgressGuard";
 import ReactJoyride, {ACTIONS, CallBackProps, EVENTS, STATUS} from "react-joyride";
 import {topicsJoyride} from "@/app/topics/joyride";
+import {TopicContextProvider} from "@/app/topics/context";
 
 export default function Topics_Layout({children,}: Readonly<{
     children: React.ReactNode;
@@ -12,6 +13,7 @@ export default function Topics_Layout({children,}: Readonly<{
     const [showLex, setShowLex] = useState<boolean>(false);
     const [tutorial, setTutorial] = useState<boolean>(false);
     const [stepIndex, setStepIndex] = useState(0);
+    const [done, setDone] = useState<boolean>(false);
 
     const handleJoyrideCallback = (data: CallBackProps) => {
         // @ts-ignore
@@ -35,17 +37,18 @@ export default function Topics_Layout({children,}: Readonly<{
     };
 
     return (
-            <div className={"h-[100vh] flex flex-col"}>
-                <LexChat enabled={showLex} setShowLex={setShowLex}/>
-                <Header
-                        step={1}
-                        area={"Identifikation der wesentlichen Themen"}
-                        setShowLex={setShowLex}
-                        helpText={"Ein Thema ist wesentlich, wenn es finanzielle Chancen oder Risiken für das " +
-                                "eigene Unternehmen birgt. Aber auch, wenn es große Auswirkungen auf die Gesellschaft " +
-                                "und die Umwelt hat."}
-                        setTutorial={setTutorial}
-                />
+            <TopicContextProvider done={done} setDone={setDone}>
+                <div className={"h-[100vh] flex flex-col"}>
+                    <LexChat enabled={showLex} setShowLex={setShowLex}/>
+                    <Header
+                            step={1}
+                            area={"Identifikation der wesentlichen Themen"}
+                            setShowLex={setShowLex}
+                            helpText={"Ein Thema ist wesentlich, wenn es finanzielle Chancen oder Risiken für das " +
+                                    "eigene Unternehmen birgt. Aber auch, wenn es große Auswirkungen auf die Gesellschaft " +
+                                    "und die Umwelt hat."}
+                            setTutorial={done ? undefined : setTutorial}
+                    />
                     <div className={"h-[85vh]"}>
                         <ProgressGuard requiredStep={1}>
                             <ReactJoyride
@@ -76,6 +79,7 @@ export default function Topics_Layout({children,}: Readonly<{
                             {children}
                         </ProgressGuard>
                     </div>
-            </div>
+                </div>
+            </TopicContextProvider>
     )
 }
