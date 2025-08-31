@@ -59,7 +59,7 @@ export default function Wiki() {
                             besteht. Diese offenen Themen werden am Ende erneut angezeigt, sodass eine abschließende
                             Bewertung erfolgen kann. Am Ende müssen zwingend alle angezeigten Themen markiert
                             worden sein. Zusätzlich gibt es über Freitext-Felder die Möglichkeit Kommentare
-                            und Hinweise zur Lieferkette einzutragen.
+                            und Hinweise zur Wertschöpfungskette einzutragen.
                             Grundsätzlich empfiehlt es sich, zunächst eher mehr Themen als relevant zu markieren, da
                             diese in nachfolgenden Schritten problemlos wieder entfernt werden können.
                             Erklärungen zu den einzelnen Themen sind über das Informationssymbol („i“) abrufbar.

@@ -18,7 +18,7 @@ export const topicsJoyride = {
                         Diese sind jeweils in eigene Spalten nach E, S und G unterteilt und können durch einen
                         Klick auf den Pfeil aufgeklappt werden. Nutzen Sie die jeweiligen Symbole,
                         um die Themen zu identifizieren. <br/>
-                        Zusätzlich können Sie Hinweise zur Lieferkette und optional Kommentare eintragen, die
+                        Zusätzlich können Sie Hinweise zur Wertschöpfungskette und optional Kommentare eintragen, die
                         wichtig für Ihre Dokumentation und die Wirtschaftsprüfer sind. <br/>
                         Die gemachten Angaben werden gespeichert - Sie können also zwischendurch aufhören und später
                         weitermachen. Wichtig: Sie müssen alle Themen identifizieren. Dabei können in den nachfolgenden
@@ -32,9 +32,9 @@ export const topicsJoyride = {
             target: '.topic-tree',
             content: (
                     <div>
-                        Hinweis zur Lieferkette: <br/>
-                        Bitte betrachten Sie die gesamte Lieferkette / Wertschöpfungskette (vorgelagerte als auch
-                        nachgelagerte Aktivitäten) Ihres Unternehmens.
+                        Hinweis zur Wertschöpfungskette: <br/>
+                        Bitte betrachten Sie die gesamte Wertschöpfungskette (Vorgelagert (Lieferanten),
+                        Eigene direkte Wertschöpfung, Nachgelagert (Kunden)) Ihres Unternehmens.
                     </div>
             )
         },
