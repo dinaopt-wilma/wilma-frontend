@@ -301,7 +301,7 @@ export default function MatrixView() {
                         </div>
                     </div>
                     <p className="note">
-                        Hinweis: Es ist empfehlenswert, die Ergebnisse der doppelten Wesentlichkeitsanalyse zu überprüfen und zu validieren.
+                        <strong>Hinweis:</strong> Es ist empfehlenswert, die Ergebnisse der doppelten Wesentlichkeitsanalyse zu überprüfen und zu validieren.
                     </p>
 
                     <div>
