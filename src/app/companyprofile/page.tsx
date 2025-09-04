@@ -6,6 +6,8 @@ import {Header} from "@/components/Header/Header";
 import {Footer} from "@/components/Footer/Footer";
 import NavButtons from '@/components/NavButtons/NavButtons';
 import {keycloak} from "@/auth/keycloak";
+import {Help} from "@/components/Help/Help";
+import "@/app/companyprofile/Stakeholder.css";
 
 export default function CompanyProfilePage() {
     const [companyProfile, setCompanyProfile] = useState<CompanyProfile | null>(null);
@@ -236,7 +238,8 @@ export default function CompanyProfilePage() {
                                         </div>
                                         <div>
                                             <label htmlFor="industry"
-                                                   className="block text-2xl font-medium mb-4">Branche / NACE-Code</label>
+                                                   className="block text-2xl font-medium mb-4">Branche /
+                                                NACE-Code</label>
                                             <input
                                                     id="industry"
                                                     type="text"
@@ -277,7 +280,11 @@ export default function CompanyProfilePage() {
                                         </div>
                                         <div className="md:col-span-2">
                                             <label htmlFor="supply_chain"
-                                                   className="block text-2xl font-medium mb-4">Beschreibung der Wertschöpfungskette</label>
+                                                   className="block text-2xl font-medium mb-4 oneliner">
+                                                    Beschreibung der Wertschöpfungskette <Help
+                                                        message={"Vorgelagert (Lieferanten)," +
+                                                                " Eigene direkte Wertschöpfung, Nachgelagert (Kunden)"}/>
+                                            </label>
                                             <textarea
                                                     id="supply_chain"
                                                     name="supply_chain"
@@ -357,7 +364,8 @@ export default function CompanyProfilePage() {
                                             </p>
                                         </div>
                                         <div className="mb-6">
-                                            <h3 className="text-2xl font-bold text-[var(--wilma-green)]">Branche / NACE-Code</h3>
+                                            <h3 className="text-2xl font-bold text-[var(--wilma-green)]">Branche /
+                                                NACE-Code</h3>
                                             <p className="mt-3 min-h-16 text-2xl bg-[var(--wilma-light-grey)] p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.industry}</p>
                                         </div>
                                         <div className="lg:col-span-2 mb-6">
@@ -371,7 +379,9 @@ export default function CompanyProfilePage() {
                                             <p className="mt-3 min-h-16 text-2xl whitespace-pre-line leading-relaxed bg-[var(--wilma-light-grey)] p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.products_services}</p>
                                         </div>
                                         <div className="lg:col-span-2 mb-6">
-                                            <h3 className="text-2xl font-bold text-[var(--wilma-green)]">Beschreibung der Wertschöpfungskette</h3>
+                                            <h3 className="text-2xl font-bold text-[var(--wilma-green)] oneliner">Beschreibung der Wertschöpfungskette <Help
+                                                    message={"Vorgelagert (Lieferanten)," +
+                                                            " Eigene direkte Wertschöpfung, Nachgelagert (Kunden)"}/></h3>
                                             <p className="mt-3 min-h-16 text-2xl whitespace-pre-line leading-relaxed bg-[var(--wilma-light-grey)] p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.supply_chain}</p>
                                         </div>
                                         <div className="mb-6">
