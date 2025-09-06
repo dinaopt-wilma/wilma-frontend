@@ -1,9 +1,10 @@
 "use client";
 import React, {useEffect, useState} from "react";
-import {getMatrixValues, getThreshold, setThreshold as updateThresholdApi} from "../../api/matrix";
-import Matrix from "../../components/Matrix/Matrix";
+import {getMatrixValues, getThreshold, setThreshold as updateThresholdApi} from "@/api/matrix";
+import Matrix from "@/components/Matrix/Matrix";
 import NavButtons from "@/components/NavButtons/NavButtons";
 import {keycloak} from "@/auth/keycloak";
+import "@/app/matrix/matrix.css"
 
 export default function MatrixView() {
     const [data, setData] = useState<matrix[]>([]);
@@ -125,6 +126,7 @@ export default function MatrixView() {
                 showgrid: true,
                 zeroline: true,
                 fixedrange: true,
+                dtick: 0.5,
             },
             yaxis: {
                 range: [-0.1, 6],
@@ -132,6 +134,7 @@ export default function MatrixView() {
                 showgrid: true,
                 zeroline: true,
                 fixedrange: true,
+                dtick: 0.5,
             },
             shapes: [
                 {
@@ -176,137 +179,136 @@ export default function MatrixView() {
     };
 
     return (
-            <>
-                <div className="flex justify-between p-5">
-                    <div className="flex-1">{renderPlot()}</div>
 
-                    <div className="w-1/4 p-5 bg-gray-50 rounded-lg shadow-md">
-                        <div className="mb-4">
-                            <label htmlFor="category" className="block text-2xl font-semibold">
-                                Schwellenwert festlegen (Bewertungen 1-5):
-                            </label>
-                        </div>
-                        <div className="mb-4">
-                            <label htmlFor="x-threshold" className="block text-xl font-semibold">
-                                Outside-In (Finanzielle Wesentlichkeit):
-                            </label>
-                            <input
-                                    type="range"
-                                    id="x-threshold"
-                                    value={threshold.inside_out_threshold}
-                                    onChange={(e) => {
-                                        const newValue = Number(e.target.value);
-                                        const newThreshold = {...threshold, inside_out_threshold: newValue};
-                                        setThreshold(newThreshold);
-                                        updateThresholdInBackend(newThreshold);
-                                    }}
-                                    min="1"
-                                    max="5"
-                                    className="w-full mt-2"
-                            />
-                            <div className="text-center text-lg mt-2">{threshold.inside_out_threshold}</div>
-                            <div className="mt-2">
-                                <label htmlFor="x-threshold-reason" className="block text-lg font-semibold">
-                                    Begründung:
-                                </label>
-                                <textarea
-                                        id="x-threshold-reason"
-                                        value={threshold.inside_out_threshold_reason}
-                                        placeholder={"Begründung für den Schwellenwert"}
-                                        onChange={(e) => {
-                                            const newReason = e.target.value;
-                                            const newThreshold = {
-                                                ...threshold,
-                                                inside_out_threshold_reason: newReason
-                                            };
-                                            setThreshold(newThreshold);
-                                            updateThresholdInBackend(newThreshold);
-                                        }}
-                                        rows={3}
-                                        className="w-full p-2 border border-gray-300 rounded-md mt-1 resize-none"
-                                />
-                            </div>
-                        </div>
-                        <div className="mb-4">
-                            <label htmlFor="y-threshold" className="block text-xl font-semibold">
-                                Inside-Out (Auswirkungswesentlichkeit):
-                            </label>
-                            <input
-                                    type="range"
-                                    id="y-threshold"
-                                    value={threshold.outside_in_threshold}
-                                    onChange={(e) => {
-                                        const newValue = Number(e.target.value);
-                                        const newThreshold = {...threshold, outside_in_threshold: newValue};
-                                        setThreshold(newThreshold);
-                                        updateThresholdInBackend(newThreshold);
-                                    }}
-                                    min="1"
-                                    max="5"
-                                    className="w-full mt-2"
-                            />
-                            <div className="text-center text-lg mt-2">{threshold.outside_in_threshold}</div>
-                            <div className="mt-2">
-                                <label htmlFor="y-threshold-reason" className="block text-lg font-semibold">
-                                    Begründung:
-                                </label>
-                                <textarea
-                                        id="y-threshold-reason"
-                                        value={threshold.outside_in_threshold_reason}
-                                        placeholder={"Begründung für den Schwellenwert"}
-                                        onChange={(e) => {
-                                            const newReason = e.target.value;
-                                            const newThreshold = {
-                                                ...threshold,
-                                                outside_in_threshold_reason: newReason
-                                            };
-                                            setThreshold(newThreshold);
-                                            updateThresholdInBackend(newThreshold);
-                                        }}
-                                        rows={3}
-                                        className="w-full p-2 border border-gray-300 rounded-md mt-1 resize-none"
-                                />
-                            </div>
-                        </div>
-                        <div className="mt-4">
-                            <h3 className="text-2xl font-semibold">Kategorie:</h3>
-                            <div className="flex flex-col space-y-2 mt-2">
-                                {[
-                                    {
-                                        label: "Environment (E)",
-                                        color: colorEnviroment,
-                                        key: "environment" as keyof filters
-                                    },
-                                    {
-                                        label: "Social (S)",
-                                        color: colorSocial,
-                                        key: "social" as keyof filters
-                                    },
-                                    {
-                                        label: "Governance (G)",
-                                        color: colorGovernance,
-                                        key: "governance" as keyof filters
-                                    },
-                                ].map(({label, color, key}) => (
-                                        <div key={key} className="flex items-center">
-                                            <input
-                                                    type="checkbox"
-                                                    checked={filters[key]}
-                                                    onChange={() => handleFilterChange(key)}
-                                                    className="mr-2"
-                                            />
-                                            <div className="w-4 h-4 mr-2" style={{backgroundColor: color}}></div>
-                                            <span>{label}</span>
-                                        </div>
-                                ))}
-                            </div>
-                        </div>
+            <div className="matrix-page">
+                <div className="plot">{renderPlot()}</div>
 
-                        <div className={"mt-5"}>
-                            <NavButtons currProg={1} totalProg={1} prevUrl={"/rating"} nextUrl={"/summary"}/>
+                <div className="sidebar">
+
+                    <h3>Schwellenwert festlegen (Bewertungen 1-5):</h3>
+
+                    <div className={"section"}>
+                        <h4>Outside-In (Finanzielle Wesentlichkeit):</h4>
+
+                        <input
+                                type="range"
+                                id="x-threshold"
+                                value={threshold.inside_out_threshold}
+                                onChange={(e) => {
+                                    const newValue = Number(e.target.value);
+                                    const newThreshold = {...threshold, inside_out_threshold: newValue};
+                                    setThreshold(newThreshold);
+                                    updateThresholdInBackend(newThreshold);
+                                }}
+                                min="1"
+                                max="5"
+                                step={"0.5"}
+                                className="slider"
+                        />
+
+                        <div className="threshold">{threshold.inside_out_threshold}</div>
+
+                        <h4>Begründung:</h4>
+
+                        <textarea
+                                id="x-threshold-reason"
+                                value={threshold.inside_out_threshold_reason}
+                                placeholder={"Begründung für den Schwellenwert"}
+                                onChange={(e) => {
+                                    const newReason = e.target.value;
+                                    const newThreshold = {
+                                        ...threshold,
+                                        inside_out_threshold_reason: newReason
+                                    };
+                                    setThreshold(newThreshold);
+                                    updateThresholdInBackend(newThreshold);
+                                }}
+                                rows={3}
+                                className="threshold-reason"
+                        />
+                    </div>
+
+                    <div className={"section"}>
+                        <h4>Inside-Out (Auswirkungswesentlichkeit):</h4>
+                        <input
+                                type="range"
+                                id="y-threshold"
+                                value={threshold.outside_in_threshold}
+                                onChange={(e) => {
+                                    const newValue = Number(e.target.value);
+                                    const newThreshold = {...threshold, outside_in_threshold: newValue};
+                                    setThreshold(newThreshold);
+                                    updateThresholdInBackend(newThreshold);
+                                }}
+                                min="1"
+                                max="5"
+                                step={"0.5"}
+                                className="slider"
+                        />
+                        <div className="threshold">{threshold.outside_in_threshold}</div>
+
+                        <h4>Begründung:</h4>
+
+                        <textarea
+                                id="y-threshold-reason"
+                                value={threshold.outside_in_threshold_reason}
+                                placeholder={"Begründung für den Schwellenwert"}
+                                onChange={(e) => {
+                                    const newReason = e.target.value;
+                                    const newThreshold = {
+                                        ...threshold,
+                                        outside_in_threshold_reason: newReason
+                                    };
+                                    setThreshold(newThreshold);
+                                    updateThresholdInBackend(newThreshold);
+                                }}
+                                rows={3}
+                                className="threshold-reason"
+                        />
+
+                    </div>
+
+                    <div className="section">
+                        <h3>Kategorie:</h3>
+                        <div className="categories">
+                            {[
+                                {
+                                    label: "Environment (E)",
+                                    color: colorEnviroment,
+                                    key: "environment" as keyof filters
+                                },
+                                {
+                                    label: "Social (S)",
+                                    color: colorSocial,
+                                    key: "social" as keyof filters
+                                },
+                                {
+                                    label: "Governance (G)",
+                                    color: colorGovernance,
+                                    key: "governance" as keyof filters
+                                },
+                            ].map(({label, color, key}) => (
+                                    <div key={key} className="categories-container">
+                                        <input
+                                                type="checkbox"
+                                                checked={filters[key]}
+                                                onChange={() => handleFilterChange(key)}
+                                        />
+                                        <div className="color-box" style={{backgroundColor: color}}></div>
+                                        <span>{label}</span>
+                                    </div>
+                            ))}
                         </div>
                     </div>
+                    <p className="note">
+                        <strong>Hinweis:</strong> Es ist empfehlenswert, die Ergebnisse der doppelten Wesentlichkeitsanalyse zu überprüfen und zu validieren.
+                    </p>
+
+                    <div>
+                        <NavButtons currProg={1} totalProg={1} prevUrl={"/rating"} nextUrl={"/summary"}/>
+                    </div>
                 </div>
-            </>
+            </div>
+
     );
 }

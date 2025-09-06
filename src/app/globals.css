@@ -16,6 +16,7 @@
 
     --red: #EF4444;
     --black: #000000;
+    --green: #00ff00;
 
     --clr-primary: #e8e8ef;
     --clr-primary-lt: #fbfbfb;
@@ -85,6 +86,9 @@ html, body {
     height: 100vh;
 }
 
+h1, h2, h3, h4, h5 {
+    font-weight: bold;
+}
 
 input {
     padding: 0.5rem 1rem;

@@ -1,10 +1,8 @@
 'use client';
 
 import React, {useEffect, useState} from "react";
-import ReactJoyride, {CallBackProps, STATUS} from "react-joyride";
 import {TopicTree} from "@/components/TopicChoice/Tree/TopicTree";
 import {ChoiceList} from "@/components/TopicChoice/Sidebar/ChoiceList";
-import {joyrideState} from "@/app/topics/JoyrideSteps";
 import {Statistics} from "@/components/TopicChoice/Sidebar/Statistics";
 import {TopicCards} from "@/components/TopicChoice/Cards/TopicCards";
 import {getTopics, putFullTopic} from "@/api/topics";
@@ -16,6 +14,7 @@ import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
 import NavButtons from "@/components/NavButtons/NavButtons";
 import {keycloak} from "@/auth/keycloak";
+import {useTopicContext} from "@/app/topics/context";
 
 type TopicContainerProps = {
     currentProgress: number;
@@ -31,18 +30,13 @@ const TopicContainer: React.FC<TopicContainerProps> = ({
                                                            setTotalProgress
                                                        }) => {
     const [topics, setTopics] = useState<full_topic[] | null>(null);
-    const [tutorial, setTutorial] = useState(true);
     const [showStatistics, setShowStatistics] = useState(true);
     const [list, setList] = useState(true);
-    const [done, setDone] = useState(false);
+    const {done, setDone} = useTopicContext();
 
     useEffect(() => {
         getTopics(keycloak.token ?? '').then((r) => {
             setTopics(r);
-            const unranked = r.filter(
-                    (item: any) => item.status !== YES && item.status !== NO
-            );
-            if (unranked.length === 0) setTutorial(false);
         });
     }, []);
 
@@ -78,33 +72,10 @@ const TopicContainer: React.FC<TopicContainerProps> = ({
         setTopics(newList ?? []);
     };
 
-    const handleJoyrideCallback = (data: CallBackProps) => {
-        // @ts-ignore
-        if ([STATUS.FINISHED, STATUS.SKIPPED].includes(data.status)) {
-            setTutorial(false);
-        }
-    };
-
     if (!topics) return null;
 
     return (
             <div className="max-h-full">
-                <ReactJoyride
-                        // @ts-ignore
-                        steps={joyrideState.steps}
-                        callback={handleJoyrideCallback}
-                        disableScrolling
-                        run={tutorial}
-                        scrollToFirstStep
-                        continuous
-                        showSkipButton
-                        styles={{
-                            options: {
-                                primaryColor: 'var(--wilma-green)',
-                                zIndex: 99999,
-                            },
-                        }}
-                />
                 <div className={"topics-wrapper"}>
                     <div className={"topics-main"}>
                         {
@@ -137,12 +108,14 @@ const TopicContainer: React.FC<TopicContainerProps> = ({
                                             <button
                                                     className={list ? 'active' : undefined}
                                                     onClick={() => setList(true)}
+                                                    id={"method-choice-list"}
                                             >
                                                 Liste
                                             </button>
                                             <button
                                                     className={!list ? 'active' : undefined}
                                                     onClick={() => setList(false)}
+                                                    id={"method-choice-voting"}
                                             >
                                                 Voting
                                             </button>
@@ -152,13 +125,11 @@ const TopicContainer: React.FC<TopicContainerProps> = ({
                                                     <TopicTree
                                                             topics={topics}
                                                             updateTopic={updateTopic}
-                                                            showWilma={tutorial}
                                                     />
                                             ) : (
                                                     <TopicCards
                                                             topics={topics}
                                                             updateTopic={updateTopic}
-                                                            showWilma={tutorial}
                                                     />
                                             )
                                         }

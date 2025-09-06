@@ -91,7 +91,7 @@ export const ListItem: React.FC<ListItemProps> = ({item, updateTopic, showMaybe}
                 <input
                         type="text"
                         value={supplyChain}
-                        placeholder="Hinweis Lieferkette"
+                        placeholder="Hinweis Wertschöpfungskette"
                         className="w-full"
                         onChange={(e) => setSupplyChain(e.target.value)}
                         onBlur={handleUpdate}

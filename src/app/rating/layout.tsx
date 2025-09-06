@@ -16,6 +16,11 @@ export default function KPI_Layout({children,}: Readonly<{
                         step={3}
                         area={"Bewertung von IROs"}
                         setShowLex={setShowLex}
+                        helpText={
+                            <div>
+                                <img src={"/images/Bewertungsschema.png"} alt={"Rating"}/>
+                            </div>
+                        }
                 />
                 <div className={"h-[83vh] max-h-[83vh]"}>
                     <ProgressGuard requiredStep={3}>

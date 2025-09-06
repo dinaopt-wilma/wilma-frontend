@@ -55,3 +55,20 @@ export async function setThreshold(id: number, threshold: treshold, jwt: string)
         return threshold;
     }
 }
+
+export async function resetThreshold(jwt: string): Promise<void> {
+    try {
+        const result = await UseFetch(API_URL + "matrix/threshold/0", jwt, {
+            method: "DELETE",
+        })
+
+        if (!result.ok) {
+            console.error("Failed to delete threshold", result.statusText);
+        }
+
+        return await result.json();
+    } catch (error) {
+        console.error("Error deleting threshold:", error);
+        return;
+    }
+}

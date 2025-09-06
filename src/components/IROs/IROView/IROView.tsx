@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from "react";
 import {deleteIRO, getIROs, postIRO, putIRO} from "@/api/iros";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faPlus, faTrash, faCheck} from "@fortawesome/free-solid-svg-icons";
+import {faPlus, faTrash, faCheck, faGripLines} from "@fortawesome/free-solid-svg-icons";
 import "./IROView.css";
 import Dropdown from "react-dropdown";
 import IROSuggestions from "@/components/IROs/IROSuggestions/IROSuggestions";
@@ -34,6 +34,7 @@ export const IROView = ({
     const [input, setInput] = useState('');
     const [type, setType] = useState<string>("Chance");
     const [showSuggestions, setShowSuggestions] = useState(false);
+    const [draggedIro, setDraggedIro] = useState<iro | null>(null);
 
     useEffect(() => {
         getIROs(keycloak.token ?? '').then(setIros);
@@ -54,7 +55,6 @@ export const IROView = ({
     useEffect(() => {
         setCurrentTopic(topics.length > 0 ? topics[0] : null);
     }, [topics]);
-
 
     useEffect(() => {
         getProgress("iro", keycloak.token ?? '').then(r => {
@@ -126,6 +126,32 @@ export const IROView = ({
         return iros.find((iro) => iro.fulltopic_id === topic.id);
     }
 
+    const handleDragStart = (e: React.DragEvent, iro: iro) => {
+        setDraggedIro(iro);
+        e.dataTransfer.effectAllowed = 'move';
+    };
+
+    const handleDragOver = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+    };
+
+    const handleDrop = async (e: React.DragEvent, targetType: string) => {
+        e.preventDefault();
+
+        if (draggedIro && draggedIro.type !== targetType) {
+            const updatedIro = {...draggedIro, type: targetType};
+            await putIRO(updatedIro, keycloak.token ?? '');
+            setIros(iros.map(item => item.id === updatedIro.id ? updatedIro : item));
+        }
+
+        setDraggedIro(null);
+    };
+
+    const handleDragEnd = () => {
+        setDraggedIro(null);
+    };
+
     const iroTypesOrder = ["Chance", "Risiko", "Auswirkung"];
     const groupedIros: { [key: string]: iro[] } = {};
     iroTypesOrder.forEach(type => {
@@ -145,6 +171,7 @@ export const IROView = ({
                                                 <li
                                                         key={topic.id}
                                                         onClick={() => handleTopicClick(topic)}
+                                                        title={topic.comment ?? undefined}
                                                         className={"flex flex-col items-start w-full"}
                                                         style={{
                                                             ...(hasTopicIro(topic) ? {color: "var(--wilma-green)"} : {}),
@@ -189,30 +216,53 @@ export const IROView = ({
                                     {currentIros.length > 0 ? (
                                             <div className={"w-[100%] pl-[55px] pr-[15px] pt-3 self-start overflow-auto"}>
                                                 {iroTypesOrder.map(type => (
-                                                        groupedIros[type].length > 0 && (
-                                                                <div key={type} className={"mb-6"}>
+                                                                <div
+                                                                        key={type}
+                                                                        className={`mb-6 p-2 rounded transition-colors ${
+                                                                                draggedIro && draggedIro.type !== type
+                                                                                        ? 'bg-blue-50 border-2 border-dashed border-blue-300'
+                                                                                        : ''
+                                                                        }`}
+                                                                        onDragOver={handleDragOver}
+                                                                        onDrop={(e) => handleDrop(e, type)}
+                                                                >
                                                                     <b>{type}</b>: <br/>
-                                                                    {groupedIros[type].map((iro) => (
-                                                                            <div className={"flex flex-row items-center p-2"}
-                                                                                 key={iro.id}>
-                                                                                <li className={"w-full"} key={iro.id}>
-                                                                                    <TextareaAutosize
-                                                                                            defaultValue={iro.text}
-                                                                                            onBlur={(e) => handleUpdateIro(iro, e.target.value)}
-                                                                                            onKeyDown={(e) => handleKeyDown(e, iro)}
-                                                                                            className={"w-full inline-block p-1"}
-                                                                                    />
-                                                                                </li>
-                                                                                <div className={"grow"}/>
-                                                                                <button onClick={() => handleDelete(iro)}
-                                                                                        className={"ml-5"}>
-                                                                                    <FontAwesomeIcon icon={faTrash}/>
-                                                                                </button>
+                                                                    {groupedIros[type].length > 0 ? groupedIros[type].map((iro) => (
+                                                                                    <div
+                                                                                            className={`flex flex-row items-center p-2 cursor-move transition-opacity ${
+                                                                                                    draggedIro?.id === iro.id ? 'opacity-50' : ''
+                                                                                            }`}
+                                                                                            key={iro.id}
+                                                                                            draggable
+                                                                                            onDragStart={(e) => handleDragStart(e, iro)}
+                                                                                            onDragEnd={handleDragEnd}
+                                                                                    >
+                                                                                        <li className={"w-full"} key={iro.id}>
+                                                                                            <FontAwesomeIcon icon={faGripLines}
+                                                                                                             className="text-gray-400 mr-3 cursor-move"/>
+                                                                                            <TextareaAutosize
+                                                                                                    defaultValue={iro.text}
+                                                                                                    onBlur={(e) => handleUpdateIro(iro, e.target.value)}
+                                                                                                    onKeyDown={(e) => handleKeyDown(e, iro)}
+                                                                                                    className={"w-full inline-block p-1"}
+                                                                                                    onDragStart={(e) => e.preventDefault()}
+                                                                                            />
+                                                                                        </li>
+                                                                                        <div className={"grow"}/>
+                                                                                        <button onClick={() => handleDelete(iro)}
+                                                                                                className={"ml-5"}>
+                                                                                            <FontAwesomeIcon icon={faTrash}/>
+                                                                                        </button>
+                                                                                    </div>
+                                                                            )
+                                                                    ) : (
+                                                                            <div className={"w-full text-center text-2xl"}>
+                                                                                <i>Keine IROs.</i>
                                                                             </div>
-                                                                    ))}
+                                                                    )}
                                                                 </div>
                                                         )
-                                                ))}
+                                                )}
                                             </div>
                                     ) : (
                                             <div className={"text-center"}>Keine IROs hinzugefügt.</div>

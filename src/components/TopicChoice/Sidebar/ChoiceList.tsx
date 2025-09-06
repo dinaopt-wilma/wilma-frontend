@@ -6,6 +6,7 @@ import {deleteAllIROs} from "@/api/iros";
 import {deleteKPIRatings} from "@/api/kpis";
 import {ConfirmationDialogue} from "@/components/Popup/ConfirmationDialogue";
 import {keycloak} from "@/auth/keycloak";
+import {resetThreshold} from "@/api/matrix";
 
 export const ChoiceList = (props: any) => {
     let [sortedTopics, setSortedTopics] = useState<full_topic[]>([]);
@@ -16,21 +17,47 @@ export const ChoiceList = (props: any) => {
     }, [props.topics]);
 
     function sortTopics() {
-        if (props.topics !== null)
-            setSortedTopics(
-                    props.topics.sort(function (a: full_topic, b: full_topic) {
-                        // @ts-ignore
-                        return a.status > b.status;
-                    })
-            );
+        if (!props.topics) return;
+
+        const getTypeOrder = (code: string) => ({E: 0, S: 1, G: 2}[code[0]] ?? 3);
+        const getCodeNumber = (code: string) => parseInt(code.slice(1)) || 0;
+
+        setSortedTopics(
+                props.topics.slice().sort((a: full_topic, b: full_topic) => {
+                    // @ts-ignore
+                    if (a.status !== b.status) return a.status > b.status ? 1 : -1;
+
+                    const typeDiff = getTypeOrder(a.Topic.code) - getTypeOrder(b.Topic.code);
+                    if (typeDiff !== 0) return typeDiff;
+
+                    const codeDiff = getCodeNumber(a.Topic.code) - getCodeNumber(b.Topic.code);
+                    if (codeDiff !== 0) return codeDiff;
+
+                    const nameDiff = a.Topic.name.localeCompare(b.Topic.name);
+                    if (nameDiff !== 0) return nameDiff;
+
+                    const subA = a.SubTopic?.name || '';
+                    const subB = b.SubTopic?.name || '';
+                    const subDiff = subA.localeCompare(subB);
+                    if (subDiff !== 0) return subDiff;
+
+                    const subSubA = a.SubSubTopic?.name || '';
+                    const subSubB = b.SubSubTopic?.name || '';
+                    return subSubA.localeCompare(subSubB);
+                })
+        );
     }
 
-    async function resetChoice(topic: full_topic) {
+    async function resetChoice(topic: full_topic, removeComments: boolean = false) {
         let updated: full_topic = topic;
         updated.status = null;
-        updated.comment = "";
-        await putFullTopic(updated,keycloak.token ?? '')
 
+        if (removeComments) {
+            updated.comment = null;
+            updated.supply_chain = null;
+        }
+
+        await putFullTopic(updated, keycloak.token ?? '')
         const newList = props.topics.map((item: full_topic) => {
             if (item.id === topic.id) {
                 return updated;
@@ -59,10 +86,7 @@ export const ChoiceList = (props: any) => {
                 newList = newList.filter((item: full_topic) => item.id !== topic.id);
                 continue;
             }
-
-            if (topic.status !== null) {
-                await resetChoice(topic);
-            }
+            await resetChoice(topic, true);
         }
 
         props.setTopics(newList);
@@ -70,6 +94,7 @@ export const ChoiceList = (props: any) => {
         await deleteKPIRatings(keycloak.token ?? '');
         await deleteAllIROs(keycloak.token ?? '');
         await deleteKPIRatings(keycloak.token ?? '');
+        await resetThreshold(keycloak.token ?? '');
     }
 
     if (sortedTopics !== null)
@@ -87,8 +112,9 @@ export const ChoiceList = (props: any) => {
                                                 className={getTopicClass(item)}
                                                 key={index}
                                                 onClick={() => resetChoice(item)}
+                                                title={item.comment ?? undefined}
                                         >
-                                            {item.Topic.name}{cur_topic !== null ? ":" : ""} {cur_topic?.name}
+                                            ({item.Topic.code}) {item.Topic.name}{cur_topic !== null ? ":" : ""} {cur_topic?.name}
                                         </li>
                                 );
                             })}

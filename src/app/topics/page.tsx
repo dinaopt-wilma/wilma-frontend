@@ -4,7 +4,6 @@ import React, {useState} from "react";
 
 
 export default function Topics() {
-
     let [currentProgress, setCurrentProgress] = useState(0);
     let [totalProgress, setTotalProgress] = useState(0);
 

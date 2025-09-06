@@ -14,10 +14,9 @@ export const NumberInput = ({label, value, onChange, min, max, step, placeholder
     const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
         const allowedKeys = ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
         const isNumber = /[0-9]/.test(e.key);
-        const isDecimal = e.key === '.';
         const isMinus = e.key === '-';
 
-        if (!allowedKeys.includes(e.key) && !isNumber && !isDecimal && !isMinus) {
+        if (!allowedKeys.includes(e.key) && !isNumber && !isMinus) {
             e.preventDefault();
         }
     }
@@ -27,6 +26,7 @@ export const NumberInput = ({label, value, onChange, min, max, step, placeholder
                 {label}
                 <input
                         type="number"
+                        className={"text-center"}
                         min={min}
                         max={max}
                         step={step}

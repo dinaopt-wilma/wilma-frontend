@@ -11,7 +11,8 @@ export const Header = (props: {
     area: string,
     step?: number,
     setShowLex?: (show: boolean) => void,
-    helpText?: string,
+    helpText?: string | React.ReactElement,
+    setTutorial?: (show: boolean) => void,
 }) => {
 
     return (
@@ -29,8 +30,13 @@ export const Header = (props: {
                     </Link>
 
                     {
-                            props.step && (
+                            props.step !== undefined && props.step !== 0 && (
                                     <b className={"ml-5"}>Schritt {props.step} von 4:</b>
+                            )
+                    }
+                    {
+                            props.step === 0 && (
+                                    <b className={"ml-5"}>Vorbereitung:</b>
                             )
                     }
                     <span>{props.area}</span>
@@ -43,15 +49,25 @@ export const Header = (props: {
                     <div className={"grow"}/>
 
                     {
-                            props.setShowLex &&
-                            // @ts-ignore
-                            <button onClick={() => props.setShowLex(true)}>
-                                Wortsuche
-                            </button>
+                            props.setTutorial && (
+                                    // @ts-ignore
+                                    <button onClick={() => props.setTutorial(true)}>
+                                        Tutorial
+                                    </button>
+                            )
+                    }
+
+                    {
+                            props.setShowLex && (
+                                    // @ts-ignore
+                                    <button onClick={() => props.setShowLex(true)}>
+                                        Wortsuche
+                                    </button>
+                            )
                     }
 
                     <button>
-                        <Link href={"/wiki"}>Wiki</Link>
+                        <Link href={"/wiki"}>Anleitung</Link>
                     </button>
 
                     <button>

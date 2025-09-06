@@ -3,19 +3,6 @@ import Dropdown from "react-dropdown";
 import {Help} from "@/components/Help/Help";
 import {NumberInput} from "@/components/Rating/NumberInput/NumberInput";
 
-const helpMessages = {
-    "auswirkungswesentlichkeit": "Ein Nachhaltigkeitsaspekt ist hinsichtlich der Auswirkungen wesentlich, wenn er sich " +
-            "auf die kurz-, mittel- und langfristigen wesentlichen tatsächlichen oder potenziellen, positiven oder " +
-            "negativen Auswirkungen des Unternehmens auf Menschen oder die Umwelt bezieht. Ein wesentlicher " +
-            "Nachhaltigkeitsaspekt aus der Wirkungsperspektive umfasst Auswirkungen im Zusammenhang mit der eigenen " +
-            "Geschäftstätigkeit und der vor- und nachgelagerten Wertschöpfungskette des Unternehmens, auch durch seine " +
-            "Produkte und Dienstleistungen sowie durch seine Geschäftsbeziehungen.",
-    "finanzielle_wesentlichkeit": "Nachhaltigkeitsaspekte sind aus finanzieller Sicht wesentlich, wenn sie Risiken oder " +
-            "Chancen mit sich bringen, die sich kurz-, mittel- oder langfristig auf die Finanzlage, die Ertragslage, die " +
-            "Zahlungsströme, den Zugang zu Finanzmitteln oder die Kapitalkosten des Unternehmens auswirken (oder nach " +
-            "vernünftigem Ermessen davon ausgegangen werden kann)."
-}
-
 export let RatingField = (props: {
     iro: iro,
     rating: rating | undefined,
@@ -153,7 +140,6 @@ export let RatingField = (props: {
                                 <div className={"flex flex-col justify-center w-full h-auto flex-wrap pt-10"}>
                                     <div className={"flex flex-row items-center justify-center w-full"}>
                                         <b>Finanzielle Wesentlichkeit </b>
-                                        <Help message={helpMessages.finanzielle_wesentlichkeit}/>
                                     </div>
                                     <div className={"flex flex-row justify-center w-full"}>
                                         <NumberInput
@@ -172,7 +158,7 @@ export let RatingField = (props: {
                                                 onChange={handleFinancialProbability}
                                                 min={0}
                                                 max={100}
-                                                step={0.01}
+                                                step={1}
                                                 placeholder={"0 - 100%"}
                                                 onBlur={onChange}
                                         />
@@ -184,7 +170,6 @@ export let RatingField = (props: {
                                 <div className={"flex flex-col justify-center w-auto h-auto pt-10"}>
                                     <div className={"flex flex-row items-center justify-center w-full"}>
                                         <b>Auswirkungswesentlichkeit</b>
-                                        <Help message={helpMessages.auswirkungswesentlichkeit}/>
                                     </div>
                                     <div className={"flex flex-row justify-center w-full"}>
                                         <div className={"flex flex-col p-5"}>
@@ -260,7 +245,7 @@ export let RatingField = (props: {
                                                                 onChange={handleImpactProbability}
                                                                 min={0}
                                                                 max={100}
-                                                                step={0.01}
+                                                                step={1}
                                                                 placeholder={"0 - 100%"}
                                                                 onBlur={onChange}
                                                         />
