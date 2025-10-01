@@ -2,7 +2,6 @@
 import {Header} from "@/components/Header/Header";
 import React, {useState} from "react";
 import LexChat from "@/components/LexChat/LexChat";
-import ProgressGuard from "@/components/ProgressGuard/ProgressGuard";
 
 export default function Matrix_Layout({children,}: Readonly<{
     children: React.ReactNode;
@@ -18,9 +17,7 @@ export default function Matrix_Layout({children,}: Readonly<{
                         setShowLex={setShowLex}
                 />
                 <div className="h-[83vh] max-h-[83vh]">
-                    <ProgressGuard requiredStep={4}>
-                        {children}
-                    </ProgressGuard>
+                    {children}
                 </div>
             </div>
     )

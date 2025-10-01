@@ -1,14 +1,13 @@
 import React, {useEffect, useState} from "react";
 import {deleteIRO, getIROs, postIRO, putIRO} from "@/api/iros";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faPlus, faTrash, faCheck, faGripLines} from "@fortawesome/free-solid-svg-icons";
+import {faCheck, faGripLines, faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
 import "./IROView.css";
 import Dropdown from "react-dropdown";
 import IROSuggestions from "@/components/IROs/IROSuggestions/IROSuggestions";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
 import TextareaAutosize from "react-textarea-autosize";
-import NavButtons from "@/components/NavButtons/NavButtons";
 import {keycloak} from "@/auth/keycloak";
 
 interface IROViewProps {
@@ -285,8 +284,6 @@ export const IROView = ({
                                         <FontAwesomeIcon icon={faPlus}/>
                                     </button>
                                 </div>
-                                <NavButtons currProg={currentProgress} totalProg={totalProgress} prevUrl={"/topics"}
-                                            nextUrl={"/rating"}/>
                             </div>
                             <div className={"ai-suggestions"}>
                                 <div className={"mb-3"}>
@@ -303,7 +300,6 @@ export const IROView = ({
                                     />
                                 </div>
                             </div>
-
                         </>
                 ) : (
                         <div className={"text-center m-auto"}>

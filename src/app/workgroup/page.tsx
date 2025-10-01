@@ -460,8 +460,7 @@ export default function WorkGroupPage() {
                     )}
                 </main>
                 <div className="w-full flex justify-center">
-                    <NavButtons currProg={1} totalProg={1} prevUrl={"/companyprofile"}
-                                nextUrl={"/stakeholder"}/>
+                    <NavButtons prevUrl={"/companyprofile"} nextUrl={"/stakeholder"}/>
                 </div>
                 <Footer/>
             </div>

@@ -47,8 +47,8 @@ export default function IROPage() {
     }
 
     return (
-            <div className={"overflow-hidden"}>
-                <div className="flex flex-col items-center pt-5 h-[85vh]">
+            <div className={"overflow-hidden h-[80vh]"}>
+                <div className="flex flex-col items-center pt-5 h-full">
                     <AreaHeader area={area} setArea={setArea}/>
                     <IROView
                             topics={currentTopics}

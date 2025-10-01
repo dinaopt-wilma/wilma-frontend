@@ -2,7 +2,6 @@
 import {Header} from "@/components/Header/Header";
 import React, {useState} from "react";
 import LexChat from "@/components/LexChat/LexChat";
-import ProgressGuard from "@/components/ProgressGuard/ProgressGuard";
 
 export default function KPI_Layout({children,}: Readonly<{
     children: React.ReactNode;
@@ -23,9 +22,7 @@ export default function KPI_Layout({children,}: Readonly<{
                         }
                 />
                 <div className={"h-[83vh] max-h-[83vh]"}>
-                    <ProgressGuard requiredStep={3}>
-                        {children}
-                    </ProgressGuard>
+                    {children}
                 </div>
             </div>
     )
