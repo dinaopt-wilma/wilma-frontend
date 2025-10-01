@@ -14,6 +14,7 @@ interface IROSuggestionProps {
 export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSuggestionProps) {
     let [currentSuggestions, setCurrentSuggestions] = useState<{ type: string, iro: string }[] | null>([]);
     let [currentTopic, setCurrentTopic] = useState<full_topic | null>(topic);
+    let [additionalInformation, setAdditinalInformation] = useState<string>("");
     const abortControllerRef = useRef<AbortController | null>(null);
 
     useEffect(() => {
@@ -45,7 +46,7 @@ export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSu
         setCurrentSuggestions([]);
 
         try {
-            let suggestions = await fetchIROSuggestions(topic!);
+            let suggestions = await fetchIROSuggestions(topic!, additionalInformation);
             if (!controller.signal.aborted) {
                 setCurrentSuggestions(suggestions?.suggestions!);
             }
@@ -72,30 +73,41 @@ export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSu
     }
 
     return (
-            <div className={"w-full"}>
-                <div className={"w-full text-center mb-4 mt-2"}>
+            <div className="sugestion-container">
+                <div className="suggestion-header">
                     <b>KI-Vorschläge</b>
-                    <button onClick={updateSuggestions} className={"rounded-full px-2 py-1 ml-2"}>
+                    <button onClick={updateSuggestions} className="refresh-button">
                         <FontAwesomeIcon icon={faRotate}/>
                     </button>
                 </div>
+                <div className="iro-search-container">
+                    <label className="info-label">Zusätzliche Informationen
+                        (optional)</label>
+                    <TextareaAutosize
+                            placeholder="z.B. Unternehmensgröße, Branche..."
+                            value={additionalInformation}
+                            onChange={(e) => setAdditinalInformation(e.target.value)}
+                            className="search-input"
+                            minRows={1}
+                    />
+                </div>
                 {
                     currentSuggestions !== null ? (
-                            <ul className={"p-2 overflow-y-scroll"}>
+                            <ul className="suggestion-list">
                                 {
                                         currentSuggestions.length === 0 && (
-                                                <div className={"h-full flex flex-col"}>
-                                                    <div className={"grow"}/>
-                                                    <div className={"text-center self-center"}>
+                                                <div className="loading-container">
+                                                    <div className="flex-spacer"/>
+                                                    <div className="loading-text">
                                                         Lade Vorschläge...
                                                     </div>
-                                                    <div className={"grow"}/>
+                                                    <div className="flex-spacer"/>
                                                 </div>
                                         )
                                 }
                                 {currentSuggestions.map((item, i) => (
                                         <li key={i}>
-                                            <div className={"flex flex-col"}>
+                                            <div className="suggestion-item">
                                                 <div>
                                                     <b>{item.type}</b>:
                                                 </div>
@@ -108,8 +120,8 @@ export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSu
                                                             setCurrentSuggestions(newSuggestions);
                                                         }}
                                                 />
-                                                <div className={"flex flex-row"}>
-                                                    <div className={"grow"}/>
+                                                <div className="button-row">
+                                                    <div className="flex-spacer"/>
                                                     <button onClick={() => {
                                                         acceptSuggestion(item.type, item.iro);
                                                         deleteSuggestion(i);
@@ -131,7 +143,7 @@ export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSu
                             </div>
                     )
                 }
-                <div className={'text-lg text-center mt-2'}>
+                <div className="info-area">
                     <b>HINWEIS: </b> <br/>
                     Bitte denken Sie daran, dass die KI-Vorschläge lediglich Hilfestellungen bieten.
                     Sie sollten stets vor dem Hintergrund Ihres Unternehmens kritisch hinterfragt werden.
