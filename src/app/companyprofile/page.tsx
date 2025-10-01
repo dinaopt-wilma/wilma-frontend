@@ -281,9 +281,9 @@ export default function CompanyProfilePage() {
                                         <div className="md:col-span-2">
                                             <label htmlFor="supply_chain"
                                                    className="block text-2xl font-medium mb-4 oneliner">
-                                                    Beschreibung der Wertschöpfungskette <Help
-                                                        message={"Vorgelagert (Lieferanten)," +
-                                                                " Eigene direkte Wertschöpfung, Nachgelagert (Kunden)"}/>
+                                                Beschreibung der Wertschöpfungskette <Help
+                                                    message={"Vorgelagert (Lieferanten)," +
+                                                            " Eigene direkte Wertschöpfung, Nachgelagert (Kunden)"}/>
                                             </label>
                                             <textarea
                                                     id="supply_chain"
@@ -379,9 +379,11 @@ export default function CompanyProfilePage() {
                                             <p className="mt-3 min-h-16 text-2xl whitespace-pre-line leading-relaxed bg-[var(--wilma-light-grey)] p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.products_services}</p>
                                         </div>
                                         <div className="lg:col-span-2 mb-6">
-                                            <h3 className="text-2xl font-bold text-[var(--wilma-green)] oneliner">Beschreibung der Wertschöpfungskette <Help
-                                                    message={"Vorgelagert (Lieferanten)," +
-                                                            " Eigene direkte Wertschöpfung, Nachgelagert (Kunden)"}/></h3>
+                                            <h3 className="text-2xl font-bold text-[var(--wilma-green)] oneliner">Beschreibung
+                                                der Wertschöpfungskette <Help
+                                                        message={"Vorgelagert (Lieferanten)," +
+                                                                " Eigene direkte Wertschöpfung, Nachgelagert (Kunden)"}/>
+                                            </h3>
                                             <p className="mt-3 min-h-16 text-2xl whitespace-pre-line leading-relaxed bg-[var(--wilma-light-grey)] p-4 rounded-lg border-l-4 border-[var(--wilma-green)]">{companyProfile.supply_chain}</p>
                                         </div>
                                         <div className="mb-6">
@@ -403,8 +405,7 @@ export default function CompanyProfilePage() {
                     </div>
                 </main>
                 <div className="w-full flex justify-center">
-                    <NavButtons currProg={1} totalProg={1} prevUrl={"/"}
-                                nextUrl={"/workgroup"} disablePrevious={true}/>
+                    <NavButtons prevUrl={"/"} nextUrl={"/workgroup"} disablePrevious={true}/>
                 </div>
 
                 <Footer/>

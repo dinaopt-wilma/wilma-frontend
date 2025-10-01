@@ -2,7 +2,6 @@
 import {Header} from "@/components/Header/Header";
 import React, {useState} from "react";
 import LexChat from "@/components/LexChat/LexChat";
-import ProgressGuard from "@/components/ProgressGuard/ProgressGuard";
 import ReactJoyride, {ACTIONS, CallBackProps, EVENTS, STATUS} from "react-joyride";
 import {topicsJoyride} from "@/app/topics/joyride";
 import {TopicContextProvider} from "@/app/topics/context";
@@ -50,34 +49,32 @@ export default function Topics_Layout({children,}: Readonly<{
                             setTutorial={done ? undefined : setTutorial}
                     />
                     <div className={"h-[85vh]"}>
-                        <ProgressGuard requiredStep={1}>
-                            <ReactJoyride
-                                    // @ts-ignore
-                                    steps={topicsJoyride.steps}
-                                    stepIndex={stepIndex}
-                                    callback={handleJoyrideCallback}
-                                    disableScrolling
-                                    run={tutorial}
-                                    scrollToFirstStep
-                                    continuous
-                                    showSkipButton
-                                    hideCloseButton
-                                    locale={{
-                                        back: 'Zurück',
-                                        close: 'Schließen',
-                                        last: 'Fertig',
-                                        next: 'Weiter',
-                                        skip: 'Überspringen'
-                                    }}
-                                    styles={{
-                                        options: {
-                                            primaryColor: 'var(--wilma-green)',
-                                            zIndex: 99999,
-                                        },
-                                    }}
-                            />
-                            {children}
-                        </ProgressGuard>
+                        <ReactJoyride
+                                // @ts-ignore
+                                steps={topicsJoyride.steps}
+                                stepIndex={stepIndex}
+                                callback={handleJoyrideCallback}
+                                disableScrolling
+                                run={tutorial}
+                                scrollToFirstStep
+                                continuous
+                                showSkipButton
+                                hideCloseButton
+                                locale={{
+                                    back: 'Zurück',
+                                    close: 'Schließen',
+                                    last: 'Fertig',
+                                    next: 'Weiter',
+                                    skip: 'Überspringen'
+                                }}
+                                styles={{
+                                    options: {
+                                        primaryColor: 'var(--wilma-green)',
+                                        zIndex: 99999,
+                                    },
+                                }}
+                        />
+                        {children}
                     </div>
                 </div>
             </TopicContextProvider>

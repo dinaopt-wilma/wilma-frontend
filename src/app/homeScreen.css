@@ -7,74 +7,102 @@
 .home-screen {
     flex-grow: 1;
     display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.wilma-wrapper {
+    display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
+
+    position: relative;
+
+    width: 25vw;
+    height: 100%;
+
+    padding: 15px;
+}
+
+.wilma-wrapper::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 60%;
+    background: linear-gradient(
+            to bottom,
+            transparent,
+            rgba(0, 0, 0, 0.15) 20%,
+            rgba(0, 0, 0, 0.15) 80%,
+            transparent
+    );
+    border-radius: 10px;
+}
+
+.step-list {
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    padding: 15px 50px;
 }
 
 .home-screen h1 {
     line-height: 2.5rem;
+
+    margin-bottom: 1rem;
 }
 
 .home-screen h2 {
     line-height: 2.25rem;
     margin-bottom: 2rem;
+
+    text-align: center;
 }
 
 .home-screen h3 {
     line-height: 2.25rem;
     margin-bottom: 1rem;
-    text-align: center;
+    text-align: left;
     font-weight: 700;
-}
-
-.progress-bar {
-    margin-bottom: 5rem;
-}
-
-.box {
-    border-width: 1px;
-    border-color: black;
-    margin-bottom: 1.5rem;
-    padding: 1rem;
 }
 
 .step-container {
     display: flex;
     flex-direction: row;
+
+    align-items: flex-start;
+
+    flex-wrap: wrap;
 }
 
+.home-screen button {
+    width: 250px;
+    height: 75px;
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
 
-.column-third {
-    width: 33.333333%;
+    margin: 25px;
+    padding: 10px;
+
+    text-wrap: wrap;
+}
+
+.home-screen .steps {
+    display: flex;
+    flex-direction: row;
+
+    flex-wrap: wrap;
 }
 
 .home-screen Link {
     display: flex;
     flex-direction: column;
-}
-
-.home-screen button {
-    padding-bottom: 3vh;
-    padding-top: 3vh;
-    width: 100%;
-    height: 100%;
-    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-}
-
-.home-screen-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-}
-
-.blocked {
-    background-color: var(--wilma-lighter-grey);
-    position: relative;
-    cursor: default;
-}
-
-.blocked:hover {
-    background-color: var(--wilma-grey) !important;
 }

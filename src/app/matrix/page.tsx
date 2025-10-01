@@ -275,7 +275,7 @@ export default function MatrixView() {
                         Wesentlichkeitsanalyse zu überprüfen und zu validieren.
                     </p>
                     <div>
-                        <NavButtons currProg={1} totalProg={1} prevUrl={"/rating"} nextUrl={"/summary"}/>
+                        <NavButtons prevUrl={"/rating"} nextUrl={"/summary"}/>
                     </div>
                 </div>
             </div>
