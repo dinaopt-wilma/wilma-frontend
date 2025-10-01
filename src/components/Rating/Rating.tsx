@@ -323,8 +323,7 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                     </div>
 
                     <div className="absolute bottom-4 w-full flex justify-center">
-                        <NavButtons currProg={currentProgress} totalProg={totalProgress} prevUrl={"/iros"}
-                                    nextUrl={"/matrix"}/>
+                        <NavButtons prevUrl={"/iros"} nextUrl={"/matrix"}/>
                     </div>
                 </div>
             </div>

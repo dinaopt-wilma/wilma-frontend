@@ -94,8 +94,6 @@ const TopicContainer: React.FC<TopicContainerProps> = ({
                                         <CustomTopics topics={topics} setTopics={setTopics}/>
                                         <div className={"w-full flex justify-center mb-10"}>
                                             <NavButtons
-                                                    currProg={currentProgress}
-                                                    totalProg={totalProgress}
                                                     prevUrl="/"
                                                     nextUrl="/iros"
                                                     disablePrevious

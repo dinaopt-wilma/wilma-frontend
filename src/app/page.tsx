@@ -79,8 +79,8 @@ export default function Home() {
                         </h3>
                         <div className={"step-container"}>
                             {steps.map((step) => (
-                                    <div>
-                                        <Link key={step.id} href={step.route}>
+                                    <div key={step.id}>
+                                        <Link href={step.route}>
                                             <button>
                                         <span>
                                             {step.text}
