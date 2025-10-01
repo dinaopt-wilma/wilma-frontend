@@ -1,6 +1,6 @@
 "use client";
 import React, {useEffect, useState} from "react";
-import {getMatrixValues, getThreshold, setThreshold as updateThresholdApi} from "@/api/matrix";
+import {getMatrixValues, getThreshold} from "@/api/matrix";
 import Matrix from "@/components/Matrix/Matrix";
 import NavButtons from "@/components/NavButtons/NavButtons";
 import {keycloak} from "@/auth/keycloak";
@@ -8,7 +8,7 @@ import "@/app/matrix/matrix.css"
 
 export default function MatrixView() {
     const [data, setData] = useState<matrix[]>([]);
-    const [threshold, setThreshold] = useState<treshold>({
+    const [threshold, setThreshold] = useState<threshold>({
         inside_out_threshold: 0,
         outside_in_threshold: 0,
         inside_out_threshold_reason: "",
@@ -45,8 +45,7 @@ export default function MatrixView() {
 
     const fetchThreshold = async () => {
         try {
-            const thresholdId = 0;
-            const result = await getThreshold(thresholdId, keycloak.token ?? '');
+            const result = await getThreshold(keycloak.token ?? '');
             setThreshold(result);
         } catch (error) {
             console.error("Error fetching threshold data:", error);
@@ -58,14 +57,8 @@ export default function MatrixView() {
         fetchThreshold();
     }, []);
 
-    const updateThresholdInBackend = async (newThreshold: treshold) => {
-        try {
-            const thresholdId = 0;
-            const updatedThreshold = await updateThresholdApi(thresholdId, newThreshold, keycloak.token ?? '');
-            setThreshold(updatedThreshold);
-        } catch (error) {
-            console.error("Error updating threshold in backend:", error);
-        }
+    const updateThresholdInBackend = async (newThreshold: threshold) => {
+
     };
 
     const classifyStatus = (x: number, y: number) => {
@@ -178,96 +171,73 @@ export default function MatrixView() {
         setFilters((prev) => ({...prev, [filter]: !prev[filter]}));
     };
 
-    return (
+    const handleThresholdChange = <T extends HTMLInputElement | HTMLTextAreaElement>(
+            field: keyof threshold
+    ) => (e: React.ChangeEvent<T>) => {
+        let value: string | number = e.target.value;
 
+        if (field === 'inside_out_threshold' || field === 'outside_in_threshold') {
+            value = Number(value);
+        }
+
+        const newThreshold = {
+            ...threshold,
+            [field]: value
+        };
+        updateThresholdInBackend(newThreshold);
+    };
+
+    return (
             <div className="matrix-page">
                 <div className="plot">{renderPlot()}</div>
-
                 <div className="sidebar">
-
                     <h3>Schwellenwert festlegen (Bewertungen 1-5):</h3>
-
                     <div className={"section"}>
                         <h4>Outside-In (Finanzielle Wesentlichkeit):</h4>
-
                         <input
                                 type="range"
                                 id="x-threshold"
-                                value={threshold.inside_out_threshold}
-                                onChange={(e) => {
-                                    const newValue = Number(e.target.value);
-                                    const newThreshold = {...threshold, inside_out_threshold: newValue};
-                                    setThreshold(newThreshold);
-                                    updateThresholdInBackend(newThreshold);
-                                }}
-                                min="1"
-                                max="5"
-                                step={"0.5"}
-                                className="slider"
-                        />
-
-                        <div className="threshold">{threshold.inside_out_threshold}</div>
-
-                        <h4>Begründung:</h4>
-
-                        <textarea
-                                id="x-threshold-reason"
-                                value={threshold.inside_out_threshold_reason}
-                                placeholder={"Begründung für den Schwellenwert"}
-                                onChange={(e) => {
-                                    const newReason = e.target.value;
-                                    const newThreshold = {
-                                        ...threshold,
-                                        inside_out_threshold_reason: newReason
-                                    };
-                                    setThreshold(newThreshold);
-                                    updateThresholdInBackend(newThreshold);
-                                }}
-                                rows={3}
-                                className="threshold-reason"
-                        />
-                    </div>
-
-                    <div className={"section"}>
-                        <h4>Inside-Out (Auswirkungswesentlichkeit):</h4>
-                        <input
-                                type="range"
-                                id="y-threshold"
                                 value={threshold.outside_in_threshold}
-                                onChange={(e) => {
-                                    const newValue = Number(e.target.value);
-                                    const newThreshold = {...threshold, outside_in_threshold: newValue};
-                                    setThreshold(newThreshold);
-                                    updateThresholdInBackend(newThreshold);
-                                }}
+                                onChange={handleThresholdChange('outside_in_threshold')}
                                 min="1"
                                 max="5"
                                 step={"0.5"}
                                 className="slider"
                         />
                         <div className="threshold">{threshold.outside_in_threshold}</div>
-
                         <h4>Begründung:</h4>
-
                         <textarea
-                                id="y-threshold-reason"
+                                id="x-threshold-reason"
                                 value={threshold.outside_in_threshold_reason}
                                 placeholder={"Begründung für den Schwellenwert"}
-                                onChange={(e) => {
-                                    const newReason = e.target.value;
-                                    const newThreshold = {
-                                        ...threshold,
-                                        outside_in_threshold_reason: newReason
-                                    };
-                                    setThreshold(newThreshold);
-                                    updateThresholdInBackend(newThreshold);
-                                }}
+                                onChange={handleThresholdChange('outside_in_threshold_reason')}
                                 rows={3}
                                 className="threshold-reason"
                         />
-
                     </div>
-
+                    <div className={"section"}>
+                        <h4>Inside-Out (Auswirkungswesentlichkeit):</h4>
+                        <input
+                                type="range"
+                                id="y-threshold"
+                                value={threshold.inside_out_threshold}
+                                onChange={handleThresholdChange('inside_out_threshold')}
+                                min="1"
+                                max="5"
+                                step={"0.5"}
+                                className="slider"
+                        />
+                        <div className="threshold">{threshold.inside_out_threshold}</div>
+                        <h4>Begründung:</h4>
+                        <textarea
+                                id="y-threshold-reason"
+                                value={threshold.inside_out_threshold_reason}
+                                placeholder={"Begründung für den Schwellenwert"}
+                                onChange={handleThresholdChange('inside_out_threshold_reason')}
+                                rows={3}
+                                className="threshold-reason"
+                        />
+                    </div>
                     <div className="section">
                         <h3>Kategorie:</h3>
                         <div className="categories">
@@ -301,14 +271,13 @@ export default function MatrixView() {
                         </div>
                     </div>
                     <p className="note">
-                        <strong>Hinweis:</strong> Es ist empfehlenswert, die Ergebnisse der doppelten Wesentlichkeitsanalyse zu überprüfen und zu validieren.
+                        <strong>Hinweis:</strong> Es ist empfehlenswert, die Ergebnisse der doppelten
+                        Wesentlichkeitsanalyse zu überprüfen und zu validieren.
                     </p>
-
                     <div>
                         <NavButtons currProg={1} totalProg={1} prevUrl={"/rating"} nextUrl={"/summary"}/>
                     </div>
                 </div>
             </div>
-
     );
 }

@@ -1,4 +1,4 @@
-type treshold = {
+type threshold = {
     inside_out_threshold: number;
     outside_in_threshold: number;
     inside_out_threshold_reason: string;

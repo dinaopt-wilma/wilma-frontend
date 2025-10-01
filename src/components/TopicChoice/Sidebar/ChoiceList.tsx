@@ -11,6 +11,7 @@ import {resetThreshold} from "@/api/matrix";
 export const ChoiceList = (props: any) => {
     let [sortedTopics, setSortedTopics] = useState<full_topic[]>([]);
     const [isDialogueOpen, setIsDialogueOpen] = useState(false);
+    const [searchTerm, setSearchTerm] = useState("");
 
     useEffect(() => {
         sortTopics();
@@ -46,6 +47,23 @@ export const ChoiceList = (props: any) => {
                     return subSubA.localeCompare(subSubB);
                 })
         );
+    }
+
+    function getFilteredTopics() {
+        if (!searchTerm.trim()) return sortedTopics;
+
+        return sortedTopics.filter((item: full_topic) => {
+            const topicName = item.Topic.name.toLowerCase();
+            const topicCode = item.Topic.code.toLowerCase();
+            const subTopicName = item.SubTopic?.name?.toLowerCase() || '';
+            const subSubTopicName = item.SubSubTopic?.name?.toLowerCase() || '';
+            const searchTermLower = searchTerm.toLowerCase();
+
+            return topicName.includes(searchTermLower) ||
+                    topicCode.includes(searchTermLower) ||
+                    subTopicName.includes(searchTermLower) ||
+                    subSubTopicName.includes(searchTermLower);
+        });
     }
 
     async function resetChoice(topic: full_topic, removeComments: boolean = false) {
@@ -101,9 +119,18 @@ export const ChoiceList = (props: any) => {
         return (
                 <div className={"choice-list"}>
                     <a className="m-15">Aktuelle Themenliste:</a>
+                    <div className="search-container">
+                        <input
+                                type="text"
+                                placeholder="Thema suchen..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="search-input"
+                        />
+                    </div>
                     <div className="overflow-auto grow">
-                        <ul className="ml-35">
-                            {sortedTopics.map((item: full_topic, index: number) => {
+                        <ul>
+                            {getFilteredTopics().map((item: full_topic, index: number) => {
                                 let cur_topic: sub_topic | sub_sub_topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic;
                                 if (item.status === null)
                                     return null;
