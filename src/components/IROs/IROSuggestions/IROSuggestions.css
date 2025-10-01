@@ -1,0 +1,62 @@
+.iro-search-container {
+    padding: 5px 10px;
+    width: 100%;
+}
+
+.search-input {
+    width: 100%;
+    border: 1px solid var(--wilma-grey);
+    border-radius: 4px;
+}
+
+.suggestion-container {
+    width: 100%;
+}
+
+.suggestion-header {
+    text-align: center;
+    width: 100%;
+    margin: 5px 0;
+}
+
+.refresh-button {
+    border-radius: 50%;
+    padding: 4px 8px;
+    margin-left: 8px;
+}
+
+.suggestions-list {
+    padding: 8px;
+    overflow-y: scroll;
+}
+
+.loading-container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.loading-text {
+    text-align: center;
+    align-self: center;
+}
+
+.suggestion-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.button-row {
+    display: flex;
+    flex-direction: row;
+}
+
+.info-area {
+    text-align: center;
+    margin-top: 8px;
+    font-size: 12px;
+}
+
+.info-label {
+    font-size: 12px;
+}

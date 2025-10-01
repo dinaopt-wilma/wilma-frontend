@@ -239,3 +239,7 @@ textarea {
     padding: 1rem;
     resize: none;
 }
+
+.flex-spacer {
+    flex-grow: 1;
+}

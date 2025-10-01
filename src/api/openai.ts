@@ -27,18 +27,23 @@ if (process.env.OPENAI_API_KEY !== undefined) {
     console.log("No OpenAI API key present.")
 }
 
-export async function fetchIROSuggestions(topic: full_topic) {
+export async function fetchIROSuggestions(topic: full_topic, additionalInformation: string) {
     if (!openai) {
         throw new Error("No OpenAI API key present.")
     }
     try {
+        let promptText = `Gib mir jeweils eine Chance, Risiko und eine positive
+                          und eine negative Auswirkung für das Thema: ${topic.Topic.name}
+                          ${topic.SubSubTopic !== null ? topic.SubSubTopic?.name : topic.SubTopic?.name}.
+                          Du brauchst nicht zu spezifizieren, was positiv und was negativ ist.`;
+        if (additionalInformation.trim() !== "") {
+            promptText +=  `Berücksichtige dabei die folgenden
+                            zusätzlichen Informationen: ${additionalInformation}`;
+        }
         context.push(
             {
                 role: "user",
-                content: `Gib mir jeweils eine Chance, Risiko und eine positive und eine negative Auswirkung für das Thema: 
-                ${topic.Topic.name} ${topic.SubSubTopic !== null ? topic.SubSubTopic?.name : topic.SubTopic?.name}.
-                Du brauchst nicht zu spezifizieren, was positiv und was negativ ist.
-                `
+                content: promptText
             }
         )
         const response = await openai.beta.chat.completions.parse({
