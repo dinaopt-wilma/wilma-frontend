@@ -40,6 +40,7 @@ export default function Home() {
                                 alt={"Wilma thumbs up"}
                                 width={250}
                                 height={250}
+                                style={{marginRight: "15px"}}
                         />
                         <h1>Hallo!</h1> <br/>
                         <span>Was möchten Sie heute tun?</span>
