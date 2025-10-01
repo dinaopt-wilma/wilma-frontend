@@ -18,9 +18,10 @@ export async function getMatrixValues(jwt: string): Promise<matrix[]> {
         return [];
     }
 }
-export async function getThreshold(id: number, jwt: string) : Promise<treshold>{
+
+export async function getThreshold(jwt: string): Promise<threshold> {
     try {
-        const result = await UseFetch(API_URL + "matrix/threshold/" + id, jwt, {
+        const result = await UseFetch(API_URL + "matrix/threshold", jwt, {
             method: "GET",
         });
 
@@ -39,10 +40,10 @@ export async function getThreshold(id: number, jwt: string) : Promise<treshold>{
     }
 }
 
-export async function setThreshold(id: number, threshold: treshold, jwt: string): Promise<treshold> {
+export async function updateThreshold(threshold: threshold, jwt: string): Promise<threshold> {
     try {
-        const result = await UseFetch(API_URL + "matrix/threshold/" + id, jwt, {
-            method: "PUT", // Je nach Backend kann auch POST passend sein
+        const result = await UseFetch(API_URL + "matrix/threshold", jwt, {
+            method: "PUT",
             body: JSON.stringify(threshold),
         });
 
@@ -57,18 +58,16 @@ export async function setThreshold(id: number, threshold: treshold, jwt: string)
 }
 
 export async function resetThreshold(jwt: string): Promise<void> {
+    const defaultthreshold = {
+        inside_out_threshold: 3,
+        outside_in_threshold: 3,
+        inside_out_threshold_reason: '',
+        outside_in_threshold_reason: '',
+    }
     try {
-        const result = await UseFetch(API_URL + "matrix/threshold/0", jwt, {
-            method: "DELETE",
-        })
-
-        if (!result.ok) {
-            console.error("Failed to delete threshold", result.statusText);
-        }
-
-        return await result.json();
+        await updateThreshold(defaultthreshold, jwt);
     } catch (error) {
-        console.error("Error deleting threshold:", error);
+        console.error("Error reset threshold:", error);
         return;
     }
 }
