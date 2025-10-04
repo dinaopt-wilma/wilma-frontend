@@ -243,3 +243,14 @@ textarea {
 .flex-spacer {
     flex-grow: 1;
 }
+
+.layout-container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.layout-children-container {
+    height: 83%;
+    max-height: 83%;
+}

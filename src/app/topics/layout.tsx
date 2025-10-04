@@ -37,7 +37,7 @@ export default function Topics_Layout({children,}: Readonly<{
 
     return (
             <TopicContextProvider done={done} setDone={setDone}>
-                <div className={"h-[100vh] flex flex-col"}>
+                <div className="layout-container">
                     <LexChat enabled={showLex} setShowLex={setShowLex}/>
                     <Header
                             step={1}
@@ -48,7 +48,7 @@ export default function Topics_Layout({children,}: Readonly<{
                                     "und die Umwelt hat."}
                             setTutorial={done ? undefined : setTutorial}
                     />
-                    <div className={"h-[85vh]"}>
+                    <div className="layout-children-container">
                         <ReactJoyride
                                 // @ts-ignore
                                 steps={topicsJoyride.steps}

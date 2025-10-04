@@ -9,7 +9,7 @@ export default function KPI_Layout({children,}: Readonly<{
     let [showLex, setShowLex] = useState<boolean>(false);
 
     return (
-            <div className={"h-[100vh] flex flex-col"}>
+            <div className="layout-container">
                 <LexChat enabled={showLex} setShowLex={setShowLex}/>
                 <Header
                         step={3}
@@ -21,7 +21,7 @@ export default function KPI_Layout({children,}: Readonly<{
                             </div>
                         }
                 />
-                <div className={"h-[83vh] max-h-[83vh]"}>
+                <div className="layout-container">
                     {children}
                 </div>
             </div>
