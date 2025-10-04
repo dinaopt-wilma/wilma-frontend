@@ -14,6 +14,7 @@ export default function Summary_Layout({children,}: Readonly<{
                 <Header
                         area="Zusammenfassung und Dokumentation"
                         setShowLex={setShowLex}
+                        step={5}
                 />
                 <div className={"h-[83vh] max-h-[83vh]"}>
                     {children}

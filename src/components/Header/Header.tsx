@@ -31,7 +31,7 @@ export const Header = (props: {
 
                     {
                             props.step !== undefined && props.step !== 0 && (
-                                    <b className={"ml-5"}>Schritt {props.step} von 4:</b>
+                                    <b className={"ml-5"}>Schritt {props.step} von 5:</b>
                             )
                     }
                     {
