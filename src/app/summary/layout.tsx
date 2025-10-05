@@ -9,13 +9,14 @@ export default function Summary_Layout({children,}: Readonly<{
     let [showLex, setShowLex] = useState<boolean>(false);
 
     return (
-            <div className={"h-[100vh] flex flex-col"}>
+            <div className="layout-container">
                 <LexChat enabled={showLex} setShowLex={setShowLex}/>
                 <Header
                         area="Zusammenfassung und Dokumentation"
                         setShowLex={setShowLex}
+                        step={5}
                 />
-                <div className={"h-[83vh] max-h-[83vh]"}>
+                <div className="layout-children-container">
                     {children}
                 </div>
             </div>

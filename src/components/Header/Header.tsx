@@ -24,19 +24,17 @@ export const Header = (props: {
                                 alt="wilma multitask"
                                 height={120}
                                 width={120}
-                                style={{padding: "5px"}}
                                 title="Zurück zur Startseite"
                         />
                     </Link>
-
                     {
                             props.step !== undefined && props.step !== 0 && (
-                                    <b className={"ml-5"}>Schritt {props.step} von 4:</b>
+                                    <b className="step-info">Schritt {props.step} von 5:</b>
                             )
                     }
                     {
                             props.step === 0 && (
-                                    <b className={"ml-5"}>Vorbereitung:</b>
+                                    <b className="step-info">Vorbereitung:</b>
                             )
                     }
                     <span>{props.area}</span>
@@ -45,9 +43,7 @@ export const Header = (props: {
                                     <Help message={props.helpText}/>
                             )
                     }
-
-                    <div className={"grow"}/>
-
+                    <div className="flex-spacer"/>
                     {
                             props.setTutorial && (
                                     // @ts-ignore
@@ -56,7 +52,6 @@ export const Header = (props: {
                                     </button>
                             )
                     }
-
                     {
                             props.setShowLex && (
                                     // @ts-ignore
@@ -65,15 +60,12 @@ export const Header = (props: {
                                     </button>
                             )
                     }
-
                     <button>
                         <Link href={"/wiki"}>Anleitung</Link>
                     </button>
-
                     <button>
                         <Link href={"/wilma"}>Über Wilma</Link>
                     </button>
-
                     <button
                             onClick={() => {
                                 logout();
