@@ -1,0 +1,42 @@
+.title {
+    font-size: 3.75rem;
+}
+
+.strategy-container {
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 35vw;
+    padding: 2.5rem 0;
+}
+
+.text-container {
+    margin-left: 0;
+}
+
+.strategy-categories {
+    margin-top: 2rem;
+}
+
+.point {
+    margin-top: 1rem;
+}
+
+.sub-point {
+    margin-top: 1rem;
+    margin-left: 3rem;
+}
+
+.point-checkbox {
+    accent-color: var(--wilma-green);
+}
+
+.point-name {
+    color: var(--wilma-green);
+    font-weight: bold;
+}
+
+.nav-section {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}

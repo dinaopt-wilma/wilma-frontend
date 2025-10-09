@@ -102,6 +102,10 @@
     flex-wrap: wrap;
 }
 
+.half-column {
+    width: 50%;
+}
+
 .home-screen Link {
     display: flex;
     flex-direction: column;

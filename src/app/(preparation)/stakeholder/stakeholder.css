@@ -1,14 +1,3 @@
-.stakeholder-page {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-}
-
-.stakeholder-page h2 {
-    font-size: 1.875rem;
-    line-height: 2.25rem;
-}
-
 .help-icon-table-header {
     display: inline-flex;
     align-items: center;

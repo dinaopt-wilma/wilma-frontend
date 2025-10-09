@@ -15,6 +15,22 @@ export const Header = (props: {
     setTutorial?: (show: boolean) => void,
 }) => {
 
+    const whichModule = () => {
+        if (props.step !== undefined) {
+            if (props.step === 0) {
+                return <b className={"step-info"}>Vorbereitung:</b>;
+            }
+
+            if (props.step >= 1 && props.step <= 5) {
+                return <b className={"step-info"}>Schritt {props.step} von 5:</b>;
+            }
+
+            if (props.step > 5) {
+                return <b className={"step-info"}>Steuerung:</b>;
+            }
+        }
+    }
+
     return (
             <>
                 <header className={"analysis-header"}>
@@ -28,15 +44,9 @@ export const Header = (props: {
                         />
                     </Link>
                     {
-                            props.step !== undefined && props.step !== 0 && (
-                                    <b className="step-info">Schritt {props.step} von 5:</b>
-                            )
+                        whichModule()
                     }
-                    {
-                            props.step === 0 && (
-                                    <b className="step-info">Vorbereitung:</b>
-                            )
-                    }
+
                     <span>{props.area}</span>
                     {
                             props.helpText && (

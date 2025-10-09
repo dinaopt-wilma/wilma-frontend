@@ -1,0 +1,83 @@
+.company-profile-container {
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 35vw;
+    padding: 2.5rem 0;
+}
+
+.form-control {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2.5rem;
+}
+
+.form-control-button {
+    color: var(--white);
+    background-color: var(--wilma-green);
+}
+
+.form-container {
+    border-radius: var(--br-base);
+    padding: 2rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+.company-profile-form {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: 1fr 1fr;
+}
+
+.company-profile-form label {
+    display: block;
+    color: var(--wilma-green);
+    font-weight: bolder;
+}
+
+.company-profile-form input, textarea {
+    width: 100%;
+    padding: 1rem;
+    margin-top: 0.5rem;
+}
+
+.company-profile {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: 1fr 1fr;
+}
+
+.company-profile h4 {
+    color: var(--wilma-green);
+}
+
+.p-single-line {
+    margin-top: 0.5rem;
+    padding: 1rem;
+    min-height: 43px;
+    background-color: var(--wilma-light-grey);
+    border-radius: var(--br-base);
+    border-left-width: 4px;
+    border-color: var(--wilma-green);
+}
+
+.p-multi-line {
+    margin-top: 0.5rem;
+    padding: 1rem;
+    min-height: 85px;
+    white-space: pre-line;
+    background-color: var(--wilma-light-grey);
+    border-radius: var(--br-base);
+    border-left-width: 4px;
+    border-color: var(--wilma-green);
+}
+
+.grid-box {
+    grid-column: span 2;
+}
+
+.nav-section {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}

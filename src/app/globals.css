@@ -254,3 +254,11 @@ textarea {
     height: 83%;
     max-height: 83%;
 }
+
+.loading-state {
+    display: flex;
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
