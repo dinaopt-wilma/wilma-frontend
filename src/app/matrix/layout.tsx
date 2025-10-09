@@ -16,9 +16,7 @@ export default function Matrix_Layout({children,}: Readonly<{
                         area="Wesentlichkeitsmatrix"
                         setShowLex={setShowLex}
                 />
-                <div className="layout-children-container">
-                    {children}
-                </div>
+                {children}
             </div>
     )
 }

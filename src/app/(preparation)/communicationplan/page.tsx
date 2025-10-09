@@ -10,6 +10,7 @@ import {
     getAllCommunicationPlans,
     updateCommunicationPlan
 } from "@/api/preparation/communicationplan";
+import "./style.css";
 
 export default function CommunicationPlan() {
     const communicationPlanColumns: ColumnDefinition<CommunicationPlan>[] = [
@@ -43,15 +44,17 @@ export default function CommunicationPlan() {
             <div className={"communication-plan-page"}>
                 <Header area="Festlegung grober Zeit- und Kommunikationsplan" step={0}/>
 
-                <GenericEditTable
-                        title="Festlegung grober Zeit- und Kommunikationsplan"
-                        columns={communicationPlanColumns}
-                        api={communicationPlanApi}
-                        newItemFactory={newCommunicationPlanFactory}
-                />
+                <div className={"communication-plan-wrapper"}>
+                    <GenericEditTable
+                            title="Festlegung grober Zeit- und Kommunikationsplan"
+                            columns={communicationPlanColumns}
+                            api={communicationPlanApi}
+                            newItemFactory={newCommunicationPlanFactory}
+                    />
 
-                <div className="nav-section">
-                    <NavButtons prevUrl={"/stakeholder"} nextUrl={"/businessanalysis"}/>
+                    <div className="nav-section">
+                        <NavButtons prevUrl={"/stakeholder"} nextUrl={"/businessanalysis"}/>
+                    </div>
                 </div>
             </div>
     );

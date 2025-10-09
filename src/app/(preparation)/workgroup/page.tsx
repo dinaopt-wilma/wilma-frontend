@@ -5,9 +5,9 @@ import NavButtons from "@/components/NavButtons/NavButtons";
 import {Header} from "@/components/Header/Header";
 import GenericEditTable, {ApiFunctions, ColumnDefinition} from "@/components/GenericEditTable/GenericEditTable";
 import {createWorkGroup, deleteWorkGroup, getAllWorkGroups, updateWorkGroup} from "@/api/preparation/workgroup";
+import "./style.css";
 
 export default function WorkGroupPage() {
-
     const workGroupsColumns: ColumnDefinition<WorkGroup>[] = [
         {key: "last_name", header: "Nachname", type: "string"},
         {key: "first_name", header: "Vorname", type: "string"},
@@ -34,14 +34,16 @@ export default function WorkGroupPage() {
     });
 
     return (
-            <div className={"workgroup-page"}>
+            <div className={"workgroup-wrapper"}>
                 <Header area="Kernteam" step={0}/>
 
-                <GenericEditTable title={"Kernteam"} columns={workGroupsColumns} api={workGroupApi}
-                                  newItemFactory={newWorkGroupFactory}/>
+                <div className={"workgroup-container"}>
+                    <GenericEditTable title={"Kernteam"} columns={workGroupsColumns} api={workGroupApi}
+                                      newItemFactory={newWorkGroupFactory}/>
 
-                <div className="nav-section">
-                    <NavButtons prevUrl={"/companyprofile"} nextUrl={"/stakeholder"}/>
+                    <div className="nav-section">
+                        <NavButtons prevUrl={"/companyprofile"} nextUrl={"/stakeholder"}/>
+                    </div>
                 </div>
             </div>
     );

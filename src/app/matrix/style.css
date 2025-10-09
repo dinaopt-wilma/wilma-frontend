@@ -1,7 +1,11 @@
 .matrix-page {
     display: flex;
-    justify-content: space-between;
-    padding: 1.25rem;
+    flex-direction: column;
+}
+
+.matrix-plot-wrapper {
+    display: flex;
+    flex-direction: row;
 }
 
 .plot {
@@ -19,13 +23,11 @@
 
 .matrix-page h3 {
     display: block;
-    font-size: 1.5rem;
     margin-bottom: 1rem;
 }
 
 .matrix-page h4 {
     display: block;
-    font-size: 1.25rem;
     font-weight: bolder;
 }
 

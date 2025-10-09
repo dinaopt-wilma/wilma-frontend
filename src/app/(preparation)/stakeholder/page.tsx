@@ -16,7 +16,7 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {Stack, UndoItem} from "@/types/stack";
 import {keycloak} from "@/auth/keycloak";
 import {Help} from "@/components/Help/Help";
-import "@/app/(preparation)/stakeholder/stakeholder.css"
+import "@/app/(preparation)/stakeholder/style.css"
 
 const helpMessages = {
     "interesse": "Der Grad, in dem ein Stakeholder von den Ergebnissen des Projekts betroffen ist und welche Erwartungen er an das Projekt hat.",
@@ -348,7 +348,7 @@ export default function StakeholderPage() {
     return (
             <div className="stakeholder-page">
                 <Header area="Stakeholder" step={0}/>
-                <div className="stakeholder-main container">
+                <div className="stakeholder-main">
                     <div className="stakeholder-table-section">
                         <div className="stakeholder-table-header">
                             <h2>Stakeholder</h2>

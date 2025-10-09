@@ -1,17 +1,19 @@
 'use client'
 import GenericEditTable, {ApiFunctions, ColumnDefinition} from "@/components/GenericEditTable/GenericEditTable";
 import {
-    createCorporateAnalysis, deleteCorporateAnalysis,
+    createCorporateAnalysis,
+    deleteCorporateAnalysis,
     getAllCorporateAnalyses,
     updateCorporateAnalysis
 } from "@/api/preparation/corporateAnalysis";
 import {
-    createEnvironmentAnalysis, deleteEnvironmentAnalysis,
+    createEnvironmentAnalysis,
+    deleteEnvironmentAnalysis,
     getAllEnvironmentAnalyses,
     updateEnvironmentAnalysis
 } from "@/api/preparation/environmentAnalysis";
 
-import "@/app/(preparation)/businessanalysis/businessanalysis.css"
+import "@/app/(preparation)/businessanalysis/style.css"
 import {Header} from "@/components/Header/Header";
 import React from "react";
 import SwotAnalysisPage from "@/components/SwotAnalysis/SwotAnalysisPage";

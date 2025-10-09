@@ -4,7 +4,7 @@ import Link from "next/link";
 import {Footer} from "@/components/Footer/Footer";
 import SimpleHeader from "@/components/SimpleHeader/SimpleHeader";
 import React from "react";
-import "@/app/homeScreen.css";
+import "@/app/styles.css";
 
 export default function Home() {
     const steps = [
@@ -83,7 +83,7 @@ export default function Home() {
                                 <div>
                                     <Link href={"/businessanalysis"}>
                                         <button>
-                                            <span>Betrachtung Unternehmensanalyse <br/>und Umfeldanalyse</span>
+                                            <span>Betrachtung Unternehmens- und Umfeldanalyse</span>
                                         </button>
                                     </Link>
                                 </div>

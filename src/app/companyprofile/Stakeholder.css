@@ -1,9 +1,0 @@
-.oneliner {
-    display: flex;
-    align-items: center;
-    flex-wrap: nowrap;
-}
-
-h3.oneliner .help-wrapper button {
-    color: var(--wilma-green);
-}
