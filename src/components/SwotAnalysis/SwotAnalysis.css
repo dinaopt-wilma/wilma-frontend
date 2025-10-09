@@ -1,0 +1,17 @@
+.swot-container {
+    min-width: 31%;
+}
+
+.swot-table {
+    border-collapse: collapse
+}
+
+.swot-table th, .swot-table td {
+    border: 1px solid black;
+    padding: 0.5rem;
+}
+
+.swot-table th {
+    background-color: var(--wilma-green);
+    color: var(--white);
+}

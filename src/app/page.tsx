@@ -73,6 +73,20 @@ export default function Home() {
                                         </button>
                                     </Link>
                                 </div>
+                                <div>
+                                    <Link href={"/communicationplan"}>
+                                        <button>
+                                            <span>Festlegung grober <br/> Zeit- und Kommunikationsplan</span>
+                                        </button>
+                                    </Link>
+                                </div>
+                                <div>
+                                    <Link href={"/businessanalysis"}>
+                                        <button>
+                                            <span>Betrachtung Unternehmensanalyse <br/>und Umfeldanalyse</span>
+                                        </button>
+                                    </Link>
+                                </div>
                             </div>
                         </div>
                         <h3>
@@ -101,6 +115,13 @@ export default function Home() {
                         </div>
 
                         <h3>3. Nachhaltigkeitssteuerung</h3>
+                        <div className={"step-container"}>
+                            <Link href={"/strategy"}>
+                                <button>
+                                    <span>Nachhaltigkeitsstrategie</span>
+                                </button>
+                            </Link>
+                        </div>
                     </div>
                 </div>
                 <Footer/>

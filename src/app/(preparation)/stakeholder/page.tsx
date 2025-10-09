@@ -1,10 +1,14 @@
 'use client';
 
 import React, {useEffect, useState} from 'react';
-import {createStakeholder, deleteStakeholder, getAllStakeholders, updateStakeholder,} from '@/api/stakeholder';
+import {
+    createStakeholder,
+    deleteStakeholder,
+    getAllStakeholders,
+    updateStakeholder,
+} from '@/api/preparation/stakeholder';
 import {Header} from '@/components/Header/Header';
-import {Footer} from '@/components/Footer/Footer';
-import {Stakeholder, StakeholderCategory} from '@/types/stakeholder';
+import {Stakeholder, StakeholderCategory} from '@/types/preparation/stakeholder';
 import NavButtons from "@/components/NavButtons/NavButtons";
 import StakeholderMatrix from '@/components/Stakeholder/StakeholderMatrix';
 import {faTrash} from "@fortawesome/free-solid-svg-icons";
@@ -12,7 +16,7 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {Stack, UndoItem} from "@/types/stack";
 import {keycloak} from "@/auth/keycloak";
 import {Help} from "@/components/Help/Help";
-import "@/app/stakeholder/stakeholder.css"
+import "@/app/(preparation)/stakeholder/stakeholder.css"
 
 const helpMessages = {
     "interesse": "Der Grad, in dem ein Stakeholder von den Ergebnissen des Projekts betroffen ist und welche Erwartungen er an das Projekt hat.",
@@ -204,7 +208,6 @@ export default function StakeholderPage() {
                 return category;
         }
     }
-
 
     {/* Undo */
     }
@@ -524,9 +527,8 @@ export default function StakeholderPage() {
                     </div>
                 </div>
                 <div className="nav-section">
-                    <NavButtons prevUrl={"/workgroup"} nextUrl={"/topics"}/>
+                    <NavButtons prevUrl={"/workgroup"} nextUrl={"/communicationplan"}/>
                 </div>
-                <Footer/>
             </div>
     );
 };

@@ -1,0 +1,75 @@
+.generic-table-container {
+    flex-grow: 1;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 1rem;
+}
+
+.table-control {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.table-control-group {
+    display: flex;
+    gap: 1rem;
+}
+
+.control-button {
+    color: var(--white);
+    background-color: var(--wilma-green);
+}
+
+.table-section-view {
+    min-height: 45vh;
+    max-height: 45vh;
+    overflow-y: auto;
+}
+
+.table-view {
+    width: 100%;
+}
+
+.table-view thead th {
+    background-color: var(--wilma-green);
+    color: var(--white);
+    position: sticky;
+    top: 0;
+    border-width: 1px;
+    padding: 0.5rem;
+}
+
+.table-view tbody td {
+    border-width: 1px;
+    padding: 0.5rem;
+    min-width: 100px;
+    max-width: 528px;
+    height: 40px;
+}
+
+.table-edit-input {
+    width: 100%;
+    padding: 0.25rem;
+    border-width: 1px;
+}
+
+.text-display {
+    overflow-x: auto;
+}
+
+.table-edit-input-checkbox {
+    width: 1.75rem;
+    height: 1.75rem;
+}
+
+.new-row-box {
+    margin-top: 1rem;
+}
+
+.nav-section {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
