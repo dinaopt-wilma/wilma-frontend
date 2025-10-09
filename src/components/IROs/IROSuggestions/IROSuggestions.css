@@ -1,11 +1,15 @@
 .iro-search-container {
     padding: 5px 10px;
     width: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
 }
 
 .search-input {
     width: 100%;
-    border: 1px solid var(--wilma-grey);
     border-radius: 4px;
 }
 
@@ -27,7 +31,6 @@
 
 .suggestions-list {
     padding: 8px;
-    overflow-y: scroll;
 }
 
 .loading-container {
@@ -59,4 +62,6 @@
 
 .info-label {
     font-size: 12px;
+
+    text-align: center;
 }
