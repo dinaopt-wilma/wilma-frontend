@@ -360,12 +360,16 @@ export default function StakeholderPage() {
                                         Bearbeiten
                                     </button>
                             ) : (
-                                    <button
-                                            onClick={handleDone}
-                                            className="table-control-button"
-                                    >
-                                        Fertig
-                                    </button>
+                                    <div className={"table-control-group"}>
+                                        <button
+                                                onClick={handleAddRow}
+                                                className="table-control-button"
+                                        >
+                                            Neuen Stakeholder hinzufügen
+                                        </button>
+
+                                        <button className="control-button" onClick={handleDone}>Fertig</button>
+                                    </div>
                             )}
                         </div>
                         {error && <div className="error">{error}</div>}
@@ -508,14 +512,6 @@ export default function StakeholderPage() {
                                             ))}
                                             </tbody>
                                         </table>
-                                    </div>
-                                    <div className="stakeholder-button-container">
-                                        <button
-                                                onClick={handleAddRow}
-                                                className="table-control-button"
-                                        >
-                                            Neuen Stakeholder hinzufügen
-                                        </button>
                                     </div>
                                 </div>
                         )}

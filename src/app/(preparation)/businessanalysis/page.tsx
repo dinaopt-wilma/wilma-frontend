@@ -72,9 +72,7 @@ export default function BusinessAnalysis() {
                             api={environmentAnalysisApi}
                             newItemFactory={newEnvironmentAnalysisFactory}
                     />
-                </div>
 
-                <div className={"table-container"}>
                     <SwotAnalysisPage/>
                 </div>
 

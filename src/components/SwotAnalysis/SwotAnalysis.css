@@ -1,5 +1,5 @@
 .swot-container {
-    min-width: 31%;
+    padding: 1rem;
 }
 
 .swot-table {
@@ -7,7 +7,7 @@
 }
 
 .swot-table th, .swot-table td {
-    border: 1px solid black;
+    border-width: 1px;
     padding: 0.5rem;
 }
 

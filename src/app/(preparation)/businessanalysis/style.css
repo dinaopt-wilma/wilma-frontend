@@ -1,7 +1,6 @@
 .table-container {
     display: flex;
-    margin-left: auto;
-    margin-right: auto;
+    height: 100%;
 }
 
 .nav-section {
