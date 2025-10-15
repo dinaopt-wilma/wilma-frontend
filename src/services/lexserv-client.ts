@@ -103,7 +103,7 @@ export class LexServClient {
             throw new Error('RabbitMQ channel not initialized');
         }
 
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             this.responseHandlers.set(request.correlationId, resolve);
 
             this.channel!.sendToQueue(
