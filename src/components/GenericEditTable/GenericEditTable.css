@@ -1,13 +1,12 @@
 .generic-table-container {
     flex-grow: 1;
-    margin-left: auto;
-    margin-right: auto;
+    width: 100vw;
     padding: 1rem;
 }
 
 .table-control {
     display: flex;
-    justify-content: space-between;
+    justify-content: right;
     align-items: center;
     margin-bottom: 1rem;
 }
@@ -23,8 +22,8 @@
 }
 
 .table-section-view {
-    min-height: 45vh;
-    max-height: 45vh;
+    min-height: 60vh;
+    max-height: 60vh;
     overflow-y: auto;
 }
 

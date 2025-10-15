@@ -109,7 +109,6 @@ export default function SwotAnalysisPage() {
             <div className={"swot-container"}>
 
                 <div className="table-control">
-                    <h2>SWOT-Analyse</h2>
                     <button className="control-button" onClick={isEditing ? handleDone : handleEditClick}>
                         {isEditing ? "Fertig" : "Bearbeiten"}
                     </button>

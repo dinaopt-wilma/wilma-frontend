@@ -38,12 +38,16 @@ export default function WorkGroupPage() {
                 <Header area="Kernteam" step={0}/>
 
                 <div className={"workgroup-container"}>
-                    <GenericEditTable title={"Kernteam"} columns={workGroupsColumns} api={workGroupApi}
-                                      newItemFactory={newWorkGroupFactory}/>
+                    <GenericEditTable
+                            title={"Kernteam"}
+                            columns={workGroupsColumns}
+                            api={workGroupApi}
+                            newItemFactory={newWorkGroupFactory}
+                    />
+                </div>
 
-                    <div className="nav-section">
-                        <NavButtons prevUrl={"/companyprofile"} nextUrl={"/stakeholder"}/>
-                    </div>
+                <div className="nav-section">
+                    <NavButtons prevUrl={"/companyprofile"} nextUrl={"/stakeholder"}/>
                 </div>
             </div>
     );

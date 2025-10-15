@@ -1,6 +1,13 @@
-.table-container {
-    display: flex;
+.businessanalysis-page {
     height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.tab-container {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
 }
 
 .nav-section {

@@ -1,9 +1,10 @@
 .swot-container {
     padding: 1rem;
+    box-sizing: border-box;
 }
 
 .swot-table {
-    border-collapse: collapse
+    border-collapse: collapse;
 }
 
 .swot-table th, .swot-table td {

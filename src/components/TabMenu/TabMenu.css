@@ -1,0 +1,14 @@
+.active {
+    background-color: var(--wilma-green);
+    color: var(--clr-primary-ltr);
+}
+
+.tab-header {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: center;
+}
+
+.tab-header button {
+    width: 200px;
+}
