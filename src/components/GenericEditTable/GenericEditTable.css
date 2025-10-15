@@ -6,7 +6,7 @@
 
 .table-control {
     display: flex;
-    justify-content: right;
+    justify-content: space-between;
     align-items: center;
     margin-bottom: 1rem;
 }
@@ -71,4 +71,10 @@
     width: 100%;
     display: flex;
     justify-content: center;
+}
+
+.add-entry {
+    display: flex;
+    justify-content: right;
+    margin-top: 1rem;
 }

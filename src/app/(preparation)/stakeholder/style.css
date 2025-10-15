@@ -74,6 +74,7 @@
 }
 
 .table-container {
+    min-height: 60vh;
     max-height: 60vh;
     overflow-y: auto;
 }
@@ -92,7 +93,7 @@
     margin-top: 1rem;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: right;
 }
 
 .matrix-container {

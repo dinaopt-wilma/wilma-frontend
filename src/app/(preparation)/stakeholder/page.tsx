@@ -11,7 +11,7 @@ import {Header} from '@/components/Header/Header';
 import {Stakeholder, StakeholderCategory} from '@/types/preparation/stakeholder';
 import NavButtons from "@/components/NavButtons/NavButtons";
 import StakeholderMatrix from '@/components/Stakeholder/StakeholderMatrix';
-import {faTrash} from "@fortawesome/free-solid-svg-icons";
+import {faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {Stack, UndoItem} from "@/types/stack";
 import {keycloak} from "@/auth/keycloak";
@@ -360,16 +360,12 @@ export default function StakeholderPage() {
                                         Bearbeiten
                                     </button>
                             ) : (
-                                    <div className={"table-control-group"}>
-                                        <button
-                                                onClick={handleAddRow}
-                                                className="table-control-button"
-                                        >
-                                            Neuen Stakeholder hinzufügen
-                                        </button>
-
-                                        <button className="control-button" onClick={handleDone}>Fertig</button>
-                                    </div>
+                                    <button
+                                            onClick={handleDone}
+                                            className="table-control-button"
+                                    >
+                                        Fertig
+                                    </button>
                             )}
                         </div>
                         {error && <div className="error">{error}</div>}
@@ -512,6 +508,14 @@ export default function StakeholderPage() {
                                             ))}
                                             </tbody>
                                         </table>
+                                    </div>
+                                    <div className="stakeholder-button-container">
+                                        <button
+                                                onClick={handleAddRow}
+                                                className="table-control-button"
+                                        >
+                                            <FontAwesomeIcon icon={faPlus}/>
+                                        </button>
                                     </div>
                                 </div>
                         )}

@@ -3,6 +3,13 @@
     box-sizing: border-box;
 }
 
+.swot-control {
+    display: flex;
+    justify-content: right;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
 .swot-table {
     border-collapse: collapse;
 }

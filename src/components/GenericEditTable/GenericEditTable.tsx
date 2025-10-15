@@ -2,7 +2,7 @@ import React, {useEffect, useState} from "react";
 import {Stack, UndoItem} from "@/types/stack";
 import {keycloak} from "@/auth/keycloak";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faTrash} from "@fortawesome/free-solid-svg-icons";
+import {faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
 import "@/components/GenericEditTable/GenericEditTable.css"
 
 
@@ -307,10 +307,6 @@ export default function GenericEditTable<T extends { id?: number }>({
                     <h2>{title}</h2>
                     {isEditing ?
                             <div className={"table-control-group"}>
-                                <button onClick={handleAddRow} className="control-button">
-                                    Neue Zeile hinzufügen
-                                </button>
-
                                 <button className="control-button" onClick={handleDone}>Fertig</button>
                             </div>
                             :
@@ -371,6 +367,13 @@ export default function GenericEditTable<T extends { id?: number }>({
                         </tbody>
                     </table>
                 </div>
+                {isEditing ?
+                        <div className="add-entry">
+                            <button onClick={handleAddRow} className="control-button">
+                                <FontAwesomeIcon icon={faPlus}/>
+                            </button>
+                        </div> : undefined
+                }
             </div>
     );
 }
