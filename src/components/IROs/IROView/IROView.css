@@ -55,13 +55,18 @@
     padding: 25px 15px 50px;
 }
 
+.iro-input textarea {
+    margin-top: 0;
+}
+
 .iro-input .Dropdown-control {
     min-width: 150px;
 }
 
 .iro-input .Dropdown-menu {
     min-width: 150px;
-    top: unset;
+    margin-bottom: auto;
+    margin-top: auto;
     bottom: 100%;
 }
 
