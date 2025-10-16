@@ -10,6 +10,7 @@ import {getProgress} from "@/api/progress";
 import TextareaAutosize from "react-textarea-autosize";
 import {keycloak} from "@/auth/keycloak";
 import {TYPES_ORDER} from "@/constants/order";
+import {useDragAndDrop} from "@/hooks/DragAndDrop";
 
 interface IROViewProps {
     topics: full_topic[],
@@ -33,7 +34,6 @@ export const IROView = ({
     const [input, setInput] = useState('');
     const [type, setType] = useState<string>("Chance");
     const [showSuggestions, setShowSuggestions] = useState(false);
-    const [draggedIro, setDraggedIro] = useState<iro | null>(null);
 
     const currentIros = useMemo(
             () => iros.filter(iro => iro.fulltopic_id === currentTopic?.id),
@@ -49,6 +49,20 @@ export const IROView = ({
         });
         return grouped;
     }, [currentIros]);
+
+    const {
+        draggedItem: draggedIro,
+        handleDragStart,
+        handleDragOver,
+        handleDrop: baseDrop,
+        handleDragEnd,
+        isDragging,
+        isDropTarget
+    } = useDragAndDrop<iro>({
+        onItemUpdate: async () => {
+        },
+        getItemType: (iro) => iro.type
+    });
 
     useEffect(() => {
         getIROs(keycloak.token ?? '').then(setIros);
@@ -83,18 +97,16 @@ export const IROView = ({
     async function handleAdd() {
         if (input.trim() === "") return;
 
-        if (input !== "") {
-            let newIRO = await postIRO({
-                id: null,
-                fulltopic_id: currentTopic!.id,
-                type: type,
-                text: input
-            }, keycloak.token ?? '');
+        let newIRO = await postIRO({
+            id: null,
+            fulltopic_id: currentTopic!.id,
+            type: type,
+            text: input
+        }, keycloak.token ?? '');
 
-            setIros(prev => [...prev, newIRO]);
-            setType("Chance");
-            setInput("");
-        }
+        setIros(prev => [...prev, newIRO]);
+        setType("Chance");
+        setInput("");
     }
 
     const acceptSuggestion = async (type: string, iro: string) => {
@@ -129,20 +141,10 @@ export const IROView = ({
     }
 
     function hasTopicIro(topic: full_topic) {
-        return iros.find((iro) => iro.fulltopic_id === topic.id);
+        return iros.some((iro) => iro.fulltopic_id === topic.id);
     }
 
-    const handleDragStart = (e: React.DragEvent, iro: iro) => {
-        setDraggedIro(iro);
-        e.dataTransfer.effectAllowed = 'move';
-    };
-
-    const handleDragOver = (e: React.DragEvent) => {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'move';
-    };
-
-    const handleDrop = async (e: React.DragEvent, targetType: string) => {
+    const handleDropWithType = async (e: React.DragEvent, targetType: string) => {
         e.preventDefault();
 
         if (draggedIro && draggedIro.type !== targetType) {
@@ -151,11 +153,7 @@ export const IROView = ({
             setIros(iros.map(item => item.id === updatedIro.id ? updatedIro : item));
         }
 
-        setDraggedIro(null);
-    };
-
-    const handleDragEnd = () => {
-        setDraggedIro(null);
+        baseDrop(e, targetType);
     };
 
     if (topics.length === 0) {
@@ -221,19 +219,15 @@ export const IROView = ({
                                     {TYPES_ORDER.map(type => (
                                                     <div
                                                             key={type}
-                                                            className={`mb-6 p-2 rounded transition-colors ${
-                                                                    draggedIro && draggedIro.type !== type
-                                                                            ? 'bg-blue-50 border-2 border-dashed border-blue-300'
-                                                                            : ''
-                                                            }`}
+                                                            className={`dropzone ${isDropTarget(type) ? 'dropzone--active' : ''}`}
                                                             onDragOver={handleDragOver}
-                                                            onDrop={(e) => handleDrop(e, type)}
+                                                            onDrop={(e) => handleDropWithType(e, type)}
                                                     >
                                                         <b>{type}</b>: <br/>
                                                         {groupedIros[type].length > 0 ? groupedIros[type].map((iro) => (
                                                                         <div
                                                                                 className={`flex flex-row items-center p-2 cursor-move transition-opacity ${
-                                                                                        draggedIro?.id === iro.id ? 'opacity-50' : ''
+                                                                                        isDragging(iro) ? 'opacity-50' : ''
                                                                                 }`}
                                                                                 key={iro.id}
                                                                                 draggable

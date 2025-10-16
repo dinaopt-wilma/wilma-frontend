@@ -5,6 +5,18 @@
     flex-direction: row;
 }
 
+.dropzone {
+    margin-bottom: 1.5rem;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.dropzone--active {
+    background-color: var(--wilma-light-blue);
+    border: 2px dashed var(--wilma-dark-blue);
+}
+
 .iro-sidebar {
     align-self: flex-start;
     padding: 5px 10px;
