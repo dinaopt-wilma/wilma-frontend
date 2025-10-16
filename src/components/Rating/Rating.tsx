@@ -13,8 +13,7 @@ import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {faCheck} from "@fortawesome/free-solid-svg-icons/faCheck";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {helpMessages} from "@/components/Rating/HelpMessages";
-
-const IRO_TYPES_ORDER = ["Chance", "Risiko", "Auswirkung"] as const;
+import {TYPES_ORDER} from "@/constants/order";
 
 type JoinedIro = {
     iro: iro;
@@ -130,7 +129,7 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
     };
 
     const sortJoinedIros = (iroList: JoinedIro[]) => {
-        return IRO_TYPES_ORDER.reduce((grouped, type) => {
+        return TYPES_ORDER.reduce((grouped, type) => {
             grouped[type] = iroList
                     .filter(iro => iro.iro.type === type)
                     .sort((a, b) => a.iro.text.localeCompare(b.iro.text));
@@ -147,7 +146,7 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
 
         const groupedIros = sortJoinedIros(topicIros);
 
-        return IRO_TYPES_ORDER.map(type => (
+        return TYPES_ORDER.map(type => (
                 <div key={type} className="mb-4">
                     {groupedIros[type].length > 0 && (
                             <div className="ml-10">
