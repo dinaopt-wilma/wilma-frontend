@@ -59,8 +59,7 @@ export const IROView = ({
         isDragging,
         isDropTarget
     } = useDragAndDrop<iro>({
-        onItemUpdate: async () => {
-        },
+        onItemUpdate: async () => {},
         getItemType: (iro) => iro.type
     });
 

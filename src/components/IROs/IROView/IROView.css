@@ -111,3 +111,9 @@
     width: 100%;
     text-align: center;
 }
+
+.info-area {
+    text-align: center;
+    margin-top: 8px;
+    font-size: 12px;
+}
