@@ -1,9 +1,11 @@
 'use server'
 import * as z from "zod";
+// @ts-ignore
 import {AIServClient} from "@/services/ai-service";
 import OpenAI from "openai";
 import ChatCompletionMessageParam = Chat.ChatCompletionMessageParam;
 import Chat = OpenAI.Chat;
+import {PromptOptions} from "@/components/IROs/IROSuggestions/IROSuggestions";
 
 const IROSchema = z.object({
     type: z.enum(["Chance", "Risiko", "Auswirkung"]),
@@ -18,7 +20,7 @@ let context: ChatCompletionMessageParam[] = [
     }
 ]
 
-export async function fetchIROSuggestions(topic: full_topic, additionalInformation: string) {
+export async function fetchIROSuggestions(topic: full_topic, additionalInformation: PromptOptions) {
     try {
         const aiClient = await AIServClient.getInstance();
 
@@ -26,14 +28,16 @@ export async function fetchIROSuggestions(topic: full_topic, additionalInformati
                           und eine negative Auswirkung für das Thema: ${topic.Topic.name}
                           ${topic.SubSubTopic !== null ? topic.SubSubTopic?.name : topic.SubTopic?.name}.
                           Du brauchst nicht zu spezifizieren, was positiv und was negativ ist.`;
-        if (additionalInformation.trim() !== "") {
+        if (JSON.stringify(additionalInformation) !== "") {
             promptText += `Berücksichtige dabei die folgenden
-                            zusätzlichen Informationen: ${additionalInformation}`;
+                            zusätzlichen Informationen: ${JSON.stringify(additionalInformation)}`;
         }
 
         promptText += `\n\nAntworte ausschließlich mit einem JSON-Objekt im folgenden Format:
                        {"suggestions": [{"type": "Chance"|"Risiko"|"Auswirkung", "iro": "text"}]}. 
                        Umhülle dieses JSON nicht in einen formattierten Block, sondern gib sie roh ohne Newlines etc.`;
+
+        console.log(promptText);
 
         context.push({
             role: "user",

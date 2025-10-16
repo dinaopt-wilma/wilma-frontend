@@ -290,7 +290,7 @@ export const IROView = ({
                                     <ProgressBar current={currentProgress} total={totalProgress}/>
                                 </div>
                                 <button className={"m-2"} onClick={() => setShowSuggestions(!showSuggestions)}>
-                                    KI-Vorschläge {showSuggestions ? "ausblenden" : "einblenden"}
+                                    Vorschläge {showSuggestions ? "ausblenden" : "einblenden"}
                                 </button>
                                 <div className={"flex flex-col items-center overflow-y-scroll"}>
                                     <IROSuggestions
