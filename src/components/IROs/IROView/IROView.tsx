@@ -176,12 +176,9 @@ export const IROView = ({
                                             key={topic.id}
                                             onClick={() => handleTopicClick(topic)}
                                             title={topic.comment ?? undefined}
-                                            className={"flex flex-col items-start w-full"}
                                             style={{
                                                 ...(hasTopicIro(topic) ? {color: "var(--wilma-green)"} : {}),
                                                 ...(currentTopic === topic ? {fontWeight: "bold"} : {opacity: "85%"}),
-                                                padding: "5px",
-                                                borderRadius: "5px",
                                             }}
                                     >
                                         <div className={"w-full"}>
@@ -249,14 +246,13 @@ export const IROView = ({
                                                                                 />
                                                                             </li>
                                                                             <div className={"grow"}/>
-                                                                            <button onClick={() => handleDelete(iro)}
-                                                                                    className={"iro-add-button"}>
+                                                                            <button onClick={() => handleDelete(iro)}>
                                                                                 <FontAwesomeIcon icon={faTrash}/>
                                                                             </button>
                                                                         </div>
                                                                 )
                                                         ) : (
-                                                                <div className={"w-full text-center text-2xl"}>
+                                                                <div className={"empty-state"}>
                                                                     Keine IROs.
                                                                 </div>
                                                         )}
@@ -265,7 +261,7 @@ export const IROView = ({
                                     )}
                                 </div>
                         ) : (
-                                <div className={"text-center"}>Keine IROs hinzugefügt.</div>
+                                <div className={"empty-state"}>Keine IROs hinzugefügt.</div>
                         )}
                     </div>
                     <div className={"iro-input"}>
@@ -293,7 +289,7 @@ export const IROView = ({
                     <button className={"m-2"} onClick={() => setShowSuggestions(!showSuggestions)}>
                         Vorschläge {showSuggestions ? "ausblenden" : "einblenden"}
                     </button>
-                    <div className={"flex flex-col items-center overflow-y-scroll"}>
+                    <div className={"ai-suggestions-wrapper"}>
                         <IROSuggestions
                                 topic={currentTopic}
                                 acceptSuggestion={acceptSuggestion}
@@ -301,7 +297,7 @@ export const IROView = ({
                         />
                     </div>
                     <div className={"flex-spacer"}/>
-                    <div className="info-area">
+                    <div>
                         <b>HINWEIS: </b> <br/>
                         Bitte denken Sie daran, dass die KI-Vorschläge lediglich Hilfestellungen bieten.
                         Sie sollten stets vor dem Hintergrund Ihres Unternehmens kritisch hinterfragt
