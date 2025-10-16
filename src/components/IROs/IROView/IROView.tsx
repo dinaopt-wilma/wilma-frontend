@@ -249,7 +249,7 @@ export const IROView = ({
                                                                                         </li>
                                                                                         <div className={"grow"}/>
                                                                                         <button onClick={() => handleDelete(iro)}
-                                                                                                className={"ml-5"}>
+                                                                                                className={"iro-add-button"}>
                                                                                             <FontAwesomeIcon icon={faTrash}/>
                                                                                         </button>
                                                                                     </div>
@@ -290,7 +290,7 @@ export const IROView = ({
                                     <ProgressBar current={currentProgress} total={totalProgress}/>
                                 </div>
                                 <button className={"m-2"} onClick={() => setShowSuggestions(!showSuggestions)}>
-                                    KI-Vorschläge {showSuggestions ? "ausblenden" : "einblenden"}
+                                    Vorschläge {showSuggestions ? "ausblenden" : "einblenden"}
                                 </button>
                                 <div className={"flex flex-col items-center overflow-y-scroll"}>
                                     <IROSuggestions
@@ -303,7 +303,8 @@ export const IROView = ({
                                 <div className="info-area">
                                     <b>HINWEIS: </b> <br/>
                                     Bitte denken Sie daran, dass die KI-Vorschläge lediglich Hilfestellungen bieten.
-                                    Sie sollten stets vor dem Hintergrund Ihres Unternehmens kritisch hinterfragt werden.
+                                    Sie sollten stets vor dem Hintergrund Ihres Unternehmens kritisch hinterfragt
+                                    werden.
                                 </div>
                             </div>
                         </>

@@ -4,6 +4,7 @@ import {fetchIROSuggestions} from "@/api/openai";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faPlus, faRotate, faTrash} from "@fortawesome/free-solid-svg-icons";
 import TextareaAutosize from 'react-textarea-autosize';
+import InfoInput from "@/components/IROs/IROSuggestions/InfoInput/InfoInput";
 
 interface IROSuggestionProps {
     topic: full_topic | null;
@@ -11,14 +12,24 @@ interface IROSuggestionProps {
     visible: boolean;
 }
 
+export type PromptOptions = {
+    employees?: number;
+    size?: string;
+    industry?: string;
+    products?: string;
+    locations?: string;
+    supplyChain?: string;
+    additional?: string;
+}
+
 export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSuggestionProps) {
     let [currentSuggestions, setCurrentSuggestions] = useState<{ type: string, iro: string }[] | null>([]);
     let [currentTopic, setCurrentTopic] = useState<full_topic | null>(topic);
-    let [additionalInformation, setAdditinalInformation] = useState<string>("");
+    let [additionalInformation, setAdditionalInformation] = useState<PromptOptions>({});
+    let [promptOptionsOpen, setPromptOptionsOpen] = useState(false);
     const abortControllerRef = useRef<AbortController | null>(null);
 
     useEffect(() => {
-        setCurrentSuggestions([]);
         if (topic !== null && topic !== currentTopic && visible) {
             setCurrentTopic(topic);
             updateSuggestions();
@@ -34,6 +45,12 @@ export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSu
             updateSuggestions();
         }
     }, [visible]);
+
+    useEffect(() => {
+        if (!promptOptionsOpen) {
+            updateSuggestions();
+        }
+    }, [promptOptionsOpen]);
 
     async function updateSuggestions() {
         if (abortControllerRef.current) {
@@ -79,18 +96,19 @@ export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSu
                     <button onClick={updateSuggestions} className="refresh-button">
                         <FontAwesomeIcon icon={faRotate}/>
                     </button>
+                    <button className={"m-2"} onClick={() => setPromptOptionsOpen(true)}>
+                        Vorschläge verfeinern (optional)
+                    </button>
                 </div>
-                <div className="iro-search-container">
-                    <label className="info-label">Zusätzliche Informationen
-                        (optional)</label>
-                    <TextareaAutosize
-                            placeholder="z.B. Unternehmensgröße, Branche..."
-                            value={additionalInformation}
-                            onChange={(e) => setAdditinalInformation(e.target.value)}
-                            className="search-input"
-                            minRows={1}
-                    />
-                </div>
+                {
+                        promptOptionsOpen && (
+                                <InfoInput
+                                        onClose={() => setPromptOptionsOpen(false)}
+                                        additionalInformation={additionalInformation}
+                                        setAdditionalInformation={setAdditionalInformation}
+                                />
+                        )
+                }
                 {
                     currentSuggestions !== null ? (
                             <ul className="suggestion-list">
