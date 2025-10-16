@@ -184,12 +184,15 @@ export const IROView = ({
                                                 borderRadius: "5px",
                                             }}
                                     >
-                                        <div>
+                                        <div className={"w-full"}>
                                             <b>({topic.Topic.code}) {topic.Topic.name}{topic.SubTopic && ":"}</b>
-                                            {hasTopicIro(topic) && <FontAwesomeIcon className={"ml-5"} icon={faCheck}/>}
                                             <br/>
                                             {topic.SubTopic?.name}{topic.SubSubTopic && ":"} <br/>
                                             {topic.SubSubTopic?.name}
+                                            <div className={"flex justify-end"}>
+                                                {hasTopicIro(topic) &&
+                                                        <FontAwesomeIcon className={"ml-5"} icon={faCheck}/>}
+                                            </div>
                                         </div>
 
                                         {
@@ -254,7 +257,7 @@ export const IROView = ({
                                                                 )
                                                         ) : (
                                                                 <div className={"w-full text-center text-2xl"}>
-                                                                    <i>Keine IROs.</i>
+                                                                    Keine IROs.
                                                                 </div>
                                                         )}
                                                     </div>
