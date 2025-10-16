@@ -297,7 +297,7 @@ export const IROView = ({
                         />
                     </div>
                     <div className={"flex-spacer"}/>
-                    <div>
+                    <div className={"info-area"}>
                         <b>HINWEIS: </b> <br/>
                         Bitte denken Sie daran, dass die KI-Vorschläge lediglich Hilfestellungen bieten.
                         Sie sollten stets vor dem Hintergrund Ihres Unternehmens kritisch hinterfragt
