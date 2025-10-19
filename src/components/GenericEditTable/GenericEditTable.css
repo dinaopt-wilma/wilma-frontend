@@ -43,8 +43,8 @@
 .table-view tbody td {
     border-width: 1px;
     padding: 0.5rem;
-    min-width: 100px;
-    max-width: 528px;
+    min-width: 5vw;
+    max-width: 8vw;
     height: 40px;
 }
 
