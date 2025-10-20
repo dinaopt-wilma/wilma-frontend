@@ -38,12 +38,11 @@ const companyProfileFields: FieldConfig[] = [
     },
     {name: 'industry', label: 'Branche / NACE-Code', component: 'input', type: 'text'},
     {name: 'sites', label: 'Sitz der Firma bzw. Standorte', component: 'textarea', className: 'grid-box'},
-    {name: 'products_services', label: 'Produkte / Dienstleistungen', component: 'textarea', className: 'grid-box'},
+    {name: 'products_services', label: 'Produkte / Dienstleistungen', component: 'textarea'},
     {
         name: 'supply_chain',
         label: 'Beschreibung der Wertschöpfungskette',
         component: 'textarea',
-        className: 'grid-box'
     },
     {name: 'certifications', label: 'Zertifizierungen', component: 'textarea'},
     {name: 'awards', label: 'Auszeichnungen / Anerkennungen', component: 'textarea'},
