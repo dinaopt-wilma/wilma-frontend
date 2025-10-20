@@ -85,9 +85,8 @@
 
 .iro-input .Dropdown-menu {
     min-width: 150px;
-    margin-bottom: auto;
-    margin-top: auto;
     bottom: 100%;
+    top: unset;
 }
 
 .ai-suggestions {
