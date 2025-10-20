@@ -16,9 +16,6 @@
     height: 100%;
 }
 
-.form-control-button {
-}
-
 /* Tabs */
 .tabs-container {
     width: 100%;
@@ -77,30 +74,6 @@
     color: var(--clr-primary-dkr);
 }
 
-.field-group input {
+.field-group input, textarea {
     flex: 1;
-}
-
-.field-group textarea {
-    flex: 1;
-}
-
-/* Fields - View Mode */
-.field-display {
-}
-
-.field-display h4 {
-}
-
-.field-display p {
-}
-
-.single-line {
-}
-
-.multi-line {
-}
-
-/* Navigation */
-.nav-section {
 }

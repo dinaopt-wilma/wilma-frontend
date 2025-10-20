@@ -118,7 +118,7 @@ export default function CompanyProfilePage() {
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
     const [formData, setFormData] = useState<CompanyProfile | null>(null);
-    const [activeTab, setActiveTab] = useState<'basic' | 'operations' | 'recognition'>('basic');
+    const [activeTab, setActiveTab] = useState<'basic' | 'operations'>('basic');
 
     useEffect(() => {
         const loadCompanyProfile = async () => {
