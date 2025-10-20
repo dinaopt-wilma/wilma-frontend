@@ -6,6 +6,8 @@
     width: 100%;
     height: 15vh;
     background: var(--clr-primary-lt);
+
+    border-bottom: 1px solid var(--clr-primary);
 }
 
 .analysis-header span {
