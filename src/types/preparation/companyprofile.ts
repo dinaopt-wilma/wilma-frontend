@@ -12,6 +12,7 @@ type CompanyProfile = {
     certifications: string;
     awards: string;
     contact_information: string;
+    additional_info: string;
 }
 
 type DeleteResponse = {

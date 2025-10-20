@@ -72,6 +72,13 @@ const companyProfileFields: FieldConfig[] = [
         placeholder: "Musterstadt"
     },
     {
+        name: 'contact_information',
+        label: 'Kontaktinformationen',
+        component: 'textarea',
+        tab: 'operations',
+        placeholder: "z.B. Ansprechperson, E-Mail"
+    },
+    {
         name: 'products_services',
         label: 'Produkte / Dienstleistungen',
         component: 'textarea',
@@ -84,13 +91,6 @@ const companyProfileFields: FieldConfig[] = [
         component: 'textarea',
         tab: 'operations',
         placeholder: "Informationen zur vor- und nachgelagerten Wertschöpfungskette"
-    },
-    {
-        name: 'contact_information',
-        label: 'Kontaktinformationen',
-        component: 'textarea',
-        tab: 'operations',
-        placeholder: "z.B. Ansprechperson, E-Mail"
     },
     {
         name: 'certifications',
@@ -106,11 +106,18 @@ const companyProfileFields: FieldConfig[] = [
         tab: 'operations',
         placeholder: "z.B. zum Thema Nachhaltigkeit"
     },
+    {
+        name: 'additional_info',
+        label: 'Sonstiges',
+        component: 'textarea',
+        tab: 'operations',
+        placeholder: 'Sonstige Informationen'
+    },
 ];
 
 const tabs = [
-    {id: 'basic', label: 'Grundinformationen'},
-    {id: 'operations', label: 'Geschäftstätigkeit'},
+    {id: 'basic', label: 'Basisinformationen'},
+    {id: 'operations', label: 'Weitere Angaben'},
 ] as const;
 
 export default function CompanyProfilePage() {

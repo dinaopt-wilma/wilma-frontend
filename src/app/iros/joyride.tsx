@@ -37,7 +37,7 @@ export const iroJoyride = {
                         Hier werden bereits hinzugefügte IROs angezeigt. Sie können nachträglich durch einen Klick
                         auf das Textfeld bearbeitet oder durch Klick auf den Papierkorb gelöscht werden. <br/><br/>
 
-                        Falls Sie sich mit dem IRO-Typ vertan haben (z.B. Chance statt Risiko gewählt), können Sie
+                        Falls Sie sich mit dem IRO-Kategorie vertan haben (z.B. Chance statt Risiko gewählt), können Sie
                         die IROs nachträglich verschieben, in dem Sie das <FontAwesomeIcon icon={faGripLines}/> Icon
                         halten und den Eintrag entsprechend verschieben.
                     </div>
@@ -47,7 +47,7 @@ export const iroJoyride = {
             target: '.iro-input',
             content: (
                     <div>
-                        Hier können Sie selbst neue IROs definieren. Der Dropdown links definiert den IRO-Typ
+                        Hier können Sie selbst neue IROs definieren. Der Dropdown links definiert den IRO-Kategorie
                         (Chance, Risiko oder Auswirkung). Ein Klick auf <FontAwesomeIcon icon={faPlus}/> fügt das IRO
                         schließlich hinzu.
                     </div>
