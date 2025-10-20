@@ -27,7 +27,7 @@ export default function SimpleHeader(props: { currentProgress?: number, hideWilm
                                 Anleitung
                             </button>
                         </Link>
-                        <Link href={"/wilma"}>
+                        <Link href={"/about"}>
                             <button className={"m-5"}>
                                 Über Wilma
                             </button>
