@@ -21,7 +21,7 @@ const InfoInput = ({onClose, additionalInformation, setAdditionalInformation}: I
     };
 
     const handleKeyPress = (e: KeyboardEvent) => {
-        if (e.key === "Escape") {
+        if (e.key === "Escape" || e.key === "Enter") {
             e.stopPropagation();
             onClose();
         }
@@ -55,6 +55,7 @@ const InfoInput = ({onClose, additionalInformation, setAdditionalInformation}: I
                                 value={additionalInformation?.employees || ''}
                                 onChange={(e) => handleChange('employees', parseInt(e.target.value) || 0)}
                                 placeholder="z.B. 50"
+                                autoFocus={true}
                         />
                     </div>
 

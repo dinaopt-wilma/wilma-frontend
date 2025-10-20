@@ -52,15 +52,3 @@
     display: flex;
     flex-direction: row;
 }
-
-.info-area {
-    text-align: center;
-    margin-top: 8px;
-    font-size: 12px;
-}
-
-.info-label {
-    font-size: 12px;
-
-    text-align: center;
-}

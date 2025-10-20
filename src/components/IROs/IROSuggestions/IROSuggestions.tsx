@@ -97,7 +97,7 @@ export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSu
                         <FontAwesomeIcon icon={faRotate}/>
                     </button>
                     <button className={"m-2"} onClick={() => setPromptOptionsOpen(true)}>
-                        Vorschläge verfeinern (optional)
+                        Vorschläge verfeinern
                     </button>
                 </div>
                 {

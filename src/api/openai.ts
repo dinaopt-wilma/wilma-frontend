@@ -37,8 +37,6 @@ export async function fetchIROSuggestions(topic: full_topic, additionalInformati
                        {"suggestions": [{"type": "Chance"|"Risiko"|"Auswirkung", "iro": "text"}]}. 
                        Umhülle dieses JSON nicht in einen formattierten Block, sondern gib sie roh ohne Newlines etc.`;
 
-        console.log(promptText);
-
         context.push({
             role: "user",
             content: promptText

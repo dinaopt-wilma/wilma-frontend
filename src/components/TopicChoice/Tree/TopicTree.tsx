@@ -4,8 +4,8 @@ import './TopicTree.css';
 
 export const TopicTree = (props: any) => {
     let [economic, setEconomic] = useState<boolean>(true);
-    let [ecologic, setEcologic] = useState<boolean>(true);
-    let [social, setSocial] = useState<boolean>(true);
+    let [ecologic, setEcologic] = useState<boolean>(false);
+    let [social, setSocial] = useState<boolean>(false);
 
 
     if (props.topics !== null)

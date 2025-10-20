@@ -2,12 +2,13 @@
 import Link from "next/link";
 import {logout} from "@/auth/keycloak";
 import React from "react";
+import "./SimpleHeader.css";
 
 export default function SimpleHeader(props: { currentProgress?: number, hideWilma?: boolean }) {
 
     return (
-            <div className="py-4">
-                <header className="container mx-auto flex items-center justify-between gap-4">
+            <div className="p-4">
+                <header className="simple-header">
                     {
                         props.hideWilma === true ?
                                 <div className={"grow"}/> :
@@ -21,12 +22,16 @@ export default function SimpleHeader(props: { currentProgress?: number, hideWilm
                     }
 
                     <div className="flex items-center gap-4">
-                        <button className={"m-5"}>
-                            <Link href={"/wiki"}>Anleitung</Link>
-                        </button>
-                        <button className={"m-5"}>
-                            <Link href={"/wilma"}>Über Wilma</Link>
-                        </button>
+                        <Link href={"/wiki"}>
+                            <button className={"m-5"}>
+                                Anleitung
+                            </button>
+                        </Link>
+                        <Link href={"/wilma"}>
+                            <button className={"m-5"}>
+                                Über Wilma
+                            </button>
+                        </Link>
                         <button
                                 className={"m-5"}
                                 onClick={() => {

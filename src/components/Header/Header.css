@@ -5,7 +5,9 @@
     align-items: center;
     width: 100%;
     height: 15vh;
-    background: #e6e6e6;
+    background: var(--clr-primary-lt);
+
+    border-bottom: 1px solid var(--clr-primary);
 }
 
 .analysis-header span {
@@ -17,6 +19,11 @@
 
 .analysis-header button {
     margin: 20px;
+}
+
+.analysis-header button:hover {
+    background: var(--clr-primary-lt);
+    color: black;
 }
 
 .analysis-header .help-wrapper button {
