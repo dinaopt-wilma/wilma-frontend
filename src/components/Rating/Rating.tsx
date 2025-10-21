@@ -14,6 +14,7 @@ import {faCheck} from "@fortawesome/free-solid-svg-icons/faCheck";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {helpMessages} from "@/components/Rating/HelpMessages";
 import {TYPES_ORDER} from "@/constants/order";
+import "./Rating.css";
 
 type JoinedIro = {
     iro: iro;
@@ -176,16 +177,17 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
     };
 
     return (
-            <div className={"flex flex-col items-center pt-5 h-[85vh] overflow-hidden"}>
-                <div className={"flex items-center justify-between"}>
+            <div className={"rating-wrapper"}>
+                <div className={"rating-header-wrapper"}>
                     <AreaHeader area={area} setArea={setArea}/>
-                    <div className={"absolute right-20"}>
+
+                    <div className={"absolute right-[3.5vw]"}>
                         <ProgressBar current={currentProgress} total={totalProgress}/>
                     </div>
                 </div>
 
-                <div className={"flex flex-row w-full h-[80%]"}>
-                    <div className={"iro-sidebar"}>
+                <div className={"rating-content"}>
+                    <div className={"iro-rating-sidebar"}>
                         <ul>
                             {currentTopics.map(topic => {
                                 const curTopic = topic.SubSubTopic ?? topic.SubTopic;
@@ -214,9 +216,9 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                         </ul>
                     </div>
 
-                    <div className="h-full grow">
+                    <div className="rating-field-wrapper">
                         {currentIros.length === 0 ? (
-                                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                                <div className="rating-empty">
                                     Keine Themen.
                                 </div>
                         ) : (
@@ -230,9 +232,9 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                         )}
                     </div>
 
-                    <div className="grow h-full overflow-auto">
+                    <div className="rating-legend-wrapper">
                         {currentIros.length > 0 && (
-                                <div className="flex flex-col items-center text-center mt-20">
+                                <div className="rating-legend">
                                     <b>Die Bewertungen entsprechen:</b>
                                     <div className="text-start mt-2">
                                         1 - sehr gering,<br/>
@@ -244,7 +246,7 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                                     <b className="pt-12">Legende:</b>
                                     <div className="flex flex-col mt-2">
                                         {Object.entries(helpMessages).map(([key, message]) => (
-                                                <div key={key} className="flex flex-row items-center">
+                                                <div key={key} className="rating-help-wrapper">
                                                     <Help message={message}/>
                                                     {key}
                                                 </div>
@@ -253,10 +255,10 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                                 </div>
                         )}
                     </div>
+                </div>
 
-                    <div className="absolute bottom-4 w-full flex justify-center">
-                        <NavButtons prevUrl="/iros" nextUrl="/matrix"/>
-                    </div>
+                <div className="w-full flex justify-center">
+                    <NavButtons prevUrl="/iros" nextUrl="/matrix"/>
                 </div>
             </div>
     );

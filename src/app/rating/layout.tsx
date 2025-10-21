@@ -21,9 +21,7 @@ export default function KPI_Layout({children,}: Readonly<{
                             </div>
                         }
                 />
-                <div className="layout-container">
-                    {children}
-                </div>
+                {children}
             </div>
     )
 }

@@ -56,8 +56,6 @@ export default function BusinessAnalysis() {
 
     return (
             <>
-                <Header area="Betrachtung Unternehmensanalyse und Umfeldanalyse" step={0}/>
-
                 <div className={"table-container"}>
                     <GenericEditTable
                             title={"Unternehmensanalyse"}

@@ -1,11 +1,36 @@
-import "@/app/(preparation)/layout.css"
+'use client'
 import React from "react";
+import {usePathname} from "next/navigation";
+import {Header} from "@/components/Header/Header";
 
 export default function PreparationLayout({children}: Readonly<{ children: React.ReactNode; }>) {
+    const pathname = usePathname();
+
+    const getArea = () => {
+        switch (pathname) {
+            case "/businessanalysis":
+                return "Betrachtung Unternehmensanalyse und Umfeldanalyse"
+            case "/communicationplan":
+                return "Festlegung grober Zeit- und Kommunikationsplan"
+            case "/companyprofile":
+                return "Unternehmensprofil"
+            case "/stakeholder":
+                return "Stakeholder"
+            case "/strategy":
+                return "Nachhaltigkeitsstrategie"
+            case "/workgroup":
+                return "Kernteam"
+            default:
+                return ""
+        }
+    }
 
     return (
-            <div className={"preparation-layout"}>
-                {children}
+            <div className={"layout-container"}>
+                <Header area={getArea()} step={0}/>
+                <div className={"layout-children-container"}>
+                    {children}
+                </div>
             </div>
     )
 }

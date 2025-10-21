@@ -29,7 +29,7 @@
 }
 
 .results button:hover:enabled {
-    background-color: var(--clr-primary-ltr);
+    background-color: var(--clr-primary-lt);
     color: black;
     transition: background-color 650ms;
 }

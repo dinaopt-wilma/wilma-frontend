@@ -249,14 +249,13 @@ textarea {
 }
 
 .layout-container {
-    height: 100%;
+    height: 100vh;
     display: flex;
     flex-direction: column;
 }
 
 .layout-children-container {
-    height: 83%;
-    max-height: 83%;
+    height: 85vh;
 }
 
 .loading-state {
