@@ -2,6 +2,7 @@
 import {Header} from "@/components/Header/Header";
 import React, {useState} from "react";
 import LexChat from "@/components/LexChat/LexChat";
+import NavButtons from "@/components/NavButtons/NavButtons";
 
 export default function Matrix_Layout({children,}: Readonly<{
     children: React.ReactNode;
@@ -16,7 +17,10 @@ export default function Matrix_Layout({children,}: Readonly<{
                         area="Wesentlichkeitsmatrix"
                         setShowLex={setShowLex}
                 />
-                {children}
+                <div className={"layout-children-container"}>
+                    {children}
+                    <NavButtons prevUrl={"/rating"} nextUrl={"/summary"}/>
+                </div>
             </div>
     )
 }

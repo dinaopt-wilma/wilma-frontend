@@ -8,7 +8,6 @@ import {RatingField} from "@/components/Rating/RatingField/RatingField";
 import {getProgress} from "@/api/progress";
 import {keycloak} from "@/auth/keycloak";
 import {Help} from "@/components/Help/Help";
-import NavButtons from "@/components/NavButtons/NavButtons";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {faCheck} from "@fortawesome/free-solid-svg-icons/faCheck";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
@@ -180,10 +179,6 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
             <div className={"rating-wrapper"}>
                 <div className={"rating-header-wrapper"}>
                     <AreaHeader area={area} setArea={setArea}/>
-
-                    <div className={"absolute right-[3.5vw]"}>
-                        <ProgressBar current={currentProgress} total={totalProgress}/>
-                    </div>
                 </div>
 
                 <div className={"rating-content"}>
@@ -198,18 +193,22 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                                                 className={"p-5"}
                                                 key={topic.id}
                                                 title={topic.comment ?? undefined}
+                                                style={{
+                                                    ...(allIrosRated(topic) ? {"color": "var(--wilma-green)"} : {}),
+                                                }}
                                         >
                                             <div style={{
-                                                ...(allIrosRated(topic) ? {"color": "var(--wilma-green)"} : {}),
                                                 padding: "5px",
                                                 borderRadius: "5px"
                                             }}
                                             >
                                                 <b>({topic.Topic.code}) {topic.Topic.name}</b>
                                                 {curTopic && `: ${curTopic.name}`}
-                                                {isComplete && <FontAwesomeIcon icon={faCheck} className="ml-2"/>}
                                             </div>
                                             {renderIroList(topic)}
+                                            <div className={"w-full flex justify-end"}>
+                                                {isComplete && <FontAwesomeIcon icon={faCheck} className="ml-2"/>}
+                                            </div>
                                         </div>
                                 );
                             })}
@@ -233,6 +232,9 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                     </div>
 
                     <div className="rating-legend-wrapper">
+                        <div className={"flex items-center"}>
+                            <ProgressBar current={currentProgress} total={totalProgress}/>
+                        </div>
                         {currentIros.length > 0 && (
                                 <div className="rating-legend">
                                     <b>Die Bewertungen entsprechen:</b>
@@ -255,10 +257,6 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                                 </div>
                         )}
                     </div>
-                </div>
-
-                <div className="w-full flex justify-center">
-                    <NavButtons prevUrl="/iros" nextUrl="/matrix"/>
                 </div>
             </div>
     );

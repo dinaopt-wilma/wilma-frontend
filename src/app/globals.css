@@ -256,6 +256,8 @@ textarea {
 
 .layout-children-container {
     height: 85vh;
+    display: flex;
+    flex-direction: column;
 }
 
 .loading-state {

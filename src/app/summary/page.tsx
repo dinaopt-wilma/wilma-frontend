@@ -1,6 +1,5 @@
 'use client'
 
-import NavButtons from "@/components/NavButtons/NavButtons";
 import React, {useEffect, useState} from "react";
 import {fetchReportData, requestReportGeneration} from "@/api/report";
 import {keycloak} from "@/auth/keycloak";
@@ -119,9 +118,6 @@ export default function Summary() {
                                     </div>
                             )
                     }
-                </div>
-                <div className={"mt-5"}>
-                    <NavButtons prevUrl={"/"} nextUrl={"/"}/>
                 </div>
             </div>
     )

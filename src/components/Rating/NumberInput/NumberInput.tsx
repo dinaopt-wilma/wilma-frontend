@@ -22,11 +22,11 @@ export const NumberInput = ({label, value, onChange, min, max, step, placeholder
     }
 
     return (
-            <div className={"flex flex-col p-5"}>
+            <div className={"flex flex-col px-5 text-center items-center w-[175px]"}>
                 {label}
                 <input
                         type="number"
-                        className={"text-center"}
+                        className={"text-center w-[100px]"}
                         min={min}
                         max={max}
                         step={step}

@@ -1,80 +1,98 @@
-.question-field {
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    align-items: flex-start;
-    justify-content: space-around;
-}
-
-.collapsed a {
-    padding-top: 4px;
-}
-
-.collapsed button:hover:enabled {
-    color: black !important;
-    transition: none !important;
-    background-color: transparent !important;
-}
-
-.question-field-answered {
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    align-items: flex-start;
-    justify-content: space-around;
-    opacity: 0.5;
-    color: var(--wilma-dark-blue);
-}
-
-.answer-field {
-    display: flex;
-    flex-direction: row;
-    margin: 25px;
-    width: 95%;
-    align-items: flex-end;
-    justify-content: space-around;
-    align-self: center;
-    opacity: initial;
-}
-
-.rating-type {
-    text-align: center;
-    align-self: center;
-    min-width: 175px;
-    max-width: 175px;
-}
-
-.answer-field input {
-    width: 200px;
-}
-
-.collapsed button:hover {
-    transition: none;
-    background-color: transparent;
-    color: var(--clr-primary-dk);
-}
-
-span {
-    padding-left: 10px;
-    padding-top: 3px;
-}
-
-.answer-input {
+/* Main container */
+.rating-field-container {
+    height: 100%;
+    width: 100%;
     display: flex;
     flex-direction: column;
     text-align: center;
     align-items: center;
+
+    padding: 10px;
+    box-sizing: border-box;
 }
 
-.answer-financial-field {
+.rating-field-container b {
+    width: 25%;
+}
+
+.rating-section {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    text-align: start;
+}
+
+.rating-section h3 {
+    margin-bottom: 20px;
+}
+
+/* Input rows */
+.rating-field-container .input-row {
     display: flex;
     flex-direction: row;
-    margin: 25px;
-    align-items: flex-end;
-    align-self: flex-start;
-    opacity: initial;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 0 5px 5px 5px;
+    width: 100%;
 }
 
-.answer-financial-field input {
-    width: 200px;
+/* Dropdown containers */
+.rating-field-container .dropdown-container {
+    padding: 0 5px;
+}
+
+/* Negative impact fields container */
+.negative-impact-fields {
+    display: flex;
+    flex-direction: row;
+}
+
+/* Comment section */
+.rating-field-container .comment-section {
+    margin-top: 2.5rem;
+}
+
+.timing-section {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+
+    text-align: start;
+}
+
+.checkbox-group {
+    width: 100%;
+
+    display: flex;
+    flex-direction: row;
+}
+
+.checkbox-label {
+    display: flex;
+    flex-direction: row;
+    padding: 0 5px 5px 20px;
+}
+
+.checkbox-label input[type="checkbox"] {
+    margin-right: 0.5rem;
+}
+
+.chain-header-container b {
+    display: flex;
+    flex-direction: row;
+    align-items: end;
+}
+
+.rating-section textarea {
+    margin: 5px 0;
+}
+
+.rating-section b {
+    height: 34px;
+
+    display: flex;
+    align-items: center;
 }

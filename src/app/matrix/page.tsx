@@ -2,9 +2,8 @@
 import React, {useEffect, useState} from "react";
 import {getMatrixValues, getThreshold,updateThreshold} from "@/api/matrix";
 import Matrix from "@/components/Matrix/Matrix";
-import NavButtons from "@/components/NavButtons/NavButtons";
 import {keycloak} from "@/auth/keycloak";
-import "@/app/matrix/matrix.css";
+import "@/app/matrix/style.css";
 
 export default function MatrixView() {
     const [data, setData] = useState<matrix[]>([]);
@@ -280,7 +279,6 @@ export default function MatrixView() {
                         </p>
                     </div>
                 </div>
-                <NavButtons prevUrl={"/rating"} nextUrl={"/summary"}/>
             </div>
     );
 }
