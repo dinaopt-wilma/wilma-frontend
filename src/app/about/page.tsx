@@ -1,6 +1,6 @@
 import SimpleHeader from "@/components/SimpleHeader/SimpleHeader";
 import {Footer} from "@/components/Footer/Footer";
-import "@/app/wilma/wilma.css"
+import "@/app/about/style.css"
 
 export default function About() {
     return (
@@ -37,17 +37,9 @@ export default function About() {
                         <span className="first-letter-highlight">
                             W
                         </span>
-                        esentlichkeit: Die Basis des Tools bildet die im ESRS enthaltene{" "}
-                        <a href={"https://datenbank.nwb.de/Dokument/1035784_AR16/"}>
-                            Tabelle AR 16
-                        </a>{" "}
-                        sowie die von der EFRAG zur Verfügung gestellte{" "}
-                        <a href={"https://efrag.sharefile.com/share/view/s6e410fb208aa4685bf9c482ee405f48d/foa75419-44c9-4081-85a5-43217a6e8732"}>
-                            Excel-Tabelle der Datenpunkte
-                        </a>
-                        . Ein ESG-Thema wird dann wesentlich und berichtspflichtig, wenn mindestens einer der
-                        beiden
-                        Perspektiven Inside-Out oder Outside-In erfüllt ist.
+                        esentlichkeit: Die Basis des Tools bilden, die im ESRS aufgeführten Themen. Ein ESG-Thema wird
+                        dann wesentlich und berichtspflichtig, wenn mindestens einer der beiden Perspektiven Inside-Out
+                        oder Outside-In erfüllt ist.
                     </p>
 
                     <p>

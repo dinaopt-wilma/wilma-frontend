@@ -1,0 +1,1 @@
+export const TYPES_ORDER = ["Chance", "Risiko", "Auswirkung"] as const;

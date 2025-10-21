@@ -1,0 +1,14 @@
+.simple-header {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 16px;
+}
+
+.simple-header button:hover {
+    color: black;
+    background-color: var(--clr-primary-ltr);
+}

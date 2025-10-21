@@ -30,7 +30,7 @@ const TopicContainer: React.FC<TopicContainerProps> = ({
                                                            setTotalProgress
                                                        }) => {
     const [topics, setTopics] = useState<full_topic[] | null>(null);
-    const [showStatistics, setShowStatistics] = useState(true);
+    const [showStatistics, setShowStatistics] = useState(false);
     const [list, setList] = useState(true);
     const {done, setDone} = useTopicContext();
 

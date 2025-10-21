@@ -48,7 +48,7 @@ export default function Home() {
 
                     <div className={"step-list"}>
                         <h3>
-                            1. Vorbereitungsphase
+                            1. Vorbereitungsphase (optional)
                         </h3>
                         <div className={"steps"}>
                             <div className="step-container">
@@ -114,7 +114,7 @@ export default function Home() {
                             </div>
                         </div>
 
-                        <h3>3. Nachhaltigkeitssteuerung</h3>
+                        <h3>3. Nachhaltigkeitssteuerung (optional)</h3>
                         <div className={"step-container"}>
                             <Link href={"/strategy"}>
                                 <button>

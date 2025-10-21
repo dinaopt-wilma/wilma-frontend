@@ -42,8 +42,6 @@ export default function CommunicationPlan() {
 
     return (
             <div className={"communication-plan-page"}>
-                <Header area="Festlegung grober Zeit- und Kommunikationsplan" step={0}/>
-
                 <div className={"communication-plan-wrapper"}>
                     <GenericEditTable
                             title="Festlegung grober Zeit- und Kommunikationsplan"

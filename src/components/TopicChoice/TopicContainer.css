@@ -24,13 +24,13 @@
 }
 
 .results button {
-    color: var(--clr-primary-ltr);
-    background-color: var(--wilma-green);
+    color: var(--clr-primary-dk);
     height: 35px;
 }
 
 .results button:hover:enabled {
-    background-color: #55851f;
+    background-color: var(--clr-primary-lt);
+    color: black;
     transition: background-color 650ms;
 }
 
@@ -60,9 +60,4 @@
 .active {
     background-color: var(--wilma-green);
     color: var(--clr-primary-ltr);
-}
-
-.topics-main button:hover:enabled {
-    background-color: #55851f;
-    transition: background-color 650ms;
 }

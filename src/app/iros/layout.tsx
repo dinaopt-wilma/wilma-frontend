@@ -3,11 +3,14 @@ import {Header} from "@/components/Header/Header";
 import React, {useState} from "react";
 import LexChat from "@/components/LexChat/LexChat";
 import NavButtons from "@/components/NavButtons/NavButtons";
+import Joyride from "@/components/Joyride";
+import {iroJoyride} from "@/app/iros/joyride";
 
 export default function KPI_Layout({children,}: Readonly<{
     children: React.ReactNode;
 }>) {
-    let [showLex, setShowLex] = useState<boolean>(false);
+    const [showLex, setShowLex] = useState<boolean>(false);
+    const [tutorial, setTutorial] = useState(false);
 
     return (
             <div className="layout-container">
@@ -15,6 +18,7 @@ export default function KPI_Layout({children,}: Readonly<{
                 <Header
                         step={2}
                         area={"Formulierung von IROs"}
+                        setTutorial={setTutorial}
                         setShowLex={setShowLex}
                         helpText={
                             <div>
@@ -40,6 +44,7 @@ export default function KPI_Layout({children,}: Readonly<{
                         }
                 />
                 <div className="layout-children-container">
+                    <Joyride tutorial={tutorial} setTutorial={setTutorial} steps={iroJoyride.steps}/>
                     {children}
                     <NavButtons prevUrl={"/topics"} nextUrl={"/rating"}/>
                 </div>

@@ -22,7 +22,6 @@
 
 .matrix-page h3 {
     display: block;
-    margin-bottom: 1rem;
 }
 
 .matrix-page h4 {
@@ -31,7 +30,8 @@
 }
 
 .section {
-    margin-bottom: 1.5rem;
+    margin-bottom: 20px;
+    margin-top: 20px;
 }
 
 .slider {
@@ -41,15 +41,16 @@
 .threshold {
     text-align: center;
     font-size: 1.25rem;
+    font-weight: bold;
 }
 
 .threshold-reason {
     width: 100%;
-    padding: 0.5rem;
+    padding: 5px;
 }
 
 .categories input {
-    margin-right: 0.5rem;
+    margin-right: 5px;
 }
 
 .categories-container {
@@ -58,11 +59,11 @@
 }
 
 .color-box {
-    width: 1rem;
-    height: 1rem;
+    width: 10px;
+    height: 10px;
 }
 
 .note {
     font-size: 1.1rem;
-    margin-bottom: 1rem;
+    margin-bottom: 10px;
 }

@@ -8,7 +8,7 @@
     --wilma-lighter-blue: #80C2D6;
     --wilma-light-blue: #cde9f9;
     --wilma-green: #71b127;
-    --wilam-darker-green: #55851f;
+    --wilma-darker-green: #55851f;
     --wilma-grey: #75757d;
     --wilma-light-grey: #e9e9e9;
     --wilma-lighter-grey: #CDD9DC;
@@ -28,17 +28,17 @@
     --clr-secondary-lt: #64a4ef;
     --clr-secondary-ltr: hsla(214, 90%, 52%, 0.1);
 
-    --fs-base: 1.6rem;
+    --fs-base: 16px;
 
     --ff-base: "Open Sans", sans-serif;
     --ff-icon: "FontAwesome", sans-serif;
 
-    --br-base: 0.4rem;
+    --br-base: 4px;
 
-    --bs-base: 0 0.2rem 0.8rem rgba(34, 34, 87, 0.08);
-    --bs-assembly: 0 0.6rem 2rem rgba(34, 34, 87, 0.12);
+    --bs-base: 0 2px 8px rgba(34, 34, 87, 0.08);
+    --bs-assembly: 0 6px 20px rgba(34, 34, 87, 0.12);
 
-    --small-font-size: 12px;
+    --small-font-size: 1.2rem;
 
 
     --enviroment: #B01E45;
@@ -53,15 +53,19 @@
 }
 
 h1 {
-    font-size: 22pt;
+    font-size: 3rem;
 }
 
 h2 {
-    font-size: 18pt;
+    font-size: 2.4rem;
 }
 
 h3 {
-    font-size: 15pt;
+    font-size: 2rem;
+}
+
+h4 {
+    font-size: 1.7rem;
 }
 
 /* Disable arrows in number inputs: Chrome, Safari, Edge, Opera */
@@ -103,7 +107,7 @@ h1, h2, h3, h4, h5 {
 }
 
 input {
-    padding: 0.5rem 1rem;
+    padding: 5px 10px;
     background-color: var(--clr-primary-ltr);
     font-size: var(--fs-base);
     border: 1px solid var(--clr-primary);
@@ -113,16 +117,16 @@ input {
 }
 
 input:-webkit-autofill {
-    -webkit-box-shadow: 0 0 0 3rem var(--clr-primary-ltr) inset !important;
+    -webkit-box-shadow: 0 0 0 30px var(--clr-primary-ltr) inset !important;
 }
 
 button {
-    padding: 0.5rem 1.2rem;
+    padding: 5px 12px;
     background-color: transparent;
     color: var(--clr-primary-dk);
     font-size: 1.6rem;
     border: none;
-    border-radius: 0.3rem;
+    border-radius: 3px;
     box-shadow: none;
     cursor: pointer;
     outline: none;
@@ -151,7 +155,7 @@ span {
 .Dropdown-control {
     position: relative;
     cursor: pointer;
-    padding: 0.5rem 1rem;
+    padding: 5px 10px;
     background-color: var(--clr-primary-ltr);
     font-size: var(--fs-base);
     border: 1px solid var(--clr-primary);
@@ -245,14 +249,13 @@ textarea {
 }
 
 .layout-container {
-    height: 100%;
+    height: 100vh;
     display: flex;
     flex-direction: column;
 }
 
 .layout-children-container {
-    height: 83%;
-    max-height: 83%;
+    height: 85vh;
 }
 
 .loading-state {
@@ -261,4 +264,8 @@ textarea {
     align-items: center;
     justify-content: center;
     text-align: center;
+}
+
+input[type=checkbox] {
+    accent-color: var(--wilma-green);
 }

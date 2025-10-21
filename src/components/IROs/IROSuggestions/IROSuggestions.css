@@ -20,7 +20,6 @@
 .suggestion-header {
     text-align: center;
     width: 100%;
-    margin: 5px 0;
 }
 
 .refresh-button {
@@ -52,16 +51,4 @@
 .button-row {
     display: flex;
     flex-direction: row;
-}
-
-.info-area {
-    text-align: center;
-    margin-top: 8px;
-    font-size: 12px;
-}
-
-.info-label {
-    font-size: 12px;
-
-    text-align: center;
 }

@@ -5,6 +5,18 @@
     flex-direction: row;
 }
 
+.dropzone {
+    margin-bottom: 1.5rem;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.dropzone--active {
+    background-color: var(--wilma-light-blue);
+    border: 2px dashed var(--wilma-dark-blue);
+}
+
 .iro-sidebar {
     align-self: flex-start;
     padding: 5px 10px;
@@ -17,8 +29,16 @@
 }
 
 .iro-sidebar li {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
     cursor: pointer;
     margin: 10px;
+    padding: 5px;
+    border-radius: 5px;
 }
 
 .iro-content {
@@ -55,14 +75,18 @@
     padding: 25px 15px 50px;
 }
 
+.iro-input textarea {
+    margin-top: 0;
+}
+
 .iro-input .Dropdown-control {
     min-width: 150px;
 }
 
 .iro-input .Dropdown-menu {
     min-width: 150px;
-    top: unset;
     bottom: 100%;
+    top: unset;
 }
 
 .ai-suggestions {
@@ -72,4 +96,23 @@
     max-height: 100%;
 
     margin-right: 10px;
+}
+
+.ai-suggestions-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    overflow-y: scroll;
+}
+
+.empty-state {
+    width: 100%;
+    text-align: center;
+}
+
+.info-area {
+    text-align: center;
+    margin-top: 8px;
+    font-size: 12px;
 }

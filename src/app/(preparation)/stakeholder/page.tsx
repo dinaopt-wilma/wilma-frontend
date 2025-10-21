@@ -347,7 +347,6 @@ export default function StakeholderPage() {
 
     return (
             <div className="stakeholder-page">
-                <Header area="Stakeholder" step={0}/>
                 <div className="stakeholder-main">
                     <div className="stakeholder-table-section">
                         <div className="stakeholder-table-header">

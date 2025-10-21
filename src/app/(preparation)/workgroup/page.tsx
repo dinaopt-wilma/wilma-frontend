@@ -35,8 +35,6 @@ export default function WorkGroupPage() {
 
     return (
             <div className={"workgroup-wrapper"}>
-                <Header area="Kernteam" step={0}/>
-
                 <div className={"workgroup-container"}>
                     <GenericEditTable
                             title={"Kernteam"}

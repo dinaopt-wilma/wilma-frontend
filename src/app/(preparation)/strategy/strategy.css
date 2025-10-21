@@ -26,10 +26,6 @@
     margin-left: 3rem;
 }
 
-.point-checkbox {
-    accent-color: var(--wilma-green);
-}
-
 .point-name {
     color: var(--wilma-green);
     font-weight: bold;

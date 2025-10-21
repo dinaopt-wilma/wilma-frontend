@@ -1,10 +1,10 @@
 "use client";
 import React, {useEffect, useState} from "react";
-import {getMatrixValues, getThreshold} from "@/api/matrix";
+import {getMatrixValues, getThreshold,updateThreshold} from "@/api/matrix";
 import Matrix from "@/components/Matrix/Matrix";
 import NavButtons from "@/components/NavButtons/NavButtons";
 import {keycloak} from "@/auth/keycloak";
-import "@/app/matrix/style.css"
+import "@/app/matrix/matrix.css";
 
 export default function MatrixView() {
     const [data, setData] = useState<matrix[]>([]);
@@ -56,10 +56,6 @@ export default function MatrixView() {
         fetchData();
         fetchThreshold();
     }, []);
-
-    const updateThresholdInBackend = async (newThreshold: threshold) => {
-
-    };
 
     const classifyStatus = (x: number, y: number) => {
         return y >= threshold.inside_out_threshold || x >= threshold.outside_in_threshold
@@ -173,7 +169,7 @@ export default function MatrixView() {
 
     const handleThresholdChange = <T extends HTMLInputElement | HTMLTextAreaElement>(
             field: keyof threshold
-    ) => (e: React.ChangeEvent<T>) => {
+    ) => async (e: React.ChangeEvent<T>) => {
         let value: string | number = e.target.value;
 
         if (field === 'inside_out_threshold' || field === 'outside_in_threshold') {
@@ -184,7 +180,14 @@ export default function MatrixView() {
             ...threshold,
             [field]: value
         };
-        updateThresholdInBackend(newThreshold);
+
+        setThreshold(newThreshold);
+
+        try {
+            await updateThreshold(newThreshold, keycloak.token ?? '');
+        } catch (error) {
+            console.error("Error updating threshold:", error);
+        }
     };
 
     return (
@@ -208,7 +211,6 @@ export default function MatrixView() {
                                     className="slider"
                             />
                             <div className="threshold">{threshold.outside_in_threshold}</div>
-                            <h4>Begründung:</h4>
                             <textarea
                                     id="x-threshold-reason"
                                     value={threshold.outside_in_threshold_reason}
@@ -231,7 +233,6 @@ export default function MatrixView() {
                                     className="slider"
                             />
                             <div className="threshold">{threshold.inside_out_threshold}</div>
-                            <h4>Begründung:</h4>
                             <textarea
                                     id="y-threshold-reason"
                                     value={threshold.inside_out_threshold_reason}
