@@ -6,7 +6,7 @@ import NavButtons from "@/components/NavButtons/NavButtons";
 import Joyride from "@/components/Joyride";
 import {iroJoyride} from "@/app/iros/joyride";
 
-export default function KPI_Layout({children,}: Readonly<{
+export default function IRO_Layout({children,}: Readonly<{
     children: React.ReactNode;
 }>) {
     const [showLex, setShowLex] = useState<boolean>(false);

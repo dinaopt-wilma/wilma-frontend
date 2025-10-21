@@ -2,8 +2,9 @@
 import {Header} from "@/components/Header/Header";
 import React, {useState} from "react";
 import LexChat from "@/components/LexChat/LexChat";
+import NavButtons from "@/components/NavButtons/NavButtons";
 
-export default function KPI_Layout({children,}: Readonly<{
+export default function Rating_Layout({children,}: Readonly<{
     children: React.ReactNode;
 }>) {
     let [showLex, setShowLex] = useState<boolean>(false);
@@ -21,7 +22,10 @@ export default function KPI_Layout({children,}: Readonly<{
                             </div>
                         }
                 />
-                {children}
+                <div className={"layout-children-container"}>
+                    {children}
+                    <NavButtons prevUrl="/iros" nextUrl="/matrix"/>
+                </div>
             </div>
     )
 }

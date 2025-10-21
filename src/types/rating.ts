@@ -16,5 +16,8 @@ type rating = {
     impact_severity?: number;
     impact_immutability?: number;
 
+    timing?: string[];
+
     comment?: string;
+    chain?: string;
 };
