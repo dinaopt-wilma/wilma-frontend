@@ -1,4 +1,4 @@
-export const joyrideState = {
+export const ratingJoyride = {
     steps: [
         {
             target: 'body',

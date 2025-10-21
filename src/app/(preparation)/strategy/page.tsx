@@ -73,8 +73,6 @@ export default function Strategy() {
 
     return (
             <div className={"strategy-page"}>
-                <Header area="Nachhaltigkeitsstrategie" step={5}/>
-
                 <div className={"strategy-container"}>
                     <h1 className={"title"}>Nachhaltigkeitsstrategie</h1>
                     <span className={"text-container"}>

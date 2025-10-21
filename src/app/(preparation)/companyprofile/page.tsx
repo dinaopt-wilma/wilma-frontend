@@ -103,8 +103,6 @@ export default function CompanyProfilePage() {
 
     return (
             <div className="company-profile-page">
-                <Header area="Unternehmensprofil" step={0}/>
-
                 <div className="company-profile-container">
                     <div className="tabs-container">
                         <div className="tabs-header">
