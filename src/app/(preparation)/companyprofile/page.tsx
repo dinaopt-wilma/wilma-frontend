@@ -7,113 +7,7 @@ import {keycloak} from "@/auth/keycloak";
 import "@/app/(preparation)/companyprofile/style.css"
 import {Header} from "@/components/Header/Header";
 import TextareaAutosize from "react-textarea-autosize";
-import {formatCurrency} from "@/api/util/util";
-
-type FieldConfig = {
-    name: keyof CompanyProfile;
-    label: string;
-    component: "input" | "textarea";
-    type?: "text" | "number";
-    className?: string;
-    displayFormatter?: (value: any) => string;
-    tab: 'basic' | 'operations';
-    placeholder?: string;
-}
-
-const companyProfileFields: FieldConfig[] = [
-    {
-        name: 'company_name',
-        label: 'Unternehmensname',
-        component: 'input',
-        type: 'text',
-        tab: 'basic',
-        placeholder: 'Musterfirma'
-    },
-    {name: 'legal_form', label: 'Rechtsform', component: 'input', type: 'text', tab: 'basic', placeholder: "GmbH"},
-    {
-        name: 'employee_count',
-        label: 'Mitarbeiteranzahl',
-        component: 'input',
-        type: 'number',
-        tab: 'basic',
-        placeholder: "50"
-    },
-    {
-        name: 'revenue',
-        label: 'Umsatzsumme (€)',
-        component: 'input',
-        type: 'number',
-        displayFormatter: formatCurrency,
-        tab: 'basic',
-        placeholder: "100.000"
-    },
-    {
-        name: 'balance_sum',
-        label: 'Bilanzsumme (€)',
-        component: 'input',
-        type: 'number',
-        displayFormatter: formatCurrency,
-        tab: 'basic',
-        placeholder: "150.000"
-    },
-    {
-        name: 'industry',
-        label: 'Branche / NACE-Code',
-        component: 'input',
-        type: 'text',
-        tab: 'basic',
-        placeholder: "IT"
-    },
-    {
-        name: 'sites',
-        label: 'Sitz der Firma bzw. Standorte',
-        component: 'input',
-        tab: 'basic',
-        placeholder: "Musterstadt"
-    },
-    {
-        name: 'contact_information',
-        label: 'Kontaktinformationen',
-        component: 'textarea',
-        tab: 'operations',
-        placeholder: "z.B. Ansprechperson, E-Mail"
-    },
-    {
-        name: 'products_services',
-        label: 'Produkte / Dienstleistungen',
-        component: 'textarea',
-        tab: 'operations',
-        placeholder: "Beschreibung der eigenen Produkte und Dienstleistungen"
-    },
-    {
-        name: 'supply_chain',
-        label: 'Beschreibung der Wertschöpfungskette',
-        component: 'textarea',
-        tab: 'operations',
-        placeholder: "Informationen zur vor- und nachgelagerten Wertschöpfungskette"
-    },
-    {
-        name: 'certifications',
-        label: 'Zertifizierungen',
-        component: 'textarea',
-        tab: 'operations',
-        placeholder: "z.B. nach ISO"
-    },
-    {
-        name: 'awards',
-        label: 'Auszeichnungen / Anerkennungen',
-        component: 'textarea',
-        tab: 'operations',
-        placeholder: "z.B. zum Thema Nachhaltigkeit"
-    },
-    {
-        name: 'additional_info',
-        label: 'Sonstiges',
-        component: 'textarea',
-        tab: 'operations',
-        placeholder: 'Sonstige Informationen'
-    },
-];
+import {companyProfileFields, FieldConfig} from "@/app/(preparation)/companyprofile/fields";
 
 const tabs = [
     {id: 'basic', label: 'Basisinformationen'},
@@ -137,11 +31,10 @@ export default function CompanyProfilePage() {
             } catch (err) {
                 setError('Fehler beim Laden des Unternehmensprofils');
                 console.error(err);
-            } finally {
-                setLoading(false);
             }
         };
-        loadCompanyProfile();
+
+        loadCompanyProfile().then(() => setLoading(false));
     }, []);
 
     const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -187,22 +80,11 @@ export default function CompanyProfilePage() {
         return (
                 <div key={field.name} className="field-group">
                     <label htmlFor={field.name}>{field.label}</label>
-                    {field.component === "input" ? (
-                            <input
-                                    {...commonProps}
-                                    type={field.type}
-                                    value={getInputValue(field)}
-                                    placeholder={field.placeholder}
-                                    min={field.type === "number" ? 0 : undefined}
-                            />
-                    ) : (
-                            <TextareaAutosize
-                                    {...commonProps}
-                                    placeholder={field.placeholder}
-                                    value={getInputValue(field)}
-                                    minRows={3}
-                            />
-                    )}
+                    <TextareaAutosize
+                            {...commonProps}
+                            placeholder={field.placeholder}
+                            value={getInputValue(field)}
+                    />
                 </div>
         );
     };
