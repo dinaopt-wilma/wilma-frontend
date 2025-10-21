@@ -1,6 +1,7 @@
 .generic-table-container {
     flex-grow: 1;
-    width: 100vw;
+    margin-left: auto;
+    margin-right: auto;
     padding: 1rem;
 }
 

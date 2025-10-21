@@ -367,12 +367,13 @@ export default function GenericEditTable<T extends { id?: number }>({
                         </tbody>
                     </table>
                 </div>
-                {isEditing ?
+                {isEditing && (
                         <div className="add-entry">
                             <button onClick={handleAddRow} className="control-button">
                                 <FontAwesomeIcon icon={faPlus}/>
                             </button>
-                        </div> : undefined
+                        </div>
+                )
                 }
             </div>
     );

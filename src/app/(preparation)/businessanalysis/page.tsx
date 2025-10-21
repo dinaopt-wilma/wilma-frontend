@@ -82,8 +82,6 @@ export default function BusinessAnalysis() {
 
     return (
             <div className={"businessanalysis-page"}>
-                <Header area="Betrachtung Unternehmensanalyse und Umfeldanalyse" step={0}/>
-
                 <div className={"tab-container"}>
                     <TabMenu tabs={tabs}/>
                 </div>
