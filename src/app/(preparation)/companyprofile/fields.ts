@@ -93,7 +93,7 @@ export const companyProfileFields: FieldConfig[] = [
     },
     {
         name: 'additional_info',
-        label: 'Sonstiges',
+        label: 'Bemerkungen',
         tab: 'operations',
         placeholder: 'Sonstige Informationen'
     },

@@ -156,7 +156,7 @@ export let RatingField = (props: {
                                     onChange={() => handleTimingChange("short-term")}
                                     onBlur={onChange}
                             />
-                            Kurzfristig
+                            <span>Kurzfristig</span>
                         </label>
                         <label className="checkbox-label">
                             <input
@@ -165,7 +165,7 @@ export let RatingField = (props: {
                                     onChange={() => handleTimingChange("medium-term")}
                                     onBlur={onChange}
                             />
-                            Mittelfristig
+                            <span>Mittelfristig</span>
                         </label>
                         <label className="checkbox-label">
                             <input
@@ -174,7 +174,7 @@ export let RatingField = (props: {
                                     onChange={() => handleTimingChange("long-term")}
                                     onBlur={onChange}
                             />
-                            Langfristig
+                            <span>Langfristig</span>
                         </label>
                     </div>
                 </div>
@@ -204,7 +204,7 @@ export let RatingField = (props: {
                                         />
                                     </div>
                                 </div>
-                                <b>Zeithorizont:</b>
+                                <b>Zeithorizont (optional):</b>
                                 {renderTimingSection()}
                                 <b>Bewertung:</b>
                                 <div className="input-row" style={{justifyContent: "center"}}>
@@ -274,7 +274,24 @@ export let RatingField = (props: {
                     ) : (
                             <div className="rating-section">
                                 <h3>Finanzielle Wesentlichkeit</h3>
-                                <b>Zeithorizont:</b>
+                                <b>Art des IROs:</b>
+                                <div className="input-row">
+                                    <div className="dropdown-container">
+                                        <Dropdown
+                                                value={isPositive ? "Positiv" : "Negativ"}
+                                                onChange={(e) => setIsPositive(e.value === "Positiv")}
+                                                options={["Positiv", "Negativ"]}
+                                        />
+                                    </div>
+                                    <div className="dropdown-container">
+                                        <Dropdown
+                                                value={isReality ? "Tatsächlich" : "Potenziell"}
+                                                onChange={(e) => setIsReality(e.value === "Tatsächlich")}
+                                                options={["Tatsächlich", "Potenziell"]}
+                                        />
+                                    </div>
+                                </div>
+                                <b>Zeithorizont (optional):</b>
                                 {renderTimingSection()}
                                 <b>Bewertung:</b>
                                 <div className="input-row" style={{justifyContent: "center"}}>
@@ -306,14 +323,14 @@ export let RatingField = (props: {
                 <div className="rating-section">
                     <div className={"chain-header-container"}>
                         <b>
-                            Wertschöpfungskette
+                            Wertschöpfungskette:
                             <Help
                                     message={"Vorgelagert (z.B. Lieferanten), eigene direkte Wertschöpfung, nachgelagert (z.B. Kunden)"}
                             />
                         </b>
                     </div>
                     <TextareaAutosize
-                            placeholder={"Bitte geben Sie die relevanten Stufen der Wertschöpfungskette ein."}
+                            placeholder={"Optional: Bitte geben Sie die relevanten Stufen der Wertschöpfungskette ein."}
                             onChange={(e) => {
                                 setChain(e.target.value);
                             }}
@@ -324,9 +341,9 @@ export let RatingField = (props: {
                 </div>
 
                 <div className="rating-section">
-                    <b>Kommentar</b>
+                    <b>Bemerkungen:</b>
                     <TextareaAutosize
-                            placeholder={"Bitte geben Sie eine Begründung ein."}
+                            placeholder={"Optional: Bitte geben Sie eine Begründung ein."}
                             onChange={(e) => {
                                 setComment(e.target.value);
                             }}
