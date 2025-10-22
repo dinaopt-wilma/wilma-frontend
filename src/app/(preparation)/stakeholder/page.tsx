@@ -7,7 +7,6 @@ import {
     getAllStakeholders,
     updateStakeholder,
 } from '@/api/preparation/stakeholder';
-import {Header} from '@/components/Header/Header';
 import {Stakeholder, StakeholderCategory} from '@/types/preparation/stakeholder';
 import NavButtons from "@/components/NavButtons/NavButtons";
 import StakeholderMatrix from '@/components/Stakeholder/StakeholderMatrix';
@@ -22,7 +21,6 @@ const helpMessages = {
     "interesse": "Der Grad, in dem ein Stakeholder von den Ergebnissen des Projekts betroffen ist und welche Erwartungen er an das Projekt hat.",
     "einfluss": "Die Fähigkeit eines Stakeholders, Entscheidungen zu beeinflussen oder Ressourcen bereitzustellen, die für das Projekt relevant sind."
 }
-
 
 export default function StakeholderPage() {
     const [stakeholders, setStakeholders] = useState<Stakeholder[]>([]);
@@ -344,7 +342,6 @@ export default function StakeholderPage() {
         }
     };
 
-
     return (
             <div className="stakeholder-page">
                 <div className="stakeholder-main">
@@ -369,8 +366,8 @@ export default function StakeholderPage() {
                         </div>
                         {error && <div className="error">{error}</div>}
 
-                        {!isEditing ? (
-                                <div className="table-container">
+                        <div className="table-container">
+                            {!isEditing ? (
                                     <table>
                                         <colgroup>
                                             <col/>
@@ -393,7 +390,7 @@ export default function StakeholderPage() {
                                                     Interesse (1-5) <Help message={helpMessages.interesse}/>
                                                 </span>
                                             </th>
-                                            <th>Begründung</th>
+                                            <th>Bemerkungen</th>
                                         </tr>
                                         </thead>
                                         <tbody>
@@ -408,114 +405,113 @@ export default function StakeholderPage() {
                                         ))}
                                         </tbody>
                                     </table>
-                                </div>
-                        ) : (
-                                <div>
-                                    <div className="table-container">
-                                        <table>
-                                            <colgroup>
-                                                <col/>
-                                                <col/>
-                                                <col/>
-                                                <col/>
-                                                <col/>
-                                            </colgroup>
-                                            <thead>
-                                            <tr>
-                                                <th>Bezeichnung</th>
-                                                <th>Kategorie</th>
-                                                <th>
+                            ) : (
+                                    <table>
+                                        <colgroup>
+                                            <col/>
+                                            <col/>
+                                            <col/>
+                                            <col/>
+                                            <col/>
+                                        </colgroup>
+                                        <thead>
+                                        <tr>
+                                            <th>Bezeichnung</th>
+                                            <th>Kategorie</th>
+                                            <th>
                                                     <span className="help-icon-table-header">
                                                         Einfluss(1-5)<Help message={helpMessages.einfluss}/>
                                                     </span>
-                                                </th>
-                                                <th>
+                                            </th>
+                                            <th>
                                                     <span className="help-icon-table-header">
                                                         Interesse(1-5) <Help message={helpMessages.interesse}/>
                                                     </span>
-                                                </th>
-                                                <th>Begründung</th>
-                                                <th>Löschen</th>
-                                            </tr>
-                                            </thead>
-                                            <tbody>
-                                            {editedStakeholders.map((stakeholder, index) => (
-                                                    <tr key={stakeholder.id ?? index}>
-                                                        <td>
-                                                            <input
-                                                                    type="text"
-                                                                    value={stakeholder.type}
-                                                                    onChange={(e) => handleFieldChange(index, 'type', e.target.value)}
-                                                                    onBlur={() => handleBlur(index)}
-                                                                    className="edit-input"
-                                                            />
-                                                        </td>
-                                                        <td>
-                                                            <select
-                                                                    value={stakeholder.category}
-                                                                    onChange={(e) => handleCategoryChange(index, e.target.value)}
-                                                                    className="edit-input"
-                                                            >
-                                                                <option value={StakeholderCategory.INTERNAL}>intern</option>
-                                                                <option value={StakeholderCategory.EXTERNAL}>extern</option>
-                                                                <option value={StakeholderCategory.QUIET}>still</option>
-                                                            </select>
-                                                        </td>
-                                                        <td>
-                                                            <input
-                                                                    type="number"
-                                                                    min="1"
-                                                                    max="5"
-                                                                    step="1"
-                                                                    placeholder={"1-5"}
-                                                                    value={stakeholder.impact}
-                                                                    onChange={(e) => handleFieldChange(index, 'impact', e.target.value)}
-                                                                    onBlur={() => handleBlur(index)}
-                                                                    className="edit-input"
-                                                            />
-                                                        </td>
-                                                        <td>
-                                                            <input
-                                                                    type="number"
-                                                                    min="1"
-                                                                    max="5"
-                                                                    step="1"
-                                                                    value={stakeholder.interest}
-                                                                    onChange={(e) => handleFieldChange(index, 'interest', e.target.value)}
-                                                                    onBlur={() => handleBlur(index)}
-                                                                    className="edit-input"
-                                                            />
-                                                        </td>
-                                                        <td>
-                                                            <input
-                                                                    type="text"
-                                                                    value={stakeholder.reason}
-                                                                    onChange={(e) => handleFieldChange(index, 'reason', e.target.value)}
-                                                                    onBlur={() => handleBlur(index)}
-                                                                    className="edit-input"
-                                                            />
-                                                        </td>
-                                                        <td className="text-center">
-                                                            <button
-                                                                    onClick={() => handleDeleteRow(index)}
-                                                                    className="text-xl"
-                                                            >
-                                                                <FontAwesomeIcon icon={faTrash}/>
-                                                            </button>
-                                                        </td>
-                                                    </tr>
-                                            ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <div className="stakeholder-button-container">
-                                        <button
-                                                onClick={handleAddRow}
-                                                className="table-control-button"
-                                        >
-                                            <FontAwesomeIcon icon={faPlus}/>
-                                        </button>
-                                    </div>
+                                            </th>
+                                            <th>Bemerkungen</th>
+                                            <th>Löschen</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        {editedStakeholders.map((stakeholder, index) => (
+                                                <tr key={stakeholder.id ?? index}>
+                                                    <td>
+                                                        <input
+                                                                type="text"
+                                                                value={stakeholder.type}
+                                                                onChange={(e) => handleFieldChange(index, 'type', e.target.value)}
+                                                                onBlur={() => handleBlur(index)}
+                                                                className="edit-input"
+                                                        />
+                                                    </td>
+                                                    <td>
+                                                        <select
+                                                                value={stakeholder.category}
+                                                                onChange={(e) => handleCategoryChange(index, e.target.value)}
+                                                                className="edit-input"
+                                                        >
+                                                            <option value={StakeholderCategory.INTERNAL}>intern</option>
+                                                            <option value={StakeholderCategory.EXTERNAL}>extern</option>
+                                                            <option value={StakeholderCategory.QUIET}>still</option>
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        <input
+                                                                type="number"
+                                                                min="1"
+                                                                max="5"
+                                                                step="1"
+                                                                placeholder={"1-5"}
+                                                                value={stakeholder.impact}
+                                                                onChange={(e) => handleFieldChange(index, 'impact', e.target.value)}
+                                                                onBlur={() => handleBlur(index)}
+                                                                className="edit-input"
+                                                        />
+                                                    </td>
+                                                    <td>
+                                                        <input
+                                                                type="number"
+                                                                min="1"
+                                                                max="5"
+                                                                step="1"
+                                                                value={stakeholder.interest}
+                                                                onChange={(e) => handleFieldChange(index, 'interest', e.target.value)}
+                                                                onBlur={() => handleBlur(index)}
+                                                                className="edit-input"
+                                                        />
+                                                    </td>
+                                                    <td>
+                                                        <input
+                                                                type="text"
+                                                                value={stakeholder.reason}
+                                                                onChange={(e) => handleFieldChange(index, 'reason', e.target.value)}
+                                                                onBlur={() => handleBlur(index)}
+                                                                className="edit-input"
+                                                        />
+                                                    </td>
+                                                    <td className="text-center">
+                                                        <button
+                                                                onClick={() => handleDeleteRow(index)}
+                                                                className="text-xl"
+                                                        >
+                                                            <FontAwesomeIcon icon={faTrash}/>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                        ))}
+                                        </tbody>
+                                    </table>
+                            )}
+                        </div>
+
+                        {isEditing && (
+                                <div className="stakeholder-button-container">
+                                    <button
+                                            onClick={handleAddRow}
+                                            className="table-control-button"
+                                    >
+                                        <FontAwesomeIcon icon={faPlus}/>
+                                    </button>
                                 </div>
                         )}
                     </div>

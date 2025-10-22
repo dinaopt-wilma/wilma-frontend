@@ -15,7 +15,7 @@ export default function TabMenu({tabs}: ITabMenuProps) {
     const [activeIndex, setActiveIndex] = useState<number>(0);
 
     return (
-            <div>
+            <div className="tab-menu-container">
                 <div className="tab-header">
                     {tabs.map((tab, index) => (
                             <button
@@ -28,7 +28,7 @@ export default function TabMenu({tabs}: ITabMenuProps) {
                     ))}
                 </div>
 
-                <div>
+                <div className="tab-content">
                     {tabs[activeIndex] && tabs[activeIndex].item}
                 </div>
             </div>
