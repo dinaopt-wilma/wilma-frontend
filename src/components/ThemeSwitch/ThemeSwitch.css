@@ -1,0 +1,41 @@
+.theme-switch-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+}
+
+.theme-switch-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 1rem;
+    background-color: var(--clr-primary-ltr);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.theme-switch-button:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.theme-switch-button.dark {
+    background-color: #1f2937;
+}
+
+.theme-switch-icon {
+    font-size: 1.25rem;
+    transition: transform 0.3s ease;
+}
+
+.theme-switch-icon.dark {
+    color: #e5e7eb;
+}
+
+.theme-switch-text {
+    font-size: 0.875rem;
+    text-transform: capitalize;
+    color: var(--clr-primary-dkr);
+}
