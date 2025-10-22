@@ -3,10 +3,21 @@ import Image from "next/image";
 import Link from "next/link";
 import {Footer} from "@/components/Footer/Footer";
 import SimpleHeader from "@/components/SimpleHeader/SimpleHeader";
-import React from "react";
+import React, {useEffect, useState} from "react";
 import "@/app/styles.css";
+import {getProgress} from "@/api/progress";
+import {keycloak} from "@/auth/keycloak";
 
 export default function Home() {
+    const [currentProgress, setCurrentProgress] = useState<number>(0);
+
+    useEffect(() => {
+        getProgress("total", keycloak.token ?? '').then((r) => {
+            console.log(r);
+            setCurrentProgress(r.current - 1);
+        });
+    }, []);
+
     const steps = [
         {
             id: 1,
@@ -90,7 +101,7 @@ export default function Home() {
                             </div>
                         </div>
                         <h3>
-                            2. Wesentlichkeitsanalyse
+                            2. Wesentlichkeitsanalyse ({currentProgress} von 5 abgeschlossen)
                         </h3>
                         <div className={"step-container"}>
                             {steps.map((step) => (
