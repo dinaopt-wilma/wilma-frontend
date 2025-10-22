@@ -29,15 +29,12 @@ const ThemeSwitch = () => {
             <div className="theme-switch-container">
                 <button
                         onClick={handleThemeChange}
-                        className={`theme-switch-button ${theme === "dark" ? "dark" : ""}`}
+                        className={"theme-switch-button"}
                 >
                     <FontAwesomeIcon
                             icon={getIcon()}
-                            className={`theme-switch-icon ${theme === "dark" ? "dark" : ""}`}
+                            className={"theme-switch-icon"}
                     />
-                    <span className={`theme-switch-text ${theme === "dark" ? "dark" : ""}`}>
-          {theme}
-        </span>
                 </button>
             </div>
     );

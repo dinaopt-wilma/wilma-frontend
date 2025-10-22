@@ -271,3 +271,10 @@ textarea {
 input[type=checkbox] {
     accent-color: var(--wilma-green);
 }
+
+.theme-switch-wrapper {
+    position: fixed;
+    top: 1px;
+    left: 1px;
+    z-index: 9999;
+}

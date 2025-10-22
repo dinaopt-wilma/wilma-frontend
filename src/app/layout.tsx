@@ -4,6 +4,7 @@ import {Inter} from "next/font/google";
 import {KeycloakProvider} from "@/auth/KeycloakProvider";
 import "normalize.css/normalize.css";
 import "./globals.css";
+import ThemeSwitch from "@/components/ThemeSwitch/ThemeSwitch";
 
 const inter = Inter({subsets: ["latin"]});
 
@@ -21,6 +22,9 @@ export default function RootLayout({
             <html lang="en">
             <body className={inter.className}>
             <KeycloakProvider>
+                <div className={"theme-switch-wrapper"}>
+                    <ThemeSwitch/>
+                </div>
                 {children}
             </KeycloakProvider>
             </body>
