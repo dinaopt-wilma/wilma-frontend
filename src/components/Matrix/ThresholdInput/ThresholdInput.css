@@ -1,0 +1,14 @@
+.threshold {
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: bold;
+}
+
+.threshold-reason {
+    width: 100%;
+    padding: 5px;
+}
+
+.threshold-slider {
+    width: 100%;
+}
