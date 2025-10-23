@@ -327,7 +327,7 @@ export let RatingField = (props: {
                 <div className="rating-section">
                     <b>Bemerkungen:</b>
                     <TextareaAutosize
-                            placeholder={"Optional: Bitte geben Sie eine Begründung ein."}
+                            placeholder={"Optional: Hinterlassen Sie hier Ihre Bemerkungen."}
                             onChange={(e) => {
                                 setComment(e.target.value);
                             }}
