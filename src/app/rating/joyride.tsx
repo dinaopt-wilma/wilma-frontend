@@ -21,7 +21,7 @@ export const ratingJoyride = {
             target: '.iro-rating-sidebar',
             content: (
                     <div>
-                        Hier werden die zuvor definierten IROs angezeigt. Sie können durch einen Klick gewählt
+                        Hier werden die zuvor definierten IROs angezeigt. Sie können durch einen Klick ausgewählt
                         werden. <br/>
                         Bereits bewertete IROs werden grün angezeigt. <br/>
                         Sind alle IROs eines Themas bewertet, so wird auch das Thema grün angezeigt.
@@ -42,7 +42,7 @@ export const ratingJoyride = {
             target: '.rating-legend-wrapper',
             content: (
                     <div>
-                        Sollten die jeweiligen Bewertungen oder Begriffe unklar sein, so können hier sie nachgeschaut
+                        Sollten die jeweiligen Bewertungen oder Begriffe unklar sein, so können sie hier nachgeschaut
                         werden.
                     </div>
             )
