@@ -235,27 +235,25 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                         <div className={"flex items-center"}>
                             <ProgressBar current={currentProgress} total={totalProgress}/>
                         </div>
-                        {currentIros.length > 0 && (
-                                <div className="rating-legend">
-                                    <b>Die Bewertungen entsprechen:</b>
-                                    <div className="text-start mt-2">
-                                        1 - sehr gering,<br/>
-                                        2 - gering,<br/>
-                                        3 - mittel,<br/>
-                                        4 - hoch,<br/>
-                                        5 - sehr hoch
-                                    </div>
-                                    <b className="pt-12">Legende:</b>
-                                    <div className="flex flex-col mt-2">
-                                        {Object.entries(helpMessages).map(([key, message]) => (
-                                                <div key={key} className="rating-help-wrapper">
-                                                    <Help message={message}/>
-                                                    {key}
-                                                </div>
-                                        ))}
-                                    </div>
-                                </div>
-                        )}
+                        <div className="rating-legend">
+                            <b>Die Bewertungen entsprechen:</b>
+                            <div className="text-start mt-2">
+                                1 - sehr gering,<br/>
+                                2 - gering,<br/>
+                                3 - mittel,<br/>
+                                4 - hoch,<br/>
+                                5 - sehr hoch
+                            </div>
+                            <b className="pt-12">Legende:</b>
+                            <div className="flex flex-col mt-2">
+                                {Object.entries(helpMessages).map(([key, message]) => (
+                                        <div key={key} className="rating-help-wrapper">
+                                            <Help message={message}/>
+                                            {key}
+                                        </div>
+                                ))}
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

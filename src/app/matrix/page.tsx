@@ -1,8 +1,9 @@
 "use client";
-import React, {useEffect, useState} from "react";
-import {getMatrixValues, getThreshold,updateThreshold} from "@/api/matrix";
+import React, {useCallback, useEffect, useMemo, useState} from "react";
+import {getMatrixValues, getThreshold, updateThreshold} from "@/api/matrix";
 import Matrix from "@/components/Matrix/Matrix";
 import {keycloak} from "@/auth/keycloak";
+import ThresholdInput from "@/components/Matrix/ThresholdInput/ThresholdInput";
 import "@/app/matrix/style.css";
 
 export default function MatrixView() {
@@ -13,7 +14,6 @@ export default function MatrixView() {
         inside_out_threshold_reason: "",
         outside_in_threshold_reason: "",
     });
-
     const [filters, setFilters] = useState<filters>({
         governance: true,
         social: true,
@@ -21,244 +21,218 @@ export default function MatrixView() {
         essential: true,
         nonEssential: true,
     });
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
-    const rootStyles = getComputedStyle(document.documentElement);
-    const colorEnviroment = rootStyles.getPropertyValue("--enviroment").trim();
-    const colorSocial = rootStyles.getPropertyValue("--social").trim();
-    const colorGovernance = rootStyles.getPropertyValue("--governance").trim();
-
-    const fetchData = async () => {
-        try {
-            const result = await getMatrixValues(keycloak.token ?? '');
-            if (Array.isArray(result)) {
-                setData(result);
-            } else {
-                console.error("Unexpected data format:", result);
-                setData([]);
-            }
-        } catch (error) {
-            console.error("Error fetching data:", error);
-            setData([]);
-        }
-    };
-
-    const fetchThreshold = async () => {
-        try {
-            const result = await getThreshold(keycloak.token ?? '');
-            setThreshold(result);
-        } catch (error) {
-            console.error("Error fetching threshold data:", error);
-        }
-    };
+    const rootStyles = useMemo(() => getComputedStyle(document.documentElement), []);
+    const colorEnvironment = useMemo(
+            () => rootStyles.getPropertyValue("--environment").trim(), [rootStyles]
+    );
+    const colorSocial = useMemo(
+            () => rootStyles.getPropertyValue("--social").trim(), [rootStyles]
+    );
+    const colorGovernance = useMemo(
+            () => rootStyles.getPropertyValue("--governance").trim(), [rootStyles]
+    );
 
     useEffect(() => {
-        fetchData();
-        fetchThreshold();
+        const fetchAll = async () => {
+            try {
+                const token = keycloak.token ?? "";
+                const [matrixValues, thresholdValues] = await Promise.all([
+                    getMatrixValues(token),
+                    getThreshold(token),
+                ]);
+
+                setData(matrixValues);
+                setThreshold(thresholdValues);
+            } catch (err) {
+                console.error("Error fetching matrix data:", err);
+                setError("Fehler beim Laden der Daten");
+            }
+        };
+
+        fetchAll().then(() => setLoading(false));
     }, []);
 
-    const classifyStatus = (x: number, y: number) => {
-        return y >= threshold.inside_out_threshold || x >= threshold.outside_in_threshold
-                ? "wesentlich"
-                : "unwesentlich";
-    };
+    const classifyStatus = useCallback(
+            (x: number, y: number) =>
+                    y >= threshold.inside_out_threshold || x >= threshold.outside_in_threshold
+                            ? "wesentlich"
+                            : "unwesentlich",
+            [threshold.inside_out_threshold, threshold.outside_in_threshold]
+    );
 
-    const createTrace = (data: any[], color: string, name: string) => {
-        const filteredData = data.filter((d) => {
-            const status = classifyStatus(d.external_impact, d.financial_impact);
-            return filters[status === "wesentlich" ? "essential" : "nonEssential"];
-        });
+    const createTrace = useCallback(
+            (data: any[], color: string, name: string) => {
+                const filteredData = data.filter((d) => {
+                    const status = classifyStatus(d.external_impact, d.financial_impact);
+                    return filters[status === "wesentlich" ? "essential" : "nonEssential"];
+                });
 
-        return {
-            x: filteredData.map((d) => d.external_impact.toFixed(2)),
-            y: filteredData.map((d) => d.financial_impact.toFixed(2)),
-            marker: {
-                color,
-                size: 18,
-                symbol: "circle",
-                cliponaxis: false,
-            },
-            type: "scatter",
-            mode: "markers",
-            text: filteredData.map((d) => d.name),
-            textposition: "top center",
-            name,
-            hovertemplate: `<b>%{text}</b><br>Inside-Out: %{x}<br>Outside-In: %{y}<extra></extra>`,
-        };
-    };
+                return {
+                    x: filteredData.map((d) => d.external_impact.toFixed(2)),
+                    y: filteredData.map((d) => d.financial_impact.toFixed(2)),
+                    marker: {
+                        color,
+                        size: 18,
+                        symbol: "circle",
+                        cliponaxis: false,
+                    },
+                    type: "scatter",
+                    mode: "markers",
+                    text: filteredData.map((d) => d.name),
+                    textposition: "top center",
+                    name,
+                    hovertemplate:
+                            "<b>%{text}</b><br>Inside-Out: %{x}<br>Outside-In: %{y}<extra></extra>",
+                };
+            }, [filters, classifyStatus]
+    );
 
-    const renderPlot = () => {
-        if (!Array.isArray(data)) {
-            console.error("Data is not in the expected format", data);
-            return null;
-        }
+    const handleFilterChange = useCallback(
+            (filter: keyof filters) => {
+                setFilters((prev) => ({...prev, [filter]: !prev[filter]}));
+            }, []
+    );
 
+    const handleThresholdChange = useCallback(
+            <T extends HTMLInputElement | HTMLTextAreaElement>(field: keyof threshold) =>
+                    async (e: React.ChangeEvent<T>) => {
+                        let value: string | number = e.target.value;
+                        if (field === "inside_out_threshold" || field === "outside_in_threshold") {
+                            value = Number(value);
+                        }
+
+                        const newThreshold = {...threshold, [field]: value};
+                        setThreshold(newThreshold);
+
+                        try {
+                            await updateThreshold(newThreshold, keycloak.token ?? "");
+                        } catch (error) {
+                            console.error("Error updating threshold:", error);
+                        }
+                    }, [threshold]
+    );
+
+    const traces = useMemo(() => {
+        if (!Array.isArray(data)) return [];
         const governance = filters.governance ? data.filter((d) => d.code.startsWith("G")) : [];
         const social = filters.social ? data.filter((d) => d.code.startsWith("S")) : [];
         const environment = filters.environment ? data.filter((d) => d.code.startsWith("E")) : [];
 
-        const traces = [
+        return [
             createTrace(governance, colorGovernance, "Governance"),
             createTrace(social, colorSocial, "Social"),
-            createTrace(environment, colorEnviroment, "Environment"),
+            createTrace(environment, colorEnvironment, "Environment"),
         ];
+    }, [data, filters, createTrace]);
 
-        const layout = {
-            autosize: true,
-            width: 900,
-            height: 600,
-            title: "Wesentlichkeitsmatrix",
-            titlefont: {size: 24},
-            xaxis: {
-                range: [-0.1, 6],
-                title: {text: "Inside-Out", font: {size: 18}},
-                showgrid: true,
-                zeroline: true,
-                fixedrange: true,
-                dtick: 0.5,
-            },
-            yaxis: {
-                range: [-0.1, 6],
-                title: {text: "Outside-In", font: {size: 18}},
-                showgrid: true,
-                zeroline: true,
-                fixedrange: true,
-                dtick: 0.5,
-            },
-            shapes: [
-                {
-                    type: "line",
-                    x0: threshold.inside_out_threshold,
-                    x1: threshold.inside_out_threshold,
-                    y0: 0,
-                    y1: threshold.outside_in_threshold,
-                    line: {color: "gray", dash: "dot", width: 2},
+    const layout = useMemo(
+            () => ({
+                autosize: true,
+                width: 900,
+                height: 600,
+                title: "Wesentlichkeitsmatrix",
+                titlefont: {size: 24},
+                xaxis: {
+                    range: [-0.1, 6],
+                    title: {text: "Inside-Out", font: {size: 18}},
+                    showgrid: true,
+                    zeroline: true,
+                    fixedrange: true,
+                    dtick: 0.5,
                 },
-                {
-                    type: "line",
-                    y0: threshold.outside_in_threshold,
-                    y1: threshold.outside_in_threshold,
-                    x0: 0,
-                    x1: threshold.inside_out_threshold,
-                    line: {color: "gray", dash: "dot", width: 2},
+                yaxis: {
+                    range: [-0.1, 6],
+                    title: {text: "Outside-In", font: {size: 18}},
+                    showgrid: true,
+                    zeroline: true,
+                    fixedrange: true,
+                    dtick: 0.5,
                 },
-            ],
-            margin: {l: 50, r: 50, t: 80, b: 50},
-            showlegend: false,
-        };
+                shapes: [
+                    {
+                        type: "line",
+                        x0: threshold.inside_out_threshold,
+                        x1: threshold.inside_out_threshold,
+                        y0: 0,
+                        y1: threshold.outside_in_threshold,
+                        line: {color: "gray", dash: "dot", width: 2},
+                    },
+                    {
+                        type: "line",
+                        y0: threshold.outside_in_threshold,
+                        y1: threshold.outside_in_threshold,
+                        x0: 0,
+                        x1: threshold.inside_out_threshold,
+                        line: {color: "gray", dash: "dot", width: 2},
+                    },
+                ],
+                margin: {l: 50, r: 50, t: 80, b: 50},
+                showlegend: false,
+            }), [threshold]
+    );
 
-        const config = {
-            displayModeBar: false,
-            scrollZoom: false,
-            displaylogo: false,
-            draggable: false,
-            editable: false,
-            staticPlot: false,
-        };
+    const config = useMemo(
+            () => ({
+                displayModeBar: false,
+                scrollZoom: false,
+                displaylogo: false,
+                draggable: false,
+                editable: false,
+                staticPlot: false,
+            }), []
+    );
 
-        return (
-                <div className="flex justify-center items-center">
-                    <Matrix data={traces} layout={layout} config={config}/>
-                </div>
-        );
-    };
-
-    const handleFilterChange = (filter: keyof filters) => {
-        setFilters((prev) => ({...prev, [filter]: !prev[filter]}));
-    };
-
-    const handleThresholdChange = <T extends HTMLInputElement | HTMLTextAreaElement>(
-            field: keyof threshold
-    ) => async (e: React.ChangeEvent<T>) => {
-        let value: string | number = e.target.value;
-
-        if (field === 'inside_out_threshold' || field === 'outside_in_threshold') {
-            value = Number(value);
-        }
-
-        const newThreshold = {
-            ...threshold,
-            [field]: value
-        };
-
-        setThreshold(newThreshold);
-
-        try {
-            await updateThreshold(newThreshold, keycloak.token ?? '');
-        } catch (error) {
-            console.error("Error updating threshold:", error);
-        }
-    };
+    if (loading) return <div className="matrix-page">Lade Daten...</div>;
+    if (error) return <div className="matrix-page">{error}</div>;
 
     return (
             <div className="matrix-page">
-                <div className={"matrix-plot-wrapper"}>
+                <div className="matrix-plot-wrapper">
                     <div className="plot">
-                        {renderPlot()}
+                        <div className="flex justify-center items-center">
+                            <Matrix data={traces} layout={layout} config={config}/>
+                        </div>
                     </div>
                     <div className="sidebar">
-                        <h3>Schwellenwert festlegen (Bewertungen 1-5):</h3>
-                        <div className={"section"}>
-                            <h4>Outside-In (Finanzielle Wesentlichkeit):</h4>
-                            <input
-                                    type="range"
-                                    id="x-threshold"
-                                    value={threshold.outside_in_threshold}
-                                    onChange={handleThresholdChange('outside_in_threshold')}
-                                    min="1"
-                                    max="5"
-                                    step={"0.5"}
-                                    className="slider"
-                            />
-                            <div className="threshold">{threshold.outside_in_threshold}</div>
-                            <textarea
-                                    id="x-threshold-reason"
-                                    value={threshold.outside_in_threshold_reason}
-                                    placeholder={"Begründung für den Schwellenwert"}
-                                    onChange={handleThresholdChange('outside_in_threshold_reason')}
-                                    rows={3}
-                                    className="threshold-reason"
-                            />
-                        </div>
-                        <div className={"section"}>
-                            <h4>Inside-Out (Auswirkungswesentlichkeit):</h4>
-                            <input
-                                    type="range"
-                                    id="y-threshold"
-                                    value={threshold.inside_out_threshold}
-                                    onChange={handleThresholdChange('inside_out_threshold')}
-                                    min="1"
-                                    max="5"
-                                    step={"0.5"}
-                                    className="slider"
-                            />
-                            <div className="threshold">{threshold.inside_out_threshold}</div>
-                            <textarea
-                                    id="y-threshold-reason"
-                                    value={threshold.inside_out_threshold_reason}
-                                    placeholder={"Begründung für den Schwellenwert"}
-                                    onChange={handleThresholdChange('inside_out_threshold_reason')}
-                                    rows={3}
-                                    className="threshold-reason"
-                            />
-                        </div>
+                        <h3>Schwellenwert festlegen (Bewertungen 1–5):</h3>
+
+                        <ThresholdInput
+                                label="Outside-In (Finanzielle Wesentlichkeit)"
+                                value={threshold.outside_in_threshold}
+                                reason={threshold.outside_in_threshold_reason}
+                                onValueChange={handleThresholdChange("outside_in_threshold")}
+                                onReasonChange={handleThresholdChange("outside_in_threshold_reason")}
+                        />
+
+                        <ThresholdInput
+                                label="Inside-Out (Auswirkungswesentlichkeit)"
+                                value={threshold.inside_out_threshold}
+                                reason={threshold.inside_out_threshold_reason}
+                                onValueChange={handleThresholdChange("inside_out_threshold")}
+                                onReasonChange={handleThresholdChange("inside_out_threshold_reason")}
+                        />
+
                         <div className="section">
                             <h3>Kategorie:</h3>
                             <div className="categories">
                                 {[
                                     {
                                         label: "Environment (E)",
-                                        color: colorEnviroment,
-                                        key: "environment" as keyof filters
+                                        color: colorEnvironment,
+                                        key: "environment" as keyof filters,
                                     },
                                     {
                                         label: "Social (S)",
                                         color: colorSocial,
-                                        key: "social" as keyof filters
+                                        key: "social" as keyof filters,
                                     },
                                     {
                                         label: "Governance (G)",
                                         color: colorGovernance,
-                                        key: "governance" as keyof filters
+                                        key: "governance" as keyof filters,
                                     },
                                 ].map(({label, color, key}) => (
                                         <div key={key} className="categories-container">
@@ -267,12 +241,16 @@ export default function MatrixView() {
                                                     checked={filters[key]}
                                                     onChange={() => handleFilterChange(key)}
                                             />
-                                            <div className="color-box" style={{backgroundColor: color}}></div>
+                                            <div
+                                                    className="color-box"
+                                                    style={{backgroundColor: color}}
+                                            />
                                             <span>{label}</span>
                                         </div>
                                 ))}
                             </div>
                         </div>
+
                         <p className="note">
                             <strong>Hinweis:</strong> Es ist empfehlenswert, die Ergebnisse der doppelten
                             Wesentlichkeitsanalyse zu überprüfen und zu validieren.

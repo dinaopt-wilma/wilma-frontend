@@ -204,8 +204,6 @@ export let RatingField = (props: {
                                         />
                                     </div>
                                 </div>
-                                <b>Zeithorizont (optional):</b>
-                                {renderTimingSection()}
                                 <b>Bewertung:</b>
                                 <div className="input-row" style={{justifyContent: "center"}}>
                                     <NumberInput
@@ -270,29 +268,13 @@ export let RatingField = (props: {
                                             )
                                     }
                                 </div>
+
+                                <b>Zeithorizont (optional):</b>
+                                {renderTimingSection()}
                             </div>
                     ) : (
                             <div className="rating-section">
                                 <h3>Finanzielle Wesentlichkeit</h3>
-                                <b>Art des IROs:</b>
-                                <div className="input-row">
-                                    <div className="dropdown-container">
-                                        <Dropdown
-                                                value={isPositive ? "Positiv" : "Negativ"}
-                                                onChange={(e) => setIsPositive(e.value === "Positiv")}
-                                                options={["Positiv", "Negativ"]}
-                                        />
-                                    </div>
-                                    <div className="dropdown-container">
-                                        <Dropdown
-                                                value={isReality ? "Tatsächlich" : "Potenziell"}
-                                                onChange={(e) => setIsReality(e.value === "Tatsächlich")}
-                                                options={["Tatsächlich", "Potenziell"]}
-                                        />
-                                    </div>
-                                </div>
-                                <b>Zeithorizont (optional):</b>
-                                {renderTimingSection()}
                                 <b>Bewertung:</b>
                                 <div className="input-row" style={{justifyContent: "center"}}>
                                     <NumberInput
@@ -316,6 +298,8 @@ export let RatingField = (props: {
                                             onBlur={onChange}
                                     />
                                 </div>
+                                <b>Zeithorizont (optional):</b>
+                                {renderTimingSection()}
                             </div>
                     )
                 }
