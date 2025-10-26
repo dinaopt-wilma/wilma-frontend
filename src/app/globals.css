@@ -14,9 +14,7 @@
     --wilma-lighter-grey: #CDD9DC;
     --white: #ffffff;
 
-    --red: #EF4444;
     --black: #000000;
-    --green: #00ff00;
 
     --clr-primary: #e8e8ef;
     --clr-primary-lt: #fbfbfb;
@@ -38,11 +36,8 @@
 
     --small-font-size: 1.2rem;
 
-
-    --environment: #B01E45;
-    --social: #71b127;
-    --governance: #3892B0;
-
+    --wilma-red: #B01E45;
+    --wilma-blue: #3892B0;
 }
 
 /* remove outline */

@@ -13,7 +13,6 @@ export default function Home() {
 
     useEffect(() => {
         getProgress("total", keycloak.token ?? '').then((r) => {
-            console.log(r);
             setCurrentProgress(r.current - 1);
         });
     }, []);

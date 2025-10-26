@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {
     auto as followSystemColorScheme,
     disable as disableDarkMode,
@@ -40,11 +40,15 @@ export default function useDarkreader(
     defaultDarken: boolean = false,
     theme?: Partial<Theme>,
     fixes?: DynamicThemeFix,
-    allowSystem: boolean = true,
+    allowSystem: boolean = false,
 ): Result {
     const STORAGE_KEY = 'darkreader-mode';
 
     const getInitialMode = (): Mode => {
+        if (typeof window === 'undefined') {
+            return defaultDarken ? 'dark' : 'light';
+        }
+
         const storedValue = localStorage.getItem(STORAGE_KEY);
         if (isValidMode(storedValue)) {
             if (storedValue === 'system' && !allowSystem) {
@@ -60,47 +64,54 @@ export default function useDarkreader(
     const isDark =
         mode === 'dark' ||
         (mode === 'system' &&
+            typeof window !== 'undefined' &&
             window.matchMedia('(prefers-color-scheme: dark)').matches);
 
+
     useEffect(() => {
+        if (typeof window === 'undefined') return;
         setFetchMethod(window.fetch);
+    }, []);
+
+    const lastApplied = useRef<Mode | null>(null);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
 
         if (mode === 'system' && !allowSystem) {
-            setMode(defaultDarken ? 'dark' : 'light');
+            const corrected = defaultDarken ? 'dark' : 'light';
+            setMode(corrected);
+            localStorage.setItem(STORAGE_KEY, corrected);
+            lastApplied.current = corrected;
             return;
         }
 
         const applyMode = (selectedMode: Mode) => {
+            if (selectedMode !== 'system') {
+                followSystemColorScheme(false);
+            }
+
             if (selectedMode === 'system' && allowSystem) {
                 followSystemColorScheme(
-                    { ...defaultTheme, ...theme },
+                    {...defaultTheme, ...theme},
                     // @ts-ignore
-                    { ...defaultFixes, ...fixes },
+                    {...defaultFixes, ...fixes},
                 );
             } else if (selectedMode === 'dark') {
                 enableDarkMode(
-                    { ...defaultTheme, ...theme },
+                    {...defaultTheme, ...theme},
                     // @ts-ignore
-                    { ...defaultFixes, ...fixes },
+                    {...defaultFixes, ...fixes},
                 );
             } else {
                 disableDarkMode();
             }
         };
 
-        applyMode(mode);
-        localStorage.setItem(STORAGE_KEY, mode);
-
-        if (mode === 'system' && allowSystem) {
-            const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-            const handleChange = () => {
-                applyMode('system');
-            };
-            mediaQuery.addEventListener('change', handleChange);
-
-            return () => {
-                mediaQuery.removeEventListener('change', handleChange);
-            };
+        if (lastApplied.current !== mode) {
+            applyMode(mode);
+            localStorage.setItem(STORAGE_KEY, mode);
+            lastApplied.current = mode;
         }
     }, [mode, allowSystem]);
 
@@ -118,7 +129,7 @@ export default function useDarkreader(
             setMode(newMode);
         };
 
-        return { toggle, setMode: setModeAndStore, collectCSS };
+        return {toggle, setMode: setModeAndStore, collectCSS};
     }, [allowSystem]);
 
     return [isDark, action, mode];

@@ -52,9 +52,9 @@
 }
 
 .error {
-    color: var(--red);
+    color: var(--wilma-red);
 }
 
 .success {
-    color: var(--green);
+    color: var(--wilma-green);
 }

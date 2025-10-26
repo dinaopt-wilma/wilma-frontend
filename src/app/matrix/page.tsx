@@ -26,13 +26,13 @@ export default function MatrixView() {
 
     const rootStyles = useMemo(() => getComputedStyle(document.documentElement), []);
     const colorEnvironment = useMemo(
-            () => rootStyles.getPropertyValue("--environment").trim(), [rootStyles]
+            () => rootStyles.getPropertyValue("--wilma-red").trim(), [rootStyles]
     );
     const colorSocial = useMemo(
-            () => rootStyles.getPropertyValue("--social").trim(), [rootStyles]
+            () => rootStyles.getPropertyValue("--wilma-green").trim(), [rootStyles]
     );
     const colorGovernance = useMemo(
-            () => rootStyles.getPropertyValue("--governance").trim(), [rootStyles]
+            () => rootStyles.getPropertyValue("--wilma-blue").trim(), [rootStyles]
     );
 
     useEffect(() => {
