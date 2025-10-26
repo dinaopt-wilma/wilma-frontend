@@ -14,7 +14,6 @@ import {
 } from "@/api/preparation/environmentAnalysis";
 
 import "@/app/(preparation)/businessanalysis/style.css"
-import {Header} from "@/components/Header/Header";
 import React from "react";
 import SwotAnalysisPage from "@/components/SwotAnalysis/SwotAnalysisPage";
 import NavButtons from "@/components/NavButtons/NavButtons";
