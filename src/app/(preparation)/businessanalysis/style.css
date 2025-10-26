@@ -1,7 +1,14 @@
-.table-container {
+.businessanalysis-page {
     display: flex;
-    margin-left: auto;
-    margin-right: auto;
+    flex-grow: 1;
+    flex-direction: column;
+}
+
+.tab-container {
+    display: flex;
+    justify-content: center;
+    flex: 1 1 0;
+    min-height: 0;
 }
 
 .nav-section {

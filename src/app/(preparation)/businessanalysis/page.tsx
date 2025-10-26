@@ -14,10 +14,10 @@ import {
 } from "@/api/preparation/environmentAnalysis";
 
 import "@/app/(preparation)/businessanalysis/style.css"
-import {Header} from "@/components/Header/Header";
 import React from "react";
 import SwotAnalysisPage from "@/components/SwotAnalysis/SwotAnalysisPage";
 import NavButtons from "@/components/NavButtons/NavButtons";
+import TabMenu, {TabItem} from "@/components/TabMenu/TabMenu";
 
 export default function BusinessAnalysis() {
     const corporateAnalysisColumns: ColumnDefinition<CorporateAnalysis>[] = [
@@ -54,31 +54,40 @@ export default function BusinessAnalysis() {
         externalRisk: ""
     });
 
+    const tabs: TabItem[] = [
+        {
+            label: "Unternehmensanalyse",
+            item: <GenericEditTable
+                    title={""}
+                    columns={corporateAnalysisColumns}
+                    api={corporateAnalysisApi}
+                    newItemFactory={newCorporateAnalysisFactory}
+            />
+        },
+        {
+            label: "Umfeldanalyse",
+            item: <GenericEditTable
+                    title={""}
+                    columns={environmentAnalysisColumns}
+                    api={environmentAnalysisApi}
+                    newItemFactory={newEnvironmentAnalysisFactory}
+            />
+        },
+        {
+            label: "SWOT-Analyse",
+            item: <SwotAnalysisPage/>
+        }
+    ];
+
     return (
-            <>
-                <div className={"table-container"}>
-                    <GenericEditTable
-                            title={"Unternehmensanalyse"}
-                            columns={corporateAnalysisColumns}
-                            api={corporateAnalysisApi}
-                            newItemFactory={newCorporateAnalysisFactory}
-                    />
-
-                    <GenericEditTable
-                            title={"Umfeldanalyse"}
-                            columns={environmentAnalysisColumns}
-                            api={environmentAnalysisApi}
-                            newItemFactory={newEnvironmentAnalysisFactory}
-                    />
-                </div>
-
-                <div className={"table-container"}>
-                    <SwotAnalysisPage/>
+            <div className={"businessanalysis-page"}>
+                <div className={"tab-container"}>
+                    <TabMenu tabs={tabs}/>
                 </div>
 
                 <div className="nav-section">
                     <NavButtons prevUrl={"/communicationplan"} nextUrl={"/topics"}/>
                 </div>
-            </>
+            </div>
     )
 }

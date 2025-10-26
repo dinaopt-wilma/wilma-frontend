@@ -13,8 +13,8 @@ export default function WorkGroupPage() {
         {key: "first_name", header: "Vorname", type: "string"},
         {key: "function", header: "Funktion", type: "string"},
         {key: "department", header: "Abteilung", type: "string"},
-        {key: "comment", header: "Bemerkung", type: "string"},
-        {key: "is_primarily_responsible", header: "Hauptverantwortlich", type: "boolean"}
+        {key: "is_primarily_responsible", header: "Hauptverantwortlich", type: "boolean"},
+        {key: "comment", header: "Bemerkungen", type: "string"},
     ];
 
     const workGroupApi: ApiFunctions<WorkGroup> = {
@@ -36,12 +36,16 @@ export default function WorkGroupPage() {
     return (
             <div className={"workgroup-wrapper"}>
                 <div className={"workgroup-container"}>
-                    <GenericEditTable title={"Kernteam"} columns={workGroupsColumns} api={workGroupApi}
-                                      newItemFactory={newWorkGroupFactory}/>
+                    <GenericEditTable
+                            title={"Kernteam"}
+                            columns={workGroupsColumns}
+                            api={workGroupApi}
+                            newItemFactory={newWorkGroupFactory}
+                    />
+                </div>
 
-                    <div className="nav-section">
-                        <NavButtons prevUrl={"/companyprofile"} nextUrl={"/stakeholder"}/>
-                    </div>
+                <div className="nav-section">
+                    <NavButtons prevUrl={"/companyprofile"} nextUrl={"/stakeholder"}/>
                 </div>
             </div>
     );

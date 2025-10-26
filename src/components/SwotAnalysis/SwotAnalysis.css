@@ -1,13 +1,21 @@
 .swot-container {
-    min-width: 31%;
+    padding: 1rem;
+    box-sizing: border-box;
+}
+
+.swot-control {
+    display: flex;
+    justify-content: right;
+    align-items: center;
+    margin-bottom: 1rem;
 }
 
 .swot-table {
-    border-collapse: collapse
+    border-collapse: collapse;
 }
 
 .swot-table th, .swot-table td {
-    border: 1px solid black;
+    border-width: 1px;
     padding: 0.5rem;
 }
 

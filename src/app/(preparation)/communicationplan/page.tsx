@@ -49,10 +49,10 @@ export default function CommunicationPlan() {
                             api={communicationPlanApi}
                             newItemFactory={newCommunicationPlanFactory}
                     />
+                </div>
 
-                    <div className="nav-section">
-                        <NavButtons prevUrl={"/stakeholder"} nextUrl={"/businessanalysis"}/>
-                    </div>
+                <div className="nav-section">
+                    <NavButtons prevUrl={"/stakeholder"} nextUrl={"/businessanalysis"}/>
                 </div>
             </div>
     );

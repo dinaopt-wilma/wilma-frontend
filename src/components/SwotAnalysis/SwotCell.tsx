@@ -1,6 +1,6 @@
 import {SwotStrategyType, SwotAnalysisPoint} from "@/types/preparation/swotAnalysisPoint";
 import "@/components/SwotAnalysis/SwotCell.css"
-import {faTrash} from "@fortawesome/free-solid-svg-icons";
+import {faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import React from "react";
 
@@ -37,7 +37,7 @@ export default function SwotCell(props: SwotCellProps) {
                     </div>
 
                     <button onClick={() => props.onItemAdd(props.strategyType)}>
-                        + Hinzufügen
+                        <FontAwesomeIcon icon={faPlus}/>
                     </button>
                 </div>
         );
