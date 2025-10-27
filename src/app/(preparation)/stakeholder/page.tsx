@@ -60,16 +60,19 @@ export default function StakeholderPage() {
         const newEdited = [...editedStakeholders];
 
         if (field === 'impact' || field === 'interest') {
-            let numValue = Number(value);
+            if (value === "") {
+                newEdited[index] = {...newEdited[index], [field]: null};
+            } else {
+                let numValue = Number(value);
 
-            if (numValue < 1) numValue = 1;
-            if (numValue > 5) numValue = 5;
+                if (numValue < 1) numValue = 1;
+                if (numValue > 5) numValue = 5;
 
-            newEdited[index] = {...newEdited[index], [field]: numValue};
+                newEdited[index] = {...newEdited[index], [field]: numValue};
+            }
         } else {
             newEdited[index] = {...newEdited[index], [field]: value};
         }
-
         setEditedStakeholders(newEdited);
     };
 
