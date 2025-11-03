@@ -11,6 +11,7 @@ export default function Strategy() {
 
     const [strategyCategories, setStrategyCategories] = useState<StrategyCategory[]>();
     const [loading, setLoading] = useState<boolean>(false);
+    const [selectedCategory, setSelectedCategory] = useState<StrategyCategory>();
 
     const fetchData = async () => {
         setLoading(true);
@@ -23,6 +24,12 @@ export default function Strategy() {
     useEffect(() => {
         fetchData();
     }, []);
+
+    useEffect(() => {
+        if (strategyCategories && !selectedCategory) {
+            setSelectedCategory(strategyCategories[0]);
+        }
+    }, [strategyCategories]);
 
     const onCheckboxChange = async (changedPoint: StrategyPoint) => {
 
@@ -37,7 +44,7 @@ export default function Strategy() {
             setStrategyCategories(prevCategories => {
                 if (!prevCategories) return [];
 
-                return prevCategories.map(category => ({
+                const updatedCategories = prevCategories.map(category => ({
                     ...category,
                     strategy_points: category.strategy_points.map(point => {
                         if (point.id === changedPoint.id) {
@@ -58,6 +65,13 @@ export default function Strategy() {
                         return point;
                     }),
                 }));
+
+                const updatedSelected = updatedCategories.find(cat => cat.id === selectedCategory?.id);
+                if (updatedSelected) {
+                    setSelectedCategory(updatedSelected);
+                }
+
+                return updatedCategories;
             });
         }
     }
@@ -71,10 +85,58 @@ export default function Strategy() {
         );
     }
 
+    const tapBodyItem = () => {
+        return selectedCategory?.strategy_points?.map((point) => (
+                <div key={point.id} className={"point"}>
+                    <input className={"point-checkbox"} type={"checkbox"}
+                           checked={point.is_done}
+                           onChange={() => onCheckboxChange(point)}/>
+                    <span className={"point-name"}>{point.name}:</span>
+                    <span>{point.description}</span>
+
+                    {point.sub_points ? point.sub_points.map((subpoint) => (
+                            <div key={subpoint.id} className={"sub-point"}>
+                                <input className={"point-checkbox"} type={"checkbox"}
+                                       checked={subpoint.is_done}
+                                       onChange={() => onCheckboxChange(subpoint)}/>
+                                <span className={"point-name"}>{subpoint.name}:</span>
+                                <span>{subpoint.description}</span>
+                            </div>
+                    )) : null}
+                </div>
+        ))
+    }
+
+    const handleCategoryClick = (category: StrategyCategory) => {
+        setSelectedCategory(category)
+    }
+
+    const strategyCategoriesWrapper = () => {
+        return (
+                <ul>
+                    {
+                        strategyCategories.map((category) => (
+                                <li
+                                        key={category.id}
+                                        className={selectedCategory?.id === category.id ? "selected-category-item" : "category-item"}
+                                        onClick={() => handleCategoryClick(category)}
+                                >
+                                    <div>{category.name}</div>
+                                </li>
+                        ))
+                    }
+                </ul>
+        )
+    }
+
     return (
             <div className={"strategy-page"}>
+                <div className={"strategy-sidebar"}>
+                    {strategyCategoriesWrapper()}
+                </div>
+
                 <div className={"strategy-container"}>
-                    <h1 className={"title"}>Nachhaltigkeitsstrategie</h1>
+                    <h1>Nachhaltigkeitsstrategie</h1>
                     <span className={"text-container"}>
                     Mit Hilfe einer Nachhaltigkeitsstrategie können Unternehmen einen langfristigen Beitrag definieren, wie das Unternehmen eine nachhaltige Entwicklung unterstützen kann und wie Sie sich hin-sichtlich der Nachhaltigkeit weiterentwickeln wollen. Sie legt unter anderem fest, welche Ziele verfolgt werden, wie diese erreicht werden sollen und wie Erfolge überprüft werden können.
                     </span>
@@ -83,38 +145,8 @@ export default function Strategy() {
                     <br/><br/>Die nachfolgenden Schritte stellen eine mögliche beispielhafte Vorgehensweise für die Erstellung einer Nachhaltigkeitsstrategie vor:
                     </span>
 
-                    <div>
-                        {
-                            strategyCategories.map((category, index) => (
-                                    <div key={category.id} className={"strategy-categories"}>
-                                        <h3>{(index + 1) + ". " + category.name}</h3>
+                    {tapBodyItem()}
 
-                                        {category.strategy_points?.map((point) => (
-                                                <div key={point.id} className={"point"}>
-                                                    <input className={"point-checkbox"} type={"checkbox"}
-                                                           checked={point.is_done}
-                                                           onChange={() => onCheckboxChange(point)}/>
-                                                    <span className={"point-name"}>{point.name}:</span>
-                                                    <span>{point.description}</span>
-
-                                                    {point.sub_points ? point.sub_points.map((subpoint) => (
-                                                            <div key={subpoint.id} className={"sub-point"}>
-                                                                <input className={"point-checkbox"} type={"checkbox"}
-                                                                       checked={subpoint.is_done}
-                                                                       onChange={() => onCheckboxChange(subpoint)}/>
-                                                                <span className={"point-name"}>{subpoint.name}:</span>
-                                                                <span>{subpoint.description}</span>
-                                                            </div>
-                                                    )) : null}
-
-                                                </div>
-
-                                        ))}
-
-                                    </div>
-                            ))
-                        }
-                    </div>
                 </div>
             </div>
     )
