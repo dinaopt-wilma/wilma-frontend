@@ -5,6 +5,7 @@ import LexChat from "@/components/LexChat/LexChat";
 import NavButtons from "@/components/NavButtons/NavButtons";
 import Joyride from "@/components/Joyride";
 import {ratingJoyride} from "@/app/rating/joyride";
+import Image from "next/image";
 
 export default function Rating_Layout({children,}: Readonly<{
     children: React.ReactNode;
@@ -22,7 +23,7 @@ export default function Rating_Layout({children,}: Readonly<{
                         setTutorial={setTutorial}
                         helpText={
                             <div>
-                                <img src={"/images/Bewertungsschema.png"} alt={"Rating"}/>
+                                <Image src={"/images/Bewertungsschema.png"} alt={"Rating"}/>
                             </div>
                         }
                 />

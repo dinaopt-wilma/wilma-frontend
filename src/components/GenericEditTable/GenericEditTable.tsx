@@ -273,7 +273,7 @@ export default function GenericEditTable<T extends { id?: number }>({
                     <div className='table-wrapper'>
                         <table className='table-view'>
                             <colgroup>
-                                {columns.map(() => <col/>)}
+                                {columns.map((col) => <col key={String(col.key)}/>)}
                                 {<col style={{width: "40px"}}/>}
                             </colgroup>
 
