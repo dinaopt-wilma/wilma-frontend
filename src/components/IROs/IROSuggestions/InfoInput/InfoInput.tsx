@@ -101,7 +101,7 @@ const InfoInput = ({onClose, additionalInformation, setAdditionalInformation}: I
                                 id="products"
                                 value={additionalInformation?.products || ''}
                                 onChange={(e) => handleChange('products', e.target.value)}
-                                placeholder="Beschreiben Sie Ihre Produkte oder Dienstleistungen"
+                                placeholder="Beschreiben Sie Ihre Produkte und/oder Dienstleistungen"
                                 rows={3}
                         />
                     </div>
@@ -123,7 +123,7 @@ const InfoInput = ({onClose, additionalInformation, setAdditionalInformation}: I
                                 id="additional"
                                 value={additionalInformation?.additional || ''}
                                 onChange={(e) => handleChange('additional', e.target.value)}
-                                placeholder="Weitere relevante Informationen"
+                                placeholder="Weitere Angaben"
                                 rows={4}
                         />
                     </div>
