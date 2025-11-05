@@ -74,10 +74,6 @@
     height: 1.75rem;
 }
 
-.new-row-box {
-    margin-top: 1rem;
-}
-
 .nav-section {
     width: 100%;
     display: flex;
@@ -90,17 +86,8 @@
     margin-top: 1rem;
 }
 
-.table-row-actions {
+.trash-cell {
     display: flex;
-    flex-direction: column;
-    margin-left: 0.5rem;
-}
-
-.generic-table-action-col {
-    width: 38px;
-    height: 40px;
-
-    display: flex;
-    align-items: center;
     justify-content: center;
+    width: 40px;
 }

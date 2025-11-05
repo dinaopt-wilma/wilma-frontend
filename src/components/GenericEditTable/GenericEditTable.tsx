@@ -272,9 +272,15 @@ export default function GenericEditTable<T extends { id?: number }>({
                 <div className='table-section-view'>
                     <div className='table-wrapper'>
                         <table className='table-view'>
+                            <colgroup>
+                                {columns.map(() => <col/>)}
+                                {<col style={{width: "40px"}}/>}
+                            </colgroup>
+
                             <thead>
                             <tr>
                                 {columns.map(col => <th key={String(col.key)}>{col.header}</th>)}
+                                {<th></th>}
                             </tr>
                             </thead>
                             <tbody>
@@ -307,24 +313,19 @@ export default function GenericEditTable<T extends { id?: number }>({
                                                     )}
                                                 </td>
                                         ))}
+                                        <td className='trash-cell'>
+                                            {
+                                                    isEditing && (
+                                                            <button onClick={() => handleDeleteRow(index)}>
+                                                                <FontAwesomeIcon icon={faTrash}/>
+                                                            </button>
+                                                    )
+                                            }
+                                        </td>
                                     </tr>
                             ))}
                             </tbody>
                         </table>
-                    </div>
-
-                    <div className='table-row-actions'>
-                        <div className={"generic-table-action-col"}/>
-                        {isEditing && editedItems.map((_, index) => (
-                                <div className={"generic-table-action-col"}>
-                                    <button
-                                            key={index}
-                                            onClick={() => handleDeleteRow(index)}
-                                    >
-                                        <FontAwesomeIcon icon={faTrash}/>
-                                    </button>
-                                </div>
-                        ))}
                     </div>
                 </div>
 
