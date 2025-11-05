@@ -46,7 +46,7 @@ export default function GenericEditTable<T extends { id?: number }>({
         try {
             const data = await api.getAll(keycloak.token ?? '');
             setItems(data);
-        } catch (err) {
+        } catch {
             setError('Fehler beim Laden');
         }
     };
@@ -80,7 +80,10 @@ export default function GenericEditTable<T extends { id?: number }>({
                 const newEdited = editedItems.filter((_, i) => i !== index);
                 setEditedItems(newEdited);
                 setItems(prev => prev.filter(row => row.id !== rowToDelete.id));
-            } catch (err) {
+                if (isEditing) {
+                    setEditedItems(prev => prev.filter((_, i) => i !== index));
+                }
+            } catch {
                 setError('Zeile konnte nicht gelöscht werden.');
                 setTimeout(() => setError(null), 5000);
             }
@@ -94,9 +97,7 @@ export default function GenericEditTable<T extends { id?: number }>({
 
     const isItemChanged = (original: T, edited: T): boolean => {
         for (const col of columns) {
-            if (original[col.key] !== edited[col.key]) {
-                return true;
-            }
+            if (original[col.key] !== edited[col.key]) return true;
         }
         return false;
     };
@@ -107,11 +108,10 @@ export default function GenericEditTable<T extends { id?: number }>({
     };
 
     const handleCheckboxChange = async (index: number, field: keyof T, checked: boolean) => {
-        const editedRow = {...editedItems[index], is_primarily_responsible: checked};
+        const editedRow = {...editedItems[index], [field]: checked};
         handleFieldChange(index, field, checked);
         await saveChanges(editedRow, index);
     };
-
 
     const saveChanges = async (editedRow: T, index: number): Promise<void> => {
         try {
@@ -122,19 +122,15 @@ export default function GenericEditTable<T extends { id?: number }>({
                     const updatedRow = await api.update(editedRow.id, editedRow, keycloak.token ?? '');
 
                     if (updatedRow.id) {
-                        undoStack.push({index: index, eventType: "update", item: originalRow});
-
-                        setItems(prevGroups =>
-                                prevGroups.map(row => row.id === editedRow.id ? updatedRow : row)
-                        );
+                        undoStack.push({index, eventType: 'update', item: originalRow});
+                        setItems(prev => prev.map(row => row.id === editedRow.id ? updatedRow : row));
                     }
                 }
             } else {
                 const newRow = await api.create(editedRow, keycloak.token ?? '');
 
                 if (newRow.id) {
-                    undoStack.push({index: index, eventType: "add", item: newRow});
-
+                    undoStack.push({index, eventType: 'add', item: newRow});
                     setEditedItems(prev => {
                         const updated = [...prev];
                         updated[index] = newRow;
@@ -156,13 +152,10 @@ export default function GenericEditTable<T extends { id?: number }>({
             await loadItems();
             setIsEditing(false);
             setEditedItems([]);
-        } catch (e) {
+        } catch {
             setError('Änderungen konnten nicht gespeichert werden.');
         }
     };
-
-
-    {/* Undo */}
 
     useEffect(() => {
         const handleKeyDown = async (e: KeyboardEvent) => {
@@ -178,45 +171,29 @@ export default function GenericEditTable<T extends { id?: number }>({
         };
 
         window.addEventListener('keydown', handleKeyDown);
-
-        return () => {
-            window.removeEventListener('keydown', handleKeyDown);
-        }
-
+        return () => window.removeEventListener('keydown', handleKeyDown);
     }, [editedItems]);
 
     const handleUndo = async () => {
         if (!undoStack.isEmpty()) {
             const undoItem = undoStack.pop();
-
-            if (undoItem) {
-                const {index, eventType, item} = undoItem;
-
-                switch (eventType) {
-                    case "delete": {
-                        await revertDelete(undoItem);
-                        redoStack.push({index: index, eventType: "add", item: item});
-
-                        break;
-                    }
-                    case "add": {
-                        await revertAdd(undoItem);
-                        redoStack.push({index: index, eventType: "delete", item: item});
-
-                        break;
-                    }
-                    case "update": {
-                        redoStack.push({index: index, eventType: "update", item: editedItems[index]});
-                        await revertUpdate(undoItem);
-
-                        break;
-                    }
-                    default: {
-                        console.error("Unknown event type");
-                        setError("Fehler beim Rückgängigmachen der Aktion");
-                        break;
-                    }
-                }
+            if (!undoItem) return;
+            const {index, eventType, item} = undoItem;
+            switch (eventType) {
+                case 'delete':
+                    await revertDelete(undoItem);
+                    redoStack.push({index, eventType: 'add', item});
+                    break;
+                case 'add':
+                    await revertAdd(undoItem);
+                    redoStack.push({index, eventType: 'delete', item});
+                    break;
+                case 'update':
+                    redoStack.push({index, eventType: 'update', item: editedItems[index]});
+                    await revertUpdate(undoItem);
+                    break;
+                default:
+                    setError('Fehler beim Rückgängigmachen der Aktion');
             }
         }
     };
@@ -224,35 +201,23 @@ export default function GenericEditTable<T extends { id?: number }>({
     const handleRedo = async () => {
         if (!redoStack.isEmpty()) {
             const redoItem = redoStack.pop();
-
-            if (redoItem) {
-                const {index, eventType, item} = redoItem;
-                switch (eventType) {
-                    case "delete": {
-                        await revertDelete(redoItem);
-                        undoStack.push({index: index, eventType: "add", item: item});
-
-                        break;
-                    }
-                    case "add": {
-                        await revertAdd(redoItem);
-                        undoStack.push({index: index, eventType: "delete", item: item});
-
-                        break;
-                    }
-                    case "update": {
-                        undoStack.push({index: index, eventType: "update", item: editedItems[index]});
-                        await revertUpdate(redoItem);
-
-                        break;
-                    }
-                    default: {
-                        console.error("Unknown event type");
-                        setError("Fehler beim Rückgängigmachen der Aktion");
-
-                        break;
-                    }
-                }
+            if (!redoItem) return;
+            const {index, eventType, item} = redoItem;
+            switch (eventType) {
+                case 'delete':
+                    await revertDelete(redoItem);
+                    undoStack.push({index, eventType: 'add', item});
+                    break;
+                case 'add':
+                    await revertAdd(redoItem);
+                    undoStack.push({index, eventType: 'delete', item});
+                    break;
+                case 'update':
+                    undoStack.push({index, eventType: 'update', item: editedItems[index]});
+                    await revertUpdate(redoItem);
+                    break;
+                default:
+                    setError('Fehler beim Rückgängigmachen der Aktion');
             }
         }
     };
@@ -280,10 +245,7 @@ export default function GenericEditTable<T extends { id?: number }>({
             newEdited.splice(index, 1);
             return newEdited;
         });
-
-        if (item.id) {
-            await api.delete(item.id, keycloak.token ?? '');
-        }
+        if (item.id) await api.delete(item.id, keycloak.token ?? '');
     };
 
     const revertUpdate = async (revertItem: UndoItem<T>) => {
@@ -294,80 +256,81 @@ export default function GenericEditTable<T extends { id?: number }>({
             newEdited[index] = item;
             return newEdited;
         });
-
-        if (item.id) {
-            await api.update(item.id, item, keycloak.token ?? '');
-        }
-    }
+        if (item.id) await api.update(item.id, item, keycloak.token ?? '');
+    };
 
     return (
-            <div className="generic-table-container container">
-                <div className="table-control">
+            <div className='generic-table-container container'>
+                <div className='table-control'>
                     <h2>{title}</h2>
-                    {isEditing ?
-                            <div className={"table-control-group"}>
-                                <button className="control-button" onClick={handleDone}>Fertig</button>
-                            </div>
-                            :
-                            <button onClick={handleEditClick} className="control-button">Bearbeiten</button>
+                    {isEditing
+                            ? <button className='control-button' onClick={handleDone}>Fertig</button>
+                            : <button onClick={handleEditClick} className='control-button'>Bearbeiten</button>
                     }
                 </div>
 
-                <div className="table-section-view">
-                    <table className={"table-view"}>
-                        <thead>
-                        <tr>
-                            {columns.map(col => <th key={String(col.key)}>{col.header}</th>)}
-                            {isEditing && <th key={"delete"}>Löschen</th>}
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {(isEditing ? editedItems : items).map((item, index) => (
-                                <tr key={item.id ?? index}>
-                                    {columns.map(col => (
-                                            <td key={String(col.key)}>
-                                                {isEditing ? (
+                <div className='table-section-view'>
+                    <div className='table-wrapper'>
+                        <table className='table-view'>
+                            <thead>
+                            <tr>
+                                {columns.map(col => <th key={String(col.key)}>{col.header}</th>)}
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {(isEditing ? editedItems : items).map((item, index) => (
+                                    <tr key={item.id ?? index}>
+                                        {columns.map(col => (
+                                                <td key={String(col.key)}>
+                                                    {isEditing ? (
+                                                            col.type === 'boolean' ? (
+                                                                    <input
+                                                                            type='checkbox'
+                                                                            checked={!!item[col.key]}
+                                                                            onChange={async e => handleCheckboxChange(index, col.key, e.target.checked)}
+                                                                            className='table-edit-input'
+                                                                    />
+                                                            ) : (
+                                                                    <TextareaAutosize
+                                                                            value={String(item[col.key] ?? '')}
+                                                                            onChange={e => handleFieldChange(index, col.key, e.target.value)}
+                                                                            onBlur={() => handleFieldBlur(index)}
+                                                                            className='table-edit-input'
+                                                                    />
+                                                            )
+                                                    ) : (
+                                                            <p className='text-display'>
+                                                                {col.type === 'boolean'
+                                                                        ? (item[col.key] ? 'Ja' : 'Nein')
+                                                                        : String(item[col.key] || '\u00A0')}
+                                                            </p>
+                                                    )}
+                                                </td>
+                                        ))}
+                                    </tr>
+                            ))}
+                            </tbody>
+                        </table>
+                    </div>
 
-                                                        col.type === "boolean" ? (
-                                                                <input
-                                                                        type="checkbox"
-                                                                        checked={!!item[col.key]}
-                                                                        onChange={async (e) => handleCheckboxChange(index, col.key, e.target.checked)}
-                                                                        className="table-edit-input"
-                                                                />
-                                                        ) : (
-                                                                <TextareaAutosize
-                                                                        value={String(item[col.key] ?? '')}
-                                                                        onChange={(e) => handleFieldChange(index, col.key, e.target.value)}
-                                                                        onBlur={() => handleFieldBlur(index)}
-                                                                        className="table-edit-input"
-                                                                />
-                                                        )
-
-                                                ) : (
-                                                        <p className={"text-display"}>{
-                                                            col.type === "boolean"
-                                                                    ? (item[col.key] ? "Ja" : "Nein")
-                                                                    : String(item[col.key] || "\u00A0")
-                                                        }</p>
-                                                )}
-                                            </td>
-                                    ))}
-                                    {isEditing && (
-                                            <td className="text-center">
-                                                <button onClick={() => handleDeleteRow(index)}>
-                                                    <FontAwesomeIcon icon={faTrash}/>
-                                                </button>
-                                            </td>
-                                    )}
-                                </tr>
+                    <div className='table-row-actions'>
+                        <div className={"generic-table-action-col"}/>
+                        {isEditing && editedItems.map((_, index) => (
+                                <div className={"generic-table-action-col"}>
+                                    <button
+                                            key={index}
+                                            onClick={() => handleDeleteRow(index)}
+                                    >
+                                        <FontAwesomeIcon icon={faTrash}/>
+                                    </button>
+                                </div>
                         ))}
-                        </tbody>
-                    </table>
+                    </div>
                 </div>
+
                 {isEditing && (
-                        <div className="add-entry">
-                            <button onClick={handleAddRow} className="control-button">
+                        <div className='add-entry'>
+                            <button onClick={handleAddRow} className='control-button'>
                                 <FontAwesomeIcon icon={faPlus}/>
                             </button>
                         </div>
