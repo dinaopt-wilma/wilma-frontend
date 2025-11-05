@@ -79,7 +79,6 @@ export default function Strategy() {
     if (!strategyCategories || loading) {
         return (
                 <>
-                    <Header area="Nachhaltigkeitsstrategie" step={5}/>
                     <div className={"loading-state"}>Loading</div>
                 </>
         );

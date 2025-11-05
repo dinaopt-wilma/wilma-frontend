@@ -92,7 +92,6 @@ export default function CompanyProfilePage() {
     if (loading || !companyProfile || error) {
         return (
                 <>
-                    <Header area="Unternehmensprofil" step={0}/>
                     <div className="loading-state">
                         {loading && "Lade Unternehmensprofil..."}
                         {error}
