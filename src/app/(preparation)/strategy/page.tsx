@@ -78,7 +78,7 @@ export default function Strategy() {
         );
     }
 
-    const tapBodyItem = () => {
+    const renderTapBodyItem = () => {
         return selectedCategory?.strategy_points?.map((point) => (
                 <div key={point.id} className={"point"}>
                     <input className={"point-checkbox"} type={"checkbox"}
@@ -87,7 +87,7 @@ export default function Strategy() {
                     <span className={"point-name"}>{point.name}:</span>
                     <span>{point.description}</span>
 
-                    {point.sub_points ? point.sub_points.map((subpoint) => (
+                    {point.sub_points && point.sub_points.map((subpoint) => (
                             <div key={subpoint.id} className={"sub-point"}>
                                 <input className={"point-checkbox"} type={"checkbox"}
                                        checked={subpoint.is_done}
@@ -95,7 +95,7 @@ export default function Strategy() {
                                 <span className={"point-name"}>{subpoint.name}:</span>
                                 <span>{subpoint.description}</span>
                             </div>
-                    )) : null}
+                    ))}
                 </div>
         ))
     }
@@ -104,7 +104,7 @@ export default function Strategy() {
         setSelectedCategory(category)
     }
 
-    const strategyCategoriesWrapper = () => {
+    const renderWrapper = () => {
         return (
                 <ul>
                     {
@@ -125,20 +125,25 @@ export default function Strategy() {
     return (
             <div className={"strategy-page"}>
                 <div className={"strategy-sidebar"}>
-                    {strategyCategoriesWrapper()}
+                    {renderWrapper()}
                 </div>
 
                 <div className={"strategy-container"}>
                     <h1>Nachhaltigkeitsstrategie</h1>
                     <span className={"text-container"}>
-                    Mit Hilfe einer Nachhaltigkeitsstrategie können Unternehmen einen langfristigen Beitrag definieren, wie das Unternehmen eine nachhaltige Entwicklung unterstützen kann und wie Sie sich hin-sichtlich der Nachhaltigkeit weiterentwickeln wollen. Sie legt unter anderem fest, welche Ziele verfolgt werden, wie diese erreicht werden sollen und wie Erfolge überprüft werden können.
+                        Mit Hilfe einer Nachhaltigkeitsstrategie können Unternehmen einen langfristigen Beitrag definieren,
+                        wie das Unternehmen eine nachhaltige Entwicklung unterstützen kann und wie Sie sich hin-sichtlich
+                        der Nachhaltigkeit weiterentwickeln wollen. Sie legt unter anderem fest, welche Ziele verfolgt
+                        werden, wie diese erreicht werden sollen und wie Erfolge überprüft werden können.
                     </span>
 
                     <span className={"text-container"}>
-                    <br/><br/>Die nachfolgenden Schritte stellen eine mögliche beispielhafte Vorgehensweise für die Erstellung einer Nachhaltigkeitsstrategie vor:
+                        <br/><br/>
+                        Die nachfolgenden Schritte stellen eine mögliche beispielhafte Vorgehensweise für die
+                        Erstellung einer Nachhaltigkeitsstrategie vor:
                     </span>
 
-                    {tapBodyItem()}
+                    {renderTapBodyItem()}
                 </div>
             </div>
     )
