@@ -4,6 +4,7 @@ import {keycloak} from "@/auth/keycloak";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
 import "@/components/GenericEditTable/GenericEditTable.css"
+import TextareaAutosize from "react-textarea-autosize";
 
 
 export interface ApiFunctions<T> {
@@ -161,8 +162,7 @@ export default function GenericEditTable<T extends { id?: number }>({
     };
 
 
-    {/* Undo */
-    }
+    {/* Undo */}
 
     useEffect(() => {
         const handleKeyDown = async (e: KeyboardEvent) => {
@@ -258,7 +258,7 @@ export default function GenericEditTable<T extends { id?: number }>({
     };
 
     const revertDelete = async (revertItem: UndoItem<T>) => {
-        const {index, eventType, item} = revertItem;
+        const {index, item} = revertItem;
 
         setEditedItems(prev => {
             const newEdited = [...prev];
@@ -273,7 +273,7 @@ export default function GenericEditTable<T extends { id?: number }>({
     };
 
     const revertAdd = async (revertItem: UndoItem<T>) => {
-        const {index, eventType, item} = revertItem;
+        const {index, item} = revertItem;
 
         setEditedItems(prev => {
             const newEdited = [...prev];
@@ -287,7 +287,7 @@ export default function GenericEditTable<T extends { id?: number }>({
     };
 
     const revertUpdate = async (revertItem: UndoItem<T>) => {
-        const {index, eventType, item} = revertItem;
+        const {index, item} = revertItem;
 
         setEditedItems(prev => {
             const newEdited = [...prev];
@@ -302,7 +302,6 @@ export default function GenericEditTable<T extends { id?: number }>({
 
     return (
             <div className="generic-table-container container">
-
                 <div className="table-control">
                     <h2>{title}</h2>
                     {isEditing ?
@@ -337,8 +336,7 @@ export default function GenericEditTable<T extends { id?: number }>({
                                                                         className="table-edit-input"
                                                                 />
                                                         ) : (
-                                                                <input
-                                                                        type="text"
+                                                                <TextareaAutosize
                                                                         value={String(item[col.key] ?? '')}
                                                                         onChange={(e) => handleFieldChange(index, col.key, e.target.value)}
                                                                         onBlur={() => handleFieldBlur(index)}
@@ -373,8 +371,8 @@ export default function GenericEditTable<T extends { id?: number }>({
                                 <FontAwesomeIcon icon={faPlus}/>
                             </button>
                         </div>
-                )
-                }
+                )}
+                {error}
             </div>
     );
 }
