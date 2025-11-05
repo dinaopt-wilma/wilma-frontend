@@ -7,21 +7,17 @@ import {keycloak} from "@/auth/keycloak";
 import {StrategyPoint} from "@/types/preparation/strategyPoint";
 
 export default function Strategy() {
-
     const [strategyCategories, setStrategyCategories] = useState<StrategyCategory[]>();
-    const [loading, setLoading] = useState<boolean>(false);
+    const [loading, setLoading] = useState<boolean>(true);
     const [selectedCategory, setSelectedCategory] = useState<StrategyCategory>();
 
     const fetchData = async () => {
-        setLoading(true);
         const res = await getStrategyCategories(keycloak.token ?? '');
         setStrategyCategories(res);
-
-        setLoading(false);
     }
 
     useEffect(() => {
-        fetchData();
+        fetchData().then(() => setLoading(false));
     }, []);
 
     useEffect(() => {
@@ -31,7 +27,6 @@ export default function Strategy() {
     }, [strategyCategories]);
 
     const onCheckboxChange = async (changedPoint: StrategyPoint) => {
-
         const updatedPoint = {
             ...changedPoint,
             is_done: !changedPoint.is_done
@@ -78,7 +73,7 @@ export default function Strategy() {
     if (!strategyCategories || loading) {
         return (
                 <>
-                    <div className={"loading-state"}>Loading</div>
+                    <div className={"loading-state"}>Loading...</div>
                 </>
         );
     }
@@ -144,7 +139,6 @@ export default function Strategy() {
                     </span>
 
                     {tapBodyItem()}
-
                 </div>
             </div>
     )
