@@ -5,7 +5,6 @@ import {getCompanyProfile, updateCompanyProfile} from "@/api/preparation/company
 import NavButtons from '@/components/NavButtons/NavButtons';
 import {keycloak} from "@/auth/keycloak";
 import "@/app/(preparation)/companyprofile/style.css"
-import {Header} from "@/components/Header/Header";
 import TextareaAutosize from "react-textarea-autosize";
 import {companyProfileFields, FieldConfig} from "@/app/(preparation)/companyprofile/fields";
 

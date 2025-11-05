@@ -1,7 +1,6 @@
 'use client'
 import React, {useEffect, useState} from "react";
 import "@/app/(preparation)/strategy/strategy.css"
-import {Header} from "@/components/Header/Header";
 import {StrategyCategory} from "@/types/preparation/strategyCategory";
 import {getStrategyCategories, updateStrategyPoint} from "@/api/preparation/strategy";
 import {keycloak} from "@/auth/keycloak";
