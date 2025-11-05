@@ -9,6 +9,10 @@
     box-shadow: var(--bs-base);
 }
 
+.help-wrapper {
+    display: inline;
+}
+
 .help-wrapper button:hover {
     background-color: unset;
     color: unset;

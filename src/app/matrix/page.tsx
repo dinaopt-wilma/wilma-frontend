@@ -5,6 +5,7 @@ import Matrix from "@/components/Matrix/Matrix";
 import {keycloak} from "@/auth/keycloak";
 import ThresholdInput from "@/components/Matrix/ThresholdInput/ThresholdInput";
 import "@/app/matrix/style.css";
+import {Help} from "@/components/Help/Help";
 
 export default function MatrixView() {
     const [data, setData] = useState<matrix[]>([]);
@@ -197,7 +198,19 @@ export default function MatrixView() {
                         </div>
                     </div>
                     <div className="sidebar">
-                        <h3>Schwellenwert festlegen (Bewertungen 1–5):</h3>
+                        <h3>Schwellenwert festlegen
+                            (1–5):
+                            <Help
+                                    message={
+                                        <div>
+                                            1 - sehr gering, <br/>
+                                            2 - gering, <br/>
+                                            3 - mittel, <br/>
+                                            4 - hoch, <br/>
+                                            5 - sehr hoch
+                                        </div>
+                                    }/>
+                        </h3>
 
                         <ThresholdInput
                                 label="Outside-In (Finanzielle Wesentlichkeit)"
