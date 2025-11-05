@@ -25,9 +25,6 @@ const ThresholdInput: React.FC<ThresholdInputProps> = ({
             const max = parseFloat(sliderRef.current.max);
             const val = parseFloat(sliderRef.current.value);
             let percentage = ((val - min) / (max - min)) * 100;
-            if (val < 2) percentage += 5;
-            if (val === 2) percentage += 1;
-            if (val > 4 && val !== 5) percentage -= 2;
             sliderRef.current.style.background = `linear-gradient(to right, var(--wilma-green) ${percentage}%, var(--clr-primary-ltr) ${percentage}%)`;
         }
     };
