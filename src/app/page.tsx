@@ -100,7 +100,7 @@ export default function Home() {
                             </div>
                         </div>
                         <h3>
-                            2. Wesentlichkeitsanalyse ({currentProgress} von 5 abgeschlossen)
+                            2. Wesentlichkeitsanalyse ({currentProgress} von 4 abgeschlossen)
                         </h3>
                         <div className={"step-container"}>
                             {steps.map((step) => (
