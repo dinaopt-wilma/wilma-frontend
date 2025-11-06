@@ -1,6 +1,6 @@
 'use client';
 
-import React, {useEffect, useState, KeyboardEvent, ChangeEvent} from 'react';
+import React, {ChangeEvent, KeyboardEvent, useEffect, useState} from 'react';
 import Draggable from 'react-draggable';
 // @ts-ignore
 import {ResizableBox} from 'react-resizable';
@@ -10,6 +10,7 @@ import {get_definition, query_word} from '@/api/definitions';
 import Link from 'next/link';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {faClose} from '@fortawesome/free-solid-svg-icons';
+import {LexResponse} from "@/services/lexserv-client";
 
 type ChatEntry = {
     sender: 'user' | 'bot';
@@ -30,13 +31,30 @@ const LexChat: React.FC<LexChatProps> = ({enabled, setShowLex}) => {
     const [dimensions, setDimensions] = useState({width: 400, height: 500});
 
     async function getDefinition(word: string): Promise<string | React.ReactElement> {
-        let definition = await get_definition(word, 'custom');
+        let definition: LexResponse = {
+            type: "",
+            apiName: "",
+            correlationId: ""
+        }
+        await get_definition(word, 'custom')
+                .then((r) => definition = r)
+                .catch((err) => {
+                    return definition.error = err.message;
+                });
 
         if (definition.error !== '' && definition.error !== undefined) {
-            definition = await get_definition(word, 'udb');
+            await get_definition(word, 'udb')
+                    .then((r) => definition = r)
+                    .catch((err) => {
+                        return definition.error = err.message;
+                    });
 
             if (definition.error !== '' && definition.error !== undefined) {
-                definition = await get_definition(word, 'wiktionary');
+                await get_definition(word, 'wiktionary')
+                        .then((r) => definition = r)
+                        .catch((err) => {
+                            return definition.error = err.message;
+                        });
             }
         }
 
