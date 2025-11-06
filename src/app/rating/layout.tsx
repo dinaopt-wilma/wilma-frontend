@@ -23,7 +23,7 @@ export default function Rating_Layout({children,}: Readonly<{
                         setTutorial={setTutorial}
                         helpText={
                             <div>
-                                <Image src={"/images/Bewertungsschema.png"} alt={"Rating"}/>
+                                <Image src={"/images/Bewertungsschema.png"} alt={"Rating"} width={800} height={800}/>
                             </div>
                         }
                 />

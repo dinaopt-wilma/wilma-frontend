@@ -22,9 +22,9 @@ export default function IRO_Layout({children,}: Readonly<{
                         setShowLex={setShowLex}
                         helpText={
                             <div>
-                                Im Rahmen der doppelten Wesentlichkeitsanalyse ist es empfehlenswert,
-                                sowohl Chancen und Risiken als auch Auswirkungen zu formulieren. Die IROs sind in ganzen
-                                Sätzen unter Berücksichtigung der nachfolgenden Kriterien zu formulieren: <br/>
+                                Im Rahmen der doppelten Wesentlichkeitsanalyse ist es empfehlenswert, <br/>
+                                sowohl Chancen und Risiken als auch Auswirkungen zu formulieren. <br/>
+                                Die IROs sind in ganzen Sätzen unter Berücksichtigung der nachfolgenden Kriterien zu formulieren: <br/>
 
                                 <ul className="list-disc list-inside">
                                     <li>

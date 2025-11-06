@@ -21,9 +21,13 @@ export default function Topics_Layout({children,}: Readonly<{
                             step={1}
                             area={"Identifikation der wesentlichen Themen"}
                             setShowLex={setShowLex}
-                            helpText={"Ein Thema ist wesentlich, wenn es finanzielle Chancen oder Risiken für das " +
-                                    "eigene Unternehmen birgt. Aber auch, wenn es große Auswirkungen auf die Gesellschaft " +
-                                    "und die Umwelt hat."}
+                            helpText={
+                                <div>
+                                    Ein Thema ist wesentlich, wenn es finanzielle Chancen oder Risiken für das <br/>
+                                    eigene Unternehmen birgt. Aber auch, wenn es große Auswirkungen auf die <br/>
+                                    Gesellschaft und die Umwelt hat.
+                                </div>
+                            }
                             setTutorial={done ? undefined : setTutorial}
                     />
                     <div className="layout-children-container">
