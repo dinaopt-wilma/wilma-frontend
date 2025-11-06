@@ -1,5 +1,5 @@
 'use client';
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, {createContext, useContext, useEffect, useState} from "react";
 import useDarkreader from "@/hooks/DarkReader";
 
 type ThemeMode = "light" | "dark" | "system";
@@ -13,8 +13,8 @@ interface ThemeContextProps {
 
 const ThemeContext = createContext<ThemeContextProps | undefined>(undefined);
 
-export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
-    const [isDark, { setMode }, mode] = useDarkreader(undefined, undefined, undefined, true);
+export const ThemeProvider = ({children}: { children: React.ReactNode }) => {
+    const [isDark, {setMode}, mode] = useDarkreader(undefined, undefined, undefined, true);
     const [theme, setTheme] = useState<ThemeMode>(mode);
 
     useEffect(() => {
@@ -23,15 +23,15 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
 
     const toggleTheme = () => {
         setTheme(prev =>
-            prev === "system" ? "light" : prev === "light" ? "dark" : "system"
+                prev === "system" ? "light" : prev === "light" ? "dark" : "system"
         );
     };
 
     return (
-        <ThemeContext.Provider value={{ theme, isDark, setTheme, toggleTheme }}>
-    {children}
-    </ThemeContext.Provider>
-);
+            <ThemeContext.Provider value={{theme, isDark, setTheme, toggleTheme}}>
+                {children}
+            </ThemeContext.Provider>
+    );
 };
 
 export const useTheme = () => {

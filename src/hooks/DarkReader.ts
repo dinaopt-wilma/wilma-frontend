@@ -1,13 +1,4 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {
-    auto as followSystemColorScheme,
-    disable as disableDarkMode,
-    DynamicThemeFix,
-    enable as enableDarkMode,
-    exportGeneratedCSS as collectCSS,
-    setFetchMethod,
-    Theme,
-} from 'darkreader';
 
 export type Mode = 'system' | 'light' | 'dark';
 
@@ -38,9 +29,9 @@ const isValidMode = (value: string | null): value is Mode => {
 
 export default function useDarkreader(
     defaultDarken: boolean = false,
-    theme?: Partial<Theme>,
-    fixes?: DynamicThemeFix,
-    allowSystem: boolean = false,
+    theme?: any,
+    fixes?: any,
+    allowSystem: boolean = false
 ): Result {
     const STORAGE_KEY = 'darkreader-mode';
 
@@ -60,59 +51,55 @@ export default function useDarkreader(
     };
 
     const [mode, setMode] = useState<Mode>(getInitialMode);
-
-    const isDark =
-        mode === 'dark' ||
-        (mode === 'system' &&
-            typeof window !== 'undefined' &&
-            window.matchMedia('(prefers-color-scheme: dark)').matches);
-
-
-    useEffect(() => {
-        if (typeof window === 'undefined') return;
-        setFetchMethod(window.fetch);
-    }, []);
-
+    const [isDark, setIsDark] = useState(false);
     const lastApplied = useRef<Mode | null>(null);
 
     useEffect(() => {
-        if (typeof window === 'undefined') return;
+        if (typeof window === "undefined") return;
 
-        if (mode === 'system' && !allowSystem) {
-            const corrected = defaultDarken ? 'dark' : 'light';
-            setMode(corrected);
-            localStorage.setItem(STORAGE_KEY, corrected);
-            lastApplied.current = corrected;
-            return;
-        }
+        let isCancelled = false;
 
-        const applyMode = (selectedMode: Mode) => {
-            if (selectedMode !== 'system') {
-                followSystemColorScheme(false);
-            }
+        async function setupDarkMode() {
+            const darkreader = await import("darkreader");
+            if (isCancelled) return;
 
-            if (selectedMode === 'system' && allowSystem) {
-                followSystemColorScheme(
-                    {...defaultTheme, ...theme},
-                    // @ts-ignore
-                    {...defaultFixes, ...fixes},
-                );
-            } else if (selectedMode === 'dark') {
-                enableDarkMode(
-                    {...defaultTheme, ...theme},
-                    // @ts-ignore
-                    {...defaultFixes, ...fixes},
-                );
-            } else {
-                disableDarkMode();
-            }
-        };
+            const {
+                auto: followSystemColorScheme,
+                disable: disableDarkMode,
+                enable: enableDarkMode,
+                setFetchMethod,
+            } = darkreader;
 
-        if (lastApplied.current !== mode) {
+            setFetchMethod(window.fetch);
+
+            const applyMode = (selectedMode: Mode) => {
+                if (selectedMode !== "system") followSystemColorScheme(false);
+
+                if (selectedMode === "system" && allowSystem) {
+                    followSystemColorScheme({...defaultTheme, ...theme}, {...defaultFixes, ...fixes});
+                } else if (selectedMode === "dark") {
+                    enableDarkMode({...defaultTheme, ...theme}, {...defaultFixes, ...fixes});
+                } else {
+                    disableDarkMode();
+                }
+            };
+
             applyMode(mode);
+
+            const isDarkNow =
+                mode === "dark" ||
+                (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+
+            setIsDark(isDarkNow);
             localStorage.setItem(STORAGE_KEY, mode);
             lastApplied.current = mode;
         }
+
+        setupDarkMode();
+
+        return () => {
+            isCancelled = true;
+        };
     }, [mode, allowSystem]);
 
     const action = useMemo<Action>(() => {
@@ -127,6 +114,11 @@ export default function useDarkreader(
         const setModeAndStore = (newMode: Mode) => {
             if (newMode === 'system' && !allowSystem) return;
             setMode(newMode);
+        };
+
+        const collectCSS = async () => {
+            const darkreader = await import("darkreader");
+            return darkreader.exportGeneratedCSS();
         };
 
         return {toggle, setMode: setModeAndStore, collectCSS};

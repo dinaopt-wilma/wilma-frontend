@@ -10,8 +10,7 @@ interface FormEvent extends React.FormEvent<HTMLFormElement> {
 }
 
 export default function Contact() {
-
-    let [mail, setMail] = useState({name: '', sender: '', subject: '', body: ''});
+    const [mail, setMail] = useState({name: '', sender: '', subject: '', body: ''});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [message, setMessage] = useState('');
     const [error, setError] = useState(false);
