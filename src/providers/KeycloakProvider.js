@@ -1,7 +1,7 @@
 'use client'
 import React, {createContext, useContext, useEffect, useState} from 'react';
-import {initKeycloak, keycloak, logout} from './keycloak';
 import {fetchKeycloakConfig} from "@/api/config";
+import {initKeycloak, keycloak, logout} from "@/auth/keycloak";
 
 const KeycloakContext = createContext({
     initialized: false,

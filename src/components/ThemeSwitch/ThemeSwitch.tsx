@@ -1,23 +1,12 @@
 'use client';
-import React, {useEffect, useState} from "react";
+import React from "react";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faDesktop, faMoon, faSun} from "@fortawesome/free-solid-svg-icons";
-import useDarkreader from "@/hooks/DarkReader";
 import "./ThemeSwitch.css";
+import {useTheme} from "@/providers/ThemeProvider";
 
 const ThemeSwitch = () => {
-    const [, {setMode}, mode] = useDarkreader(undefined, undefined, undefined, true);
-    const [theme, setTheme] = useState(mode);
-
-    useEffect(() => {
-        setMode(theme);
-    }, [theme, setMode]);
-
-    const handleThemeChange = () => {
-        if (theme === "system") setTheme("light");
-        else if (theme === "light") setTheme("dark");
-        else setTheme("system");
-    };
+    const {theme, toggleTheme} = useTheme();
 
     const getIcon = () => {
         if (theme === "system") return faDesktop;
@@ -28,7 +17,7 @@ const ThemeSwitch = () => {
     return (
             <div className="theme-switch-container">
                 <button
-                        onClick={handleThemeChange}
+                        onClick={toggleTheme}
                         className={"theme-switch-button"}
                 >
                     <FontAwesomeIcon
