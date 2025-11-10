@@ -1,11 +1,11 @@
-import SimpleHeader from "@/components/SimpleHeader/SimpleHeader";
 import {Footer} from "@/components/Footer/Footer";
 import "@/app/about/style.css"
+import {Header} from "@/components/Header/Header";
 
 export default function About() {
     return (
             <div className="wilma-page">
-                <SimpleHeader/>
+                <Header simple/>
                 <div className="wilma-container container">
                     <h1>Über Wilma</h1>
                     <p>

@@ -2,11 +2,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import {Footer} from "@/components/Footer/Footer";
-import SimpleHeader from "@/components/SimpleHeader/SimpleHeader";
 import React, {useEffect, useState} from "react";
 import "@/app/styles.css";
 import {getProgress} from "@/api/progress";
 import {keycloak} from "@/auth/keycloak";
+import {Header} from "@/components/Header/Header";
 
 export default function Home() {
     const [currentProgress, setCurrentProgress] = useState<number>(0);
@@ -42,7 +42,7 @@ export default function Home() {
 
     return (
             <main className="main">
-                <SimpleHeader hideWilma={true}/>
+                <Header simple hideWilma/>
                 <div className="home-screen">
                     <div className={"wilma-wrapper"}>
                         <Image

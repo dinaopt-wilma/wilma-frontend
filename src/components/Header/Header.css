@@ -25,6 +25,10 @@
     );
 }
 
+.simple-header::after {
+    background: unset;
+}
+
 .analysis-header span {
     align-content: center;
     padding: unset;

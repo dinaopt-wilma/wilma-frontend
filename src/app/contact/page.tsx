@@ -1,10 +1,10 @@
 'use client'
 import React, {useState} from 'react';
-import {sendmail} from '@/api/mail';
-import SimpleHeader from "@/components/SimpleHeader/SimpleHeader";
+import {sendmail} from '@/api/mail'
 import {Footer} from "@/components/Footer/Footer";
 import {keycloak} from "@/auth/keycloak";
 import "@/app/contact/contact.css"
+import {Header} from "@/components/Header/Header";
 
 interface FormEvent extends React.FormEvent<HTMLFormElement> {
 }
@@ -55,7 +55,7 @@ export default function Contact() {
 
     return (
             <div className="contact-page">
-                <SimpleHeader/>
+                <Header simple/>
                 <div className="contact-container container">
                     <h1>Kontakt</h1>
                     <p>
