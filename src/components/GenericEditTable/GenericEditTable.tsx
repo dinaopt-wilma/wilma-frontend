@@ -5,6 +5,7 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
 import "@/components/GenericEditTable/GenericEditTable.css"
 import TextareaAutosize from "react-textarea-autosize";
+import Dropdown from "react-dropdown";
 
 
 export interface ApiFunctions<T> {
@@ -75,6 +76,18 @@ export default function GenericEditTable<T extends { id?: number }>({
         newEdited[index] = {...newEdited[index], [field]: value};
         setEditedItems(newEdited);
     };
+
+    const handleDropdownChange = async (
+            index: number,
+            field: keyof T,
+            value: string
+    ) => {
+        const newEdited = [...editedItems];
+        const updatedRow = {...newEdited[index], [field]: value};
+        newEdited[index] = updatedRow;
+        setEditedItems(newEdited);
+        await saveChanges(updatedRow, index);
+    }
 
     const handleDeleteRow = async (index: number) => {
         const rowToDelete = editedItems[index];
@@ -336,19 +349,12 @@ export default function GenericEditTable<T extends { id?: number }>({
                                                 <td key={String(col.key)}>
                                                     {isEditing ? (
                                                             col.type === 'dropdown' && col.dropdownOptions ? (
-                                                                    <select
-                                                                            value={String(item[col.key] ?? '')}
-                                                                            onChange={e => handleFieldChange(index, col.key, e.target.value)}
-                                                                            onBlur={() => handleFieldBlur(index)}
+                                                                    <Dropdown
                                                                             className='table-edit-input'
-                                                                    >
-                                                                        {col.dropdownOptions.map(option => (
-                                                                                <option key={option.value}
-                                                                                        value={option.value}>
-                                                                                    {option.label}
-                                                                                </option>
-                                                                        ))}
-                                                                    </select>
+                                                                            options={col.dropdownOptions}
+                                                                            onChange={e => handleDropdownChange(index, col.key, e.value)}
+                                                                            value={String(item[col.key] ?? '')}
+                                                                    />
                                                             ) : col.type === 'number' ? (
                                                                     <input
                                                                             type='number'
