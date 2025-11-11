@@ -59,7 +59,7 @@ const LexChat: React.FC<LexChatProps> = ({enabled, setShowLex}) => {
         }
 
         if (definition.error !== '' && definition.error !== undefined) {
-            return definition.error;
+            return 'Es konnte keine Definition gefunden werden oder es ist ein Fehler aufgetreten.';
         }
 
         if (definition.payload === undefined) return 'error';
