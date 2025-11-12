@@ -1,11 +1,11 @@
 "use client";
 import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {getMatrixValues, getThreshold, updateThreshold} from "@/api/matrix";
-import Matrix from "@/components/Matrix/Matrix";
 import {keycloak} from "@/auth/keycloak";
-import ThresholdInput from "@/components/Matrix/ThresholdInput/ThresholdInput";
+import ThresholdInput from "@/components/ThresholdInput/ThresholdInput";
 import "@/app/matrix/style.css";
 import {Help} from "@/components/Help/Help";
+import Plot from "react-plotly.js";
 
 export default function MatrixView() {
     const [data, setData] = useState<matrix[]>([]);
@@ -132,8 +132,6 @@ export default function MatrixView() {
     const layout = useMemo(
             () => ({
                 autosize: true,
-                width: 900,
-                height: 600,
                 title: "Wesentlichkeitsmatrix",
                 titlefont: {size: 24},
                 xaxis: {
@@ -170,7 +168,7 @@ export default function MatrixView() {
                         line: {color: "gray", dash: "dot", width: 2},
                     },
                 ],
-                margin: {l: 50, r: 50, t: 80, b: 50},
+                margin: {l: 50, r: 50, t: 50, b: 80},
                 showlegend: false,
             }), [threshold]
     );
@@ -183,6 +181,7 @@ export default function MatrixView() {
                 draggable: false,
                 editable: false,
                 staticPlot: false,
+                responsive: true,
             }), []
     );
 
@@ -193,9 +192,14 @@ export default function MatrixView() {
             <div className="matrix-page">
                 <div className="matrix-plot-wrapper">
                     <div className="plot">
-                        <div className="flex justify-center items-center">
-                            <Matrix data={traces} layout={layout} config={config}/>
-                        </div>
+                        < // @ts-ignore
+                                Plot
+                                data={traces}
+                                layout={layout}
+                                config={config}
+                                useResizeHandler={true}
+                                style={{width: '100%', height: '100%'}}
+                        />
                     </div>
                     <div className="sidebar">
                         <h3>Schwellenwert festlegen
