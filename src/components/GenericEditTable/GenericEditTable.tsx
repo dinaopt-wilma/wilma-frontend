@@ -5,6 +5,7 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
 import "@/components/GenericEditTable/GenericEditTable.css"
 import TextareaAutosize from "react-textarea-autosize";
+import Dropdown from "react-dropdown";
 
 
 export interface ApiFunctions<T> {
@@ -16,8 +17,11 @@ export interface ApiFunctions<T> {
 
 export interface ColumnDefinition<T> {
     key: keyof T;
-    header: string;
-    type: "string" | "boolean";
+    header: React.ReactNode;
+    type: "string" | "boolean" | "number" | "dropdown";
+    min?: number;
+    max?: number;
+    dropdownOptions?: { value: string; label: string }[];
 }
 
 interface GenericEditTable<T> {
@@ -25,6 +29,7 @@ interface GenericEditTable<T> {
     columns: ColumnDefinition<T>[];
     api: ApiFunctions<T>;
     newItemFactory: () => T;
+    onItemsChange?: (items: T[]) => void;
 }
 
 export default function GenericEditTable<T extends { id?: number }>({
@@ -32,6 +37,7 @@ export default function GenericEditTable<T extends { id?: number }>({
                                                                         columns,
                                                                         api,
                                                                         newItemFactory,
+                                                                        onItemsChange,
                                                                     }: GenericEditTable<T>) {
 
     const [items, setItems] = useState<T[]>([]);
@@ -46,6 +52,7 @@ export default function GenericEditTable<T extends { id?: number }>({
         try {
             const data = await api.getAll(keycloak.token ?? '');
             setItems(data);
+            onItemsChange?.(data);
         } catch {
             setError('Fehler beim Laden');
         }
@@ -63,12 +70,24 @@ export default function GenericEditTable<T extends { id?: number }>({
     const handleFieldChange = (
             index: number,
             field: keyof T,
-            value: string | boolean
+            value: string | boolean | number
     ) => {
         const newEdited = [...editedItems];
         newEdited[index] = {...newEdited[index], [field]: value};
         setEditedItems(newEdited);
     };
+
+    const handleDropdownChange = async (
+            index: number,
+            field: keyof T,
+            value: string
+    ) => {
+        const newEdited = [...editedItems];
+        const updatedRow = {...newEdited[index], [field]: value};
+        newEdited[index] = updatedRow;
+        setEditedItems(newEdited);
+        await saveChanges(updatedRow, index);
+    }
 
     const handleDeleteRow = async (index: number) => {
         const rowToDelete = editedItems[index];
@@ -79,10 +98,11 @@ export default function GenericEditTable<T extends { id?: number }>({
                 undoStack.push({index: index, eventType: "delete", item: rowToDelete});
                 const newEdited = editedItems.filter((_, i) => i !== index);
                 setEditedItems(newEdited);
-                setItems(prev => prev.filter(row => row.id !== rowToDelete.id));
-                if (isEditing) {
-                    setEditedItems(prev => prev.filter((_, i) => i !== index));
-                }
+                setItems(prev => {
+                    const updated = prev.filter(row => row.id !== rowToDelete.id);
+                    onItemsChange?.(updated);
+                    return updated;
+                });
             } catch {
                 setError('Zeile konnte nicht gelöscht werden.');
                 setTimeout(() => setError(null), 5000);
@@ -107,6 +127,20 @@ export default function GenericEditTable<T extends { id?: number }>({
         await saveChanges(editedRow, index);
     };
 
+    const handleNumberChange = async (index: number, field: keyof T, value: string, min?: number, max?: number) => {
+        let numValue: number = 0;
+
+        if (value === "") {
+            numValue = 0;
+        } else {
+            numValue = Number(value);
+            if (min !== undefined && numValue < min) numValue = min;
+            if (max !== undefined && numValue > max) numValue = max;
+        }
+
+        handleFieldChange(index, field, numValue);
+    };
+
     const handleCheckboxChange = async (index: number, field: keyof T, checked: boolean) => {
         const editedRow = {...editedItems[index], [field]: checked};
         handleFieldChange(index, field, checked);
@@ -123,7 +157,11 @@ export default function GenericEditTable<T extends { id?: number }>({
 
                     if (updatedRow.id) {
                         undoStack.push({index, eventType: 'update', item: originalRow});
-                        setItems(prev => prev.map(row => row.id === editedRow.id ? updatedRow : row));
+                        setItems(prev => {
+                            const updated = prev.map(row => row.id === editedRow.id ? updatedRow : row);
+                            onItemsChange?.(updated);
+                            return updated;
+                        });
                     }
                 }
             } else {
@@ -137,7 +175,11 @@ export default function GenericEditTable<T extends { id?: number }>({
                         return updated;
                     });
 
-                    setItems(prev => [...prev, newRow]);
+                    setItems(prev => {
+                        const updated = [...prev, newRow];
+                        onItemsChange?.(updated);
+                        return updated;
+                    });
                 }
             }
         } catch (err) {
@@ -245,7 +287,10 @@ export default function GenericEditTable<T extends { id?: number }>({
             newEdited.splice(index, 1);
             return newEdited;
         });
-        if (item.id) await api.delete(item.id, keycloak.token ?? '');
+        if (item.id) {
+            await api.delete(item.id, keycloak.token ?? '');
+            await loadItems();
+        }
     };
 
     const revertUpdate = async (revertItem: UndoItem<T>) => {
@@ -256,7 +301,21 @@ export default function GenericEditTable<T extends { id?: number }>({
             newEdited[index] = item;
             return newEdited;
         });
-        if (item.id) await api.update(item.id, item, keycloak.token ?? '');
+        if (item.id) {
+            await api.update(item.id, item, keycloak.token ?? '');
+            await loadItems();
+        }
+    };
+
+    const getDisplayValue = (col: ColumnDefinition<T>, item: T): string => {
+        if (col.type === 'boolean') {
+            return item[col.key] ? 'Ja' : 'Nein';
+        }
+        if (col.type === 'dropdown' && col.dropdownOptions) {
+            const option = col.dropdownOptions.find(opt => opt.value === String(item[col.key]));
+            return option?.label ?? String(item[col.key] || '\u00A0');
+        }
+        return String(item[col.key] || '\u00A0');
     };
 
     return (
@@ -289,7 +348,25 @@ export default function GenericEditTable<T extends { id?: number }>({
                                         {columns.map(col => (
                                                 <td key={String(col.key)}>
                                                     {isEditing ? (
-                                                            col.type === 'boolean' ? (
+                                                            col.type === 'dropdown' && col.dropdownOptions ? (
+                                                                    <Dropdown
+                                                                            className='table-edit-input'
+                                                                            options={col.dropdownOptions}
+                                                                            onChange={e => handleDropdownChange(index, col.key, e.value)}
+                                                                            value={String(item[col.key] ?? '')}
+                                                                    />
+                                                            ) : col.type === 'number' ? (
+                                                                    <input
+                                                                            type='number'
+                                                                            min={col.min}
+                                                                            max={col.max}
+                                                                            step="1"
+                                                                            value={String(item[col.key] ?? '')}
+                                                                            onChange={e => handleNumberChange(index, col.key, e.target.value, col.min, col.max)}
+                                                                            onBlur={() => handleFieldBlur(index)}
+                                                                            className='table-edit-input'
+                                                                    />
+                                                            ) : col.type === 'boolean' ? (
                                                                     <input
                                                                             type='checkbox'
                                                                             checked={!!item[col.key]}
@@ -306,9 +383,7 @@ export default function GenericEditTable<T extends { id?: number }>({
                                                             )
                                                     ) : (
                                                             <p className='text-display'>
-                                                                {col.type === 'boolean'
-                                                                        ? (item[col.key] ? 'Ja' : 'Nein')
-                                                                        : String(item[col.key] || '\u00A0')}
+                                                                {getDisplayValue(col, item)}
                                                             </p>
                                                     )}
                                                 </td>
