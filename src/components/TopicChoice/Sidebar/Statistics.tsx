@@ -48,6 +48,7 @@ export const Statistics: React.FC<StatisticsProps> = ({topics}) => {
                             },
                         ]}
                         layout={{
+                            // @ts-ignore
                             title: 'Aktueller Fokus',
                             yaxis: {range: [0, 1]},
                             autosize: false,

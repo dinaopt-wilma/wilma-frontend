@@ -5,7 +5,10 @@ import {keycloak} from "@/auth/keycloak";
 import ThresholdInput from "@/components/ThresholdInput/ThresholdInput";
 import "@/app/matrix/style.css";
 import {Help} from "@/components/Help/Help";
-import Plot from "react-plotly.js";
+import dynamic from "next/dynamic";
+
+// @ts-ignore
+const Plot = dynamic(() => import('react-plotly.js'), {ssr: false});
 
 export default function MatrixView() {
     const [data, setData] = useState<matrix[]>([]);
@@ -192,9 +195,10 @@ export default function MatrixView() {
             <div className="matrix-page">
                 <div className="matrix-plot-wrapper">
                     <div className="plot">
-                        < // @ts-ignore
-                                Plot
+                        <Plot
+                                // @ts-ignore
                                 data={traces}
+                                // @ts-ignore
                                 layout={layout}
                                 config={config}
                                 useResizeHandler={true}
