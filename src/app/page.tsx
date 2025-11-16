@@ -72,7 +72,7 @@ export default function Home() {
                                 <div>
                                     <Link href={"/workgroup"}>
                                         <button>
-                                            <span>Festlegung Kernteam</span>
+                                            <span>Benennung Kernteam</span>
                                         </button>
                                     </Link>
                                 </div>
