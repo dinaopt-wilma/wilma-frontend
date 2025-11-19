@@ -114,48 +114,54 @@ export default function SwotAnalysisPage() {
                     </button>
                 </div>
 
-                <table className={"swot-table"}>
-                    <thead>
-                    <tr>
-                        <th rowSpan={2} colSpan={2}>SWOT</th>
-                        <th colSpan={2}>Unternehmensanalyse (Interne Analyse)</th>
-                    </tr>
-                    <tr>
-                        <th>Stärken</th>
-                        <th>Schwächen</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <th rowSpan={2}>Umweltanalyse <br/> (Externe Analyse)</th>
-                        <th>Chancen</th>
-                        <td>
-                            <SwotCell items={getItemsForType(SwotStrategyType.SO)} strategyType={SwotStrategyType.SO}
-                                      isEditing={isEditing} onItemChange={onItemChange} onItemAdd={onItemAdd}
-                                      onItemDelete={onItemDelete} onBlur={onBlur}/>
-                        </td>
-                        <td>
-                            <SwotCell items={getItemsForType(SwotStrategyType.WO)} strategyType={SwotStrategyType.WO}
-                                      isEditing={isEditing} onItemChange={onItemChange} onItemAdd={onItemAdd}
-                                      onItemDelete={onItemDelete} onBlur={onBlur}/>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th>Risiken</th>
-                        <td>
-                            <SwotCell items={getItemsForType(SwotStrategyType.ST)} strategyType={SwotStrategyType.ST}
-                                      isEditing={isEditing} onItemChange={onItemChange} onItemAdd={onItemAdd}
-                                      onItemDelete={onItemDelete} onBlur={onBlur}/>
-                        </td>
-                        <td>
-                            <SwotCell items={getItemsForType(SwotStrategyType.WT)} strategyType={SwotStrategyType.WT}
-                                      isEditing={isEditing} onItemChange={onItemChange} onItemAdd={onItemAdd}
-                                      onItemDelete={onItemDelete} onBlur={onBlur}/>
-                        </td>
-                    </tr>
-                    </tbody>
+                <div className="swot-table-wrapper">
+                    <table className={"swot-table"}>
+                        <thead>
+                        <tr>
+                            <th rowSpan={2} colSpan={2}>SWOT</th>
+                            <th colSpan={2}>Unternehmensanalyse (Interne Analyse)</th>
+                        </tr>
+                        <tr>
+                            <th>Stärken</th>
+                            <th>Schwächen</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <th rowSpan={2}>Umweltanalyse <br/> (Externe Analyse)</th>
+                            <th>Chancen</th>
+                            <td>
+                                <SwotCell items={getItemsForType(SwotStrategyType.SO)}
+                                          strategyType={SwotStrategyType.SO}
+                                          isEditing={isEditing} onItemChange={onItemChange} onItemAdd={onItemAdd}
+                                          onItemDelete={onItemDelete} onBlur={onBlur}/>
+                            </td>
+                            <td>
+                                <SwotCell items={getItemsForType(SwotStrategyType.WO)}
+                                          strategyType={SwotStrategyType.WO}
+                                          isEditing={isEditing} onItemChange={onItemChange} onItemAdd={onItemAdd}
+                                          onItemDelete={onItemDelete} onBlur={onBlur}/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Risiken</th>
+                            <td>
+                                <SwotCell items={getItemsForType(SwotStrategyType.ST)}
+                                          strategyType={SwotStrategyType.ST}
+                                          isEditing={isEditing} onItemChange={onItemChange} onItemAdd={onItemAdd}
+                                          onItemDelete={onItemDelete} onBlur={onBlur}/>
+                            </td>
+                            <td>
+                                <SwotCell items={getItemsForType(SwotStrategyType.WT)}
+                                          strategyType={SwotStrategyType.WT}
+                                          isEditing={isEditing} onItemChange={onItemChange} onItemAdd={onItemAdd}
+                                          onItemDelete={onItemDelete} onBlur={onBlur}/>
+                            </td>
+                        </tr>
+                        </tbody>
 
-                </table>
+                    </table>
+                </div>
             </div>
     );
 }
