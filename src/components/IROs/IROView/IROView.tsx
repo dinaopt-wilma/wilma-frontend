@@ -11,6 +11,7 @@ import TextareaAutosize from "react-textarea-autosize";
 import {keycloak} from "@/auth/keycloak";
 import {TYPES_ORDER} from "@/constants/order";
 import {useDragAndDrop} from "@/hooks/DragAndDrop";
+import {full_topic} from "@/types/topic";
 
 interface IROViewProps {
     topics: full_topic[],

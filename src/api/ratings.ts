@@ -15,19 +15,6 @@ export async function getRatings(jwt: string): Promise<rating[]> {
 }
 
 /**
- * Sends a deletion request to the API.
- *
- * @param _id The ID of the rating
- * @param jwt
- */
-export async function deleteRating(_id: number, jwt: string): Promise<any> {
-    let result = await UseFetch(API_URL + `ratings/${_id}`, jwt, {
-        method: "DELETE"
-    });
-    return result.status;
-}
-
-/**
  * Sends a new rating to the API.
  *
  * @returns {Promise<rating>} the server's response.

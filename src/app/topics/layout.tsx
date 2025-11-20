@@ -5,6 +5,7 @@ import LexChat from "@/components/LexChat/LexChat";
 import {topicsJoyride} from "@/app/topics/joyride";
 import {TopicContextProvider} from "@/app/topics/context";
 import Joyride from "@/components/Joyride";
+import {TopicType} from "@/types/topic";
 
 export default function Topics_Layout({children,}: Readonly<{
     children: React.ReactNode;
@@ -12,9 +13,10 @@ export default function Topics_Layout({children,}: Readonly<{
     const [showLex, setShowLex] = useState<boolean>(false);
     const [tutorial, setTutorial] = useState<boolean>(false);
     const [done, setDone] = useState<boolean>(false);
+    const [topicLevel, setTopicLevel] = useState<TopicType | null>(null);
 
     return (
-            <TopicContextProvider done={done} setDone={setDone}>
+            <TopicContextProvider done={done} setDone={setDone} topicLevel={topicLevel} setTopicLevel={setTopicLevel}>
                 <div className="layout-container">
                     <LexChat enabled={showLex} setShowLex={setShowLex}/>
                     <Header
@@ -28,7 +30,7 @@ export default function Topics_Layout({children,}: Readonly<{
                                     Gesellschaft und die Umwelt hat.
                                 </div>
                             }
-                            setTutorial={done ? undefined : setTutorial}
+                            setTutorial={done || !topicLevel || topicLevel !== TopicType.ESRS ? undefined : setTutorial}
                     />
                     <div className="layout-children-container">
                         <Joyride tutorial={tutorial} setTutorial={setTutorial} steps={topicsJoyride.steps}/>

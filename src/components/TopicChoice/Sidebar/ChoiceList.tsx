@@ -3,13 +3,13 @@ import {MAYBE, NO, YES} from "@/constants/topic_status";
 import {deleteTopic, putFullTopic} from "@/api/topics";
 import './ChoiceList.css';
 import {deleteAllIROs} from "@/api/iros";
-import {deleteKPIRatings} from "@/api/kpis";
 import {ConfirmationDialogue} from "@/components/Popup/ConfirmationDialogue";
 import {keycloak} from "@/auth/keycloak";
 import {resetThreshold} from "@/api/matrix";
+import {full_topic, sub_sub_topic, sub_topic} from "@/types/topic";
 
 export const ChoiceList = (props: any) => {
-    let [sortedTopics, setSortedTopics] = useState<full_topic[]>([]);
+    const [sortedTopics, setSortedTopics] = useState<full_topic[]>([]);
     const [isDialogueOpen, setIsDialogueOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
 
@@ -109,16 +109,14 @@ export const ChoiceList = (props: any) => {
 
         props.setTopics(newList);
         await deleteAllIROs(keycloak.token ?? '');
-        await deleteKPIRatings(keycloak.token ?? '');
         await deleteAllIROs(keycloak.token ?? '');
-        await deleteKPIRatings(keycloak.token ?? '');
         await resetThreshold(keycloak.token ?? '');
     }
 
     if (sortedTopics !== null)
         return (
                 <div className={"choice-list"}>
-                    <a className="m-15">Aktuelle Themenliste:</a>
+                    <a className="m-15 pt-5">Aktuelle Themenliste:</a>
                     <div className="search-container">
                         <input
                                 type="text"

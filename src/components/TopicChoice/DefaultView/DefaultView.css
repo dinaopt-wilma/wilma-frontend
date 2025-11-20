@@ -2,18 +2,19 @@
     display: grid;
     grid-auto-rows: 1fr;
     grid-template-columns: 3fr 1fr;
-    height: 85vh;
-    max-height: 85vh;
+
+    overflow: hidden;
+    height: 100%;
 }
 
 .results {
-    height: 85vh;
-
     margin-top: 10px;
 
     display: flex;
     flex-direction: column;
     overflow: auto;
+
+    flex-grow: 1;
 }
 
 .results-container {
@@ -21,6 +22,7 @@
 
     display: flex;
     flex-direction: column;
+    min-height: 0;
 }
 
 .results button {
@@ -45,7 +47,9 @@
 
 .topics-main {
     padding-top: 10px;
-    max-height: inherit;
+    height: 100%;
+
+    overflow: auto;
 }
 
 .method-choice {
