@@ -25,14 +25,16 @@
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
 
     padding-left: 35px;
     padding-top: 15px;
 }
 
 .vsme-container li {
-    width: 22%;
-    height: 275px;
+    width: 25%;
+    height: 265px;
 
     padding: 15px;
 
