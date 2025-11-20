@@ -42,6 +42,8 @@ export const VSMEView = ({topics, setTopics, updateTopic}: VSMEViewProps) => {
             const primaryDiff = primaryOrder[aMain] - primaryOrder[bMain];
             if (primaryDiff !== 0) return primaryDiff;
 
+            if (!aRest || !bMain || !bRest) return primaryDiff;
+
             const aLetter = aRest[0];
             const bLetter = bRest[0];
             if (aLetter !== bLetter) {
