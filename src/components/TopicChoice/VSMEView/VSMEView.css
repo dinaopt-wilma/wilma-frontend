@@ -5,7 +5,7 @@
     display: flex;
     flex-direction: column;
 
-    padding: 35px 10px 10px;
+    padding: 30px 20px 20px;
     box-sizing: border-box;
     background-color: var(--clr-primary-lt);
 
@@ -27,6 +27,7 @@
     flex-wrap: wrap;
 
     padding-left: 35px;
+    padding-top: 15px;
 }
 
 .vsme-container li {
@@ -42,7 +43,7 @@
 .vsme-container .heading-container {
     display: flex;
     flex-direction: row;
-    padding: 2px;
+    padding: 35px 2px 2px;
 
     cursor: pointer;
 }
