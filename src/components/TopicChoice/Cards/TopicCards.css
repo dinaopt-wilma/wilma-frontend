@@ -18,14 +18,6 @@
     color: var(--clr-primary-dkr);
 }
 
-.topic-cards li {
-    margin: 5px;
-    padding: 5px;
-    background-color: var(--clr-primary-lt);
-    border-radius: var(--br-base);
-    box-shadow: var(--bs-base);
-}
-
 .topic-item {
     margin-left: 10px;
     margin-right: 10px;

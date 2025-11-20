@@ -8,6 +8,7 @@ import {MAYBE} from "@/constants/topic_status";
 import {ListItem} from "../ListItem";
 import "./ListContainer.css";
 import "./TopicTree.css";
+import {full_topic} from "@/types/topic";
 
 type ListContainerProps = {
     topics: full_topic[];

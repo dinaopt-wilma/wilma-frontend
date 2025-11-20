@@ -1,5 +1,6 @@
 'use server'
 import {UseFetch} from "@/api/util/fetchWrapper";
+import {topic, full_topic, chosen_type} from "@/types/topic";
 
 const API_URL: string | undefined = process.env.API_URL
 
@@ -45,6 +46,7 @@ export async function getChosenTopics(jwt: string): Promise<full_topic[]> {
  * Sends a new topic to the API.
  *
  * @param topic
+ * @param jwt
  */
 export async function postTopic(topic: topic, jwt: string): Promise<full_topic> {
     let result = await UseFetch(API_URL + `topics/`, jwt, {
@@ -69,6 +71,21 @@ export async function deleteTopic(_id: number, jwt: string): Promise<number> {
     return result.status;
 }
 
+export async function getChosenType(jwt: string): Promise<any> {
+    let result = await UseFetch(API_URL + `topics/type`, jwt, {});
+
+    return result.json();
+}
+
+
+export async function postChosenType(type: chosen_type, jwt: string): Promise<any> {
+    let result = await UseFetch(API_URL + `topics/type`, jwt, {
+        method: "POST",
+        body: JSON.stringify(type)
+    });
+
+    return result.status;
+}
 
 /**
  *
@@ -85,7 +102,8 @@ function formatTopics(topics: any[]): full_topic[] {
             SubSubTopic: topic.SubSubTopic,
             status: topic.FullTopic.status,
             comment: topic.FullTopic.comment,
-            supply_chain: topic.FullTopic.supply_chain
+            supply_chain: topic.FullTopic.supply_chain,
+            type: topic.FullTopic.type
         })
     }
 

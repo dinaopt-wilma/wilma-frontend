@@ -5,6 +5,7 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faPlus, faRotate, faTrash} from "@fortawesome/free-solid-svg-icons";
 import TextareaAutosize from 'react-textarea-autosize';
 import InfoInput from "@/components/IROs/IROSuggestions/InfoInput/InfoInput";
+import {full_topic} from "@/types/topic";
 
 interface IROSuggestionProps {
     topic: full_topic | null;

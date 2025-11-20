@@ -2,12 +2,12 @@ import React, {useEffect, useState} from "react";
 import {MAYBE, NO, YES} from "@/constants/topic_status";
 import './TopicCards.css';
 import {ListItem} from "@/components/TopicChoice/ListItem";
+import {full_topic} from "@/types/topic";
 
 const TOPIC_NUM = 5;
 
 export const TopicCards = (props: any) => {
     let [currentTopics, setCurrentTopics] = useState<full_topic[]>([]);
-    let [comments, setComments] = useState<string[]>(["", "", "", "", ""]);
 
     useEffect(() => {
         updateTopics();
@@ -51,21 +51,12 @@ export const TopicCards = (props: any) => {
                         return topic;
                     });
         }
-        let currentComments: string[] = [];
-
-        topics.forEach((topic: full_topic) => {
-            if (topic.comment !== null)
-                currentComments.push(topic.comment);
-            else
-                currentComments.push("");
-        });
 
         setCurrentTopics(topics);
-        setComments(currentComments);
     }
 
     function updateTopic(topic: full_topic, status: number | null, comment: string | null, supply_chain: string | null) {
-        props.updateTopic(topic, status, comment,supply_chain);
+        props.updateTopic(topic, status, comment, supply_chain);
         if (status !== null)
             setCurrentTopics(currentTopics.filter((item: full_topic) => {
                 return topic.id !== item.id;
@@ -79,12 +70,12 @@ export const TopicCards = (props: any) => {
                         <ul style={{listStyleType: "none"}}>
                             {currentTopics.map((item: full_topic) => {
                                 return (
-                                    <ListItem
-                                            key={item.id}
-                                            showMaybe={true}
-                                            item={item}
-                                            updateTopic={updateTopic}
-                                    />
+                                        <ListItem
+                                                key={item.id}
+                                                showMaybe={true}
+                                                item={item}
+                                                updateTopic={updateTopic}
+                                        />
                                 );
                             })}
                         </ul>

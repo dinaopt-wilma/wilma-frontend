@@ -3,7 +3,7 @@
 import React, {useMemo} from 'react';
 import dynamic from 'next/dynamic';
 import {YES} from '@/constants/topic_status';
-import '../TopicContainer.css';
+import {full_topic} from "@/types/topic";
 
 // @ts-ignore
 const Plot = dynamic(() => import('react-plotly.js'), {ssr: false});

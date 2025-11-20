@@ -6,6 +6,7 @@ import OpenAI from "openai";
 import ChatCompletionMessageParam = Chat.ChatCompletionMessageParam;
 import Chat = OpenAI.Chat;
 import {PromptOptions} from "@/components/IROs/IROSuggestions/IROSuggestions";
+import {full_topic} from "@/types/topic";
 
 const IROSchema = z.object({
     type: z.enum(["Chance", "Risiko", "Auswirkung"]),

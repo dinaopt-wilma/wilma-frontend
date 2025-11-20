@@ -14,6 +14,7 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {helpMessages} from "@/components/Rating/HelpMessages";
 import {TYPES_ORDER} from "@/constants/order";
 import "./Rating.css";
+import {full_topic} from "@/types/topic";
 
 type JoinedIro = {
     iro: iro;
@@ -218,7 +219,7 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                     <div className="rating-field-wrapper">
                         {currentIros.length === 0 ? (
                                 <div className="rating-empty">
-                                    Keine Themen.
+                                    Kein IRO gewählt.
                                 </div>
                         ) : (
                                 selectedIro && (
