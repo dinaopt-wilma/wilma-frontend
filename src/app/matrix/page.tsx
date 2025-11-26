@@ -30,10 +30,10 @@ export default function MatrixView() {
 
     const rootStyles = useMemo(() => getComputedStyle(document.documentElement), []);
     const colorEnvironment = useMemo(
-            () => rootStyles.getPropertyValue("--wilma-red").trim(), [rootStyles]
+            () => rootStyles.getPropertyValue("--wilma-green").trim(), [rootStyles]
     );
     const colorSocial = useMemo(
-            () => rootStyles.getPropertyValue("--wilma-green").trim(), [rootStyles]
+            () => rootStyles.getPropertyValue("--wilma-red").trim(), [rootStyles]
     );
     const colorGovernance = useMemo(
             () => rootStyles.getPropertyValue("--wilma-blue").trim(), [rootStyles]
