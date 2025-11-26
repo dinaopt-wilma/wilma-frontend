@@ -11,7 +11,7 @@ import TextareaAutosize from "react-textarea-autosize";
 import {keycloak} from "@/auth/keycloak";
 import {TYPES_ORDER} from "@/constants/order";
 import {useDragAndDrop} from "@/hooks/DragAndDrop";
-import {full_topic} from "@/types/topic";
+import {full_topic, TopicType} from "@/types/topic";
 
 interface IROViewProps {
     topics: full_topic[],
@@ -193,7 +193,7 @@ export const IROView = ({
                                         </div>
 
                                         {
-                                                !hasTopicIro(topic) && (
+                                                !hasTopicIro(topic) && topic.type !== TopicType.VSME_BASE && (
                                                         <div className={"flex flex-row w-full justify-start"}>
                                                             <div className={"grow"}/>
                                                             <button
