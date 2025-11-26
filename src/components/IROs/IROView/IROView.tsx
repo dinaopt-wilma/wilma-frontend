@@ -194,7 +194,7 @@ export const IROView = ({
 
                                         {
                                                 !hasTopicIro(topic) && topic.type !== TopicType.VSME_BASE && (
-                                                        <div className={"flex flex-row w-full justify-start"}>
+                                                        <div className={"flex flex-row w-full justify-start ml-5"}>
                                                             <div className={"grow"}/>
                                                             <button
                                                                     onClick={(e) => {
