@@ -188,13 +188,13 @@ export const IROView = ({
                                             {topic.SubSubTopic?.name}
                                             <div className={"flex justify-end"}>
                                                 {hasTopicIro(topic) &&
-                                                        <FontAwesomeIcon className={"ml-5"} icon={faCheck}/>}
+                                                        <FontAwesomeIcon className={"m-5"} icon={faCheck}/>}
                                             </div>
                                         </div>
 
                                         {
                                                 !hasTopicIro(topic) && topic.type !== TopicType.VSME_BASE && (
-                                                        <div className={"flex flex-row w-full justify-start ml-5"}>
+                                                        <div className={"flex flex-row w-full justify-start"}>
                                                             <div className={"grow"}/>
                                                             <button
                                                                     onClick={(e) => {
