@@ -33,7 +33,8 @@ const TopicContainer: React.FC<TopicContainerProps> = ({
                     setTopics(r.filter((topic) => {
                         if (topic.type === topicLevel)
                             return true;
-                        if (topicLevel === TopicType.VSME_EXTRA && topic.type === TopicType.VSME_BASE)
+                        if (topicLevel === TopicType.VSME_EXTRA && topic.type === TopicType.VSME_BASE ||
+                                (topicLevel === TopicType.VSME_EXTRA || topicLevel === TopicType.VSME_BASE) && topic.type === TopicType.VSME_CUSTOM)
                             return true;
                     }))
                 });

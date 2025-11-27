@@ -15,6 +15,7 @@ import {helpMessages} from "@/components/Rating/HelpMessages";
 import {TYPES_ORDER} from "@/constants/order";
 import "./Rating.css";
 import {full_topic} from "@/types/topic";
+import {sortTopics} from "@/util/sort";
 
 type JoinedIro = {
     iro: iro;
@@ -61,7 +62,7 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
             }));
 
             setIros(joined);
-            setTopics(fetchedTopics);
+            setTopics(sortTopics(fetchedTopics));
             setRatings(fetchedRatings);
         };
 

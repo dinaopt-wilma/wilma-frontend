@@ -9,6 +9,7 @@ import {faAngleDown} from "@fortawesome/free-solid-svg-icons/faAngleDown";
 import {NO} from "@/constants/topic_status";
 import {CustomTopics} from "@/components/TopicChoice/CustomTopic/CustomTopics";
 import {faCheck, faXmark} from "@fortawesome/free-solid-svg-icons";
+import {sortTopics} from "@/util/sort";
 
 interface VSMEViewProps {
     topics: full_topic[];
@@ -27,35 +28,6 @@ export const VSMEView = ({topics, setTopics, updateTopic}: VSMEViewProps) => {
     const [showBase, setShowBase] = useState(false);
     const [showExtra, setShowExtra,] = useState(false);
     const [showCustom, setShowCustom] = useState(false);
-
-    function sortTopics(topics: full_topic[]): full_topic[] {
-        const primaryOrder: Record<string, number> = {
-            E: 0,
-            S: 1,
-            G: 2
-        };
-
-        return topics.sort((a, b) => {
-            const [aMain, aRest] = a.Topic.code.split("-");
-            const [bMain, bRest] = b.Topic.code.split("-");
-
-            const primaryDiff = primaryOrder[aMain] - primaryOrder[bMain];
-            if (primaryDiff !== 0) return primaryDiff;
-
-            if (!aRest || !bMain || !bRest) return primaryDiff;
-
-            const aLetter = aRest[0];
-            const bLetter = bRest[0];
-            if (aLetter !== bLetter) {
-                return aLetter.localeCompare(bLetter);
-            }
-
-            const aNum = parseInt(aRest.slice(1), 10);
-            const bNum = parseInt(bRest.slice(1), 10);
-
-            return aNum - bNum;
-        });
-    }
 
     function renderTopics(topics: full_topic[]) {
         return topics.map((topic: full_topic) => {

@@ -6,6 +6,7 @@ import {IROView} from "@/components/IROs/IROView/IROView";
 import AreaHeader, {Area} from "@/components/AreaHeader/AreaHeader";
 import {keycloak} from "@/auth/keycloak";
 import {full_topic} from "@/types/topic";
+import {sortTopics} from "@/util/sort";
 
 export default function IROPage() {
     const [topics, setTopics] = useState<full_topic[]>([]);
@@ -19,7 +20,7 @@ export default function IROPage() {
 
     useEffect(() => {
         getChosenTopics(keycloak.token ?? '').then(r => {
-            setTopics(r);
+            setTopics(sortTopics(r));
         });
     }, []);
 
