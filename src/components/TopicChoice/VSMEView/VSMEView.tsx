@@ -84,7 +84,8 @@ export const VSMEView = ({topics, setTopics, updateTopic}: VSMEViewProps) => {
                     </button>
                     <h3>Basismodul</h3>
                 </div>
-                <span>Der VSME-Standard beinhaltet ein Basismodul. Zu diesen Themen können weitere Informationen eingegeben werden.</span>
+                <span>Das Basismodul des VSME ist ein freiwilliger Berichtsrahmen für KMU und enthält Mindestanforderungen. Zu den Themen des Basismoduls können Sie weitere Informationen eingeben.
+                <br/>Hinweis: Bitte beachten Sie, dass die übergreifenden Inhalte des VSME hier nicht aufgeführt werden.</span>
                 {
                         showBase && (
                                 <ul>
@@ -101,10 +102,12 @@ export const VSMEView = ({topics, setTopics, updateTopic}: VSMEViewProps) => {
                                         </button>
                                         <h3>Umfassendes Modul</h3>
                                     </div>
-                                    <span>Diese Themen können optional übersprungen werden, indem sie mit dem &quot;<FontAwesomeIcon
-                                            icon={faXmark}/>&quot; entfernt werden.
+                                    <span>Das umfassende Modul des VSME bietet vertiefende Inhalte. Diese Themen können optional übersprungen werden, indem sie mit dem &quot;
+                                        <FontAwesomeIcon
+                                                icon={faXmark}/>&quot; entfernt werden.
                                         Entfernte Themen können jederzeit mit einem Klick auf das &quot;<FontAwesomeIcon
                                                 icon={faCheck}/>&quot; wiederhergestellt werden.
+                                        <br/>Hinweis: Bitte beachten Sie, dass die übergreifenden Inhalte des VSME hier nicht aufgeführt werden.
                                     </span>
                                     {
                                             showExtra && (
