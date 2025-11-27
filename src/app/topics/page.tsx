@@ -10,6 +10,7 @@ const TopicMapping = {
     "ESRS": "ESRS",
     "VSME_BASE": "VSME - Basis",
     "VSME_EXTRA": "VSME - Basis und umfassend",
+    "VSME_CUSTOM": "",
 }
 
 
