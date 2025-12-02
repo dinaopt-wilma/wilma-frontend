@@ -1,9 +1,10 @@
 'use server'
 import {UseFetch} from "@/api/util/fetchWrapper";
+import {threshold} from "@/types/matrix";
 
 const API_URL: string | undefined = process.env.API_URL;
 
-export async function getMatrixValues(jwt: string): Promise<matrix[]> {
+export async function getMatrixValues(jwt: string): Promise<any[]> {
     try {
         const result = await UseFetch(API_URL + "matrix", jwt, {
             method: "GET",

@@ -6,12 +6,34 @@ import ThresholdInput from "@/components/ThresholdInput/ThresholdInput";
 import "@/app/matrix/style.css";
 import {Help} from "@/components/Help/Help";
 import dynamic from "next/dynamic";
+import {topic} from "@/types/topic";
+import {matrixRow, threshold} from "@/types/matrix";
 
 // @ts-ignore
 const Plot = dynamic(() => import('react-plotly.js'), {ssr: false});
 
+interface GroupedTopic {
+    topic: topic;
+    ratings: rating[];
+}
+
+interface CalculatedTopic {
+    name: string;
+    code: string;
+    financial_impact: number;
+    external_impact: number;
+}
+
+interface filters {
+    governance: boolean;
+    social: boolean;
+    environment: boolean;
+    essential: boolean;
+    nonEssential: boolean;
+};
+
 export default function MatrixView() {
-    const [data, setData] = useState<matrix[]>([]);
+    const [rawData, setRawData] = useState<matrixRow[]>([]);
     const [threshold, setThreshold] = useState<threshold>({
         inside_out_threshold: 0,
         outside_in_threshold: 0,
@@ -48,7 +70,7 @@ export default function MatrixView() {
                     getThreshold(token),
                 ]);
 
-                setData(matrixValues);
+                setRawData(matrixValues);
                 setThreshold(thresholdValues);
             } catch (err) {
                 console.error("Error fetching matrix data:", err);
@@ -59,6 +81,70 @@ export default function MatrixView() {
         fetchAll().then(() => setLoading(false));
     }, []);
 
+    const groupedByTopic = useMemo<GroupedTopic[]>(() => {
+        const topicMap = new Map<number, GroupedTopic>();
+
+        rawData.forEach(row => {
+            const topicId = row.topic.id;
+            if (!topicId) return;
+
+            if (!topicMap.has(topicId)) {
+                topicMap.set(topicId, {
+                    topic: row.topic,
+                    ratings: []
+                });
+            }
+
+            topicMap.get(topicId)!.ratings.push({
+                ...row.rating,
+                iroType: row.iro.type
+            } as any);
+        });
+
+        return Array.from(topicMap.values());
+    }, [rawData]);
+
+    const calculateFinancialImpact = useCallback((ratings: any[]) => {
+        const financialRatings = ratings.filter(r =>
+                r.iroType === 'Chance' || r.iroType === 'Risiko'
+        );
+
+        if (financialRatings.length === 0) return 0;
+
+        const impacts = financialRatings.map(rating =>
+                ((rating.financial_impact ?? 0) * (rating.financial_probability ?? 0)) / 100
+        );
+
+        return Math.max(...impacts);
+    }, []);
+
+    const calculateExternalImpact = useCallback((ratings: any[]) => {
+        const impactRatings = ratings.filter(r => r.iroType === 'Auswirkung');
+
+        if (impactRatings.length === 0) return 0;
+
+        const impacts = impactRatings.map(rating => {
+            const probability = rating.is_reality ? 1.0 : (rating.impact_probability ?? 100) / 100.0;
+
+            const severity = rating.impact_severity !== undefined && rating.impact_severity !== null
+                    ? ((rating.impact_extent ?? 0) + (rating.impact_scope ?? 0) + (rating.impact_severity ?? 0)) / 3
+                    : ((rating.impact_extent ?? 0) + (rating.impact_scope ?? 0)) / 2;
+
+            return probability * severity;
+        });
+
+        return impacts.reduce((sum, val) => sum + val, 0) / impacts.length;
+    }, []);
+
+    const calculatedData = useMemo<CalculatedTopic[]>(() => {
+        return groupedByTopic.map(({topic, ratings}) => ({
+            name: topic.name,
+            code: topic.code,
+            financial_impact: calculateFinancialImpact(ratings),
+            external_impact: calculateExternalImpact(ratings),
+        }));
+    }, [groupedByTopic, calculateFinancialImpact, calculateExternalImpact]);
+
     const classifyStatus = useCallback(
             (x: number, y: number) =>
                     y >= threshold.inside_out_threshold || x >= threshold.outside_in_threshold
@@ -68,7 +154,7 @@ export default function MatrixView() {
     );
 
     const createTrace = useCallback(
-            (data: any[], color: string, name: string) => {
+            (data: CalculatedTopic[], color: string, name: string) => {
                 const filteredData = data.filter((d) => {
                     const status = classifyStatus(d.external_impact, d.financial_impact);
                     return filters[status === "wesentlich" ? "essential" : "nonEssential"];
@@ -120,17 +206,17 @@ export default function MatrixView() {
     );
 
     const traces = useMemo(() => {
-        if (!Array.isArray(data)) return [];
-        const governance = filters.governance ? data.filter((d) => d.code.startsWith("G")) : [];
-        const social = filters.social ? data.filter((d) => d.code.startsWith("S")) : [];
-        const environment = filters.environment ? data.filter((d) => d.code.startsWith("E")) : [];
+        if (!Array.isArray(calculatedData)) return [];
+        const governance = filters.governance ? calculatedData.filter((d) => d.code.startsWith("G")) : [];
+        const social = filters.social ? calculatedData.filter((d) => d.code.startsWith("S")) : [];
+        const environment = filters.environment ? calculatedData.filter((d) => d.code.startsWith("E")) : [];
 
         return [
             createTrace(governance, colorGovernance, "Governance"),
             createTrace(social, colorSocial, "Social"),
             createTrace(environment, colorEnvironment, "Environment"),
         ];
-    }, [data, filters, createTrace]);
+    }, [calculatedData, filters, createTrace, colorGovernance, colorSocial, colorEnvironment]);
 
     const layout = useMemo(
             () => ({
