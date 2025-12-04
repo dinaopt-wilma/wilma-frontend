@@ -1,4 +1,4 @@
-import React, {useState, ReactNode} from 'react';
+import React, {ReactNode, useState} from 'react';
 import '@/components/TabMenu/TabMenu.css';
 
 export interface TabItem {
@@ -28,8 +28,8 @@ export default function TabMenu({tabs}: ITabMenuProps) {
                     ))}
                 </div>
 
-                <div className="tab-content">
-                    {tabs[activeIndex] && tabs[activeIndex].item}
+                <div className="tab-content" key={activeIndex}>
+                    {tabs[activeIndex].item}
                 </div>
             </div>
     );

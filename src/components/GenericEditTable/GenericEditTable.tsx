@@ -128,7 +128,7 @@ export default function GenericEditTable<T extends { id?: number }>({
     };
 
     const handleNumberChange = async (index: number, field: keyof T, value: string, min?: number, max?: number) => {
-        let numValue: number = 0;
+        let numValue: number;
 
         if (value === "") {
             numValue = 0;
