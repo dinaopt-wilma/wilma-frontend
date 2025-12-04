@@ -6,8 +6,10 @@ import ThresholdInput from "@/components/ThresholdInput/ThresholdInput";
 import "@/app/matrix/style.css";
 import {Help} from "@/components/Help/Help";
 import dynamic from "next/dynamic";
-import {topic} from "@/types/topic";
+import {topic, TopicType} from "@/types/topic";
 import {matrixRow, threshold} from "@/types/matrix";
+import {getChosenType} from "@/api/topics";
+import TextareaAutosize from "react-textarea-autosize";
 
 // @ts-ignore
 const Plot = dynamic(() => import('react-plotly.js'), {ssr: false});
@@ -30,7 +32,7 @@ interface filters {
     environment: boolean;
     essential: boolean;
     nonEssential: boolean;
-};
+}
 
 export default function MatrixView() {
     const [rawData, setRawData] = useState<matrixRow[]>([]);
@@ -49,6 +51,8 @@ export default function MatrixView() {
     });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [topicLevel, setTopicLevel] = useState<TopicType>(TopicType.ESRS);
+    const [reason, setReason] = useState<string>("");
 
     const rootStyles = useMemo(() => getComputedStyle(document.documentElement), []);
     const colorEnvironment = useMemo(
@@ -65,13 +69,15 @@ export default function MatrixView() {
         const fetchAll = async () => {
             try {
                 const token = keycloak.token ?? "";
-                const [matrixValues, thresholdValues] = await Promise.all([
+                const [matrixValues, thresholdValues, level] = await Promise.all([
                     getMatrixValues(token),
                     getThreshold(token),
+                    getChosenType(token)
                 ]);
 
                 setRawData(matrixValues);
                 setThreshold(thresholdValues);
+                setTopicLevel(level.type);
             } catch (err) {
                 console.error("Error fetching matrix data:", err);
                 setError("Fehler beim Laden der Daten");
@@ -292,35 +298,49 @@ export default function MatrixView() {
                         />
                     </div>
                     <div className="sidebar">
-                        <h3>Schwellenwert festlegen
-                            (1–5):
-                            <Help
-                                    message={
-                                        <div>
-                                            1 - sehr gering, <br/>
-                                            2 - gering, <br/>
-                                            3 - mittel, <br/>
-                                            4 - hoch, <br/>
-                                            5 - sehr hoch
-                                        </div>
-                                    }/>
-                        </h3>
+                        {
+                            topicLevel === TopicType.ESRS ? (
+                                    <>
+                                        <h3>Schwellenwert festlegen
+                                            (1–5):
+                                            <Help
+                                                    message={
+                                                        <div>
+                                                            1 - sehr gering, <br/>
+                                                            2 - gering, <br/>
+                                                            3 - mittel, <br/>
+                                                            4 - hoch, <br/>
+                                                            5 - sehr hoch
+                                                        </div>
+                                                    }/>
+                                        </h3>
+                                        <ThresholdInput
+                                                label="Outside-In (Finanzielle Wesentlichkeit)"
+                                                value={threshold.outside_in_threshold}
+                                                reason={threshold.outside_in_threshold_reason}
+                                                onValueChange={handleThresholdChange("outside_in_threshold")}
+                                                onReasonChange={handleThresholdChange("outside_in_threshold_reason")}
+                                        />
 
-                        <ThresholdInput
-                                label="Outside-In (Finanzielle Wesentlichkeit)"
-                                value={threshold.outside_in_threshold}
-                                reason={threshold.outside_in_threshold_reason}
-                                onValueChange={handleThresholdChange("outside_in_threshold")}
-                                onReasonChange={handleThresholdChange("outside_in_threshold_reason")}
-                        />
-
-                        <ThresholdInput
-                                label="Inside-Out (Auswirkungswesentlichkeit)"
-                                value={threshold.inside_out_threshold}
-                                reason={threshold.inside_out_threshold_reason}
-                                onValueChange={handleThresholdChange("inside_out_threshold")}
-                                onReasonChange={handleThresholdChange("inside_out_threshold_reason")}
-                        />
+                                        <ThresholdInput
+                                                label="Inside-Out (Auswirkungswesentlichkeit)"
+                                                value={threshold.inside_out_threshold}
+                                                reason={threshold.inside_out_threshold_reason}
+                                                onValueChange={handleThresholdChange("inside_out_threshold")}
+                                                onReasonChange={handleThresholdChange("inside_out_threshold_reason")}
+                                        />
+                                    </>
+                            ) : <>
+                                <h3>Bemerkungen:</h3>
+                                <TextareaAutosize
+                                        style={{width: '100%', padding: "5px"}}
+                                        value={reason}
+                                        onChange={(e) => setReason(e.target.value)}
+                                        minRows={3}
+                                        placeholder={"Hier können Sie optional Bemerkungen hinterlassen"}
+                                />
+                            </>
+                        }
 
                         <div className="section">
                             <h3>Kategorie:</h3>
