@@ -37,6 +37,7 @@ export async function getThreshold(jwt: string): Promise<threshold> {
             outside_in_threshold: 1,
             inside_out_threshold_reason: '',
             outside_in_threshold_reason: '',
+            remark: '',
         };
     }
 }
@@ -64,6 +65,7 @@ export async function resetThreshold(jwt: string): Promise<void> {
         outside_in_threshold: 3,
         inside_out_threshold_reason: '',
         outside_in_threshold_reason: '',
+        remark: '',
     }
     try {
         await updateThreshold(defaultthreshold, jwt);
