@@ -41,6 +41,7 @@ export default function MatrixView() {
         outside_in_threshold: 0,
         inside_out_threshold_reason: "",
         outside_in_threshold_reason: "",
+        remark: "",
     });
     const [filters, setFilters] = useState<filters>({
         governance: true,
@@ -52,7 +53,6 @@ export default function MatrixView() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [topicLevel, setTopicLevel] = useState<TopicType>(TopicType.ESRS);
-    const [reason, setReason] = useState<string>("");
 
     const rootStyles = useMemo(() => getComputedStyle(document.documentElement), []);
     const colorEnvironment = useMemo(
@@ -334,8 +334,8 @@ export default function MatrixView() {
                                 <h3>Bemerkungen:</h3>
                                 <TextareaAutosize
                                         style={{width: '100%', padding: "5px"}}
-                                        value={reason}
-                                        onChange={(e) => setReason(e.target.value)}
+                                        value={threshold.remark}
+                                        onChange={handleThresholdChange("remark")}
                                         minRows={3}
                                         placeholder={"Hier können Sie optional Bemerkungen hinterlassen"}
                                 />

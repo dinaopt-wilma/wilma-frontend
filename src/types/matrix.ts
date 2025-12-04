@@ -5,6 +5,7 @@ export type threshold = {
     outside_in_threshold: number;
     inside_out_threshold_reason: string;
     outside_in_threshold_reason: string;
+    remark: string;
 };
 
 export type matrixRow = {
