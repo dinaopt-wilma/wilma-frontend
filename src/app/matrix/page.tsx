@@ -177,7 +177,7 @@ export default function MatrixView() {
                     },
                     type: "scatter",
                     mode: "markers",
-                    text: filteredData.map((d) => `(${d.code}): ${d.name}`),
+                    text: filteredData.map((d) => `(${d.code}) ${d.name}`),
                     textposition: "top center",
                     name,
                     hovertemplate:
