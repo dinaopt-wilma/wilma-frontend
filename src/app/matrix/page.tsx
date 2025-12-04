@@ -177,7 +177,7 @@ export default function MatrixView() {
                     },
                     type: "scatter",
                     mode: "markers",
-                    text: filteredData.map((d) => d.name),
+                    text: filteredData.map((d) => `(${d.code}): ${d.name}`),
                     textposition: "top center",
                     name,
                     hovertemplate:
@@ -230,7 +230,7 @@ export default function MatrixView() {
                 title: "Wesentlichkeitsmatrix",
                 titlefont: {size: 24},
                 xaxis: {
-                    range: [-0.1, 6],
+                    range: [-0.1, 5.3],
                     title: {text: "Inside-Out", font: {size: 18}},
                     showgrid: true,
                     zeroline: true,
@@ -238,7 +238,7 @@ export default function MatrixView() {
                     dtick: 0.5,
                 },
                 yaxis: {
-                    range: [-0.1, 6],
+                    range: [-0.1, 5.3],
                     title: {text: "Outside-In", font: {size: 18}},
                     showgrid: true,
                     zeroline: true,
