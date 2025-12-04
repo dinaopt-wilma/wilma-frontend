@@ -246,7 +246,7 @@ export default function MatrixView() {
                     dtick: 0.5,
                 },
                 shapes: [
-                    {
+                    topicLevel === TopicType.ESRS && {
                         type: "line",
                         x0: threshold.inside_out_threshold,
                         x1: threshold.inside_out_threshold,
@@ -254,7 +254,7 @@ export default function MatrixView() {
                         y1: threshold.outside_in_threshold,
                         line: {color: "gray", dash: "dot", width: 2},
                     },
-                    {
+                    topicLevel === TopicType.ESRS && {
                         type: "line",
                         y0: threshold.outside_in_threshold,
                         y1: threshold.outside_in_threshold,
