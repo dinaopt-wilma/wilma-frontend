@@ -26,6 +26,11 @@ interface CalculatedTopic {
     external_impact: number;
 }
 
+interface JitteredTopic extends CalculatedTopic {
+    x_jittered: number;
+    y_jittered: number;
+}
+
 interface filters {
     governance: boolean;
     social: boolean;
@@ -33,6 +38,47 @@ interface filters {
     essential: boolean;
     nonEssential: boolean;
 }
+
+const calculateJitteredData = (data: CalculatedTopic[]): JitteredTopic[] => {
+    const counts = new Map<string, number>();
+    const JITTER_FACTOR = 0.05;
+
+    const jitteredData: JitteredTopic[] = [];
+
+    data.forEach((d) => {
+        const x = d.external_impact;
+        const y = d.financial_impact;
+
+        const key = `${x.toFixed(2)},${y.toFixed(2)}`;
+
+        const xNum = Number(x.toFixed(2));
+        const yNum = Number(y.toFixed(2));
+
+        if (!counts.has(key)) {
+            counts.set(key, 1);
+            jitteredData.push({
+                ...d,
+                x_jittered: xNum,
+                y_jittered: yNum,
+            });
+        } else {
+            const count = counts.get(key)!;
+            counts.set(key, count + 1);
+
+            const offset = (count * JITTER_FACTOR) - (JITTER_FACTOR * (counts.get(key)! - 1) / 2);
+            const sign = (count % 2 === 0) ? -1 : 1;
+
+            jitteredData.push({
+                ...d,
+                x_jittered: xNum + sign * offset,
+                y_jittered: yNum + sign * offset,
+            });
+        }
+    });
+
+    return jitteredData;
+};
+
 
 export default function MatrixView() {
     const [rawData, setRawData] = useState<matrixRow[]>([]);
@@ -151,6 +197,10 @@ export default function MatrixView() {
         }));
     }, [groupedByTopic, calculateFinancialImpact, calculateExternalImpact]);
 
+    const calculatedDataWithJitter = useMemo<JitteredTopic[]>(() => {
+        return calculateJitteredData(calculatedData);
+    }, [calculatedData]);
+
     const classifyStatus = useCallback(
             (x: number, y: number) =>
                     y >= threshold.inside_out_threshold || x >= threshold.outside_in_threshold
@@ -160,15 +210,19 @@ export default function MatrixView() {
     );
 
     const createTrace = useCallback(
-            (data: CalculatedTopic[], color: string, name: string) => {
+            (data: JitteredTopic[], color: string, name: string) => {
                 const filteredData = data.filter((d) => {
                     const status = classifyStatus(d.external_impact, d.financial_impact);
                     return filters[status === "wesentlich" ? "essential" : "nonEssential"];
                 });
 
+                const originalX = filteredData.map((d) => d.external_impact.toFixed(2));
+                const originalY = filteredData.map((d) => d.financial_impact.toFixed(2));
+                const textLabels = filteredData.map((d) => `(${d.code}) ${d.name}`);
+
                 return {
-                    x: filteredData.map((d) => d.external_impact.toFixed(2)),
-                    y: filteredData.map((d) => d.financial_impact.toFixed(2)),
+                    x: filteredData.map((d) => d.x_jittered),
+                    y: filteredData.map((d) => d.y_jittered),
                     marker: {
                         color,
                         size: 18,
@@ -177,11 +231,12 @@ export default function MatrixView() {
                     },
                     type: "scatter",
                     mode: "markers",
-                    text: filteredData.map((d) => `(${d.code}) ${d.name}`),
+                    text: textLabels,
                     textposition: "top center",
                     name,
+                    customdata: originalX.map((ox, i) => [ox, originalY[i]]),
                     hovertemplate:
-                            "<b>%{text}</b><br>Inside-Out: %{x}<br>Outside-In: %{y}<extra></extra>",
+                            "<b>%{text}</b><br>Inside-Out: %{customdata[0]}<br>Outside-In: %{customdata[1]}<extra></extra>",
                 };
             }, [filters, classifyStatus]
     );
@@ -212,17 +267,17 @@ export default function MatrixView() {
     );
 
     const traces = useMemo(() => {
-        if (!Array.isArray(calculatedData)) return [];
-        const governance = filters.governance ? calculatedData.filter((d) => d.code.startsWith("G")) : [];
-        const social = filters.social ? calculatedData.filter((d) => d.code.startsWith("S")) : [];
-        const environment = filters.environment ? calculatedData.filter((d) => d.code.startsWith("E")) : [];
+        if (!Array.isArray(calculatedDataWithJitter)) return [];
+        const governance = filters.governance ? calculatedDataWithJitter.filter((d) => d.code.startsWith("G")) : [];
+        const social = filters.social ? calculatedDataWithJitter.filter((d) => d.code.startsWith("S")) : [];
+        const environment = filters.environment ? calculatedDataWithJitter.filter((d) => d.code.startsWith("E")) : [];
 
         return [
             createTrace(governance, colorGovernance, "Governance"),
             createTrace(social, colorSocial, "Social"),
             createTrace(environment, colorEnvironment, "Environment"),
         ];
-    }, [calculatedData, filters, createTrace, colorGovernance, colorSocial, colorEnvironment]);
+    }, [calculatedDataWithJitter, filters, createTrace, colorGovernance, colorSocial, colorEnvironment]);
 
     const layout = useMemo(
             () => ({
@@ -230,7 +285,7 @@ export default function MatrixView() {
                 title: "Wesentlichkeitsmatrix",
                 titlefont: {size: 24},
                 xaxis: {
-                    range: [-0.1, 5.3],
+                    range: [-0.3, 5.3],
                     title: {text: "Inside-Out", font: {size: 18}},
                     showgrid: true,
                     zeroline: true,
@@ -238,7 +293,7 @@ export default function MatrixView() {
                     dtick: 0.5,
                 },
                 yaxis: {
-                    range: [-0.1, 5.3],
+                    range: [-0.3, 5.3],
                     title: {text: "Outside-In", font: {size: 18}},
                     showgrid: true,
                     zeroline: true,
