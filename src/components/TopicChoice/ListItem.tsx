@@ -29,14 +29,14 @@ export const ListItem: React.FC<ListItemProps> = ({
     const [comment, setComment] = useState(item.comment ?? "");
     const [supplyChain, setSupplyChain] = useState(item.supply_chain ?? "");
     const [help, setHelp] = useState<any>(null);
-    const [helpMessage, setHelpMessage] = useState<React.ReactElement | null>(null);
+    const [helpMessage, setHelpMessage] = useState<React.ReactElement<any> | null>(null);
     const id = useId();
 
     useEffect(() => {
         fetchHelpMessage().then(setHelpMessage);
     }, []);
 
-    const fetchHelpMessage = async (): Promise<React.ReactElement | null> => {
+    const fetchHelpMessage = async (): Promise<React.ReactElement<any> | null> => {
         let helpResponse = await get_definition(topic.name, "custom");
 
         if (helpResponse.error) {

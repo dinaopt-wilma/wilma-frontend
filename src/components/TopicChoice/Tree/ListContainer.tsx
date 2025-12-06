@@ -13,7 +13,7 @@ import {full_topic} from "@/types/topic";
 type ListContainerProps = {
     topics: full_topic[];
     areaString: string;
-    header: React.ReactElement;
+    header: React.ReactElement<any>;
     var: boolean;
     setVar: (value: boolean) => void;
     updateTopic: (item: full_topic, status: number | null, comment: string, supplyChain: string) => void;

@@ -1,4 +1,4 @@
-import amqp, {Channel, Connection} from 'amqplib';
+import amqp, {Channel, ChannelModel} from 'amqplib';
 import {v4 as uuidv4} from 'uuid';
 
 export interface LexRequest {
@@ -26,7 +26,7 @@ export interface LexResponse {
 
 export class LexServClient {
     private static instance: LexServClient;
-    private connection: Connection | null = null;
+    private connection: ChannelModel | null = null;
     private channel: Channel | null = null;
     private replyQueue: string = '';
     private responseHandlers: Map<string, (response: LexResponse) => void> = new Map();

@@ -342,6 +342,7 @@ export default function MatrixView() {
             <div className="matrix-page">
                 <div className="matrix-plot-wrapper">
                     <div className="plot">
+                        {/* @ts-ignore */}
                         <Plot
                                 // @ts-ignore
                                 data={traces}

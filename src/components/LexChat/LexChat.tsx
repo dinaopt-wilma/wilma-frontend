@@ -1,7 +1,6 @@
 'use client';
 
 import React, {ChangeEvent, KeyboardEvent, useEffect, useState} from 'react';
-import Draggable from 'react-draggable';
 // @ts-ignore
 import {ResizableBox} from 'react-resizable';
 import 'react-resizable/css/styles.css';
@@ -14,7 +13,7 @@ import {LexResponse} from "@/services/lexserv-client";
 
 type ChatEntry = {
     sender: 'user' | 'bot';
-    message: string | React.ReactElement;
+    message: string | React.ReactElement<any>;
 };
 
 type LexChatProps = {
@@ -30,7 +29,7 @@ const LexChat: React.FC<LexChatProps> = ({enabled, setShowLex}) => {
     const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
     const [dimensions, setDimensions] = useState({width: 400, height: 500});
 
-    async function getDefinition(word: string): Promise<string | React.ReactElement> {
+    async function getDefinition(word: string): Promise<string | React.ReactElement<any>> {
         let definition: LexResponse = {
             type: "",
             apiName: "",
@@ -155,7 +154,7 @@ const LexChat: React.FC<LexChatProps> = ({enabled, setShowLex}) => {
     if (!enabled) return null;
 
     return (
-            <Draggable handle=".lexchat-header">
+            <div>
                 <ResizableBox
                         width={dimensions.width}
                         height={dimensions.height}
@@ -226,7 +225,7 @@ const LexChat: React.FC<LexChatProps> = ({enabled, setShowLex}) => {
                         </div>
                     </div>
                 </ResizableBox>
-            </Draggable>
+            </div>
     );
 };
 

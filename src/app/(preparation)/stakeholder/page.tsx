@@ -10,8 +10,7 @@ import {
 import {Stakeholder, StakeholderCategory} from '@/types/preparation/stakeholder';
 import NavButtons from "@/components/NavButtons/NavButtons";
 import {Help} from "@/components/Help/Help";
-import GenericEditTable, {ColumnDefinition} from "@/components/GenericEditTable/GenericEditTable";
-import {ApiFunctions} from "@/components/GenericEditTable/GenericEditTable";
+import GenericEditTable, {ApiFunctions, ColumnDefinition} from "@/components/GenericEditTable/GenericEditTable";
 import "@/app/(preparation)/stakeholder/style.css"
 import StakeholderMatrix from "@/components/Stakeholder/StakeholderMatrix";
 
@@ -96,7 +95,10 @@ export default function StakeholderPage() {
 
                     <div className="matrix-container">
                         <h2>Stakeholder-Matrix</h2>
-                        <StakeholderMatrix stakeholders={stakeholders}/>
+                        <StakeholderMatrix
+                                //@ts-ignore
+                                stakeholders={stakeholders}
+                        />
                     </div>
                 </div>
                 <div className="nav-section">

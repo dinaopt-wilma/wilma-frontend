@@ -1,4 +1,4 @@
-import amqp, {Channel, Connection} from 'amqplib';
+import amqp, {Channel, ChannelModel} from 'amqplib';
 import {v4 as uuidv4} from 'uuid';
 
 export interface AIMessage {
@@ -14,7 +14,7 @@ export interface AIResponse {
 
 export class AIServClient {
     private static instance: AIServClient;
-    private connection: Connection | null = null;
+    private connection: ChannelModel | null = null;
     private channel: Channel | null = null;
     private replyQueue: string = '';
     private responseHandlers: Map<string, (response: AIResponse) => void> = new Map();
@@ -44,7 +44,7 @@ export class AIServClient {
 
                 this.replyQueue = 'amq.rabbitmq.reply-to';
 
-                await this.channel.consume(
+                await this.channel?.consume(
                     this.replyQueue,
                     (msg) => {
                         if (!msg) return;
@@ -71,7 +71,7 @@ export class AIServClient {
                     await this.reconnect();
                 });
 
-                this.connection.on('error', (err) => {
+                this.connection.on('error', (err: any) => {
                     console.error('RabbitMQ connection error: ', err);
                 });
             } catch (error) {

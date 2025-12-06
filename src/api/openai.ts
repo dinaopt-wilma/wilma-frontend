@@ -3,10 +3,10 @@ import * as z from "zod";
 // @ts-ignore
 import {AIServClient} from "@/services/ai-service";
 import OpenAI from "openai";
-import ChatCompletionMessageParam = Chat.ChatCompletionMessageParam;
-import Chat = OpenAI.Chat;
 import {PromptOptions} from "@/components/IROs/IROSuggestions/IROSuggestions";
 import {full_topic} from "@/types/topic";
+
+type ChatCompletionMessageParam = OpenAI.Chat.ChatCompletionMessageParam;
 
 const IROSchema = z.object({
     type: z.enum(["Chance", "Risiko", "Auswirkung"]),

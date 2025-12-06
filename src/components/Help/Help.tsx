@@ -4,7 +4,7 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faInfo} from "@fortawesome/free-solid-svg-icons";
 import "./Help.css"
 
-export const Help = ({message}: { message: string | React.ReactElement }) => {
+export const Help = ({message}: { message: string | React.ReactElement<any> }) => {
     const [showHelp, setShowHelp] = useState(false);
     const [helpPosition, setHelpPosition] = useState({x: 0, y: 0});
     const [showAbove, setShowAbove] = useState(false);
