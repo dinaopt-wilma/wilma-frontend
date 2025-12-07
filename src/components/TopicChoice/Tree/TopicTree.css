@@ -17,13 +17,6 @@
     background-color: transparent !important;
 }
 
-.topic-tree li {
-    padding: 5px;
-    background-color: var(--clr-primary-lt);
-    border-radius: var(--br-base);
-    box-shadow: var(--bs-base);
-}
-
 .topic-responses {
     display: flex;
     flex-direction: row;

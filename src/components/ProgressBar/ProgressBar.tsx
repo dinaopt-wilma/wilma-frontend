@@ -2,6 +2,11 @@ import React from "react";
 
 const ProgressBar: React.FC<progress> = ({current, total, asSteps}) => {
     const percentage = Math.min((current / total) * 100, 100);
+
+    if (isNaN(percentage)) {
+        return null;
+    }
+
     if (asSteps) {
         return (
                 <div className="min-w-96 min-h-9 bg-gray-300 rounded-full relative overflow-hidden mx-auto shadow-md">

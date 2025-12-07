@@ -4,6 +4,8 @@ import {fetchIROSuggestions} from "@/api/openai";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faPlus, faRotate, faTrash} from "@fortawesome/free-solid-svg-icons";
 import TextareaAutosize from 'react-textarea-autosize';
+import InfoInput from "@/components/IROs/IROSuggestions/InfoInput/InfoInput";
+import {full_topic} from "@/types/topic";
 
 interface IROSuggestionProps {
     topic: full_topic | null;
@@ -11,13 +13,24 @@ interface IROSuggestionProps {
     visible: boolean;
 }
 
+export type PromptOptions = {
+    employees?: number;
+    size?: string;
+    industry?: string;
+    products?: string;
+    locations?: string;
+    supplyChain?: string;
+    additional?: string;
+}
+
 export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSuggestionProps) {
     let [currentSuggestions, setCurrentSuggestions] = useState<{ type: string, iro: string }[] | null>([]);
     let [currentTopic, setCurrentTopic] = useState<full_topic | null>(topic);
+    let [additionalInformation, setAdditionalInformation] = useState<PromptOptions>({});
+    let [promptOptionsOpen, setPromptOptionsOpen] = useState(false);
     const abortControllerRef = useRef<AbortController | null>(null);
 
     useEffect(() => {
-        setCurrentSuggestions([]);
         if (topic !== null && topic !== currentTopic && visible) {
             setCurrentTopic(topic);
             updateSuggestions();
@@ -34,6 +47,12 @@ export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSu
         }
     }, [visible]);
 
+    useEffect(() => {
+        if (!promptOptionsOpen) {
+            updateSuggestions();
+        }
+    }, [promptOptionsOpen]);
+
     async function updateSuggestions() {
         if (abortControllerRef.current) {
             abortControllerRef.current.abort();
@@ -45,7 +64,7 @@ export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSu
         setCurrentSuggestions([]);
 
         try {
-            let suggestions = await fetchIROSuggestions(topic!);
+            let suggestions = await fetchIROSuggestions(topic!, additionalInformation);
             if (!controller.signal.aborted) {
                 setCurrentSuggestions(suggestions?.suggestions!);
             }
@@ -72,30 +91,42 @@ export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSu
     }
 
     return (
-            <div className={"w-full"}>
-                <div className={"w-full text-center mb-4 mt-2"}>
+            <div className="suggestion-container">
+                <div className="suggestion-header">
                     <b>KI-Vorschläge</b>
-                    <button onClick={updateSuggestions} className={"rounded-full px-2 py-1 ml-2"}>
+                    <button onClick={updateSuggestions} className="refresh-button">
                         <FontAwesomeIcon icon={faRotate}/>
+                    </button>
+                    <button className={"m-2"} onClick={() => setPromptOptionsOpen(true)}>
+                        Vorschläge verfeinern
                     </button>
                 </div>
                 {
+                        promptOptionsOpen && (
+                                <InfoInput
+                                        onClose={() => setPromptOptionsOpen(false)}
+                                        additionalInformation={additionalInformation}
+                                        setAdditionalInformation={setAdditionalInformation}
+                                />
+                        )
+                }
+                {
                     currentSuggestions !== null ? (
-                            <ul className={"p-2 overflow-y-scroll"}>
+                            <ul className="suggestion-list">
                                 {
                                         currentSuggestions.length === 0 && (
-                                                <div className={"h-full flex flex-col"}>
-                                                    <div className={"grow"}/>
-                                                    <div className={"text-center self-center"}>
+                                                <div className="loading-container">
+                                                    <div className="flex-spacer"/>
+                                                    <div className="loading-text">
                                                         Lade Vorschläge...
                                                     </div>
-                                                    <div className={"grow"}/>
+                                                    <div className="flex-spacer"/>
                                                 </div>
                                         )
                                 }
                                 {currentSuggestions.map((item, i) => (
                                         <li key={i}>
-                                            <div className={"flex flex-col"}>
+                                            <div className="suggestion-item">
                                                 <div>
                                                     <b>{item.type}</b>:
                                                 </div>
@@ -108,8 +139,8 @@ export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSu
                                                             setCurrentSuggestions(newSuggestions);
                                                         }}
                                                 />
-                                                <div className={"flex flex-row"}>
-                                                    <div className={"grow"}/>
+                                                <div className="button-row">
+                                                    <div className="flex-spacer"/>
                                                     <button onClick={() => {
                                                         acceptSuggestion(item.type, item.iro);
                                                         deleteSuggestion(i);
@@ -131,11 +162,6 @@ export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSu
                             </div>
                     )
                 }
-                <div className={'text-lg text-center mt-2'}>
-                    <b>HINWEIS: </b> <br/>
-                    Bitte denken Sie daran, dass die KI-Vorschläge lediglich Hilfestellungen bieten.
-                    Sie sollten stets vor dem Hintergrund Ihres Unternehmens kritisch hinterfragt werden.
-                </div>
             </div>
     )
 }

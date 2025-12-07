@@ -1,11 +1,11 @@
 import {Footer} from "@/components/Footer/Footer";
-import SimpleHeader from "@/components/SimpleHeader/SimpleHeader";
 import "@/app/disclaimer/disclaimer.css"
+import {Header} from "@/components/Header/Header";
 
 export default function Disclaimer() {
     return (
             <div className="disclaimer">
-                <SimpleHeader/>
+                <Header simple/>
                 <div className="disclaimer-container container">
                     <h1>Disclaimer</h1>
 

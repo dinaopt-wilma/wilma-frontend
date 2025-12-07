@@ -1,0 +1,45 @@
+.custom-topic-wrapper {
+    display: flex;
+    flex-direction: column;
+    width: 50%;
+    justify-content: flex-start;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.custom-topic-list {
+    justify-content: flex-start;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    max-height: 100%;
+}
+
+.custom-topic-item {
+    display: flex;
+    flex-direction: row;
+
+    align-items: center;
+    justify-content: center;
+}
+
+.custom-topic-delete-btn {
+    margin-left: 2.5rem;
+}
+
+.custom-topic-controls {
+    display: flex;
+    flex-direction: row;
+    margin: 2rem;
+    width: 100%;
+    justify-content: center;
+}
+
+.custom-topic-input {
+    width: 50%;
+}
+
+.custom-topic-message {
+    width: 100%;
+    text-align: center;
+}

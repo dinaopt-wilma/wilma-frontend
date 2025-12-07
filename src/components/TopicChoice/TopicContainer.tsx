@@ -1,20 +1,15 @@
 'use client';
 
 import React, {useEffect, useState} from "react";
-import {TopicTree} from "@/components/TopicChoice/Tree/TopicTree";
-import {ChoiceList} from "@/components/TopicChoice/Sidebar/ChoiceList";
-import {Statistics} from "@/components/TopicChoice/Sidebar/Statistics";
-import {TopicCards} from "@/components/TopicChoice/Cards/TopicCards";
 import {getTopics, putFullTopic} from "@/api/topics";
 import {NO, YES} from "@/constants/topic_status";
-import Image from "next/image";
-import '@/components/TopicChoice/TopicContainer.css';
-import {CustomTopics} from "@/components/TopicChoice/CustomTopic/CustomTopics";
-import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
-import NavButtons from "@/components/NavButtons/NavButtons";
 import {keycloak} from "@/auth/keycloak";
 import {useTopicContext} from "@/app/topics/context";
+import {full_topic, TopicType} from "@/types/topic";
+import {DefaultView} from "@/components/TopicChoice/DefaultView/DefaultView";
+import {VSMEView} from "@/components/TopicChoice/VSMEView/VSMEView";
+import NavButtons from "@/components/NavButtons/NavButtons";
 
 type TopicContainerProps = {
     currentProgress: number;
@@ -30,14 +25,19 @@ const TopicContainer: React.FC<TopicContainerProps> = ({
                                                            setTotalProgress
                                                        }) => {
     const [topics, setTopics] = useState<full_topic[] | null>(null);
-    const [showStatistics, setShowStatistics] = useState(true);
-    const [list, setList] = useState(true);
-    const {done, setDone} = useTopicContext();
+    const {done, setDone, topicLevel} = useTopicContext();
 
     useEffect(() => {
-        getTopics(keycloak.token ?? '').then((r) => {
-            setTopics(r);
-        });
+        getTopics(keycloak.token ?? '')
+                .then((r) => {
+                    setTopics(r.filter((topic) => {
+                        if (topic.type === topicLevel)
+                            return true;
+                        if (topicLevel === TopicType.VSME_EXTRA && topic.type === TopicType.VSME_BASE ||
+                                (topicLevel === TopicType.VSME_EXTRA || topicLevel === TopicType.VSME_BASE) && topic.type === TopicType.VSME_CUSTOM)
+                            return true;
+                    }))
+                });
     }, []);
 
     useEffect(() => {
@@ -50,6 +50,11 @@ const TopicContainer: React.FC<TopicContainerProps> = ({
     useEffect(() => {
         if (!topics) return;
 
+        if (topicLevel !== TopicType.ESRS) {
+            setDone(true);
+            return;
+        }
+
         const unranked = topics.filter(
                 (item: any) => item.status !== YES && item.status !== NO
         );
@@ -59,7 +64,7 @@ const TopicContainer: React.FC<TopicContainerProps> = ({
 
     const updateTopic = async (
             topic: full_topic,
-            status: number,
+            status: number | null,
             comment: string,
             supplyChain: string
     ) => {
@@ -75,84 +80,22 @@ const TopicContainer: React.FC<TopicContainerProps> = ({
     if (!topics) return null;
 
     return (
-            <div className="max-h-full">
-                <div className={"topics-wrapper"}>
-                    <div className={"topics-main"}>
-                        {
-                            done ? (
-                                    <div className={"flex flex-col items-center w-full h-full"}>
-                                        <Image
-                                                src="/images/wilma/thumbs_up.png"
-                                                alt="wilma thumbs"
-                                                width={250}
-                                                height={250}
-                                        />
-                                        <p>
-                                            Sie haben alle Themen erfolgreich bewertet. Sie können jetzt eigene Themen
-                                            hinzufügen/löschen oder mit der Analyse fortfahren.
-                                        </p>
-                                        <CustomTopics topics={topics} setTopics={setTopics}/>
-                                        <div className={"w-full flex justify-center mb-10"}>
-                                            <NavButtons
-                                                    currProg={currentProgress}
-                                                    totalProg={totalProgress}
-                                                    prevUrl="/"
-                                                    nextUrl="/iros"
-                                                    disablePrevious
-                                            />
-                                        </div>
-                                    </div>
-                            ) : (
-                                    <div>
-                                        <div className={"method-choice"}>
-                                            <button
-                                                    className={list ? 'active' : undefined}
-                                                    onClick={() => setList(true)}
-                                                    id={"method-choice-list"}
-                                            >
-                                                Liste
-                                            </button>
-                                            <button
-                                                    className={!list ? 'active' : undefined}
-                                                    onClick={() => setList(false)}
-                                                    id={"method-choice-voting"}
-                                            >
-                                                Voting
-                                            </button>
-                                        </div>
-                                        {
-                                            list ? (
-                                                    <TopicTree
-                                                            topics={topics}
-                                                            updateTopic={updateTopic}
-                                                    />
-                                            ) : (
-                                                    <TopicCards
-                                                            topics={topics}
-                                                            updateTopic={updateTopic}
-                                                    />
-                                            )
-                                        }
-                                    </div>
-                            )
-                        }
-                    </div>
-                    <div className={"results-container"}>
-                        <div className={"results"}>
-                            <ProgressBar current={currentProgress} total={totalProgress}/>
-                            <ChoiceList topics={topics} setTopics={setTopics}/>
-                            <div className={"plot-wrapper"}>
-                                <button
-                                        onClick={() => setShowStatistics(!showStatistics)}
-                                        className={"mt-[10px]"}
-                                >
-                                    Fokus {showStatistics ? 'ausblenden' : 'einblenden'}
-                                </button>
-                                {showStatistics && <Statistics topics={topics}/>}
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div className={"h-[85vh] flex flex-col"}>
+                {
+                    topicLevel === TopicType.ESRS ? (
+                            <DefaultView topics={topics} setTopics={setTopics} updateTopic={updateTopic}/>
+                    ) : (
+                            <VSMEView topics={topics} setTopics={setTopics} updateTopic={updateTopic}/>
+                    )
+                }
+
+                {
+                        done && (
+                                <div className={"mt-auto"}>
+                                    <NavButtons prevUrl={"/"} nextUrl={"/iros"} disablePrevious={true}/>
+                                </div>
+                        )
+                }
             </div>
     );
 };

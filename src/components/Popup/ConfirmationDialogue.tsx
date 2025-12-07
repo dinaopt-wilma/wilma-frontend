@@ -37,10 +37,7 @@ export const ConfirmationDialogue: React.FC<ConfirmationDialogueProps> = ({
                             </button>
                             <button
                                     className="confirmation-button confirm"
-                                    onClick={() => {
-                                        onConfirm();
-                                        onCancel();
-                                    }}
+                                    onClick={() => onConfirm()}
                             >
                                 {confirmText}
                             </button>

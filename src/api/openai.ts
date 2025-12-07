@@ -1,16 +1,18 @@
 'use server'
-import OpenAI from "openai";
 import * as z from "zod";
-import {zodResponseFormat} from "openai/helpers/zod";
-import ChatCompletionMessageParam = Chat.ChatCompletionMessageParam;
-import Chat = OpenAI.Chat;
+// @ts-ignore
+import {AIServClient} from "@/services/ai-service";
+import OpenAI from "openai";
+import {PromptOptions} from "@/components/IROs/IROSuggestions/IROSuggestions";
+import {full_topic} from "@/types/topic";
+
+type ChatCompletionMessageParam = OpenAI.Chat.ChatCompletionMessageParam;
 
 const IROSchema = z.object({
     type: z.enum(["Chance", "Risiko", "Auswirkung"]),
     iro: z.string(),
 });
 
-let openai: OpenAI;
 let context: ChatCompletionMessageParam[] = [
     {
         role: "system", content: "Du bist ein Nachhaltigkeitsexperte und wirst Chancen, " +
@@ -19,54 +21,54 @@ let context: ChatCompletionMessageParam[] = [
     }
 ]
 
-if (process.env.OPENAI_API_KEY !== undefined) {
-    openai = new OpenAI({
-        apiKey: process.env.OPENAI_API_KEY
-    });
-} else {
-    console.log("No OpenAI API key present.")
-}
-
-export async function fetchIROSuggestions(topic: full_topic) {
-    if (!openai) {
-        throw new Error("No OpenAI API key present.")
-    }
+export async function fetchIROSuggestions(topic: full_topic, additionalInformation: PromptOptions) {
     try {
-        context.push(
-            {
-                role: "user",
-                content: `Gib mir jeweils eine Chance, Risiko und eine positive und eine negative Auswirkung für das Thema: 
-                ${topic.Topic.name} ${topic.SubSubTopic !== null ? topic.SubSubTopic?.name : topic.SubTopic?.name}.
-                Du brauchst nicht zu spezifizieren, was positiv und was negativ ist.
-                `
-            }
-        )
-        const response = await openai.beta.chat.completions.parse({
-            model: "gpt-4o-2024-08-06",
-            messages: context,
-            response_format: zodResponseFormat(z.object({suggestions: z.array(IROSchema)}), 'iroResponse'),
-        });
+        const aiClient = await AIServClient.getInstance();
 
-        if (response.choices[0] !== null && response.choices[0] !== undefined) {
-            let responses: any[] | undefined = response.choices[0]?.message?.parsed?.suggestions
-
-            if (responses !== undefined) {
-                responses = responses.map((response) => {
-                    return `${response.type}: ${response.iro}`;
-                })
-
-                context.push(
-                    {
-                        role: "system",
-                        content: responses.toString()
-                    }
-                )
-            }
+        let promptText = `Gib mir jeweils eine Chance, Risiko und eine positive
+                          und eine negative Auswirkung für das Thema: ${topic.Topic.name}
+                          ${topic.SubSubTopic !== null ? topic.SubSubTopic?.name : topic.SubTopic?.name}.
+                          Du brauchst nicht zu spezifizieren, was positiv und was negativ ist.`;
+        if (JSON.stringify(additionalInformation) !== "") {
+            promptText += `Berücksichtige dabei die folgenden
+                            zusätzlichen Informationen: ${JSON.stringify(additionalInformation)}`;
         }
 
-        return response.choices[0]?.message?.parsed;
+        promptText += `\n\nAntworte ausschließlich mit einem JSON-Objekt im folgenden Format:
+                       {"suggestions": [{"type": "Chance"|"Risiko"|"Auswirkung", "iro": "text"}]}. 
+                       Umhülle dieses JSON nicht in einen formattierten Block, sondern gib sie roh ohne Newlines etc.`;
+
+        context.push({
+            role: "user",
+            content: promptText
+        });
+
+        const response = await aiClient.sendPrompt(context.map(msg => ({
+            role: msg.role,
+            content: msg.content as string
+        })));
+
+        if (response.error) {
+            throw new Error(response.error);
+        }
+
+        const parsed = JSON.parse(response.content);
+        const validated = z.object({suggestions: z.array(IROSchema)}).parse(parsed);
+
+        if (validated.suggestions) {
+            const responses = validated.suggestions.map((suggestion) => {
+                return `${suggestion.type}: ${suggestion.iro}`;
+            });
+
+            context.push({
+                role: "assistant",
+                content: responses.toString()
+            });
+        }
+
+        return validated;
     } catch (error) {
         console.error("Error fetching IRO suggestions: ", error);
-        throw new Error("Failed to fetch suggestions from OpenAI");
+        throw new Error("Failed to fetch suggestions from AI service");
     }
 }

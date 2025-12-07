@@ -1,0 +1,57 @@
+.matrix-page {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.matrix-plot-wrapper {
+    height: 100%;
+
+    display: flex;
+    flex-direction: row;
+    padding: 20px 0;
+    box-sizing: border-box;
+}
+
+.plot {
+    flex: 1 1 0;
+}
+
+.sidebar {
+    width: 25%;
+    background-color: var(--clr-primary-lt);
+    padding: 20px;
+}
+
+.matrix-page h3 {
+    display: block;
+}
+
+.matrix-page h4 {
+    display: block;
+    font-weight: bolder;
+}
+
+.section {
+    margin-bottom: 20px;
+    margin-top: 20px;
+}
+
+.categories input {
+    margin-right: 5px;
+}
+
+.categories-container {
+    display: flex;
+    align-items: center;
+}
+
+.color-box {
+    width: 10px;
+    height: 10px;
+}
+
+.note {
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+}

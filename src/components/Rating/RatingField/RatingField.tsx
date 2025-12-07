@@ -1,29 +1,45 @@
 import React, {useEffect, useState} from "react";
 import Dropdown from "react-dropdown";
-import {Help} from "@/components/Help/Help";
 import {NumberInput} from "@/components/Rating/NumberInput/NumberInput";
+import "./RatingField.css";
+import TextareaAutosize from "react-textarea-autosize";
+import {Help} from "@/components/Help/Help";
 
 export let RatingField = (props: {
     iro: iro,
     rating: rating | undefined,
     updateRating: (rating: rating) => void
 }) => {
-    let [init, setInit] = useState(false);
-    let [isRisk, setIsRisk] = useState<boolean>(props.iro.type.includes("Risiko"));
-    let [financialImpact, setFinancialImpact] = useState<number | "">("");
-    let [financialProbability, setFinancialProbability] = useState<number | "">("");
+    const [init, setInit] = useState(false);
+    const [isRisk, setIsRisk] = useState<boolean>(props.iro.type.includes("Risiko"));
+    const [financialImpact, setFinancialImpact] = useState<number | "">("");
+    const [financialProbability, setFinancialProbability] = useState<number | "">("");
 
-    let [isPositive, setIsPositive] = useState<boolean>(false);
-    let [isReality, setIsReality] = useState<boolean>(false);
+    const [isPositive, setIsPositive] = useState<boolean>(false);
+    const [isReality, setIsReality] = useState<boolean>(false);
 
-    let [impactProbability, setImpactProbability] = useState<number | "">("");
-    let [impactExtent, setImpactExtent] = useState<number | "">("");
-    let [impactScope, setImpactScope] = useState<number | "">("");
+    const [impactProbability, setImpactProbability] = useState<number | "">("");
+    const [impactExtent, setImpactExtent] = useState<number | "">("");
+    const [impactScope, setImpactScope] = useState<number | "">("");
 
-    let [impactSeverity, setImpactSeverity] = useState<number | "">("");
-    let [impactImmutability, setImpactImmutability] = useState<number | "">("");
+    const [impactSeverity, setImpactSeverity] = useState<number | "">("");
+    const [impactImmutability, setImpactImmutability] = useState<number | "">("");
 
-    const [comment, setComment] = useState<string>();
+    const [timing, setTiming] = useState<string[]>([]);
+    const [chain, setChain] = useState<string>("");
+    const [comment, setComment] = useState<string>("");
+
+    useEffect(() => {
+        initState();
+    }, [props.iro, props.rating]);
+
+    useEffect(() => {
+        if (!init) {
+            setInit(true);
+            return
+        }
+        onChange();
+    }, [isPositive, isReality]);
 
     const createNumberInputHandler = (
             setter: (value: number | "") => void,
@@ -54,13 +70,15 @@ export let RatingField = (props: {
         };
     };
 
-    const handleFinancialImpact = createNumberInputHandler(setFinancialImpact, 1, 5);
-    const handleFinancialProbability = createNumberInputHandler(setFinancialProbability, 0, 100);
-    const handleImpactProbability = createNumberInputHandler(setImpactProbability, 0, 100);
-    const handleImpactExtent = createNumberInputHandler(setImpactExtent, 1, 5);
-    const handleImpactScope = createNumberInputHandler(setImpactScope, 1, 5);
-    const handleImpactSeverity = createNumberInputHandler(setImpactSeverity, 1, 5);
-    const handleImpactImmutability = createNumberInputHandler(setImpactImmutability, 1, 5);
+    const handleTimingChange = (value: string) => {
+        setTiming(prev => {
+            if (prev.includes(value)) {
+                return prev.filter(item => item !== value);
+            } else {
+                return [...prev, value];
+            }
+        });
+    };
 
     function initState() {
         if (props.rating !== undefined) {
@@ -74,33 +92,25 @@ export let RatingField = (props: {
             setImpactScope(props.rating.impact_scope ?? "");
             setImpactSeverity(props.rating.impact_severity ?? "");
             setImpactImmutability(props.rating.impact_immutability ?? "");
-            setComment(props.rating.comment ?? "")
+            setTiming(props.rating.timing ?? []);
+            setComment(props.rating.comment ?? "");
+            setChain(props.rating.chain ?? "");
         } else {
-            setDefaultState();
+            setIsRisk(props.iro.type.includes("Risiko"));
+            setFinancialImpact("");
+            setFinancialProbability("");
+            setIsPositive(false);
+            setIsReality(false);
+            setImpactProbability("");
+            setImpactExtent("");
+            setImpactScope("");
+            setImpactSeverity("");
+            setImpactImmutability("");
+            setTiming([]);
+            setComment("");
+            setChain("");
         }
     }
-
-    function setDefaultState() {
-        setIsRisk(props.iro.type.includes("Risiko"));
-        setFinancialImpact("");
-        setFinancialProbability("");
-        setIsPositive(false);
-        setIsReality(false);
-        setImpactProbability("");
-        setImpactExtent("");
-        setImpactScope("");
-        setImpactSeverity("");
-        setImpactImmutability("");
-        setComment("");
-    }
-
-    useEffect(() => {
-        initState();
-    }, []);
-
-    useEffect(() => {
-        initState();
-    }, [props.iro, props.rating]);
 
     async function onChange() {
         props.updateRating({
@@ -121,157 +131,211 @@ export let RatingField = (props: {
             impact_severity: impactSeverity === "" ? undefined : impactSeverity,
             impact_immutability: impactImmutability === "" ? undefined : impactImmutability,
 
-            comment: comment
+            timing: timing.length > 0 ? timing : undefined,
+            comment: comment,
+            chain: chain
         })
     }
 
-    useEffect(() => {
-        if (!init) {
-            setInit(true);
-            return
-        }
-        onChange();
-    }, [isPositive, isReality]);
+    const handleFinancialImpact = createNumberInputHandler(setFinancialImpact, 1, 5);
+    const handleFinancialProbability = createNumberInputHandler(setFinancialProbability, 0, 100);
+    const handleImpactProbability = createNumberInputHandler(setImpactProbability, 0, 100);
+    const handleImpactExtent = createNumberInputHandler(setImpactExtent, 1, 5);
+    const handleImpactScope = createNumberInputHandler(setImpactScope, 1, 5);
+    const handleImpactSeverity = createNumberInputHandler(setImpactSeverity, 1, 5);
+    const handleImpactImmutability = createNumberInputHandler(setImpactImmutability, 1, 5);
+
+    function renderTimingSection() {
+        return (
+                <div className="timing-section">
+                    <div className="checkbox-group">
+                        <label className="checkbox-label">
+                            <input
+                                    type="checkbox"
+                                    checked={timing.includes("short-term")}
+                                    onChange={() => handleTimingChange("short-term")}
+                                    onBlur={onChange}
+                            />
+                            <span>Kurzfristig</span>
+                        </label>
+                        <label className="checkbox-label">
+                            <input
+                                    type="checkbox"
+                                    checked={timing.includes("medium-term")}
+                                    onChange={() => handleTimingChange("medium-term")}
+                                    onBlur={onChange}
+                            />
+                            <span>Mittelfristig</span>
+                        </label>
+                        <label className="checkbox-label">
+                            <input
+                                    type="checkbox"
+                                    checked={timing.includes("long-term")}
+                                    onChange={() => handleTimingChange("long-term")}
+                                    onBlur={onChange}
+                            />
+                            <span>Langfristig</span>
+                        </label>
+                    </div>
+                </div>
+        )
+    }
 
     return (
-            <div className={"h-full w-full flex flex-col text-center content-between items-center pt-20"}>
+            <div className="rating-field-container">
                 {
-                        !props.iro.type.includes("Auswirkung") && (
-                                <div className={"flex flex-col justify-center w-full h-auto flex-wrap pt-10"}>
-                                    <div className={"flex flex-row items-center justify-center w-full"}>
-                                        <b>Finanzielle Wesentlichkeit </b>
-                                    </div>
-                                    <div className={"flex flex-row justify-center w-full"}>
-                                        <NumberInput
-                                                label="Potenzielles Ausmaß"
-                                                value={financialImpact}
-                                                onChange={handleFinancialImpact}
-                                                min={1}
-                                                max={5}
-                                                step={1}
-                                                placeholder={"1 - 5"}
-                                                onBlur={onChange}
+                    props.iro.type.includes("Auswirkung") ? (
+                            <div className="rating-section">
+                                <h3>Auswirkungswesentlichkeit</h3>
+                                <b>Art des IROs:</b>
+                                <div className="input-row">
+                                    <div className="dropdown-container">
+                                        <Dropdown
+                                                value={isPositive ? "Positiv" : "Negativ"}
+                                                onChange={(e) => setIsPositive(e.value === "Positiv")}
+                                                options={["Positiv", "Negativ"]}
                                         />
-                                        <NumberInput
-                                                label="Eintrittswahrscheinlichkeit (in %)"
-                                                value={financialProbability}
-                                                onChange={handleFinancialProbability}
-                                                min={0}
-                                                max={100}
-                                                step={1}
-                                                placeholder={"0 - 100%"}
-                                                onBlur={onChange}
+                                    </div>
+                                    <div className="dropdown-container">
+                                        <Dropdown
+                                                value={isReality ? "Tatsächlich" : "Potenziell"}
+                                                onChange={(e) => setIsReality(e.value === "Tatsächlich")}
+                                                options={["Tatsächlich", "Potenziell"]}
                                         />
                                     </div>
                                 </div>
-                        )}
-                {
-                        props.iro.type.includes("Auswirkung") && (
-                                <div className={"flex flex-col justify-center w-auto h-auto pt-10"}>
-                                    <div className={"flex flex-row items-center justify-center w-full"}>
-                                        <b>Auswirkungswesentlichkeit</b>
-                                    </div>
-                                    <div className={"flex flex-row justify-center w-full"}>
-                                        <div className={"flex flex-col p-5"}>
-                                            Positiv oder negativ?
-                                            <Dropdown
-                                                    value={isPositive ? "Positiv" : "Negativ"}
-                                                    onChange={(e) => setIsPositive(e.value === "Positiv")}
-                                                    options={["Positiv", "Negativ"]}
-                                            />
-                                        </div>
-                                        <div className={"flex flex-col p-5"}>
-                                            Tatsächlich oder potenziell?
-                                            <Dropdown
-                                                    value={isReality ? "Tatsächlich" : "Potenziell"}
-                                                    onChange={(e) => setIsReality(e.value === "Tatsächlich")}
-                                                    options={["Tatsächlich", "Potenziell"]}
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className={"flex flex-row justify-center w-full"}>
-                                        <NumberInput
-                                                label="Ausmaß"
-                                                value={impactExtent}
-                                                onChange={handleImpactExtent}
-                                                min={1}
-                                                max={5}
-                                                step={1}
-                                                placeholder={"1 - 5"}
-                                                onBlur={onChange}
-                                        />
-                                        <NumberInput
-                                                label="Umfang"
-                                                value={impactScope}
-                                                onChange={handleImpactScope}
-                                                min={1}
-                                                max={5}
-                                                step={1}
-                                                placeholder={"1 - 5"}
-                                                onBlur={onChange}
-                                        />
-                                        {
-                                                !isPositive && (
-                                                        <div className={"flex flex-row"}>
-                                                            <NumberInput
-                                                                    label="Schweregrad"
-                                                                    value={impactSeverity}
-                                                                    onChange={handleImpactSeverity}
-                                                                    min={1}
-                                                                    max={5}
-                                                                    step={1}
-                                                                    placeholder={"1 - 5"}
-                                                                    onBlur={onChange}
-                                                            />
-                                                            <NumberInput
-                                                                    label="Unabänderlichkeit"
-                                                                    value={impactImmutability}
-                                                                    onChange={handleImpactImmutability}
-                                                                    min={1}
-                                                                    max={5}
-                                                                    step={1}
-                                                                    placeholder={"1 - 5"}
-                                                                    onBlur={onChange}
-                                                            />
-                                                        </div>
-                                                )
-                                        }
-
-                                        {
-                                                !isReality && (
+                                <b>Bewertung:</b>
+                                <div className="input-row" style={{justifyContent: "center"}}>
+                                    <NumberInput
+                                            label="Ausmaß"
+                                            value={impactExtent}
+                                            onChange={handleImpactExtent}
+                                            min={1}
+                                            max={5}
+                                            step={1}
+                                            placeholder={"1 - 5"}
+                                            onBlur={onChange}
+                                    />
+                                    <NumberInput
+                                            label="Umfang"
+                                            value={impactScope}
+                                            onChange={handleImpactScope}
+                                            min={1}
+                                            max={5}
+                                            step={1}
+                                            placeholder={"1 - 5"}
+                                            onBlur={onChange}
+                                    />
+                                    {
+                                            !isPositive && (
+                                                    <div className="negative-impact-fields">
                                                         <NumberInput
-                                                                label="Eintrittswahrscheinlichkeit (in %)"
-                                                                value={impactProbability}
-                                                                onChange={handleImpactProbability}
-                                                                min={0}
-                                                                max={100}
+                                                                label="Schweregrad"
+                                                                value={impactSeverity}
+                                                                onChange={handleImpactSeverity}
+                                                                min={1}
+                                                                max={5}
                                                                 step={1}
-                                                                placeholder={"0 - 100%"}
+                                                                placeholder={"1 - 5"}
                                                                 onBlur={onChange}
                                                         />
-                                                )
-                                        }
-                                    </div>
+                                                        <NumberInput
+                                                                label="Unabänderlichkeit"
+                                                                value={impactImmutability}
+                                                                onChange={handleImpactImmutability}
+                                                                min={1}
+                                                                max={5}
+                                                                step={1}
+                                                                placeholder={"1 - 5"}
+                                                                onBlur={onChange}
+                                                        />
+                                                    </div>
+                                            )
+                                    }
+
+                                    {
+                                            !isReality && (
+                                                    <NumberInput
+                                                            label="Eintrittswahrscheinlichkeit"
+                                                            value={impactProbability}
+                                                            onChange={handleImpactProbability}
+                                                            min={0}
+                                                            max={100}
+                                                            step={1}
+                                                            placeholder={"0 - 100%"}
+                                                            onBlur={onChange}
+                                                    />
+                                            )
+                                    }
                                 </div>
-                        )
+
+                                <b>Zeithorizont (optional):</b>
+                                {renderTimingSection()}
+                            </div>
+                    ) : (
+                            <div className="rating-section">
+                                <h3>Finanzielle Wesentlichkeit</h3>
+                                <b>Bewertung:</b>
+                                <div className="input-row" style={{justifyContent: "center"}}>
+                                    <NumberInput
+                                            label="Potenzielles Ausmaß"
+                                            value={financialImpact}
+                                            onChange={handleFinancialImpact}
+                                            min={1}
+                                            max={5}
+                                            step={1}
+                                            placeholder={"1 - 5"}
+                                            onBlur={onChange}
+                                    />
+                                    <NumberInput
+                                            label="Eintrittswahrscheinlichkeit"
+                                            value={financialProbability}
+                                            onChange={handleFinancialProbability}
+                                            min={0}
+                                            max={100}
+                                            step={1}
+                                            placeholder={"0 - 100%"}
+                                            onBlur={onChange}
+                                    />
+                                </div>
+                                <b>Zeithorizont (optional):</b>
+                                {renderTimingSection()}
+                            </div>
+                    )
                 }
 
-                <div className={"mt-10"}>
-                    <div><b>Kommentar</b></div>
-                    <textarea
-                            placeholder={"Bitte geben Sie eine Begründung ein!"}
-                            className={"mt-5"}
-                            style={{boxShadow: "var(--bs-base)"}}
+                <div className="rating-section">
+                    <div className={"chain-header-container"}>
+                        <b>
+                            Wertschöpfungskette:
+                            <Help
+                                    message={"Vorgelagert (z.B. Lieferanten), eigene direkte Wertschöpfung, nachgelagert (z.B. Kunden)"}
+                            />
+                        </b>
+                    </div>
+                    <TextareaAutosize
+                            placeholder={"Optional: Bitte geben Sie die relevanten Stufen der Wertschöpfungskette ein."}
+                            onChange={(e) => {
+                                setChain(e.target.value);
+                            }}
+                            onBlur={onChange}
+                            value={chain}
+                            minRows={3}
+                    />
+                </div>
+
+                <div className="rating-section">
+                    <b>Bemerkungen:</b>
+                    <TextareaAutosize
+                            placeholder={"Optional: Hinterlassen Sie hier Ihre Bemerkungen."}
                             onChange={(e) => {
                                 setComment(e.target.value);
                             }}
                             onBlur={onChange}
                             value={comment}
-                            rows={4}
-                            cols={50}
+                            minRows={3}
                     />
                 </div>
-
             </div>
     )
 }

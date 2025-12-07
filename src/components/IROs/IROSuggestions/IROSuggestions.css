@@ -1,0 +1,54 @@
+.iro-search-container {
+    padding: 5px 10px;
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+}
+
+.search-input {
+    width: 100%;
+    border-radius: 4px;
+}
+
+.suggestion-container {
+    width: 100%;
+}
+
+.suggestion-header {
+    text-align: center;
+    width: 100%;
+}
+
+.refresh-button {
+    border-radius: 50%;
+    padding: 4px 8px;
+    margin-left: 8px;
+}
+
+.suggestions-list {
+    padding: 8px;
+}
+
+.loading-container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.loading-text {
+    text-align: center;
+    align-self: center;
+}
+
+.suggestion-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.button-row {
+    display: flex;
+    flex-direction: row;
+}

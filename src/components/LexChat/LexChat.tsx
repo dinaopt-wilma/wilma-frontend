@@ -1,7 +1,6 @@
 'use client';
 
-import React, {useEffect, useState, KeyboardEvent, ChangeEvent} from 'react';
-import Draggable from 'react-draggable';
+import React, {ChangeEvent, KeyboardEvent, useEffect, useState} from 'react';
 // @ts-ignore
 import {ResizableBox} from 'react-resizable';
 import 'react-resizable/css/styles.css';
@@ -10,10 +9,11 @@ import {get_definition, query_word} from '@/api/definitions';
 import Link from 'next/link';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {faClose} from '@fortawesome/free-solid-svg-icons';
+import {LexResponse} from "@/services/lexserv-client";
 
 type ChatEntry = {
     sender: 'user' | 'bot';
-    message: string | React.ReactElement;
+    message: string | React.ReactElement<any>;
 };
 
 type LexChatProps = {
@@ -29,19 +29,36 @@ const LexChat: React.FC<LexChatProps> = ({enabled, setShowLex}) => {
     const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
     const [dimensions, setDimensions] = useState({width: 400, height: 500});
 
-    async function getDefinition(word: string): Promise<string | React.ReactElement> {
-        let definition = await get_definition(word, 'custom');
+    async function getDefinition(word: string): Promise<string | React.ReactElement<any>> {
+        let definition: LexResponse = {
+            type: "",
+            apiName: "",
+            correlationId: ""
+        }
+        await get_definition(word, 'custom')
+                .then((r) => definition = r)
+                .catch((err) => {
+                    return definition.error = err.message;
+                });
 
         if (definition.error !== '' && definition.error !== undefined) {
-            definition = await get_definition(word, 'udb');
+            await get_definition(word, 'udb')
+                    .then((r) => definition = r)
+                    .catch((err) => {
+                        return definition.error = err.message;
+                    });
 
             if (definition.error !== '' && definition.error !== undefined) {
-                definition = await get_definition(word, 'wiktionary');
+                await get_definition(word, 'wiktionary')
+                        .then((r) => definition = r)
+                        .catch((err) => {
+                            return definition.error = err.message;
+                        });
             }
         }
 
         if (definition.error !== '' && definition.error !== undefined) {
-            return definition.error;
+            return 'Es konnte keine Definition gefunden werden oder es ist ein Fehler aufgetreten.';
         }
 
         if (definition.payload === undefined) return 'error';
@@ -137,7 +154,7 @@ const LexChat: React.FC<LexChatProps> = ({enabled, setShowLex}) => {
     if (!enabled) return null;
 
     return (
-            <Draggable handle=".lexchat-header">
+            <div>
                 <ResizableBox
                         width={dimensions.width}
                         height={dimensions.height}
@@ -208,7 +225,7 @@ const LexChat: React.FC<LexChatProps> = ({enabled, setShowLex}) => {
                         </div>
                     </div>
                 </ResizableBox>
-            </Draggable>
+            </div>
     );
 };
 

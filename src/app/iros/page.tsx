@@ -5,6 +5,8 @@ import {NO} from "@/constants/topic_status";
 import {IROView} from "@/components/IROs/IROView/IROView";
 import AreaHeader, {Area} from "@/components/AreaHeader/AreaHeader";
 import {keycloak} from "@/auth/keycloak";
+import {full_topic} from "@/types/topic";
+import {sortTopics} from "@/util/sort";
 
 export default function IROPage() {
     const [topics, setTopics] = useState<full_topic[]>([]);
@@ -17,7 +19,9 @@ export default function IROPage() {
 
 
     useEffect(() => {
-        getChosenTopics(keycloak.token ?? '').then(r => setTopics(r));
+        getChosenTopics(keycloak.token ?? '').then(r => {
+            setTopics(sortTopics(r));
+        });
     }, []);
 
     useEffect(() => {
@@ -47,8 +51,8 @@ export default function IROPage() {
     }
 
     return (
-            <div className={"overflow-hidden"}>
-                <div className="flex flex-col items-center pt-5 h-[85vh]">
+            <div className={"overflow-hidden h-full"}>
+                <div className="flex flex-col items-center pt-5 h-full">
                     <AreaHeader area={area} setArea={setArea}/>
                     <IROView
                             topics={currentTopics}

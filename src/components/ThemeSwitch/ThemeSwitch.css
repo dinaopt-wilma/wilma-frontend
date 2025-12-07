@@ -1,0 +1,25 @@
+.theme-switch-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+    width: 44px;
+}
+
+.theme-switch-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 1rem;
+    background-color: var(--clr-primary-lt);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    width: 100%;
+}
+
+.theme-switch-icon {
+    font-size: 1.25rem;
+    transition: transform 0.3s ease;
+}

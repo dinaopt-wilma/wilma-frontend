@@ -1,0 +1,150 @@
+'use client'
+import React, {useEffect, useState} from "react";
+import "@/app/(preparation)/strategy/strategy.css"
+import {StrategyCategory} from "@/types/preparation/strategyCategory";
+import {getStrategyCategories, updateStrategyPoint} from "@/api/preparation/strategy";
+import {keycloak} from "@/auth/keycloak";
+import {StrategyPoint} from "@/types/preparation/strategyPoint";
+
+export default function Strategy() {
+    const [strategyCategories, setStrategyCategories] = useState<StrategyCategory[]>();
+    const [loading, setLoading] = useState<boolean>(true);
+    const [selectedCategory, setSelectedCategory] = useState<StrategyCategory>();
+
+    const fetchData = async () => {
+        const res = await getStrategyCategories(keycloak.token ?? '');
+        setStrategyCategories(res);
+    }
+
+    useEffect(() => {
+        fetchData().then(() => setLoading(false));
+    }, []);
+
+    useEffect(() => {
+        if (strategyCategories && !selectedCategory) {
+            setSelectedCategory(strategyCategories[0]);
+        }
+    }, [strategyCategories]);
+
+    const onCheckboxChange = async (changedPoint: StrategyPoint) => {
+        const updatedPoint = {
+            ...changedPoint,
+            is_done: !changedPoint.is_done
+        };
+
+        const res = await updateStrategyPoint(updatedPoint.category_id, updatedPoint.id, updatedPoint, keycloak.token ?? '');
+
+        if (res) {
+            setStrategyCategories(prevCategories => {
+                if (!prevCategories) return [];
+
+                const updatedCategories = prevCategories.map(category => ({
+                    ...category,
+                    strategy_points: category.strategy_points.map(point => {
+                        if (point.id === changedPoint.id) {
+                            return {...point, is_done: !point.is_done};
+                        }
+
+                        if (point.sub_points) {
+                            return {
+                                ...point,
+                                sub_points: point.sub_points.map(subPoint => {
+                                    if (subPoint.id === changedPoint.id) {
+                                        return {...subPoint, is_done: !subPoint.is_done};
+                                    }
+                                    return subPoint;
+                                })
+                            };
+                        }
+                        return point;
+                    }),
+                }));
+
+                const updatedSelected = updatedCategories.find(cat => cat.id === selectedCategory?.id);
+                if (updatedSelected) {
+                    setSelectedCategory(updatedSelected);
+                }
+
+                return updatedCategories;
+            });
+        }
+    }
+
+    if (!strategyCategories || loading) {
+        return (
+                <>
+                    <div className={"loading-state"}>Loading...</div>
+                </>
+        );
+    }
+
+    const renderTapBodyItem = () => {
+        return selectedCategory?.strategy_points?.map((point) => (
+                <div key={point.id} className={"point"}>
+                    <input className={"point-checkbox"} type={"checkbox"}
+                           checked={point.is_done}
+                           onChange={() => onCheckboxChange(point)}/>
+                    <span className={"point-name"}>{point.name}:</span>
+                    <span>{point.description}</span>
+
+                    {point.sub_points && point.sub_points.map((subpoint) => (
+                            <div key={subpoint.id} className={"sub-point"}>
+                                <input className={"point-checkbox"} type={"checkbox"}
+                                       checked={subpoint.is_done}
+                                       onChange={() => onCheckboxChange(subpoint)}/>
+                                <span className={"point-name"}>{subpoint.name}:</span>
+                                <span>{subpoint.description}</span>
+                            </div>
+                    ))}
+                </div>
+        ))
+    }
+
+    const handleCategoryClick = (category: StrategyCategory) => {
+        setSelectedCategory(category)
+    }
+
+    const renderWrapper = () => {
+        return (
+                <ul>
+                    {
+                        strategyCategories.map((category) => (
+                                <li
+                                        key={category.id}
+                                        className={selectedCategory?.id === category.id ? "selected-category-item" : "category-item"}
+                                        onClick={() => handleCategoryClick(category)}
+                                >
+                                    <div>{category.name}</div>
+                                </li>
+                        ))
+                    }
+                </ul>
+        )
+    }
+
+    return (
+            <div className={"strategy-page"}>
+                <div className={"strategy-sidebar"}>
+                    {renderWrapper()}
+                </div>
+
+                <div className={"strategy-container"}>
+                    <h1>Nachhaltigkeitsstrategie</h1>
+                    <span className={"text-container"}>
+                        Mit Hilfe einer Nachhaltigkeitsstrategie können Unternehmen einen langfristigen Beitrag definieren,
+                        wie das Unternehmen eine nachhaltige Entwicklung unterstützen kann und wie Sie sich hin-sichtlich
+                        der Nachhaltigkeit weiterentwickeln wollen. Sie legt unter anderem fest, welche Ziele verfolgt
+                        werden, wie diese erreicht werden sollen und wie Erfolge überprüft werden können.
+                    </span>
+
+                    <span className={"text-container"}>
+                        <br/><br/>
+                        Die nachfolgenden Schritte stellen eine mögliche beispielhafte Vorgehensweise für die
+                        Erstellung einer Nachhaltigkeitsstrategie vor:
+                    </span>
+
+                    {renderTapBodyItem()}
+                </div>
+            </div>
+    )
+}

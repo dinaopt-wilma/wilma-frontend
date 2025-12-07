@@ -2,30 +2,35 @@
 import {Header} from "@/components/Header/Header";
 import React, {useState} from "react";
 import LexChat from "@/components/LexChat/LexChat";
-import ProgressGuard from "@/components/ProgressGuard/ProgressGuard";
+import NavButtons from "@/components/NavButtons/NavButtons";
+import Joyride from "@/components/Joyride";
+import {ratingJoyride} from "@/app/rating/joyride";
+import Image from "next/image";
 
-export default function KPI_Layout({children,}: Readonly<{
+export default function Rating_Layout({children,}: Readonly<{
     children: React.ReactNode;
 }>) {
-    let [showLex, setShowLex] = useState<boolean>(false);
+    const [showLex, setShowLex] = useState<boolean>(false);
+    const [tutorial, setTutorial] = useState(false);
 
     return (
-            <div className={"h-[100vh] flex flex-col"}>
+            <div className="layout-container">
                 <LexChat enabled={showLex} setShowLex={setShowLex}/>
                 <Header
                         step={3}
                         area={"Bewertung von IROs"}
                         setShowLex={setShowLex}
+                        setTutorial={setTutorial}
                         helpText={
                             <div>
-                                <img src={"/images/Bewertungsschema.png"} alt={"Rating"}/>
+                                <Image src={"/images/Bewertungsschema.png"} alt={"Rating"} width={800} height={800}/>
                             </div>
                         }
                 />
-                <div className={"h-[83vh] max-h-[83vh]"}>
-                    <ProgressGuard requiredStep={3}>
-                        {children}
-                    </ProgressGuard>
+                <div className={"layout-children-container"}>
+                    <Joyride tutorial={tutorial} setTutorial={setTutorial} steps={ratingJoyride.steps}/>
+                    {children}
+                    <NavButtons prevUrl="/iros" nextUrl="/matrix"/>
                 </div>
             </div>
     )

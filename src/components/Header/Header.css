@@ -5,20 +5,53 @@
     align-items: center;
     width: 100%;
     height: 15vh;
-    background: #e6e6e6;
+    background: var(--clr-primary-lt);
+    position: relative;
+}
+
+.analysis-header::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 5%;
+    width: 90%;
+    height: 3px;
+    background: linear-gradient(
+            to right,
+            transparent,
+            var(--clr-primary) 10%,
+            var(--clr-primary) 90%,
+            transparent
+    );
+}
+
+.simple-header::after {
+    background: unset;
 }
 
 .analysis-header span {
     align-content: center;
     padding: unset;
     margin-left: 15px;
-    height: 100%;
 }
 
 .analysis-header button {
     margin: 20px;
 }
 
+.analysis-header button:hover {
+    background: var(--clr-primary-lt);
+    color: black;
+}
+
 .analysis-header .help-wrapper button {
     margin: 0;
+}
+
+.step-info {
+    margin-left: 20px;
+}
+
+.multitask-image {
+    padding: 5px;
 }

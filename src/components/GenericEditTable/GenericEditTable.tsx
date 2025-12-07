@@ -1,0 +1,417 @@
+import React, {useEffect, useState} from "react";
+import {Stack, UndoItem} from "@/types/stack";
+import {keycloak} from "@/auth/keycloak";
+import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
+import {faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
+import "@/components/GenericEditTable/GenericEditTable.css"
+import TextareaAutosize from "react-textarea-autosize";
+import Dropdown from "react-dropdown";
+
+
+export interface ApiFunctions<T> {
+    getAll: (token: string) => Promise<T[]>;
+    create: (item: T, token: string) => Promise<T>;
+    update: (id: number, item: T, token: string) => Promise<T>;
+    delete: (id: number, token: string) => Promise<DeleteResponse>;
+}
+
+export interface ColumnDefinition<T> {
+    key: keyof T;
+    header: React.ReactNode;
+    type: "string" | "boolean" | "number" | "dropdown";
+    min?: number;
+    max?: number;
+    dropdownOptions?: { value: string; label: string }[];
+}
+
+interface GenericEditTable<T> {
+    title: string;
+    columns: ColumnDefinition<T>[];
+    api: ApiFunctions<T>;
+    newItemFactory: () => T;
+    onItemsChange?: (items: T[]) => void;
+}
+
+export default function GenericEditTable<T extends { id?: number }>({
+                                                                        title,
+                                                                        columns,
+                                                                        api,
+                                                                        newItemFactory,
+                                                                        onItemsChange,
+                                                                    }: GenericEditTable<T>) {
+
+    const [items, setItems] = useState<T[]>([]);
+    const [isEditing, setIsEditing] = useState<boolean>(false);
+    const [editedItems, setEditedItems] = useState<T[]>([]);
+    const [error, setError] = useState<string | null>(null);
+
+    const [undoStack] = useState(new Stack<UndoItem<T>>());
+    const [redoStack] = useState(new Stack<UndoItem<T>>());
+
+    const loadItems = async () => {
+        try {
+            const data = await api.getAll(keycloak.token ?? '');
+            setItems(data);
+            onItemsChange?.(data);
+        } catch {
+            setError('Fehler beim Laden');
+        }
+    };
+
+    useEffect(() => {
+        loadItems();
+    }, []);
+
+    const handleEditClick = () => {
+        setEditedItems([...items]);
+        setIsEditing(true);
+    };
+
+    const handleFieldChange = (
+            index: number,
+            field: keyof T,
+            value: string | boolean | number
+    ) => {
+        const newEdited = [...editedItems];
+        newEdited[index] = {...newEdited[index], [field]: value};
+        setEditedItems(newEdited);
+    };
+
+    const handleDropdownChange = async (
+            index: number,
+            field: keyof T,
+            value: string
+    ) => {
+        const newEdited = [...editedItems];
+        const updatedRow = {...newEdited[index], [field]: value};
+        newEdited[index] = updatedRow;
+        setEditedItems(newEdited);
+        await saveChanges(updatedRow, index);
+    }
+
+    const handleDeleteRow = async (index: number) => {
+        const rowToDelete = editedItems[index];
+
+        if (rowToDelete.id) {
+            try {
+                await api.delete(rowToDelete.id, keycloak.token ?? '');
+                undoStack.push({index: index, eventType: "delete", item: rowToDelete});
+                const newEdited = editedItems.filter((_, i) => i !== index);
+                setEditedItems(newEdited);
+                setItems(prev => {
+                    const updated = prev.filter(row => row.id !== rowToDelete.id);
+                    onItemsChange?.(updated);
+                    return updated;
+                });
+            } catch {
+                setError('Zeile konnte nicht gelöscht werden.');
+                setTimeout(() => setError(null), 5000);
+            }
+        }
+    };
+
+    const handleAddRow = async () => {
+        const newRow = newItemFactory();
+        await saveChanges(newRow, editedItems.length);
+    };
+
+    const isItemChanged = (original: T, edited: T): boolean => {
+        for (const col of columns) {
+            if (original[col.key] !== edited[col.key]) return true;
+        }
+        return false;
+    };
+
+    const handleFieldBlur = async (index: number) => {
+        const editedRow = editedItems[index];
+        await saveChanges(editedRow, index);
+    };
+
+    const handleNumberChange = async (index: number, field: keyof T, value: string, min?: number, max?: number) => {
+        let numValue: number;
+
+        if (value === "") {
+            numValue = 0;
+        } else {
+            numValue = Number(value);
+            if (min !== undefined && numValue < min) numValue = min;
+            if (max !== undefined && numValue > max) numValue = max;
+        }
+
+        handleFieldChange(index, field, numValue);
+    };
+
+    const handleCheckboxChange = async (index: number, field: keyof T, checked: boolean) => {
+        const editedRow = {...editedItems[index], [field]: checked};
+        handleFieldChange(index, field, checked);
+        await saveChanges(editedRow, index);
+    };
+
+    const saveChanges = async (editedRow: T, index: number): Promise<void> => {
+        try {
+            if (editedRow.id) {
+                const originalRow = items.find(row => row.id === editedRow.id);
+
+                if (originalRow && isItemChanged(originalRow, editedRow)) {
+                    const updatedRow = await api.update(editedRow.id, editedRow, keycloak.token ?? '');
+
+                    if (updatedRow.id) {
+                        undoStack.push({index, eventType: 'update', item: originalRow});
+                        setItems(prev => {
+                            const updated = prev.map(row => row.id === editedRow.id ? updatedRow : row);
+                            onItemsChange?.(updated);
+                            return updated;
+                        });
+                    }
+                }
+            } else {
+                const newRow = await api.create(editedRow, keycloak.token ?? '');
+
+                if (newRow.id) {
+                    undoStack.push({index, eventType: 'add', item: newRow});
+                    setEditedItems(prev => {
+                        const updated = [...prev];
+                        updated[index] = newRow;
+                        return updated;
+                    });
+
+                    setItems(prev => {
+                        const updated = [...prev, newRow];
+                        onItemsChange?.(updated);
+                        return updated;
+                    });
+                }
+            }
+        } catch (err) {
+            console.error('Error during save operation:', err);
+            setError('Änderungen konnten nicht gespeichert werden. Bitte erneut versuchen.');
+            setTimeout(() => setError(null), 5000);
+        }
+    };
+
+    const handleDone = async () => {
+        try {
+            await loadItems();
+            setIsEditing(false);
+            setEditedItems([]);
+        } catch {
+            setError('Änderungen konnten nicht gespeichert werden.');
+        }
+    };
+
+    useEffect(() => {
+        const handleKeyDown = async (e: KeyboardEvent) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+                e.preventDefault();
+
+                await handleUndo();
+            } else if ((e.ctrlKey || e.metaKey) && e.key === 'y') {
+                e.preventDefault();
+
+                await handleRedo();
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [editedItems]);
+
+    const handleUndo = async () => {
+        if (!undoStack.isEmpty()) {
+            const undoItem = undoStack.pop();
+            if (!undoItem) return;
+            const {index, eventType, item} = undoItem;
+            switch (eventType) {
+                case 'delete':
+                    await revertDelete(undoItem);
+                    redoStack.push({index, eventType: 'add', item});
+                    break;
+                case 'add':
+                    await revertAdd(undoItem);
+                    redoStack.push({index, eventType: 'delete', item});
+                    break;
+                case 'update':
+                    redoStack.push({index, eventType: 'update', item: editedItems[index]});
+                    await revertUpdate(undoItem);
+                    break;
+                default:
+                    setError('Fehler beim Rückgängigmachen der Aktion');
+            }
+        }
+    };
+
+    const handleRedo = async () => {
+        if (!redoStack.isEmpty()) {
+            const redoItem = redoStack.pop();
+            if (!redoItem) return;
+            const {index, eventType, item} = redoItem;
+            switch (eventType) {
+                case 'delete':
+                    await revertDelete(redoItem);
+                    undoStack.push({index, eventType: 'add', item});
+                    break;
+                case 'add':
+                    await revertAdd(redoItem);
+                    undoStack.push({index, eventType: 'delete', item});
+                    break;
+                case 'update':
+                    undoStack.push({index, eventType: 'update', item: editedItems[index]});
+                    await revertUpdate(redoItem);
+                    break;
+                default:
+                    setError('Fehler beim Rückgängigmachen der Aktion');
+            }
+        }
+    };
+
+    const revertDelete = async (revertItem: UndoItem<T>) => {
+        const {index, item} = revertItem;
+
+        setEditedItems(prev => {
+            const newEdited = [...prev];
+            newEdited.splice(index, 0, item);
+            return newEdited;
+        });
+
+        if (item.id) {
+            await api.create(item, keycloak.token ?? '');
+            await loadItems();
+        }
+    };
+
+    const revertAdd = async (revertItem: UndoItem<T>) => {
+        const {index, item} = revertItem;
+
+        setEditedItems(prev => {
+            const newEdited = [...prev];
+            newEdited.splice(index, 1);
+            return newEdited;
+        });
+        if (item.id) {
+            await api.delete(item.id, keycloak.token ?? '');
+            await loadItems();
+        }
+    };
+
+    const revertUpdate = async (revertItem: UndoItem<T>) => {
+        const {index, item} = revertItem;
+
+        setEditedItems(prev => {
+            const newEdited = [...prev];
+            newEdited[index] = item;
+            return newEdited;
+        });
+        if (item.id) {
+            await api.update(item.id, item, keycloak.token ?? '');
+            await loadItems();
+        }
+    };
+
+    const getDisplayValue = (col: ColumnDefinition<T>, item: T): string => {
+        if (col.type === 'boolean') {
+            return item[col.key] ? 'Ja' : 'Nein';
+        }
+        if (col.type === 'dropdown' && col.dropdownOptions) {
+            const option = col.dropdownOptions.find(opt => opt.value === String(item[col.key]));
+            return option?.label ?? String(item[col.key] || '\u00A0');
+        }
+        return String(item[col.key] || '\u00A0');
+    };
+
+    return (
+            <div className='generic-table-container container'>
+                <div className='table-control'>
+                    <h2>{title}</h2>
+                    {isEditing
+                            ? <button className='control-button' onClick={handleDone}>Fertig</button>
+                            : <button onClick={handleEditClick} className='control-button'>Bearbeiten</button>
+                    }
+                </div>
+
+                <div className='table-section-view'>
+                    <div className='table-wrapper'>
+                        <table className='table-view'>
+                            <colgroup>
+                                {columns.map((col) => <col key={String(col.key)}/>)}
+                                {<col style={{width: "40px"}}/>}
+                            </colgroup>
+
+                            <thead>
+                            <tr>
+                                {columns.map(col => <th key={String(col.key)}>{col.header}</th>)}
+                                {<th></th>}
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {(isEditing ? editedItems : items).map((item, index) => (
+                                    <tr key={item.id ?? index}>
+                                        {columns.map(col => (
+                                                <td key={String(col.key)}>
+                                                    {isEditing ? (
+                                                            col.type === 'dropdown' && col.dropdownOptions ? (
+                                                                    <Dropdown
+                                                                            className='table-edit-input'
+                                                                            options={col.dropdownOptions}
+                                                                            onChange={e => handleDropdownChange(index, col.key, e.value)}
+                                                                            value={String(item[col.key] ?? '')}
+                                                                    />
+                                                            ) : col.type === 'number' ? (
+                                                                    <input
+                                                                            type='number'
+                                                                            min={col.min}
+                                                                            max={col.max}
+                                                                            step="1"
+                                                                            value={String(item[col.key] ?? '')}
+                                                                            onChange={e => handleNumberChange(index, col.key, e.target.value, col.min, col.max)}
+                                                                            onBlur={() => handleFieldBlur(index)}
+                                                                            className='table-edit-input'
+                                                                    />
+                                                            ) : col.type === 'boolean' ? (
+                                                                    <input
+                                                                            type='checkbox'
+                                                                            checked={!!item[col.key]}
+                                                                            onChange={async e => handleCheckboxChange(index, col.key, e.target.checked)}
+                                                                            className='table-edit-input'
+                                                                    />
+                                                            ) : (
+                                                                    <TextareaAutosize
+                                                                            value={String(item[col.key] ?? '')}
+                                                                            onChange={e => handleFieldChange(index, col.key, e.target.value)}
+                                                                            onBlur={() => handleFieldBlur(index)}
+                                                                            className='table-edit-input'
+                                                                    />
+                                                            )
+                                                    ) : (
+                                                            <p className='text-display'>
+                                                                {getDisplayValue(col, item)}
+                                                            </p>
+                                                    )}
+                                                </td>
+                                        ))}
+                                        <td className='trash-cell'>
+                                            {
+                                                    isEditing && (
+                                                            <button onClick={() => handleDeleteRow(index)}>
+                                                                <FontAwesomeIcon icon={faTrash}/>
+                                                            </button>
+                                                    )
+                                            }
+                                        </td>
+                                    </tr>
+                            ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {isEditing && (
+                        <div className='add-entry'>
+                            <button onClick={handleAddRow} className='control-button'>
+                                <FontAwesomeIcon icon={faPlus}/>
+                            </button>
+                        </div>
+                )}
+                {error}
+            </div>
+    );
+}

@@ -1,12 +1,12 @@
-import SimpleHeader from "@/components/SimpleHeader/SimpleHeader";
 import {Footer} from "@/components/Footer/Footer";
 import "./wiki.css";
+import {Header} from "@/components/Header/Header";
 
 export default function Wiki() {
     return (
             <>
                 <div className="wiki-page">
-                    <SimpleHeader/>
+                    <Header simple/>
                     <div className="wiki-container container">
                         <h1>Anleitung</h1>
                         <h2>

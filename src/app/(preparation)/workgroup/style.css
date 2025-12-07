@@ -1,0 +1,13 @@
+.workgroup-wrapper {
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.workgroup-container {
+    height: 100%;
+
+    display: flex;
+    justify-content: center;
+}

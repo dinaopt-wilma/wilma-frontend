@@ -5,26 +5,38 @@ import {faCheck, faQuestion, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {get_definition} from "@/api/definitions";
 import Link from "next/link";
 import {Help} from "@/components/Help/Help";
+import {full_topic} from "@/types/topic";
+import "./ListItem.css";
 
 type ListItemProps = {
     item: full_topic;
     updateTopic: (item: full_topic, status: number | null, comment: string, supplyChain: string) => void;
     showMaybe: boolean;
+    readonly?: boolean;
+    className?: string;
+    singleChoice?: boolean;
 };
 
-export const ListItem: React.FC<ListItemProps> = ({item, updateTopic, showMaybe}) => {
-    const topic = item.SubSubTopic ?? item.SubTopic!;
+export const ListItem: React.FC<ListItemProps> = ({
+                                                      item,
+                                                      updateTopic,
+                                                      showMaybe,
+                                                      readonly,
+                                                      className,
+                                                      singleChoice
+                                                  }) => {
+    const topic = item.SubSubTopic ?? item.SubTopic ?? item.Topic;
     const [comment, setComment] = useState(item.comment ?? "");
     const [supplyChain, setSupplyChain] = useState(item.supply_chain ?? "");
     const [help, setHelp] = useState<any>(null);
-    const [helpMessage, setHelpMessage] = useState<React.ReactElement | null>(null);
+    const [helpMessage, setHelpMessage] = useState<React.ReactElement<any> | null>(null);
     const id = useId();
 
     useEffect(() => {
         fetchHelpMessage().then(setHelpMessage);
     }, []);
 
-    const fetchHelpMessage = async (): Promise<React.ReactElement | null> => {
+    const fetchHelpMessage = async (): Promise<React.ReactElement<any> | null> => {
         let helpResponse = await get_definition(topic.name, "custom");
 
         if (helpResponse.error) {
@@ -54,7 +66,7 @@ export const ListItem: React.FC<ListItemProps> = ({item, updateTopic, showMaybe}
     const handleUpdate = () => updateTopic(item, item.status, comment, supplyChain);
 
     return (
-            <li key={id}>
+            <li key={id} className={`topic-card-item ${className}`}>
                 <div className="flex flex-row items-start p-2">
                     <div>
                         <b>
@@ -88,6 +100,8 @@ export const ListItem: React.FC<ListItemProps> = ({item, updateTopic, showMaybe}
                     }
                 </div>
 
+                <div className={"flex-spacer"}/>
+
                 <input
                         type="text"
                         value={supplyChain}
@@ -112,19 +126,38 @@ export const ListItem: React.FC<ListItemProps> = ({item, updateTopic, showMaybe}
                         }}
                 />
 
-                <div className="topic-responses">
-                    <button onClick={() => updateTopic(item, YES, comment, supplyChain)} title="Ja">
-                        <FontAwesomeIcon icon={faCheck}/>
-                    </button>
-                    {showMaybe && (
-                            <button onClick={() => updateTopic(item, MAYBE, comment, supplyChain)} title="Vielleicht">
-                                <FontAwesomeIcon icon={faQuestion}/>
-                            </button>
-                    )}
-                    <button onClick={() => updateTopic(item, NO, comment, supplyChain)} title="Nein">
-                        <FontAwesomeIcon icon={faXmark}/>
-                    </button>
-                </div>
+                {
+                        !readonly && (
+                                <div className="topic-responses">
+                                    {
+                                            !singleChoice && (
+                                                    <button onClick={() => updateTopic(item, YES, comment, supplyChain)} title="Ja">
+                                                        <FontAwesomeIcon icon={faCheck}/>
+                                                    </button>
+                                            )
+                                    }
+                                    {showMaybe && (
+                                            <button onClick={() => updateTopic(item, MAYBE, comment, supplyChain)}
+                                                    title="Vielleicht">
+                                                <FontAwesomeIcon icon={faQuestion}/>
+                                            </button>
+                                    )}
+                                    {
+                                        singleChoice ? (
+                                                <button onClick={() => updateTopic(item, item.status !== NO ? NO : YES, comment, supplyChain)}
+                                                        title={item.status !== NO ? "Entfernen" : "Hinzufügen"}>
+                                                    <FontAwesomeIcon icon={item.status !== NO ? faXmark : faCheck}/>
+                                                </button>
+                                        ) : (
+                                                <button onClick={() => updateTopic(item, NO, comment, supplyChain)}
+                                                        title="Nein">
+                                                    <FontAwesomeIcon icon={faXmark}/>
+                                                </button>
+                                        )
+                                    }
+                                </div>
+                        )
+                }
             </li>
     );
 };

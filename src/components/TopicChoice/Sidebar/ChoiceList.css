@@ -30,3 +30,12 @@
     cursor: pointer;
     margin: 10px;
 }
+
+.search-container {
+    padding: 10px 15px;
+    width: 100%;
+}
+
+.search-input {
+    width: 100%;
+}

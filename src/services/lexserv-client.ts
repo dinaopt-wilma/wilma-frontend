@@ -1,4 +1,4 @@
-import amqp, {Channel, Connection} from 'amqplib';
+import amqp, {Channel, ChannelModel} from 'amqplib';
 import {v4 as uuidv4} from 'uuid';
 
 export interface LexRequest {
@@ -26,12 +26,13 @@ export interface LexResponse {
 
 export class LexServClient {
     private static instance: LexServClient;
-    private connection: Connection | null = null;
+    private connection: ChannelModel | null = null;
     private channel: Channel | null = null;
     private replyQueue: string = '';
     private responseHandlers: Map<string, (response: LexResponse) => void> = new Map();
 
-    private constructor() {}
+    private constructor() {
+    }
 
     public static async getInstance(): Promise<LexServClient> {
         if (!LexServClient.instance) {
@@ -71,7 +72,7 @@ export class LexServClient {
                             this.responseHandlers.delete(correlationId);
                         }
                     },
-                    { noAck: true } // must be true for Direct Reply-to
+                    {noAck: true} // must be true for Direct Reply-to
                 );
 
                 this.connection.on('close', async () => {
@@ -98,23 +99,43 @@ export class LexServClient {
         }, 3000);
     }
 
-    private async sendRequest(request: LexRequest): Promise<LexResponse> {
+    private async sendRequest(request: LexRequest, timeoutMs = 1000): Promise<LexResponse> {
         if (!this.channel) {
             throw new Error('RabbitMQ channel not initialized');
         }
 
-        return new Promise((resolve, reject) => {
-            this.responseHandlers.set(request.correlationId, resolve);
+        return new Promise<LexResponse>((resolve, reject) => {
+            const timer = setTimeout(() => {
+                this.responseHandlers.delete(request.correlationId);
+                reject(new Error(`Timeout waiting for response (correlationId=${request.correlationId})`));
+            }, timeoutMs);
 
-            this.channel!.sendToQueue(
-                'lexservice.request',
-                Buffer.from(JSON.stringify(request)),
-                {
-                    correlationId: request.correlationId,
-                    replyTo: this.replyQueue,
-                    persistent: true
+            this.responseHandlers.set(request.correlationId, (response: LexResponse) => {
+                clearTimeout(timer);
+                this.responseHandlers.delete(request.correlationId);
+
+                if (response.error) {
+                    reject(new Error(response.error));
+                } else {
+                    resolve(response);
                 }
-            );
+            });
+
+            try {
+                this.channel!.sendToQueue(
+                    'lexservice.request',
+                    Buffer.from(JSON.stringify(request)),
+                    {
+                        correlationId: request.correlationId,
+                        replyTo: this.replyQueue,
+                        persistent: true,
+                    }
+                );
+            } catch (err) {
+                clearTimeout(timer);
+                this.responseHandlers.delete(request.correlationId);
+                reject(err);
+            }
         });
     }
 

@@ -2,25 +2,29 @@
 import {Header} from "@/components/Header/Header";
 import React, {useState} from "react";
 import LexChat from "@/components/LexChat/LexChat";
-import ProgressGuard from "@/components/ProgressGuard/ProgressGuard";
+import NavButtons from "@/components/NavButtons/NavButtons";
+import Joyride from "@/components/Joyride";
+import {iroJoyride} from "@/app/iros/joyride";
 
-export default function KPI_Layout({children,}: Readonly<{
+export default function IRO_Layout({children,}: Readonly<{
     children: React.ReactNode;
 }>) {
-    let [showLex, setShowLex] = useState<boolean>(false);
+    const [showLex, setShowLex] = useState<boolean>(false);
+    const [tutorial, setTutorial] = useState(false);
 
     return (
-            <div className={"h-[100vh] flex flex-col"}>
+            <div className="layout-container">
                 <LexChat enabled={showLex} setShowLex={setShowLex}/>
                 <Header
                         step={2}
                         area={"Formulierung von IROs"}
+                        setTutorial={setTutorial}
                         setShowLex={setShowLex}
                         helpText={
                             <div>
-                                Im Rahmen der doppelten Wesentlichkeitsanalyse ist es empfehlenswert,
-                                sowohl Chancen und Risiken als auch Auswirkungen zu formulieren. Die IROs sind in ganzen
-                                Sätzen unter Berücksichtigung der nachfolgenden Kriterien zu formulieren: <br/>
+                                Im Rahmen der doppelten Wesentlichkeitsanalyse ist es empfehlenswert, <br/>
+                                sowohl Chancen und Risiken als auch Auswirkungen zu formulieren. <br/>
+                                Die IROs sind in ganzen Sätzen unter Berücksichtigung der nachfolgenden Kriterien zu formulieren: <br/>
 
                                 <ul className="list-disc list-inside">
                                     <li>
@@ -39,10 +43,10 @@ export default function KPI_Layout({children,}: Readonly<{
                             </div>
                         }
                 />
-                <div className={"h-[85vh]"}>
-                    <ProgressGuard requiredStep={2}>
-                        {children}
-                    </ProgressGuard>
+                <div className="layout-children-container">
+                    <Joyride tutorial={tutorial} setTutorial={setTutorial} steps={iroJoyride.steps}/>
+                    {children}
+                    <NavButtons prevUrl={"/topics"} nextUrl={"/rating"}/>
                 </div>
             </div>
     )

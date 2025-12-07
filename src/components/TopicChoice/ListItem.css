@@ -1,0 +1,10 @@
+.topic-card-item {
+    background-color: var(--clr-primary-lt);
+    border-radius: var(--br-base);
+    box-shadow: var(--bs-base);
+
+    margin: 5px;
+    padding: 5px;
+
+    box-sizing: border-box;
+}
