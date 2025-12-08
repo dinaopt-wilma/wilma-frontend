@@ -228,6 +228,10 @@ export default function MatrixView() {
                         size: 18,
                         symbol: "circle",
                         cliponaxis: false,
+                        line: {
+                            width: 1.5,
+                            color: "black",
+                        },
                     },
                     type: "scatter",
                     mode: "markers",
