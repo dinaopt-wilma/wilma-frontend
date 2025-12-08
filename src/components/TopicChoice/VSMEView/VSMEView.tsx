@@ -10,6 +10,8 @@ import {NO} from "@/constants/topic_status";
 import {CustomTopics} from "@/components/TopicChoice/CustomTopic/CustomTopics";
 import {faCheck, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {sortTopics} from "@/util/sort";
+import {Help} from "@/components/Help/Help";
+import Image from "next/image";
 
 interface VSMEViewProps {
     topics: full_topic[];
@@ -55,6 +57,12 @@ export const VSMEView = ({topics, setTopics, updateTopic}: VSMEViewProps) => {
                         <FontAwesomeIcon icon={showBase ? faAngleUp : faAngleDown}/>
                     </button>
                     <h3>Basismodul</h3>
+                    <Help
+                            message={
+                                <Image src={"/images/vsme_base.png"} width={800} height={800}
+                                       alt={"Überblick Basismodul"}/>
+                            }
+                    />
                 </div>
                 <span>Das Basismodul des VSME ist ein freiwilliger Berichtsrahmen für KMU und enthält Mindestanforderungen. Zu den Themen des Basismoduls können Sie weitere Informationen eingeben.
                 <br/>Hinweis: Bitte beachten Sie, dass die übergreifenden Inhalte des VSME hier nicht aufgeführt werden.</span>
@@ -73,6 +81,12 @@ export const VSMEView = ({topics, setTopics, updateTopic}: VSMEViewProps) => {
                                             <FontAwesomeIcon icon={showExtra ? faAngleUp : faAngleDown}/>
                                         </button>
                                         <h3>Umfassendes Modul</h3>
+                                        <Help
+                                                message={
+                                                    <Image src={"/images/vsme_extra.png"} width={800} height={800}
+                                                           alt={"Überblick Umfassendes Modul"}/>
+                                                }
+                                        />
                                     </div>
                                     <span>Das umfassende Modul des VSME bietet vertiefende Inhalte. Diese Themen können optional übersprungen werden, indem sie mit dem &quot;
                                         <FontAwesomeIcon
