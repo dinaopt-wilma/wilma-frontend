@@ -20,8 +20,8 @@ export const Statistics: React.FC<StatisticsProps> = ({topics}) => {
     if (!topics || topics.length === 0) return null;
 
     const rootStyles = getComputedStyle(document.documentElement);
-    const colorEnvironment = rootStyles.getPropertyValue('--wilma-red').trim();
-    const colorSocial = rootStyles.getPropertyValue('--wilma-green').trim();
+    const colorEnvironment = rootStyles.getPropertyValue('--wilma-green').trim();
+    const colorSocial = rootStyles.getPropertyValue('--wilma-red').trim();
     const colorGovernance = rootStyles.getPropertyValue('--wilma-blue').trim();
 
     const computeRatio = (arr: typeof topics) => {
