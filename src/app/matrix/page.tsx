@@ -5,14 +5,11 @@ import {keycloak} from "@/auth/keycloak";
 import ThresholdInput from "@/components/ThresholdInput/ThresholdInput";
 import "@/app/matrix/style.css";
 import {Help} from "@/components/Help/Help";
-import dynamic from "next/dynamic";
 import {topic, TopicType} from "@/types/topic";
 import {matrixRow, threshold} from "@/types/matrix";
 import {getChosenType} from "@/api/topics";
 import TextareaAutosize from "react-textarea-autosize";
-
-// @ts-ignore
-const Plot = dynamic(() => import('react-plotly.js'), {ssr: false});
+import Plot from "@/components/Plot";
 
 interface GroupedTopic {
     topic: topic;

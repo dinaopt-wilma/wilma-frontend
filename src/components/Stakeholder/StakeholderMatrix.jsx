@@ -1,10 +1,7 @@
 'use client';
 import React, {useEffect, useState} from 'react';
 import {StakeholderCategory} from '@/types/preparation/stakeholder';
-import dynamic from "next/dynamic";
-
-// @ts-ignore
-const Plot = dynamic(() => import('react-plotly.js'), {ssr: false});
+import Plot from "@/components/Plot";
 
 const StakeholderMatrix = ({stakeholders = []}) => {
     const [graphData, setGraphData] = useState(null);

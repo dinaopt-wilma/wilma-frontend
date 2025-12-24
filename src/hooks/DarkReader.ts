@@ -19,7 +19,7 @@ const defaultTheme = {
 const defaultFixes = {
     invert: [],
     css: '',
-    ignoreInlineStyle: ['.react-switch-handle'],
+    ignoreInlineStyle: ['.js-plotly-plot *', '.js-plotly-plot'],
     ignoreImageAnalysis: [],
 };
 
@@ -75,10 +75,19 @@ export default function useDarkreader(
             const applyMode = (selectedMode: Mode) => {
                 if (selectedMode !== "system") followSystemColorScheme(false);
 
+                const mergedFixes = {
+                    ...defaultFixes,
+                    ...fixes,
+                    ignoreInlineStyle: [
+                        ...(defaultFixes.ignoreInlineStyle || []),
+                        ...((fixes?.ignoreInlineStyle) || [])
+                    ]
+                };
+
                 if (selectedMode === "system" && allowSystem) {
-                    followSystemColorScheme({...defaultTheme, ...theme}, {...defaultFixes, ...fixes});
+                    followSystemColorScheme({...defaultTheme, ...theme}, mergedFixes);
                 } else if (selectedMode === "dark") {
-                    enableDarkMode({...defaultTheme, ...theme}, {...defaultFixes, ...fixes});
+                    enableDarkMode({...defaultTheme, ...theme}, mergedFixes);
                 } else {
                     disableDarkMode();
                 }
@@ -100,7 +109,7 @@ export default function useDarkreader(
         return () => {
             isCancelled = true;
         };
-    }, [mode, allowSystem]);
+    }, [mode, allowSystem, theme, fixes]);
 
     const action = useMemo<Action>(() => {
         const toggle = () => {
