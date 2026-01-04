@@ -52,7 +52,6 @@ export default function SwotCell(props: SwotCellProps) {
                         }
                     </ul>
                 </div>
-
         );
     }
 }

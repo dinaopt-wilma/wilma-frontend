@@ -10,15 +10,16 @@ import Dropdown from "react-dropdown";
 
 export interface ApiFunctions<T> {
     getAll: (token: string) => Promise<T[]>;
-    create: (item: T, token: string) => Promise<T>;
+    create?: (item: T, token: string) => Promise<T>;
     update: (id: number, item: T, token: string) => Promise<T>;
-    delete: (id: number, token: string) => Promise<DeleteResponse>;
+    delete?: (id: number, token: string) => Promise<DeleteResponse>;
 }
 
 export interface ColumnDefinition<T> {
     key: keyof T;
     header: React.ReactNode;
     type: "string" | "boolean" | "number" | "dropdown";
+    displayOnly?: boolean;
     min?: number;
     max?: number;
     dropdownOptions?: { value: string; label: string }[];
@@ -28,7 +29,7 @@ interface GenericEditTable<T> {
     title: string;
     columns: ColumnDefinition<T>[];
     api: ApiFunctions<T>;
-    newItemFactory: () => T;
+    newItemFactory?: () => T;
     onItemsChange?: (items: T[]) => void;
 }
 
@@ -90,6 +91,7 @@ export default function GenericEditTable<T extends { id?: number }>({
     }
 
     const handleDeleteRow = async (index: number) => {
+        if (!api.delete) return;
         const rowToDelete = editedItems[index];
 
         if (rowToDelete.id) {
@@ -111,6 +113,7 @@ export default function GenericEditTable<T extends { id?: number }>({
     };
 
     const handleAddRow = async () => {
+        if (!newItemFactory) return;
         const newRow = newItemFactory();
         await saveChanges(newRow, editedItems.length);
     };
@@ -165,6 +168,7 @@ export default function GenericEditTable<T extends { id?: number }>({
                     }
                 }
             } else {
+                if (!api.create) return;
                 const newRow = await api.create(editedRow, keycloak.token ?? '');
 
                 if (newRow.id) {
@@ -265,6 +269,7 @@ export default function GenericEditTable<T extends { id?: number }>({
     };
 
     const revertDelete = async (revertItem: UndoItem<T>) => {
+        if (!api.create) return;
         const {index, item} = revertItem;
 
         setEditedItems(prev => {
@@ -280,6 +285,7 @@ export default function GenericEditTable<T extends { id?: number }>({
     };
 
     const revertAdd = async (revertItem: UndoItem<T>) => {
+        if (!api.delete) return;
         const {index, item} = revertItem;
 
         setEditedItems(prev => {
@@ -333,13 +339,13 @@ export default function GenericEditTable<T extends { id?: number }>({
                         <table className='table-view'>
                             <colgroup>
                                 {columns.map((col) => <col key={String(col.key)}/>)}
-                                {<col style={{width: "40px"}}/>}
+                                {api.delete && <col style={{width: "40px"}}/>}
                             </colgroup>
 
                             <thead>
                             <tr>
                                 {columns.map(col => <th key={String(col.key)}>{col.header}</th>)}
-                                {<th></th>}
+                                {api.delete && <th></th>}
                             </tr>
                             </thead>
                             <tbody>
@@ -347,7 +353,7 @@ export default function GenericEditTable<T extends { id?: number }>({
                                     <tr key={item.id ?? index}>
                                         {columns.map(col => (
                                                 <td key={String(col.key)}>
-                                                    {isEditing ? (
+                                                    {isEditing && !col.displayOnly ? (
                                                             col.type === 'dropdown' && col.dropdownOptions ? (
                                                                     <Dropdown
                                                                             className='table-edit-input'
@@ -388,15 +394,19 @@ export default function GenericEditTable<T extends { id?: number }>({
                                                     )}
                                                 </td>
                                         ))}
-                                        <td className='trash-cell'>
-                                            {
-                                                    isEditing && (
-                                                            <button onClick={() => handleDeleteRow(index)}>
-                                                                <FontAwesomeIcon icon={faTrash}/>
-                                                            </button>
-                                                    )
-                                            }
-                                        </td>
+                                        {
+                                                api.delete &&
+                                                (<td className='trash-cell'>
+                                                    {
+                                                            isEditing && (
+                                                                    <button onClick={() => handleDeleteRow(index)}>
+                                                                        <FontAwesomeIcon icon={faTrash}/>
+                                                                    </button>
+                                                            )
+                                                    }
+                                                </td>)
+                                        }
+
                                     </tr>
                             ))}
                             </tbody>
@@ -404,7 +414,7 @@ export default function GenericEditTable<T extends { id?: number }>({
                     </div>
                 </div>
 
-                {isEditing && (
+                {isEditing && api.create && (
                         <div className='add-entry'>
                             <button onClick={handleAddRow} className='control-button'>
                                 <FontAwesomeIcon icon={faPlus}/>

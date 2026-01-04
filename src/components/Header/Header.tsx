@@ -28,7 +28,7 @@ export const Header = (props: {
             }
 
             if (props.step > 5) {
-                return <b className={"step-info"}>Steuerung:</b>;
+                return <b className={"step-info"}>Nachhaltigkeitssteuerung:</b>;
             }
         }
     }
