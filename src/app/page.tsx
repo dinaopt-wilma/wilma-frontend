@@ -126,11 +126,47 @@ export default function Home() {
 
                         <h3>3. Nachhaltigkeitssteuerung (optional)</h3>
                         <div className={"step-container"}>
-                            <Link href={"/strategy"}>
-                                <button>
-                                    <span>Nachhaltigkeitsstrategie</span>
-                                </button>
-                            </Link>
+
+                            <div>
+                                <Link href={"/results"}>
+                                    <button>
+                                        <span>Ergebnisse und Best Practices</span>
+                                    </button>
+                                </Link>
+                            </div>
+
+                            <div>
+                                <Link href={"/strategy"}>
+                                    <button>
+                                        <span>Nachhaltigkeitsstrategie</span>
+                                    </button>
+                                </Link>
+                            </div>
+
+                            <div>
+                                <Link href={"/risk-management"}>
+                                    <button>
+                                        <span>Risikomanagement</span>
+                                    </button>
+                                </Link>
+                            </div>
+
+                            <div>
+                                <Link href={"/management-system"}>
+                                    <button>
+                                        <span>Verknüpfung mit Managementsystemen</span>
+                                    </button>
+                                </Link>
+                            </div>
+
+                            <div>
+                                <Link href={"/further-procedure"}>
+                                    <button>
+                                        <span>Weiteres Vorgehen</span>
+                                    </button>
+                                </Link>
+                            </div>
+
                         </div>
                     </div>
                 </div>

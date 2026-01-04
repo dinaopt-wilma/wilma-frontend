@@ -1,5 +1,12 @@
 .strategy-page {
     display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    align-items: center;
+}
+
+.strategy-wrapper {
+    display: flex;
     flex-direction: row;
     flex-grow: 1;
     align-items: center;
