@@ -6,7 +6,6 @@ import {TopicCards} from "@/components/TopicChoice/Cards/TopicCards";
 import React, {useEffect, useState} from "react";
 import {useTopicContext} from "@/app/topics/context";
 import {ChoiceList} from "@/components/TopicChoice/Sidebar/ChoiceList";
-import {Statistics} from "@/components/TopicChoice/Sidebar/Statistics";
 import "./DefaultView.css";
 import {getProgress} from "@/api/progress";
 import {keycloak} from "@/auth/keycloak";
@@ -20,7 +19,6 @@ interface DefaultViewProps {
 
 export const DefaultView = ({topics, setTopics, updateTopic}: DefaultViewProps) => {
     const [list, setList] = useState(true);
-    const [showStatistics, setShowStatistics] = useState(false);
 
     const [currentProgress, setCurrentProgress] = useState(0);
     const [totalProgress, setTotalProgress] = useState(0);
@@ -91,15 +89,6 @@ export const DefaultView = ({topics, setTopics, updateTopic}: DefaultViewProps) 
                     <div className={"results"}>
                         <ProgressBar current={currentProgress} total={totalProgress}/>
                         <ChoiceList topics={topics} setTopics={setTopics}/>
-                        <div className={"plot-wrapper"}>
-                            <button
-                                    onClick={() => setShowStatistics(!showStatistics)}
-                                    className={"mt-[10px]"}
-                            >
-                                Fokus {showStatistics ? 'ausblenden' : 'einblenden'}
-                            </button>
-                            {showStatistics && <Statistics topics={topics}/>}
-                        </div>
                     </div>
                 </div>
             </div>

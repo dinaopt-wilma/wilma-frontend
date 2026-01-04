@@ -4,11 +4,11 @@
     align-items: center;
     justify-content: space-between;
     border: 1px solid var(--clr-primary);
-    height: 90%;
+    height: 95%;
     border-radius: var(--br-base);
     box-shadow: var(--bs-base);
     outline-color: var(--clr-primary-dk);
-    margin-top: 10px;
+    margin: 10px;
     overflow-y: auto;
 }
 
