@@ -12,13 +12,18 @@ export interface CustomTopicsProps {
     setTopics: (topics: full_topic[]) => void;
 }
 
-
 export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
     const [input, setInput] = useState('');
     const [area, setArea] = useState<string>("E");
     const [customTopics, setCustomTopics] = useState<full_topic[]>([]);
     const [taken, setTaken] = useState<string[]>([]);
     const [message, setMessage] = useState<string>("");
+
+    const areaOptions = [
+        {value: "E", label: "Environment"},
+        {value: "S", label: "Social"},
+        {value: "G", label: "Governance"}
+    ];
 
     useEffect(() => {
         setCustomTopics(topics.filter((topic) =>
@@ -41,7 +46,6 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
                 topicNames.push(topic.SubSubTopic !== null ? topic.SubSubTopic.name : topic.SubTopic.name);
             }
         });
-
 
         setTaken(topicNames);
     }
@@ -74,7 +78,6 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
         setInput("");
     }
 
-
     return (
             <div className="custom-topic-wrapper">
                 <div className="custom-topic-list">
@@ -95,9 +98,9 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
                 </div>
                 <div className="custom-topic-controls">
                     <Dropdown
-                            options={["E", "S", "G"]}
+                            options={areaOptions}
                             onChange={(e) => setArea(e.value)}
-                            value={area}
+                            value={areaOptions.find(opt => opt.value === area)}
                     />
                     <input
                             type="text"
