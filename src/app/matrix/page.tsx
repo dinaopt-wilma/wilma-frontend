@@ -97,7 +97,6 @@ export default function MatrixView() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [topicLevel, setTopicLevel] = useState<TopicType>(TopicType.ESRS);
-    const [tickedOffIds, setTickedOffIds] = useState<Set<number>>(new Set());
     const [showDetailList, setShowDetailList] = useState(false);
 
     const rootStyles = useMemo(() => getComputedStyle(document.documentElement), []);
@@ -190,14 +189,13 @@ export default function MatrixView() {
 
     const calculatedData = useMemo<CalculatedTopic[]>(() => {
         return groupedByTopic
-                .filter(({topic}) => !tickedOffIds.has(topic.id!))
                 .map(({topic, ratings}) => ({
                     name: topic.name,
                     code: topic.code,
                     financial_impact: calculateFinancialImpact(ratings),
                     external_impact: calculateExternalImpact(ratings),
                 }));
-    }, [groupedByTopic, calculateFinancialImpact, calculateExternalImpact, tickedOffIds]);
+    }, [groupedByTopic, calculateFinancialImpact, calculateExternalImpact]);
 
     const calculatedDataWithJitter = useMemo<JitteredTopic[]>(() => {
         return calculateJitteredData(calculatedData);
@@ -354,23 +352,10 @@ export default function MatrixView() {
                 outside_in: externalImpact,
                 inside_out: financialImpact,
                 is_material: isMaterial,
-                remarks: "",
-                is_ticked_off: tickedOffIds.has(topic.id!)
+                remarks: ""
             };
         });
-    }, [groupedByTopic, calculateFinancialImpact, calculateExternalImpact, classifyStatus, tickedOffIds]);
-
-    const handleTickOffChange = useCallback((id: number, tickedOff: boolean) => {
-        setTickedOffIds(prev => {
-            const newSet = new Set(prev);
-            if (tickedOff) {
-                newSet.add(id);
-            } else {
-                newSet.delete(id);
-            }
-            return newSet;
-        });
-    }, []);
+    }, [groupedByTopic, calculateFinancialImpact, calculateExternalImpact, classifyStatus]);
 
     if (loading) return <div className="matrix-page">Lade Daten...</div>;
     if (error) return <div className="matrix-page">{error}</div>;
@@ -434,7 +419,7 @@ export default function MatrixView() {
                                 />
                             </>
                         }
-                        
+
                         <button
                                 onClick={() => setShowDetailList(true)}
                                 style={{width: '100%'}}
@@ -489,7 +474,6 @@ export default function MatrixView() {
                         <MatrixDetailList
                                 data={detailListData}
                                 onClose={() => setShowDetailList(false)}
-                                onTickOffChange={handleTickOffChange}
                         />
                 )}
             </div>

@@ -1,4 +1,4 @@
-import React, {useMemo, useState} from "react";
+import React, {useEffect, useMemo, useState} from "react";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faChevronDown, faChevronRight, faSearch, faTimes} from "@fortawesome/free-solid-svg-icons";
 import "./MatrixDetailList.css";
@@ -11,21 +11,32 @@ export interface MatrixDetailItem {
     inside_out: number;
     is_material: boolean;
     remarks: string;
-    is_ticked_off: boolean;
 }
 
 interface MatrixDetailListProps {
     data: MatrixDetailItem[];
     onClose: () => void;
-    onTickOffChange: (id: number, tickedOff: boolean) => void;
 }
 
-export default function MatrixDetailList({data, onClose, onTickOffChange}: MatrixDetailListProps) {
+export default function MatrixDetailList({data, onClose}: MatrixDetailListProps) {
     const [searchQuery, setSearchQuery] = useState("");
     const [categoryFilter, setCategoryFilter] = useState<string[]>(["E", "S", "G"]);
     const [materialityFilter, setMaterialityFilter] = useState<string[]>(["wesentlich", "nicht_wesentlich"]);
     const [subCategoryFilter, setSubCategoryFilter] = useState<string[]>([]);
     const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
+
+    useEffect(() => {
+        const handleKeyDown = (event: any) => {
+            if (event.key === 'Escape') {
+                onClose();
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown);
+        };
+    }, []);
 
     const allSubCategories = useMemo(() => {
         const subs = new Set<string>();
@@ -178,7 +189,6 @@ export default function MatrixDetailList({data, onClose, onTickOffChange}: Matri
                         <table className="detail-table">
                             <thead>
                             <tr>
-                                <th className="col-checkbox"></th>
                                 <th className="col-esrs">ESRS</th>
                                 <th className="col-topic">Thema</th>
                                 <th className="col-score">Outside-In</th>
@@ -191,7 +201,7 @@ export default function MatrixDetailList({data, onClose, onTickOffChange}: Matri
                             {Object.keys(groupedData).sort().map(groupKey => (
                                     <React.Fragment key={groupKey}>
                                         <tr className="group-header-row">
-                                            <td colSpan={7}>
+                                            <td colSpan={6}>
                                                 <button
                                                         className="group-toggle"
                                                         onClick={() => toggleGroup(groupKey)}
@@ -205,15 +215,8 @@ export default function MatrixDetailList({data, onClose, onTickOffChange}: Matri
                                             </td>
                                         </tr>
                                         {expandedGroups.has(groupKey) && groupedData[groupKey].map(item => (
-                                                <tr key={item.id} className={item.is_ticked_off ? "ticked-off" : ""}>
-                                                    <td className="col-checkbox">
-                                                        <input
-                                                                type="checkbox"
-                                                                checked={item.is_ticked_off}
-                                                                onChange={(e) => onTickOffChange(item.id, e.target.checked)}
-                                                        />
-                                                    </td>
-                                                    <td className="col-esrs">{item.esrs_code}</td>
+                                                <tr key={item.id}>
+                                                    <td className="col-esrs"/>
                                                     <td className="col-topic">{item.topic_name}</td>
                                                     <td className="col-score">{item.outside_in.toFixed(2)}</td>
                                                     <td className="col-score">{item.inside_out.toFixed(2)}</td>
