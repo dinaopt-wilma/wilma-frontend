@@ -287,7 +287,7 @@ export default function MatrixView() {
                 titlefont: {size: 24},
                 xaxis: {
                     range: [-0.3, 5.3],
-                    title: {text: "Inside-Out", font: {size: 18}},
+                    title: {text: "Inside-Out<br>(Auswirkungswesentlichkeit)", font: {size: 18}},
                     showgrid: true,
                     zeroline: true,
                     fixedrange: true,
@@ -295,7 +295,7 @@ export default function MatrixView() {
                 },
                 yaxis: {
                     range: [-0.3, 5.3],
-                    title: {text: "Outside-In", font: {size: 18}},
+                    title: {text: "Outside-In<br>(Finanzielle Wesentlichkeit)", font: {size: 18},},
                     showgrid: true,
                     zeroline: true,
                     fixedrange: true,
@@ -319,7 +319,7 @@ export default function MatrixView() {
                         line: {color: "gray", dash: "dot", width: 2},
                     },
                 ],
-                margin: {l: 50, r: 50, t: 50, b: 80},
+                margin: {l: 140, r: 50, t: 50, b: 70},
                 showlegend: false,
             }), [threshold]
     );
