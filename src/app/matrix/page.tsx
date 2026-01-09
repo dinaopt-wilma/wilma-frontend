@@ -441,7 +441,7 @@ export default function MatrixView() {
                                 onClick={() => setShowDetailList(true)}
                                 style={{width: '100%'}}
                         >
-                            Details
+                            Detailliste
                         </button>
 
                         <div className="section">
