@@ -347,14 +347,14 @@ export default function MatrixView() {
         return groupedByTopic.map(({topic, ratings}) => {
             const financialImpact = calculateFinancialImpact(ratings);
             const externalImpact = calculateExternalImpact(ratings);
-            const isMaterial = classifyStatus(externalImpact, financialImpact) === "wesentlich";
+            const isMaterial = classifyStatus(financialImpact, externalImpact) === "wesentlich";
 
             return {
                 id: topic.id!,
                 esrs_code: topic.code,
                 topic_name: topic.name,
-                outside_in: externalImpact,
-                inside_out: financialImpact,
+                outside_in: financialImpact,
+                inside_out: externalImpact,
                 is_material: isMaterial,
                 remarks: "",
                 iros: ratings.map((r: any) => ({

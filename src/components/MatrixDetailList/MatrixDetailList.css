@@ -164,6 +164,9 @@
     padding: 4px 12px;
     border-radius: 12px;
     white-space: nowrap;
+
+    width: 150px;
+    text-align: center;
 }
 
 .material-badge.material {
