@@ -204,10 +204,12 @@ export default function MatrixView() {
     }, [calculatedData]);
 
     const classifyStatus = useCallback(
-            (x: number, y: number) =>
-                    y >= threshold.inside_out_threshold || x >= threshold.outside_in_threshold
-                            ? "wesentlich"
-                            : "unwesentlich",
+            (x: number, y: number) => {
+                if (topicLevel !== TopicType.ESRS) return "wesentlich";
+                return y >= threshold.inside_out_threshold || x >= threshold.outside_in_threshold
+                        ? "wesentlich"
+                        : "unwesentlich"
+            },
             [threshold.inside_out_threshold, threshold.outside_in_threshold]
     );
 
