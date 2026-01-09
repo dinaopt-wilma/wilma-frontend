@@ -155,7 +155,7 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                                                         <span>{parent}</span>
                                                     </div>
                                                     {openDropdowns.has(parent) && (
-                                                            <div className="filter-options filter-options-scrollable" style={{paddingLeft: 30}}>
+                                                            <div className="filter-options filter-options-scrollable" style={{paddingLeft: 31}}>
                                                                 {children.map(sub => (
                                                                         <label key={sub} className="filter-checkbox">
                                                                             <input type="checkbox"
