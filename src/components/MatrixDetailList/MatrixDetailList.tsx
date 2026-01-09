@@ -3,6 +3,12 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faChevronDown, faChevronRight, faSearch, faTimes} from "@fortawesome/free-solid-svg-icons";
 import "./MatrixDetailList.css";
 
+export interface IRORating {
+    iro_name: string;
+    iro_type: string;
+    rating: rating;
+}
+
 export interface MatrixDetailItem {
     id: number;
     esrs_code: string;
@@ -11,6 +17,7 @@ export interface MatrixDetailItem {
     inside_out: number;
     is_material: boolean;
     remarks: string;
+    iros: IRORating[];
 }
 
 interface MatrixDetailListProps {
@@ -78,6 +85,16 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
         });
         return groups;
     }, [filteredData]);
+
+    const getGroupName = (groupKey: string) => {
+        const items = groupedData[groupKey];
+        if (items && items.length > 0) {
+            const firstItem = items[0];
+            const parts = firstItem.topic_name.split(' - ');
+            return parts.length > 1 ? parts[0] : firstItem.topic_name;
+        }
+        return groupKey;
+    };
 
     const toggleGroup = (groupKey: string) => {
         const newExpanded = new Set(expandedGroups);
@@ -186,52 +203,63 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                     </div>
 
                     <div className="modal-content">
-                        <table className="detail-table">
-                            <thead>
-                            <tr>
-                                <th className="col-esrs">ESRS</th>
-                                <th className="col-topic">Thema</th>
-                                <th className="col-score">Outside-In</th>
-                                <th className="col-score">Inside-Out</th>
-                                <th className="col-material">Wesentlich?</th>
-                                <th className="col-remarks">Bemerkungen</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            {Object.keys(groupedData).sort().map(groupKey => (
-                                    <React.Fragment key={groupKey}>
-                                        <tr className="group-header-row">
-                                            <td colSpan={6}>
-                                                <button
-                                                        className="group-toggle"
-                                                        onClick={() => toggleGroup(groupKey)}
-                                                >
-                                                    <FontAwesomeIcon
-                                                            icon={expandedGroups.has(groupKey) ? faChevronDown : faChevronRight}
-                                                    />
-                                                    <strong>{groupKey}</strong>
-                                                    <span className="group-count">({groupedData[groupKey].length})</span>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                        {expandedGroups.has(groupKey) && groupedData[groupKey].map(item => (
-                                                <tr key={item.id}>
-                                                    <td className="col-esrs"/>
-                                                    <td className="col-topic">{item.topic_name}</td>
-                                                    <td className="col-score">{item.outside_in.toFixed(2)}</td>
-                                                    <td className="col-score">{item.inside_out.toFixed(2)}</td>
-                                                    <td className="col-material">
-                        <span className={`material-badge ${item.is_material ? "material" : "non-material"}`}>
-                          {item.is_material ? "Wesentlich" : "Nicht wesentlich"}
-                        </span>
-                                                    </td>
-                                                    <td className="col-remarks">{item.remarks || "-"}</td>
-                                                </tr>
-                                        ))}
-                                    </React.Fragment>
-                            ))}
-                            </tbody>
-                        </table>
+                        {Object.keys(groupedData).sort().map(groupKey => (
+                                <div key={groupKey} className="topic-group">
+                                    <div className="topic-header" onClick={() => toggleGroup(groupKey)}>
+                                        <div className="topic-header-left">
+                                            <FontAwesomeIcon
+                                                    icon={expandedGroups.has(groupKey) ? faChevronDown : faChevronRight}
+                                            />
+                                            <strong>{groupKey} - {getGroupName(groupKey)}</strong>
+                                            <span className="group-count">({groupedData[groupKey][0].iros.length} IROs)</span>
+                                        </div>
+                                        <div className="topic-header-right">
+                                            <span className="topic-score">Inside-Out: {groupedData[groupKey][0]?.inside_out.toFixed(2)}</span>
+                                            <span className="topic-score">Outside-In: {groupedData[groupKey][0]?.outside_in.toFixed(2)}</span>
+                                            <span className={`material-badge ${groupedData[groupKey][0]?.is_material ? "material" : "non-material"}`}>
+                                            {groupedData[groupKey][0]?.is_material ? "Wesentlich" : "Nicht wesentlich"}
+                                        </span>
+                                        </div>
+                                    </div>
+
+                                    {expandedGroups.has(groupKey) && (
+                                            <div className="topic-content">
+                                                {groupedData[groupKey].map(item => (
+                                                        <div key={item.id} className="topic-item">
+                                                            <table className="iro-table">
+                                                                <thead>
+                                                                <tr>
+                                                                    <th>IRO</th>
+                                                                    <th>Typ</th>
+                                                                    <th>Potenzielles Ausmaß</th>
+                                                                    <th>Ausmaß</th>
+                                                                    <th>Umfang</th>
+                                                                    <th>Schweregrad</th>
+                                                                    <th>Unabänderlichkeit</th>
+                                                                    <th>Eintrittswahrscheinlichkeit</th>
+                                                                </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                {item.iros.map(iro => (
+                                                                        <tr key={iro.rating.id}>
+                                                                            <td>{iro.iro_name}</td>
+                                                                            <td>{iro.iro_type}</td>
+                                                                            <td>{iro.rating.financial_impact ?? '-'}</td>
+                                                                            <td>{iro.rating.impact_extent ?? '-'}</td>
+                                                                            <td>{iro.rating.impact_scope ?? '-'}</td>
+                                                                            <td>{iro.rating.impact_severity ?? '-'}</td>
+                                                                            <td>{iro.rating.impact_immutability ?? '-'}</td>
+                                                                            <td>{iro.rating.financial_probability ?? iro.rating.impact_probability}</td>
+                                                                        </tr>
+                                                                ))}
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                ))}
+                                            </div>
+                                    )}
+                                </div>
+                        ))}
 
                         {Object.keys(groupedData).length === 0 && (
                                 <div className="no-results">

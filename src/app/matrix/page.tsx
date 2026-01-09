@@ -148,16 +148,18 @@ export default function MatrixView() {
 
             topicMap.get(topicId)!.ratings.push({
                 ...row.rating,
-                iroType: row.iro.type
+                ...row.iro,
             } as any);
         });
 
         return Array.from(topicMap.values());
     }, [rawData]);
 
+    console.log(groupedByTopic);
+
     const calculateFinancialImpact = useCallback((ratings: any[]) => {
         const financialRatings = ratings.filter(r =>
-                r.iroType === 'Chance' || r.iroType === 'Risiko'
+                r.type === 'Chance' || r.type === 'Risiko'
         );
 
         if (financialRatings.length === 0) return 0;
@@ -170,7 +172,7 @@ export default function MatrixView() {
     }, []);
 
     const calculateExternalImpact = useCallback((ratings: any[]) => {
-        const impactRatings = ratings.filter(r => r.iroType === 'Auswirkung');
+        const impactRatings = ratings.filter(r => r.type === 'Auswirkung');
 
         if (impactRatings.length === 0) return 0;
 
@@ -352,7 +354,22 @@ export default function MatrixView() {
                 outside_in: externalImpact,
                 inside_out: financialImpact,
                 is_material: isMaterial,
-                remarks: ""
+                remarks: "",
+                iros: ratings.map(r => ({
+                    iro_name: r.text || 'Unnamed IRO',
+                    iro_type: r.type,
+                    rating: {
+                        id: r.id,
+                        financial_impact: r.financial_impact,
+                        financial_probability: r.financial_probability,
+                        impact_extent: r.impact_extent,
+                        impact_scope: r.impact_scope,
+                        impact_severity: r.impact_severity,
+                        impact_probability: r.impact_probability,
+                        impact_immutability: r.impact_immutability,
+                        is_reality: r.is_reality
+                    }
+                }))
             };
         });
     }, [groupedByTopic, calculateFinancialImpact, calculateExternalImpact, classifyStatus]);
