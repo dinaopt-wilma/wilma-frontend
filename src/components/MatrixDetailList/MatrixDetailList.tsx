@@ -29,6 +29,7 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
     const [searchQuery, setSearchQuery] = useState("");
     const [materialityFilter, setMaterialityFilter] = useState<string[]>(["wesentlich", "nicht_wesentlich"]);
     const [subCategoryFilter, setSubCategoryFilter] = useState<string[]>([]);
+    const [iroTypeFilter, setIroTypeFilter] = useState<string[]>(["Chance", "Risiko", "Auswirkung"]);
     const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
     const [openDropdowns, setOpenDropdowns] = useState<Set<string>>(new Set(["E", "S", "G"]));
 
@@ -77,6 +78,10 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
         });
     };
 
+    const toggleIroTypeFilter = (type: string) => {
+        setIroTypeFilter(prev => prev.includes(type) ? prev.filter(t => t !== type) : [...prev, type]);
+    };
+
     const filteredData = useMemo(() => {
         return data.filter(item => {
             if (subCategoryFilter.length < 1) return false;
@@ -99,10 +104,20 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
         filteredData.forEach(item => {
             const match = item.esrs_code.match(/^[ESG][A-Z-]*\d+/);
             const groupKey = match ? match[0] : "Other";
-            groups[groupKey] = item;
+
+            const filteredIros = item.iros
+                    .filter(iro => iroTypeFilter.includes(iro.iro_type))
+                    .sort((a, b) => {
+                        const typeOrder = ["Chance", "Risiko", "Auswirkung"];
+                        const typeCompare = typeOrder.indexOf(a.iro_type) - typeOrder.indexOf(b.iro_type);
+                        if (typeCompare !== 0) return typeCompare;
+                        return a.iro_name.localeCompare(b.iro_name);
+                    });
+
+            groups[groupKey] = {...item, iros: filteredIros};
         });
         return groups;
-    }, [filteredData]);
+    }, [filteredData, iroTypeFilter]);
 
     const getGroupName = (item: MatrixDetailItem) => {
         const parts = item.topic_name.split(" - ");
@@ -190,6 +205,27 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                                         <input type="checkbox" checked={materialityFilter.includes("nicht_wesentlich")}
                                                onChange={() => toggleMaterialityFilter("nicht_wesentlich")}/>
                                         <span>Nicht wesentlich</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div className="filter-group">
+                                <label>IRO-Typ:</label>
+                                <div className="filter-options">
+                                    <label className="filter-checkbox">
+                                        <input type="checkbox" checked={iroTypeFilter.includes("Chance")}
+                                               onChange={() => toggleIroTypeFilter("Chance")}/>
+                                        <span>Chance</span>
+                                    </label>
+                                    <label className="filter-checkbox">
+                                        <input type="checkbox" checked={iroTypeFilter.includes("Risiko")}
+                                               onChange={() => toggleIroTypeFilter("Risiko")}/>
+                                        <span>Risiko</span>
+                                    </label>
+                                    <label className="filter-checkbox">
+                                        <input type="checkbox" checked={iroTypeFilter.includes("Auswirkung")}
+                                               onChange={() => toggleIroTypeFilter("Auswirkung")}/>
+                                        <span>Auswirkung</span>
                                     </label>
                                 </div>
                             </div>
