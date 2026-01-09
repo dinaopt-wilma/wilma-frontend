@@ -44,7 +44,7 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
     const subCategoriesByParent = useMemo(() => {
         const map: Record<string, string[]> = {E: [], S: [], G: []};
         data.forEach(item => {
-            const match = item.esrs_code.match(/^([ESG]\d+)/);
+            const match = item.esrs_code.match(/^([ESG][A-Z-]*\d+)/);
             if (match) {
                 const parent = match[1][0];
                 if (!map[parent].includes(match[1])) map[parent].push(match[1]);
@@ -62,15 +62,11 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
     const toggleParent = (parent: string) => {
         const children = subCategoriesByParent[parent];
         const hasAny = children.some(c => subCategoryFilter.includes(c));
-        setSubCategoryFilter(prev =>
-                hasAny ? prev.filter(s => !children.includes(s)) : Array.from(new Set([...prev, ...children]))
-        );
+        setSubCategoryFilter(prev => hasAny ? prev.filter(s => !children.includes(s)) : Array.from(new Set([...prev, ...children])));
     };
 
     const toggleChild = (child: string) => {
-        setSubCategoryFilter(prev =>
-                prev.includes(child) ? prev.filter(s => s !== child) : [...prev, child]
-        );
+        setSubCategoryFilter(prev => prev.includes(child) ? prev.filter(s => s !== child) : [...prev, child]);
     };
 
     const toggleDropdown = (parent: string) => {
@@ -84,8 +80,7 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
     const filteredData = useMemo(() => {
         return data.filter(item => {
             if (subCategoryFilter.length < 1) return false;
-
-            const subCat = item.esrs_code.match(/^[ESG]\d+/)?.[0];
+            const subCat = item.esrs_code.match(/^[ESG][A-Z-]*\d+/)?.[0];
             if (subCategoryFilter.length > 0 && (!subCat || !subCategoryFilter.includes(subCat))) return false;
 
             const materialKey = item.is_material ? "wesentlich" : "nicht_wesentlich";
@@ -93,10 +88,8 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
 
             if (searchQuery.trim()) {
                 const query = searchQuery.toLowerCase();
-                return item.topic_name.toLowerCase().includes(query) ||
-                        item.esrs_code.toLowerCase().includes(query);
+                return item.topic_name.toLowerCase().includes(query) || item.esrs_code.toLowerCase().includes(query);
             }
-
             return true;
         });
     }, [data, searchQuery, materialityFilter, subCategoryFilter]);
@@ -104,7 +97,7 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
     const groupedData = useMemo<Record<string, MatrixDetailItem>>(() => {
         const groups: Record<string, MatrixDetailItem> = {};
         filteredData.forEach(item => {
-            const match = item.esrs_code.match(/^[ESG]\d+/);
+            const match = item.esrs_code.match(/^[ESG][A-Z-]*\d+/);
             const groupKey = match ? match[0] : "Other";
             groups[groupKey] = item;
         });
@@ -125,9 +118,7 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
     };
 
     const toggleMaterialityFilter = (mat: string) => {
-        setMaterialityFilter(prev =>
-                prev.includes(mat) ? prev.filter(m => m !== mat) : [...prev, mat]
-        );
+        setMaterialityFilter(prev => prev.includes(mat) ? prev.filter(m => m !== mat) : [...prev, mat]);
     };
 
     return (
@@ -143,14 +134,9 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                     <div className="modal-filters">
                         <div className="search-bar">
                             <FontAwesomeIcon icon={faSearch} className="search-icon"/>
-                            <input
-                                    type="text"
-                                    placeholder="Thema oder Code suchen..."
-                                    value={searchQuery}
-                                    onChange={e => setSearchQuery(e.target.value)}
-                            />
+                            <input type="text" placeholder="Thema oder Code suchen..." value={searchQuery}
+                                   onChange={e => setSearchQuery(e.target.value)}/>
                         </div>
-
                         <div className="filter-section">
                             <div className="filter-group">
                                 <label>Code:</label>
@@ -172,11 +158,9 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                                                             <div className="filter-options filter-options-scrollable" style={{paddingLeft: 30}}>
                                                                 {children.map(sub => (
                                                                         <label key={sub} className="filter-checkbox">
-                                                                            <input
-                                                                                    type="checkbox"
-                                                                                    checked={subCategoryFilter.includes(sub)}
-                                                                                    onChange={() => toggleChild(sub)}
-                                                                            />
+                                                                            <input type="checkbox"
+                                                                                   checked={subCategoryFilter.includes(sub)}
+                                                                                   onChange={() => toggleChild(sub)}/>
                                                                             <span>{sub}</span>
                                                                         </label>
                                                                 ))}
@@ -192,19 +176,13 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                                 <label>Wesentlichkeit:</label>
                                 <div className="filter-options">
                                     <label className="filter-checkbox">
-                                        <input
-                                                type="checkbox"
-                                                checked={materialityFilter.includes("wesentlich")}
-                                                onChange={() => toggleMaterialityFilter("wesentlich")}
-                                        />
+                                        <input type="checkbox" checked={materialityFilter.includes("wesentlich")}
+                                               onChange={() => toggleMaterialityFilter("wesentlich")}/>
                                         <span>Wesentlich</span>
                                     </label>
                                     <label className="filter-checkbox">
-                                        <input
-                                                type="checkbox"
-                                                checked={materialityFilter.includes("nicht_wesentlich")}
-                                                onChange={() => toggleMaterialityFilter("nicht_wesentlich")}
-                                        />
+                                        <input type="checkbox" checked={materialityFilter.includes("nicht_wesentlich")}
+                                               onChange={() => toggleMaterialityFilter("nicht_wesentlich")}/>
                                         <span>Nicht wesentlich</span>
                                     </label>
                                 </div>
