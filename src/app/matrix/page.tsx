@@ -451,17 +451,17 @@ export default function MatrixView() {
                             <div className="categories">
                                 {[
                                     {
-                                        label: "Environment (E)",
+                                        label: <><b>E</b>nvironment (<b>E</b>)</>,
                                         color: colorEnvironment,
                                         key: "environment" as keyof filters,
                                     },
                                     {
-                                        label: "Social (S)",
+                                        label: <><b>S</b>ocial (<b>S</b>)</>,
                                         color: colorSocial,
                                         key: "social" as keyof filters,
                                     },
                                     {
-                                        label: "Governance (G)",
+                                        label: <><b>G</b>overnance (<b>G</b>)</>,
                                         color: colorGovernance,
                                         key: "governance" as keyof filters,
                                     },

@@ -152,7 +152,11 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                                                         </span>
                                                         <input type="checkbox" checked={anySelected}
                                                                onChange={() => toggleParent(parent)}/>
-                                                        <span>{parent}</span>
+                                                        <span>
+                                                            {parent === "E" && <><b>E</b>nvironment (<b>E</b>)</>}
+                                                            {parent === "S" && <><b>S</b>ocial (<b>S</b>)</>}
+                                                            {parent === "G" && <><b>G</b>overnance (<b>G</b>)</>}
+                                                        </span>
                                                     </div>
                                                     {openDropdowns.has(parent) && (
                                                             <div className="filter-options filter-options-scrollable" style={{paddingLeft: 31}}>
