@@ -411,13 +411,6 @@ export default function MatrixView() {
                                                         </div>
                                                     }/>
                                         </h3>
-                                        <ThresholdInput
-                                                label="Outside-In (Finanzielle Wesentlichkeit)"
-                                                value={threshold.outside_in_threshold}
-                                                reason={threshold.outside_in_threshold_reason}
-                                                onValueChange={handleThresholdChange("outside_in_threshold")}
-                                                onReasonChange={handleThresholdChange("outside_in_threshold_reason")}
-                                        />
 
                                         <ThresholdInput
                                                 label="Inside-Out (Auswirkungswesentlichkeit)"
@@ -425,6 +418,13 @@ export default function MatrixView() {
                                                 reason={threshold.inside_out_threshold_reason}
                                                 onValueChange={handleThresholdChange("inside_out_threshold")}
                                                 onReasonChange={handleThresholdChange("inside_out_threshold_reason")}
+                                        />
+                                        <ThresholdInput
+                                                label="Outside-In (Finanzielle Wesentlichkeit)"
+                                                value={threshold.outside_in_threshold}
+                                                reason={threshold.outside_in_threshold_reason}
+                                                onValueChange={handleThresholdChange("outside_in_threshold")}
+                                                onReasonChange={handleThresholdChange("outside_in_threshold_reason")}
                                         />
                                     </>
                             ) : <>
