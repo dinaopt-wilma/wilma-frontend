@@ -251,6 +251,10 @@
     text-align: center;
 }
 
+.filter-dropdown {
+    width: 125px;
+}
+
 @media (max-width: 1200px) {
     .filter-section {
         flex-direction: column;

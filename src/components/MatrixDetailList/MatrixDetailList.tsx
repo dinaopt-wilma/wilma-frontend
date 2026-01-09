@@ -27,36 +27,62 @@ interface MatrixDetailListProps {
 
 export default function MatrixDetailList({data, onClose}: MatrixDetailListProps) {
     const [searchQuery, setSearchQuery] = useState("");
-    const [categoryFilter, setCategoryFilter] = useState<string[]>(["E", "S", "G"]);
     const [materialityFilter, setMaterialityFilter] = useState<string[]>(["wesentlich", "nicht_wesentlich"]);
     const [subCategoryFilter, setSubCategoryFilter] = useState<string[]>([]);
     const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
+    const [openDropdowns, setOpenDropdowns] = useState<Set<string>>(new Set(["E", "S", "G"]));
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") {
-                onClose();
-            }
+            if (event.key === "Escape") onClose();
         };
 
         window.addEventListener("keydown", handleKeyDown);
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, [onClose]);
 
-    const allSubCategories = useMemo(() => {
-        const subs = new Set<string>();
+    const subCategoriesByParent = useMemo(() => {
+        const map: Record<string, string[]> = {E: [], S: [], G: []};
         data.forEach(item => {
-            const match = item.esrs_code.match(/^[ESG]\d+/);
-            if (match) subs.add(match[0]);
+            const match = item.esrs_code.match(/^([ESG]\d+)/);
+            if (match) {
+                const parent = match[1][0];
+                if (!map[parent].includes(match[1])) map[parent].push(match[1]);
+            }
         });
-        return Array.from(subs).sort();
+        Object.keys(map).forEach(k => map[k].sort());
+        return map;
     }, [data]);
+
+    useEffect(() => {
+        const allSubs = Object.values(subCategoriesByParent).flat();
+        if (allSubs.length) setSubCategoryFilter(allSubs);
+    }, [subCategoriesByParent]);
+
+    const toggleParent = (parent: string) => {
+        const children = subCategoriesByParent[parent];
+        const hasAny = children.some(c => subCategoryFilter.includes(c));
+        setSubCategoryFilter(prev =>
+                hasAny ? prev.filter(s => !children.includes(s)) : Array.from(new Set([...prev, ...children]))
+        );
+    };
+
+    const toggleChild = (child: string) => {
+        setSubCategoryFilter(prev =>
+                prev.includes(child) ? prev.filter(s => s !== child) : [...prev, child]
+        );
+    };
+
+    const toggleDropdown = (parent: string) => {
+        setOpenDropdowns(prev => {
+            const next = new Set(prev);
+            next.has(parent) ? next.delete(parent) : next.add(parent);
+            return next;
+        });
+    };
 
     const filteredData = useMemo(() => {
         return data.filter(item => {
-            const category = item.esrs_code[0];
-            if (!categoryFilter.includes(category)) return false;
-
             const subCat = item.esrs_code.match(/^[ESG]\d+/)?.[0];
             if (subCategoryFilter.length > 0 && (!subCat || !subCategoryFilter.includes(subCat))) return false;
 
@@ -71,7 +97,7 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
 
             return true;
         });
-    }, [data, searchQuery, categoryFilter, materialityFilter, subCategoryFilter]);
+    }, [data, searchQuery, materialityFilter, subCategoryFilter]);
 
     const groupedData = useMemo<Record<string, MatrixDetailItem>>(() => {
         const groups: Record<string, MatrixDetailItem> = {};
@@ -96,21 +122,9 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
         });
     };
 
-    const toggleCategoryFilter = (cat: string) => {
-        setCategoryFilter(prev =>
-                prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat]
-        );
-    };
-
     const toggleMaterialityFilter = (mat: string) => {
         setMaterialityFilter(prev =>
                 prev.includes(mat) ? prev.filter(m => m !== mat) : [...prev, mat]
-        );
-    };
-
-    const toggleSubCategoryFilter = (sub: string) => {
-        setSubCategoryFilter(prev =>
-                prev.includes(sub) ? prev.filter(s => s !== sub) : [...prev, sub]
         );
     };
 
@@ -137,34 +151,38 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
 
                         <div className="filter-section">
                             <div className="filter-group">
-                                <label>Kategorie:</label>
+                                <label>Code:</label>
                                 <div className="filter-options">
-                                    {["E", "S", "G"].map(cat => (
-                                            <label key={cat} className="filter-checkbox">
-                                                <input
-                                                        type="checkbox"
-                                                        checked={categoryFilter.includes(cat)}
-                                                        onChange={() => toggleCategoryFilter(cat)}
-                                                />
-                                                <span>{cat}</span>
-                                            </label>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div className="filter-group">
-                                <label>ESRS:</label>
-                                <div className="filter-options filter-options-scrollable">
-                                    {allSubCategories.map(sub => (
-                                            <label key={sub} className="filter-checkbox">
-                                                <input
-                                                        type="checkbox"
-                                                        checked={subCategoryFilter.includes(sub)}
-                                                        onChange={() => toggleSubCategoryFilter(sub)}
-                                                />
-                                                <span>{sub}</span>
-                                            </label>
-                                    ))}
+                                    {["E", "S", "G"].map(parent => {
+                                        const children = subCategoriesByParent[parent];
+                                        const anySelected = children.some(c => subCategoryFilter.includes(c));
+                                        return (
+                                                <div key={parent} className="filter-dropdown">
+                                                    <div className="filter-checkbox">
+                                                        <span onClick={() => toggleDropdown(parent)}>
+                                                            <FontAwesomeIcon icon={openDropdowns.has(parent) ? faChevronDown : faChevronRight}/>
+                                                        </span>
+                                                        <input type="checkbox" checked={anySelected}
+                                                               onChange={() => toggleParent(parent)}/>
+                                                        <span>{parent}</span>
+                                                    </div>
+                                                    {openDropdowns.has(parent) && (
+                                                            <div className="filter-options filter-options-scrollable" style={{paddingLeft: 30}}>
+                                                                {children.map(sub => (
+                                                                        <label key={sub} className="filter-checkbox">
+                                                                            <input
+                                                                                    type="checkbox"
+                                                                                    checked={subCategoryFilter.includes(sub)}
+                                                                                    onChange={() => toggleChild(sub)}
+                                                                            />
+                                                                            <span>{sub}</span>
+                                                                        </label>
+                                                                ))}
+                                                            </div>
+                                                    )}
+                                                </div>
+                                        );
+                                    })}
                                 </div>
                             </div>
 
@@ -194,7 +212,6 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
 
                     <div className="modal-content">
                         {Object.entries(groupedData)
-                                .sort(([a], [b]) => a.localeCompare(b))
                                 .map(([groupKey, item]) => (
                                         <div key={groupKey} className="topic-group">
                                             <div className="topic-header" onClick={() => toggleGroup(groupKey)}>
