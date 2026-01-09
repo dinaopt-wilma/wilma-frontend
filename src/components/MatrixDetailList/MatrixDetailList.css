@@ -192,6 +192,7 @@
 .topic-content {
     padding: 16px 20px;
     background-color: white;
+    overflow-x: auto;
 }
 
 .topic-item {

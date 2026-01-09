@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useState} from "react";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faChevronDown, faChevronRight, faSearch, faTimes} from "@fortawesome/free-solid-svg-icons";
+import {faChevronDown, faChevronUp, faSearch, faTimes} from "@fortawesome/free-solid-svg-icons";
 import "./MatrixDetailList.css";
 
 export interface IRORating {
@@ -148,7 +148,7 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                                                 <div key={parent} className="filter-dropdown">
                                                     <div className="filter-checkbox">
                                                         <span onClick={() => toggleDropdown(parent)}>
-                                                            <FontAwesomeIcon icon={openDropdowns.has(parent) ? faChevronDown : faChevronRight}/>
+                                                            <FontAwesomeIcon icon={openDropdowns.has(parent) ? faChevronDown : faChevronUp}/>
                                                         </span>
                                                         <input type="checkbox" checked={anySelected}
                                                                onChange={() => toggleParent(parent)}/>
@@ -197,7 +197,7 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                                             <div className="topic-header" onClick={() => toggleGroup(groupKey)}>
                                                 <div className="topic-header-left">
                                                     <FontAwesomeIcon
-                                                            icon={expandedGroups.has(groupKey) ? faChevronDown : faChevronRight}/>
+                                                            icon={expandedGroups.has(groupKey) ? faChevronDown : faChevronUp}/>
                                                     <strong>{groupKey} -{" "}{getGroupName(item)}</strong>
                                                     <span className="group-count">({item.iros.length} IRO{item.iros.length !== 1 && "s"})</span>
                                                 </div>

@@ -20,9 +20,9 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
     const [message, setMessage] = useState<string>("");
 
     const areaOptions = [
-        {value: "E", label: "Environment"},
-        {value: "S", label: "Social"},
-        {value: "G", label: "Governance"}
+        {value: "E", label: "Environment (E)"},
+        {value: "S", label: "Social (S)"},
+        {value: "G", label: "Governance (G)"}
     ];
 
     useEffect(() => {
