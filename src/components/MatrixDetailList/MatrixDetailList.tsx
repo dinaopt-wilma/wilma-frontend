@@ -148,7 +148,8 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                                                 <div key={parent} className="filter-dropdown">
                                                     <div className="filter-checkbox">
                                                         <span onClick={() => toggleDropdown(parent)}>
-                                                            <FontAwesomeIcon icon={openDropdowns.has(parent) ? faChevronDown : faChevronUp}/>
+                                                            <FontAwesomeIcon
+                                                                    icon={openDropdowns.has(parent) ? faChevronDown : faChevronUp}/>
                                                         </span>
                                                         <input type="checkbox" checked={anySelected}
                                                                onChange={() => toggleParent(parent)}/>
@@ -159,7 +160,8 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                                                         </span>
                                                     </div>
                                                     {openDropdowns.has(parent) && (
-                                                            <div className="filter-options filter-options-scrollable" style={{paddingLeft: 31}}>
+                                                            <div className="filter-options filter-options-scrollable"
+                                                                 style={{paddingLeft: 31}}>
                                                                 {children.map(sub => (
                                                                         <label key={sub} className="filter-checkbox">
                                                                             <input type="checkbox"
@@ -222,7 +224,7 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                                                             <tr>
                                                                 <th>IRO</th>
                                                                 <th>Typ</th>
-                                                                <th>Potenzielles Ausmaß</th>
+                                                                <th>Art</th>
                                                                 <th>Ausmaß</th>
                                                                 <th>Umfang</th>
                                                                 <th>Schweregrad</th>
@@ -235,9 +237,14 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                                                             {item.iros.map(iro => (
                                                                     <tr key={iro.rating.id}>
                                                                         <td>{iro.iro_name}</td>
-                                                                        <td>{iro.iro_type}</td>
-                                                                        <td>{iro.rating.financial_impact ?? "-"}</td>
-                                                                        <td>{iro.rating.impact_extent ?? "-"}</td>
+                                                                        <td>{iro.iro_type === "Auswirkung" &&
+                                                                                (iro.rating.is_positive ? "Positive " : "Negative ")}
+                                                                            {iro.iro_type === "Auswirkung" && <br/>}
+                                                                            {iro.iro_type}
+                                                                        </td>
+                                                                        <td>{iro.iro_type === "Auswirkung" ?
+                                                                                (iro.rating.is_reality ? "Tatsächlich" : "Potenziell") : "-"}</td>
+                                                                        <td>{iro.rating.impact_extent ?? "Potenziell " + iro.rating.financial_impact}</td>
                                                                         <td>{iro.rating.impact_scope ?? "-"}</td>
                                                                         <td>{iro.rating.impact_severity ?? "-"}</td>
                                                                         <td>{iro.rating.impact_immutability ?? "-"}</td>
