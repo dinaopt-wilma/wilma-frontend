@@ -33,17 +33,15 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
     const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
 
     useEffect(() => {
-        const handleKeyDown = (event: any) => {
-            if (event.key === 'Escape') {
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
                 onClose();
             }
         };
 
-        window.addEventListener('keydown', handleKeyDown);
-        return () => {
-            window.removeEventListener('keydown', handleKeyDown);
-        };
-    }, []);
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [onClose]);
 
     const allSubCategories = useMemo(() => {
         const subs = new Set<string>();
@@ -75,35 +73,27 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
         });
     }, [data, searchQuery, categoryFilter, materialityFilter, subCategoryFilter]);
 
-    const groupedData = useMemo(() => {
-        const groups: { [key: string]: MatrixDetailItem[] } = {};
+    const groupedData = useMemo<Record<string, MatrixDetailItem>>(() => {
+        const groups: Record<string, MatrixDetailItem> = {};
         filteredData.forEach(item => {
             const match = item.esrs_code.match(/^[ESG]\d+/);
             const groupKey = match ? match[0] : "Other";
-            if (!groups[groupKey]) groups[groupKey] = [];
-            groups[groupKey].push(item);
+            groups[groupKey] = item;
         });
         return groups;
     }, [filteredData]);
 
-    const getGroupName = (groupKey: string) => {
-        const items = groupedData[groupKey];
-        if (items && items.length > 0) {
-            const firstItem = items[0];
-            const parts = firstItem.topic_name.split(' - ');
-            return parts.length > 1 ? parts[0] : firstItem.topic_name;
-        }
-        return groupKey;
+    const getGroupName = (item: MatrixDetailItem) => {
+        const parts = item.topic_name.split(" - ");
+        return parts.length > 1 ? parts[0] : item.topic_name;
     };
 
     const toggleGroup = (groupKey: string) => {
-        const newExpanded = new Set(expandedGroups);
-        if (newExpanded.has(groupKey)) {
-            newExpanded.delete(groupKey);
-        } else {
-            newExpanded.add(groupKey);
-        }
-        setExpandedGroups(newExpanded);
+        setExpandedGroups(prev => {
+            const next = new Set(prev);
+            next.has(groupKey) ? next.delete(groupKey) : next.add(groupKey);
+            return next;
+        });
     };
 
     const toggleCategoryFilter = (cat: string) => {
@@ -141,7 +131,7 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                                     type="text"
                                     placeholder="Thema oder Code suchen..."
                                     value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    onChange={e => setSearchQuery(e.target.value)}
                             />
                         </div>
 
@@ -203,63 +193,61 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                     </div>
 
                     <div className="modal-content">
-                        {Object.keys(groupedData).sort().map(groupKey => (
-                                <div key={groupKey} className="topic-group">
-                                    <div className="topic-header" onClick={() => toggleGroup(groupKey)}>
-                                        <div className="topic-header-left">
-                                            <FontAwesomeIcon
-                                                    icon={expandedGroups.has(groupKey) ? faChevronDown : faChevronRight}
-                                            />
-                                            <strong>{groupKey} - {getGroupName(groupKey)}</strong>
-                                            <span className="group-count">({groupedData[groupKey][0].iros.length} IROs)</span>
-                                        </div>
-                                        <div className="topic-header-right">
-                                            <span className="topic-score">Inside-Out: {groupedData[groupKey][0]?.inside_out.toFixed(2)}</span>
-                                            <span className="topic-score">Outside-In: {groupedData[groupKey][0]?.outside_in.toFixed(2)}</span>
-                                            <span className={`material-badge ${groupedData[groupKey][0]?.is_material ? "material" : "non-material"}`}>
-                                            {groupedData[groupKey][0]?.is_material ? "Wesentlich" : "Nicht wesentlich"}
-                                        </span>
-                                        </div>
-                                    </div>
+                        {Object.entries(groupedData)
+                                .sort(([a], [b]) => a.localeCompare(b))
+                                .map(([groupKey, item]) => (
+                                        <div key={groupKey} className="topic-group">
+                                            <div className="topic-header" onClick={() => toggleGroup(groupKey)}>
+                                                <div className="topic-header-left">
+                                                    <FontAwesomeIcon
+                                                            icon={expandedGroups.has(groupKey) ? faChevronDown : faChevronRight}/>
+                                                    <strong>{groupKey} -{" "}{getGroupName(item)}</strong>
+                                                    <span className="group-count">({item.iros.length} IRO{item.iros.length !== 1 && "s"})</span>
+                                                </div>
 
-                                    {expandedGroups.has(groupKey) && (
-                                            <div className="topic-content">
-                                                {groupedData[groupKey].map(item => (
-                                                        <div key={item.id} className="topic-item">
-                                                            <table className="iro-table">
-                                                                <thead>
-                                                                <tr>
-                                                                    <th>IRO</th>
-                                                                    <th>Typ</th>
-                                                                    <th>Potenzielles Ausmaß</th>
-                                                                    <th>Ausmaß</th>
-                                                                    <th>Umfang</th>
-                                                                    <th>Schweregrad</th>
-                                                                    <th>Unabänderlichkeit</th>
-                                                                    <th>Eintrittswahrscheinlichkeit</th>
-                                                                </tr>
-                                                                </thead>
-                                                                <tbody>
-                                                                {item.iros.map(iro => (
-                                                                        <tr key={iro.rating.id}>
-                                                                            <td>{iro.iro_name}</td>
-                                                                            <td>{iro.iro_type}</td>
-                                                                            <td>{iro.rating.financial_impact ?? '-'}</td>
-                                                                            <td>{iro.rating.impact_extent ?? '-'}</td>
-                                                                            <td>{iro.rating.impact_scope ?? '-'}</td>
-                                                                            <td>{iro.rating.impact_severity ?? '-'}</td>
-                                                                            <td>{iro.rating.impact_immutability ?? '-'}</td>
-                                                                            <td>{iro.rating.financial_probability ?? iro.rating.impact_probability}</td>
-                                                                        </tr>
-                                                                ))}
-                                                                </tbody>
-                                                            </table>
-                                                        </div>
-                                                ))}
+                                                <div className="topic-header-right">
+                                                    <span className="topic-score">Inside-Out:{" "}{item.inside_out.toFixed(2)}</span>
+                                                    <span className="topic-score">Outside-In:{" "}{item.outside_in.toFixed(2)}</span>
+                                                    <span className={`material-badge ${item.is_material ? "material" : "non-material"}`}>
+                                                        {item.is_material ? "Wesentlich" : "Nicht wesentlich"}
+                                                    </span>
+                                                </div>
                                             </div>
-                                    )}
-                                </div>
-                        ))}
+
+                                            {expandedGroups.has(groupKey) && (
+                                                    <div className="topic-content">
+                                                        <table className="iro-table">
+                                                            <thead>
+                                                            <tr>
+                                                                <th>IRO</th>
+                                                                <th>Typ</th>
+                                                                <th>Potenzielles Ausmaß</th>
+                                                                <th>Ausmaß</th>
+                                                                <th>Umfang</th>
+                                                                <th>Schweregrad</th>
+                                                                <th>Unabänderlichkeit</th>
+                                                                <th>Eintrittswahrscheinlichkeit</th>
+                                                            </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                            {item.iros.map(iro => (
+                                                                    <tr key={iro.rating.id}>
+                                                                        <td>{iro.iro_name}</td>
+                                                                        <td>{iro.iro_type}</td>
+                                                                        <td>{iro.rating.financial_impact ?? "-"}</td>
+                                                                        <td>{iro.rating.impact_extent ?? "-"}</td>
+                                                                        <td>{iro.rating.impact_scope ?? "-"}</td>
+                                                                        <td>{iro.rating.impact_severity ?? "-"}</td>
+                                                                        <td>{iro.rating.impact_immutability ?? "-"}</td>
+                                                                        <td>{iro.rating.financial_probability ?? iro.rating.impact_probability ?? "-"}</td>
+                                                                    </tr>
+                                                            ))}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                            )}
+                                        </div>
+                                ))}
 
                         {Object.keys(groupedData).length === 0 && (
                                 <div className="no-results">

@@ -355,7 +355,7 @@ export default function MatrixView() {
                 inside_out: financialImpact,
                 is_material: isMaterial,
                 remarks: "",
-                iros: ratings.map(r => ({
+                iros: ratings.map((r: any) => ({
                     iro_name: r.text || 'Unnamed IRO',
                     iro_type: r.type,
                     rating: {
