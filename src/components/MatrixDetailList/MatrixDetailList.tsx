@@ -83,6 +83,8 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
 
     const filteredData = useMemo(() => {
         return data.filter(item => {
+            if (subCategoryFilter.length < 1) return false;
+
             const subCat = item.esrs_code.match(/^[ESG]\d+/)?.[0];
             if (subCategoryFilter.length > 0 && (!subCat || !subCategoryFilter.includes(subCat))) return false;
 
@@ -244,6 +246,7 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                                                                 <th>Schweregrad</th>
                                                                 <th>Unabänderlichkeit</th>
                                                                 <th>Eintrittswahrscheinlichkeit</th>
+                                                                <th>Bemerkungen</th>
                                                             </tr>
                                                             </thead>
                                                             <tbody>
@@ -257,6 +260,7 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                                                                         <td>{iro.rating.impact_severity ?? "-"}</td>
                                                                         <td>{iro.rating.impact_immutability ?? "-"}</td>
                                                                         <td>{iro.rating.financial_probability ?? iro.rating.impact_probability ?? "-"}</td>
+                                                                        <td>{iro.rating.comment ?? "-"}</td>
                                                                     </tr>
                                                             ))}
                                                             </tbody>
