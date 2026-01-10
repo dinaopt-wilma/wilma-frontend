@@ -11,6 +11,7 @@ import {getChosenType} from "@/api/topics";
 import TextareaAutosize from "react-textarea-autosize";
 import Plot from "@/components/Plot";
 import MatrixDetailList, {MatrixDetailItem} from "@/components/MatrixDetailList/MatrixDetailList";
+import {calculateJitteredData} from "@/util/jitter";
 
 interface GroupedTopic {
     topic: topic;
@@ -36,47 +37,6 @@ interface filters {
     essential: boolean;
     nonEssential: boolean;
 }
-
-const calculateJitteredData = (data: CalculatedTopic[]): JitteredTopic[] => {
-    const counts = new Map<string, number>();
-    const JITTER_FACTOR = 0.05;
-
-    const jitteredData: JitteredTopic[] = [];
-
-    data.forEach((d) => {
-        const x = d.external_impact;
-        const y = d.financial_impact;
-
-        const key = `${x.toFixed(2)},${y.toFixed(2)}`;
-
-        const xNum = Number(x.toFixed(2));
-        const yNum = Number(y.toFixed(2));
-
-        if (!counts.has(key)) {
-            counts.set(key, 1);
-            jitteredData.push({
-                ...d,
-                x_jittered: xNum,
-                y_jittered: yNum,
-            });
-        } else {
-            const count = counts.get(key)!;
-            counts.set(key, count + 1);
-
-            const offset = (count * JITTER_FACTOR) - (JITTER_FACTOR * (counts.get(key)! - 1) / 2);
-            const sign = (count % 2 === 0) ? -1 : 1;
-
-            jitteredData.push({
-                ...d,
-                x_jittered: xNum + sign * offset,
-                y_jittered: yNum + sign * offset,
-            });
-        }
-    });
-
-    return jitteredData;
-};
-
 
 export default function MatrixView() {
     const [rawData, setRawData] = useState<matrixRow[]>([]);
@@ -155,8 +115,6 @@ export default function MatrixView() {
         return Array.from(topicMap.values());
     }, [rawData]);
 
-    console.log(groupedByTopic);
-
     const calculateFinancialImpact = useCallback((ratings: any[]) => {
         const financialRatings = ratings.filter(r =>
                 r.type === 'Chance' || r.type === 'Risiko'
@@ -200,7 +158,7 @@ export default function MatrixView() {
     }, [groupedByTopic, calculateFinancialImpact, calculateExternalImpact]);
 
     const calculatedDataWithJitter = useMemo<JitteredTopic[]>(() => {
-        return calculateJitteredData(calculatedData);
+        return calculateJitteredData(calculatedData, 'external_impact', 'financial_impact');
     }, [calculatedData]);
 
     const classifyStatus = useCallback(
