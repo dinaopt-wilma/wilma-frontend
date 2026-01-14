@@ -401,13 +401,6 @@ export default function MatrixView() {
                             </>
                         }
 
-                        <button
-                                onClick={() => setShowDetailList(true)}
-                                style={{width: '100%'}}
-                        >
-                            Detailliste
-                        </button>
-
                         <div className="section">
                             <h3>Kategorie:</h3>
                             <div className="categories">
@@ -443,6 +436,10 @@ export default function MatrixView() {
                                 ))}
                             </div>
                         </div>
+
+                        <button onClick={() => setShowDetailList(true)} className="detail-button">
+                            Detailliste
+                        </button>
 
                         <p className="note">
                             <strong>Hinweis:</strong> Es ist empfehlenswert, die Ergebnisse der doppelten
