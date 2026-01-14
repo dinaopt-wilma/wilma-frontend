@@ -93,7 +93,7 @@ export default function Home() {
                                 <div>
                                     <Link href={"/businessanalysis"}>
                                         <button>
-                                            <span>Betrachtung Unternehmens- und Umfeldanalyse</span>
+                                            <span>Unternehmens- und Umfeldanalyse</span>
                                         </button>
                                     </Link>
                                 </div>

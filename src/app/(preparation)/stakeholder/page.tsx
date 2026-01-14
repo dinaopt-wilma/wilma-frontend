@@ -85,7 +85,22 @@ export default function StakeholderPage() {
                 <div className="stakeholder-main">
                     <div className="stakeholder-table-section">
                         <GenericEditTable
-                                title="Stakeholder"
+                                title={
+                                    <>
+                                        Stakeholder
+                                        <Help message={<>
+                                            Stakeholder (Deutsch: Anspruchsgruppe oder auch Interessensvertreter
+                                            genannt) <br/>
+                                            können Personen, Gruppen oder Organisationen sein, die von den
+                                            Aktivitäten <br/>
+                                            eines Unternehmens betroffen sind oder davon beeinflusst werden. Sie
+                                            können <br/>
+                                            in intern (Bsp.: Mitarbeitende), extern (Bsp.: Kunden) und still (Bsp.:
+                                            Natur) <br/>
+                                            eingeteilt werden.
+                                        </>}/>
+                                    </>
+                                }
                                 columns={columns}
                                 api={apiFunctions}
                                 newItemFactory={newItemFactory}
@@ -94,7 +109,18 @@ export default function StakeholderPage() {
                     </div>
 
                     <div className="matrix-container">
-                        <h2>Stakeholder-Matrix</h2>
+                        <h2>
+                            Stakeholder-Matrix
+                            <Help message={
+                                <>
+                                    Die 4 Felder zeigen verschiedene Strategieansätze: <br/>
+                                    Zufriedenstellen (Widerstände vermeiden), <br/>
+                                    Schlüsselfiguren (Eng einbinden), <br/>
+                                    Überwachen (Monitoring mit geringem Aufwand), <br/>
+                                    Informieren (Regelmäßig informieren)
+                                </>
+                            }/>
+                        </h2>
                         <StakeholderMatrix
                                 //@ts-ignore
                                 stakeholders={stakeholders}

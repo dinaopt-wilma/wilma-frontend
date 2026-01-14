@@ -26,7 +26,7 @@ export interface ColumnDefinition<T> {
 }
 
 interface GenericEditTable<T> {
-    title: string;
+    title: string | React.ReactElement<any>;
     columns: ColumnDefinition<T>[];
     api: ApiFunctions<T>;
     newItemFactory?: () => T;
