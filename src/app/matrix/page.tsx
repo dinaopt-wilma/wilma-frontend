@@ -15,6 +15,7 @@ import {calculateJitteredData} from "@/util/jitter";
 
 interface GroupedTopic {
     topic: topic;
+    type: TopicType;
     ratings: rating[];
 }
 
@@ -102,6 +103,7 @@ export default function MatrixView() {
             if (!topicMap.has(topicId)) {
                 topicMap.set(topicId, {
                     topic: row.topic,
+                    type: row.full_topic.type!,
                     ratings: []
                 });
             }
@@ -149,9 +151,10 @@ export default function MatrixView() {
 
     const calculatedData = useMemo<CalculatedTopic[]>(() => {
         return groupedByTopic
-                .map(({topic, ratings}) => ({
+                .map(({topic, type, ratings}) => ({
                     name: topic.name,
                     code: topic.code,
+                    type: type,
                     financial_impact: calculateFinancialImpact(ratings),
                     external_impact: calculateExternalImpact(ratings),
                 }));
@@ -302,7 +305,7 @@ export default function MatrixView() {
     );
 
     const detailListData = useMemo<MatrixDetailItem[]>(() => {
-        return groupedByTopic.map(({topic, ratings}) => {
+        return groupedByTopic.map(({topic, type, ratings}) => {
             const financialImpact = calculateFinancialImpact(ratings);
             const externalImpact = calculateExternalImpact(ratings);
             const isMaterial = classifyStatus(financialImpact, externalImpact) === "wesentlich";
@@ -310,6 +313,7 @@ export default function MatrixView() {
             return {
                 id: topic.id!,
                 esrs_code: topic.code,
+                type: type,
                 topic_name: topic.name,
                 outside_in: financialImpact,
                 inside_out: externalImpact,
@@ -450,6 +454,7 @@ export default function MatrixView() {
                 {showDetailList && (
                         <MatrixDetailList
                                 data={detailListData}
+                                level={topicLevel}
                                 onClose={() => setShowDetailList(false)}
                         />
                 )}

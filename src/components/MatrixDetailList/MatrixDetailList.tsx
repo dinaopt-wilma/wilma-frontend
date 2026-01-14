@@ -2,6 +2,7 @@ import React, {useEffect, useMemo, useState} from "react";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faChevronDown, faChevronUp, faSearch, faTimes} from "@fortawesome/free-solid-svg-icons";
 import "./MatrixDetailList.css";
+import {TopicType} from "@/types/topic";
 
 export interface IRORating {
     iro_name: string;
@@ -12,6 +13,7 @@ export interface IRORating {
 export interface MatrixDetailItem {
     id: number;
     esrs_code: string;
+    type: TopicType;
     topic_name: string;
     outside_in: number;
     inside_out: number;
@@ -22,16 +24,26 @@ export interface MatrixDetailItem {
 
 interface MatrixDetailListProps {
     data: MatrixDetailItem[];
+    level: TopicType;
     onClose: () => void;
 }
 
-export default function MatrixDetailList({data, onClose}: MatrixDetailListProps) {
+export default function MatrixDetailList({data, level, onClose}: MatrixDetailListProps) {
     const [searchQuery, setSearchQuery] = useState("");
     const [materialityFilter, setMaterialityFilter] = useState<string[]>(["wesentlich", "nicht_wesentlich"]);
     const [subCategoryFilter, setSubCategoryFilter] = useState<string[]>([]);
     const [iroTypeFilter, setIroTypeFilter] = useState<string[]>(["Chance", "Risiko", "Auswirkung"]);
+    const [typeFilter, setTypeFilter] = useState<TopicType[]>([]);
     const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
     const [openDropdowns, setOpenDropdowns] = useState<Set<string>>(new Set(["E", "S", "G"]));
+
+    useEffect(() => {
+        if (level === TopicType.VSME_EXTRA) {
+            setTypeFilter([TopicType.VSME_BASE, TopicType.VSME_EXTRA, TopicType.VSME_CUSTOM]);
+        } else if (level === TopicType.VSME_BASE) {
+            setTypeFilter([TopicType.VSME_BASE, TopicType.VSME_CUSTOM]);
+        }
+    }, [level]);
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -82,6 +94,10 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
         setIroTypeFilter(prev => prev.includes(type) ? prev.filter(t => t !== type) : [...prev, type]);
     };
 
+    const toggleTypeFilter = (type: TopicType) => {
+        setTypeFilter(prev => prev.includes(type) ? prev.filter(t => t !== type) : [...prev, type]);
+    };
+
     const sortGroupKeys = (keys: string[]) => {
         return keys.sort((a, b) => {
             const letterMatchA = a.match(/^([ESG])/);
@@ -112,6 +128,8 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
 
     const filteredData = useMemo(() => {
         return data.filter(item => {
+            if (level !== TopicType.ESRS && !typeFilter.includes(item.type)) return false;
+
             if (subCategoryFilter.length < 1) return false;
             const subCat = item.esrs_code.match(/^[ESG][A-Z-]*\d+/)?.[0];
             if (subCategoryFilter.length > 0 && (!subCat || !subCategoryFilter.includes(subCat))) return false;
@@ -125,7 +143,7 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
             }
             return true;
         });
-    }, [data, searchQuery, materialityFilter, subCategoryFilter]);
+    }, [data, searchQuery, materialityFilter, subCategoryFilter, typeFilter, level]);
 
     const groupedData = useMemo<Record<string, MatrixDetailItem>>(() => {
         const groups: Record<string, MatrixDetailItem> = {};
@@ -237,6 +255,34 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                                 </div>
                             </div>
 
+                            {level !== TopicType.ESRS && (
+                                    <div className="filter-group">
+                                        <label>Themen:</label>
+                                        <div className="filter-options">
+                                            <label className="filter-checkbox">
+                                                <input type="checkbox"
+                                                       checked={typeFilter.includes(TopicType.VSME_BASE)}
+                                                       onChange={() => toggleTypeFilter(TopicType.VSME_BASE)}/>
+                                                <span>VSME Basis</span>
+                                            </label>
+                                            {level === TopicType.VSME_EXTRA && (
+                                                    <label className="filter-checkbox">
+                                                        <input type="checkbox"
+                                                               checked={typeFilter.includes(TopicType.VSME_EXTRA)}
+                                                               onChange={() => toggleTypeFilter(TopicType.VSME_EXTRA)}/>
+                                                        <span>VSME Umfassend</span>
+                                                    </label>
+                                            )}
+                                            <label className="filter-checkbox">
+                                                <input type="checkbox"
+                                                       checked={typeFilter.includes(TopicType.VSME_CUSTOM)}
+                                                       onChange={() => toggleTypeFilter(TopicType.VSME_CUSTOM)}/>
+                                                <span>Eigene Themen</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                            )}
+
                             <div className="filter-group">
                                 <label>IRO-Typ:</label>
                                 <div className="filter-options">
@@ -310,7 +356,7 @@ export default function MatrixDetailList({data, onClose}: MatrixDetailListProps)
                                                                             </td>
                                                                             <td>{iro.iro_type === "Auswirkung" ?
                                                                                     (iro.rating.is_reality ? "Tatsächlich" : "Potenziell") : "-"}</td>
-                                                                            <td>{iro.rating.impact_extent ?? "Potenziell " + iro.rating.financial_impact}</td>
+                                                                            <td>{iro.rating.impact_extent ?? iro.rating.financial_impact}</td>
                                                                             <td>{iro.rating.impact_scope ?? "-"}</td>
                                                                             <td>{iro.rating.impact_severity ?? "-"}</td>
                                                                             <td>{iro.rating.impact_immutability ?? "-"}</td>
