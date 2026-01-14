@@ -71,6 +71,8 @@
     display: flex;
     gap: 24px;
     flex-wrap: wrap;
+    margin-left: 26px;
+    margin-top: 10px;
 }
 
 .filter-group {
