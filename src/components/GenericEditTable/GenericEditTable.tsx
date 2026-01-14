@@ -23,6 +23,7 @@ export interface ColumnDefinition<T> {
     min?: number;
     max?: number;
     dropdownOptions?: { value: string; label: string }[];
+    placeholder?: string;
 }
 
 interface GenericEditTable<T> {
@@ -360,6 +361,7 @@ export default function GenericEditTable<T extends { id?: number }>({
                                                                             options={col.dropdownOptions}
                                                                             onChange={e => handleDropdownChange(index, col.key, e.value)}
                                                                             value={String(item[col.key] ?? '')}
+                                                                            placeholder={col.placeholder}
                                                                     />
                                                             ) : col.type === 'number' ? (
                                                                     <input
@@ -368,6 +370,7 @@ export default function GenericEditTable<T extends { id?: number }>({
                                                                             max={col.max}
                                                                             step="1"
                                                                             value={String(item[col.key] ?? '')}
+                                                                            placeholder={col.placeholder}
                                                                             onChange={e => handleNumberChange(index, col.key, e.target.value, col.min, col.max)}
                                                                             onBlur={() => handleFieldBlur(index)}
                                                                             className='table-edit-input'
@@ -382,6 +385,7 @@ export default function GenericEditTable<T extends { id?: number }>({
                                                             ) : (
                                                                     <TextareaAutosize
                                                                             value={String(item[col.key] ?? '')}
+                                                                            placeholder={col.placeholder}
                                                                             onChange={e => handleFieldChange(index, col.key, e.target.value)}
                                                                             onBlur={() => handleFieldBlur(index)}
                                                                             className='table-edit-input'
