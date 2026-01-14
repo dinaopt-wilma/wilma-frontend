@@ -51,7 +51,7 @@ export const Footer: React.FC = () => {
                 </div>
 
                 {/* Right Logos */}
-                <div>
+                <div style={{paddingRight: "10px"}}>
                     <a target="_blank"
                        href="https://www.w-hs.de/win/forschungsprojekt-dinaopt4kmu/ueber-das-projekt/"
                     >
