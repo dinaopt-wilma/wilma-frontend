@@ -83,13 +83,13 @@
 }
 
 .home-screen button {
-    width: 250px;
+    width: 200px;
     height: 75px;
     transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
 
-    margin: 25px;
+    margin: 15px;
     padding: 10px;
 
     text-wrap: wrap;

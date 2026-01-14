@@ -86,7 +86,7 @@ export default function Home() {
                                 <div>
                                     <Link href={"/communication-plan"}>
                                         <button>
-                                            <span>Festlegung grober <br/> Zeit- und Kommunikationsplan</span>
+                                            <span>Festlegung grober Zeit- und Kommunikationsplan</span>
                                         </button>
                                     </Link>
                                 </div>
