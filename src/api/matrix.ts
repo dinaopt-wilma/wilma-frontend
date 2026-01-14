@@ -6,7 +6,7 @@ const API_URL: string | undefined = process.env.API_URL;
 
 export async function getMatrixValues(jwt: string): Promise<any[]> {
     try {
-        const result = await UseFetch(API_URL + "matrix", jwt, {
+        const result = await UseFetch(API_URL + "matrix/", jwt, {
             method: "GET",
         });
 

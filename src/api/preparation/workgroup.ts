@@ -27,10 +27,12 @@ export async function updateWorkGroup(id: number, workGroup: WorkGroup, jwt: str
     return await response.json();
 }
 
-export async function deleteWorkGroup(id: number, jwt: string): Promise<DeleteResponse> {
+export async function deleteWorkGroup(id: number, jwt: string): Promise<void> {
     const response = await UseFetch(`${API_URL}workgroups/${id}`, jwt, {
         method: 'DELETE',
     });
 
-    return await response.json();
+    if (!response.ok) {
+        throw new Error("Delete failed");
+    }
 }

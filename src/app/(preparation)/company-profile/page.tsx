@@ -1,7 +1,7 @@
 'use client';
 
 import React, {ChangeEvent, useEffect, useState} from 'react';
-import {getCompanyProfile, updateCompanyProfile} from "@/api/preparation/companyprofile";
+import {getCompanyProfile, updateCompanyProfile} from "@/api/preparation/companyProfile";
 import NavButtons from '@/components/NavButtons/NavButtons';
 import {keycloak} from "@/auth/keycloak";
 import "@/app/(preparation)/company-profile/style.css"

@@ -8,7 +8,7 @@ import {
     deleteCommunicationPlan,
     getAllCommunicationPlans,
     updateCommunicationPlan
-} from "@/api/preparation/communicationplan";
+} from "@/api/preparation/communicationPlan";
 import "./style.css";
 
 export default function CommunicationPlan() {
