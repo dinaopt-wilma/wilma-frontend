@@ -4,9 +4,9 @@ import React, {ChangeEvent, useEffect, useState} from 'react';
 import {getCompanyProfile, updateCompanyProfile} from "@/api/preparation/companyprofile";
 import NavButtons from '@/components/NavButtons/NavButtons';
 import {keycloak} from "@/auth/keycloak";
-import "@/app/(preparation)/companyprofile/style.css"
+import "@/app/(preparation)/company-profile/style.css"
 import TextareaAutosize from "react-textarea-autosize";
-import {companyProfileFields, FieldConfig} from "@/app/(preparation)/companyprofile/fields";
+import {companyProfileFields, FieldConfig} from "@/app/(preparation)/company-profile/fields";
 
 const tabs = [
     {id: 'basic', label: 'Basisinformationen'},

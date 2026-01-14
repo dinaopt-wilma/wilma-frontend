@@ -13,7 +13,7 @@ import {
     updateEnvironmentAnalysis
 } from "@/api/preparation/environmentAnalysis";
 
-import "@/app/(preparation)/businessanalysis/style.css"
+import "@/app/(preparation)/business-analysis/style.css"
 import React from "react";
 import SwotAnalysisPage from "@/components/SwotAnalysis/SwotAnalysisPage";
 import NavButtons from "@/components/NavButtons/NavButtons";
@@ -86,7 +86,7 @@ export default function BusinessAnalysis() {
                 </div>
 
                 <div className="nav-section">
-                    <NavButtons prevUrl={"/communicationplan"} nextUrl={"/topics"}/>
+                    <NavButtons prevUrl={"/communication-plan"} nextUrl={"/topics"}/>
                 </div>
             </div>
     )

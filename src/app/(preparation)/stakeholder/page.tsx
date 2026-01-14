@@ -128,7 +128,7 @@ export default function StakeholderPage() {
                     </div>
                 </div>
                 <div className="nav-section">
-                    <NavButtons prevUrl={"/workgroup"} nextUrl={"/communicationplan"}/>
+                    <NavButtons prevUrl={"/workgroup"} nextUrl={"/communication-plan"}/>
                 </div>
             </div>
     );

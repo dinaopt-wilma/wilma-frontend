@@ -63,7 +63,7 @@ export default function Home() {
                         <div className={"steps"}>
                             <div className="step-container">
                                 <div>
-                                    <Link href={"/companyprofile"}>
+                                    <Link href={"/company-profile"}>
                                         <button>
                                             <span>Beschreibung Unternehmensprofil</span>
                                         </button>
@@ -84,14 +84,14 @@ export default function Home() {
                                     </Link>
                                 </div>
                                 <div>
-                                    <Link href={"/communicationplan"}>
+                                    <Link href={"/communication-plan"}>
                                         <button>
                                             <span>Festlegung grober <br/> Zeit- und Kommunikationsplan</span>
                                         </button>
                                     </Link>
                                 </div>
                                 <div>
-                                    <Link href={"/businessanalysis"}>
+                                    <Link href={"/business-analysis"}>
                                         <button>
                                             <span>Unternehmens- und Umfeldanalyse</span>
                                         </button>

@@ -52,7 +52,7 @@ export default function CommunicationPlan() {
                 </div>
 
                 <div className="nav-section">
-                    <NavButtons prevUrl={"/stakeholder"} nextUrl={"/businessanalysis"}/>
+                    <NavButtons prevUrl={"/stakeholder"} nextUrl={"/business-analysis"}/>
                 </div>
             </div>
     );
