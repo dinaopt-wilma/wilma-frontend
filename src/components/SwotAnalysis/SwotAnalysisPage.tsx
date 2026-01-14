@@ -67,20 +67,14 @@ export default function SwotAnalysisPage() {
     };
 
     const onItemDelete = async (deleteItem: SwotAnalysisPoint) => {
-
         if (!deleteItem.id) {
             setError("Fehler beim löschen eines Punktes.")
             return;
         }
 
-        const res = await deleteSwotAnalysisPoint(deleteItem.id, userId);
-
-        if (res.message) {
-            const updatedItems = items.filter((item) => item.id !== deleteItem.id);
-
-            setItems(updatedItems);
-            setError(undefined);
-        }
+        await deleteSwotAnalysisPoint(deleteItem.id, userId).catch((err) => setError(err));
+        const updatedItems = items.filter((item) => item.id !== deleteItem.id);
+        setItems(updatedItems);
     };
 
     const onItemAdd = async (strategyType: SwotStrategyType) => {
