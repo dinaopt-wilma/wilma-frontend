@@ -139,6 +139,7 @@ const StakeholderMatrix = ({stakeholders = []}) => {
             textposition: 'top center',
             type: 'scatter',
             name,
+            cliponaxis: false,
             marker: {
                 size: 12,
                 color,
