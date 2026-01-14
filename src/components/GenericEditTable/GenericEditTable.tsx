@@ -12,7 +12,7 @@ export interface ApiFunctions<T> {
     getAll: (token: string) => Promise<T[]>;
     create?: (item: T, token: string) => Promise<T>;
     update: (id: number, item: T, token: string) => Promise<T>;
-    delete?: (id: number, token: string) => Promise<DeleteResponse>;
+    delete?: (id: number, token: string) => Promise<void>;
 }
 
 export interface ColumnDefinition<T> {
