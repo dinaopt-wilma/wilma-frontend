@@ -51,13 +51,10 @@ export default function GenericEditTable<T extends { id?: number }>({
     const [redoStack] = useState(new Stack<UndoItem<T>>());
 
     const loadItems = async () => {
-        try {
-            const data = await api.getAll(keycloak.token ?? '');
-            setItems(data);
-            onItemsChange?.(data);
-        } catch {
-            setError('Fehler beim Laden');
-        }
+        api.getAll(keycloak.token ?? '').then((r) => {
+            setItems(r);
+            onItemsChange?.(r);
+        }).catch(() => setError('Fehler beim Laden'));
     };
 
     useEffect(() => {
@@ -195,13 +192,8 @@ export default function GenericEditTable<T extends { id?: number }>({
     };
 
     const handleDone = async () => {
-        try {
-            await loadItems();
-            setIsEditing(false);
-            setEditedItems([]);
-        } catch {
-            setError('Änderungen konnten nicht gespeichert werden.');
-        }
+        setIsEditing(false);
+        setEditedItems([]);
     };
 
     useEffect(() => {
