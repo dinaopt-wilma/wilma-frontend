@@ -13,8 +13,8 @@ export async function getStrategyCategories(jwt: string): Promise<StrategyCatego
     return await response.json();
 }
 
-export async function updateStrategyPoint(categoryId: number, pointId: number, point: StrategyPoint, jwt: string): Promise<StrategyPoint> {
-    const response = await UseFetch(`${API_URL}strategy/categories/${categoryId}/points/${pointId}`, jwt, {
+export async function updateStrategyPoint(pointId: number, point: StrategyPoint, jwt: string): Promise<StrategyPoint> {
+    const response = await UseFetch(`${API_URL}strategy/points/${pointId}`, jwt, {
         method: 'PUT',
         body: JSON.stringify(point),
     });

@@ -33,7 +33,7 @@ export default function Strategy() {
             is_done: !changedPoint.is_done
         };
 
-        const res = await updateStrategyPoint(updatedPoint.category_id, updatedPoint.id, updatedPoint, keycloak.token ?? '');
+        const res = await updateStrategyPoint(updatedPoint.id, updatedPoint, keycloak.token ?? '');
 
         if (res) {
             setStrategyCategories(prevCategories => {

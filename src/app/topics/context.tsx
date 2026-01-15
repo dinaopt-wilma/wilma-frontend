@@ -1,5 +1,5 @@
 import React, {createContext, useContext, useEffect} from 'react';
-import {postChosenType} from "@/api/topics";
+import {putChosenType} from "@/api/topics";
 import {keycloak} from "@/auth/keycloak";
 import {TopicType} from "@/types/topic";
 
@@ -28,7 +28,7 @@ export const TopicContextProvider: React.FC<{
     setTopicLevel: (t: TopicType | null) => void;
 }> = ({children, done, setDone, topicLevel, setTopicLevel}) => {
     useEffect(() => {
-        topicLevel !== null && postChosenType({
+        topicLevel !== null && putChosenType({
             id: 0,
             type: topicLevel,
         }, keycloak.token ?? '')
