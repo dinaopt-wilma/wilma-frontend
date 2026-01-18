@@ -130,7 +130,7 @@ export default function Home() {
                             <div>
                                 <Link href={"/results"}>
                                     <button>
-                                        <span>Ergebnisse und Best Practices</span>
+                                        <span>Best Practices und Maßnahmenplan</span>
                                     </button>
                                 </Link>
                             </div>

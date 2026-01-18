@@ -40,6 +40,13 @@ export default function RiskManagementPlot() {
         return matrix[row][col]
     }
 
+    const filteredRisks = useMemo(() => {
+        return risks.filter(risk =>
+                risk.risk_probability != null &&
+                risk.risk_impact != null
+        );
+    }, [risks]);
+
     const getMarkerColor = (risk: RiskDetail) => {
         const blockColor = getMatrixBlock(risk.risk_probability, risk.risk_impact);
 
@@ -138,19 +145,19 @@ export default function RiskManagementPlot() {
 
     const plotData = [
         {
-            x: risks?.map(r => r.risk_probability) || [],
-            y: risks?.map(r => r.risk_impact) || [],
+            x: filteredRisks?.map(r => r.risk_probability) || [],
+            y: filteredRisks?.map(r => r.risk_impact) || [],
             mode: 'markers+text',
             type: 'scatter',
             name: 'Risiken',
-            customdata: risks?.map(r => "<b>" + r.topic_name + "</b> <br> " + r.iro_text) || [],
+            customdata: filteredRisks?.map(r => "<b>" + r.topic_name + "</b> <br> " + r.iro_text) || [],
             textposition: 'top',
             textfont: {
                 color: colors.black
             },
             cliponaxis: false,
             marker: {
-                color: risks?.map(r => getMarkerColor(r)) || colors.black,
+                color: filteredRisks?.map(r => getMarkerColor(r)) || colors.black,
                 size: 12,
                 symbol: 'circle'
             },

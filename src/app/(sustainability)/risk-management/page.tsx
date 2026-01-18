@@ -6,6 +6,7 @@ import NavButtons from "@/components/NavButtons/NavButtons";
 import React from "react";
 import RiskManagementPlot from "@/components/RiskManagementPlot/RiskManagementPlot";
 import TabMenu, {TabItem} from "@/components/TabMenu/TabMenu";
+import {Help} from "@/components/Help/Help";
 
 export default function riskManagement() {
 
@@ -26,7 +27,7 @@ export default function riskManagement() {
     const tabs: TabItem[] = [
         {
             label: "Tabelle",
-            item: <GenericEditTable title={"Risikotabelle"} columns={riskManagementColumns}
+            item: <GenericEditTable title={<>Risikotabelle<Help message={"Diese dynamische Tabelle zeigt alle vorher festgelegten Risiken."}/></>} columns={riskManagementColumns}
                                     api={riskManagementApiFunctions}/>
         },
         {
