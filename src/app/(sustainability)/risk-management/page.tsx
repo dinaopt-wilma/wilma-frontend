@@ -27,7 +27,7 @@ export default function riskManagement() {
     const tabs: TabItem[] = [
         {
             label: "Tabelle",
-            item: <GenericEditTable title={<>Risikotabelle<Help message={"Diese dynamische Tabelle zeigt alle vorher festgelegten Risiken."}/></>} columns={riskManagementColumns}
+            item: <GenericEditTable title={<>Risikotabelle<Help message={"Diese dynamische Risikotabelle zeigt alle vorher identifizierten und bewerteten Risiken aus Schritt 2 und Schritt 3 an."}/></>} columns={riskManagementColumns}
                                     api={riskManagementApiFunctions}/>
         },
         {
