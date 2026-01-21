@@ -1,11 +1,22 @@
 'use client';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {StakeholderCategory} from '@/types/preparation/stakeholder';
 import Plot from "@/components/Plot";
 import {calculateJitteredData} from "@/util/jitter";
 
 const StakeholderMatrix = ({stakeholders = []}) => {
     const [graphData, setGraphData] = useState(null);
+
+    const rootStyles = useMemo(() => getComputedStyle(document.documentElement), []);
+    const green = useMemo(
+            () => rootStyles.getPropertyValue("--wilma-green").trim(), [rootStyles]
+    );
+    const red = useMemo(
+            () => rootStyles.getPropertyValue("--wilma-red").trim(), [rootStyles]
+    );
+    const blue = useMemo(
+            () => rootStyles.getPropertyValue("--wilma-blue").trim(), [rootStyles]
+    );
 
     useEffect(() => {
         if (!stakeholders) {
@@ -20,9 +31,9 @@ const StakeholderMatrix = ({stakeholders = []}) => {
         const quietStakeholders = jitteredAll.filter(s => s.category === StakeholderCategory.QUIET);
 
         const traces = [
-            createTrace(internalStakeholders, 'Intern', 'rgb(75, 192, 192)'),
-            createTrace(externalStakeholders, 'Extern', 'rgb(255, 159, 64)'),
-            createTrace(quietStakeholders, 'Still', 'rgb(153, 102, 255)')
+            createTrace(internalStakeholders, 'Intern', green),
+            createTrace(externalStakeholders, 'Extern', red),
+            createTrace(quietStakeholders, 'Still', blue)
         ];
 
         const shapes = [
@@ -141,7 +152,7 @@ const StakeholderMatrix = ({stakeholders = []}) => {
             name,
             cliponaxis: false,
             marker: {
-                size: 12,
+                size: 18,
                 color,
                 line: {
                     width: 1.5,
