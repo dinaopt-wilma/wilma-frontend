@@ -10,6 +10,7 @@ import "./DefaultView.css";
 import {getProgress} from "@/api/progress";
 import {keycloak} from "@/auth/keycloak";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
+import {FocusOverview} from "@/components/FocusOverview/FocusOverview";
 
 interface DefaultViewProps {
     topics: full_topic[];
@@ -44,9 +45,10 @@ export const DefaultView = ({topics, setTopics, updateTopic}: DefaultViewProps) 
                                             width={250}
                                             height={250}
                                     />
-                                    <p>
-                                        Sie haben alle Themen erfolgreich bewertet. Sie können jetzt eigene Themen
-                                        hinzufügen/löschen oder mit der Analyse fortfahren.
+                                    <FocusOverview topics={topics}/>
+                                    <p className={"text-center"}>
+                                        Sie haben alle Themen erfolgreich bewertet. <br/>
+                                        Sie können jetzt eigene Themen hinzufügen/löschen oder mit den weiteren Schritten fortfahren.
                                     </p>
                                     <CustomTopics topics={topics} setTopics={setTopics}/>
                                 </div>

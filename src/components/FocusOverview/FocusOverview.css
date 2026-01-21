@@ -1,0 +1,48 @@
+.topic-overview {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    padding: 30px;
+}
+
+.overview-item {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+}
+
+.overview-boxes {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+}
+
+.overview-box {
+    width: 20px;
+    height: 20px;
+}
+
+.overview-box.empty {
+    background-color: var(--clr-primary);
+}
+
+.overview-box.filled-0 { background-color: #e6541e; }
+.overview-box.filled-1 { background-color: #dd6304; }
+.overview-box.filled-2 { background-color: #d37100; }
+.overview-box.filled-3 { background-color: #c87d00; }
+.overview-box.filled-4 { background-color: #bb8800; }
+.overview-box.filled-5 { background-color: #ae9200; }
+.overview-box.filled-6 { background-color: #a09b00; }
+.overview-box.filled-7 { background-color: #91a300; }
+.overview-box.filled-8 { background-color: #82aa08; }
+.overview-box.filled-9 { background-color: var(--wilma-green); }
+
+.overview-text {
+    width: 125px;
+    margin-left: 125px;
+}
+
+.overview-number {
+    width: 250px;
+}
