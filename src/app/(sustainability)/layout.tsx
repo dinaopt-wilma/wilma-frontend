@@ -16,6 +16,8 @@ export default function PreparationLayout({children}: Readonly<{ children: React
                 return "Risikomanagement"
             case "/management-system":
                 return "Verknüpfung mit Managementsystemen"
+            case "/further-procedure":
+                return "Weiteres Vorgehen"
             default:
                 return ""
         }
