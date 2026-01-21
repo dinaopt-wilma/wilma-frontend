@@ -133,17 +133,17 @@ export default function Strategy() {
                     <div className={"strategy-container"}>
                         <h1>Nachhaltigkeitsstrategie</h1>
                         <span className={"text-container"}>
-                        Mit Hilfe einer Nachhaltigkeitsstrategie können Unternehmen einen langfristigen Beitrag definieren,
-                        wie das Unternehmen eine nachhaltige Entwicklung unterstützen kann und wie Sie sich hin-sichtlich
-                        der Nachhaltigkeit weiterentwickeln wollen. Sie legt unter anderem fest, welche Ziele verfolgt
-                        werden, wie diese erreicht werden sollen und wie Erfolge überprüft werden können.
-                    </span>
+                            Mit Hilfe einer Nachhaltigkeitsstrategie können Unternehmen einen langfristigen Beitrag definieren,
+                            wie das Unternehmen eine nachhaltige Entwicklung unterstützen kann und wie Sie sich hin-sichtlich
+                            der Nachhaltigkeit weiterentwickeln wollen. Sie legt unter anderem fest, welche Ziele verfolgt
+                            werden, wie diese erreicht werden sollen und wie Erfolge überprüft werden können.
+                        </span>
 
                         <span className={"text-container"}>
-                        <br/><br/>
-                        Die nachfolgenden Schritte stellen eine mögliche beispielhafte Vorgehensweise für die
-                        Erstellung einer Nachhaltigkeitsstrategie vor:
-                    </span>
+                            <br/><br/>
+                            Die nachfolgenden Schritte stellen eine mögliche beispielhafte Vorgehensweise für die
+                            Erstellung einer Nachhaltigkeitsstrategie vor:
+                        </span>
 
                         {renderTapBodyItem()}
                     </div>

@@ -48,6 +48,16 @@ export default function ManagementSystem() {
 
                     <div className={"management-system-block"}>
                         <h4>Weitere Hilfestellungen</h4>
+                        <span>Umweltbundesamt (2026): Webbasierte EMAS-Plattform, online verfügbar unter:</span>
+                        <br/>
+                        <a target={"_blank"}
+                           href={"https://www.emas.de/plattform"}
+                        >
+                            https://www.emas.de/plattform
+                        </a>
+                    </div>
+
+                    <div className={"management-system-block"}>
                         <span>DIN (2023): Mapping CEN/ISO Standards with the ESRS, online verfügbar unter:</span>
                         <br/>
                         <a target={"_blank"}
