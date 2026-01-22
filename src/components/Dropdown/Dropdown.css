@@ -41,6 +41,7 @@
     right: 10px;
     top: 14px;
     width: 0;
+    padding: 0 !important;
 }
 
 .dropdown-menu {
