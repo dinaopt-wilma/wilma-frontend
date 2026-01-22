@@ -5,6 +5,7 @@ import React from "react";
 import GenericEditTable, {ApiFunctions, ColumnDefinition} from "@/components/GenericEditTable/GenericEditTable";
 import {getAllEssentialTopics, updateEssentialTopic} from "@/api/sustainability/essentialTopic";
 import TabMenu, {TabItem} from "@/components/TabMenu/TabMenu";
+import {Help} from "@/components/Help/Help";
 
 export default function ResultsPage() {
 
@@ -85,7 +86,9 @@ export default function ResultsPage() {
         {label: "Best Practices", item: textComponent()},
         {
             label: "Maßnahmenplan",
-            item: <GenericEditTable title={"Maßnahmenplan"} columns={essentialTopicColumns}
+            item: <GenericEditTable title={<>Maßnahmenplan<Help
+                    message={"Dieser dynamische Maßnahmenplan zeigt die wesentlichen Themen aus Schritt 4 bzw. beim VSME grundsätzlich alle Themen an."}/> </>}
+                                    columns={essentialTopicColumns}
                                     api={essentialTopicApiFunctions}/>
         }
     ]

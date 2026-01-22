@@ -170,8 +170,13 @@ export default function GenericEditTable<T extends { id?: number }>({
 
                     if (updatedRow.id) {
                         undoStack.push({index, eventType: 'update', item: originalRow});
+                        setEditedItems(prev => {
+                            const updated = [...prev];
+                            updated[index] = {...prev[index], ...updatedRow};
+                            return updated;
+                        });
                         setItems(prev => {
-                            const updated = prev.map(row => row.id === editedRow.id ? updatedRow : row);
+                            const updated = prev.map(row => row.id === editedRow.id ? {...row, ...updatedRow} : row);
                             onItemsChange?.(updated);
                             return updated;
                         });
