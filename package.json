@@ -9,8 +9,8 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@fortawesome/free-solid-svg-icons": "^6.5.2",
-    "@fortawesome/react-fontawesome": "^0.2.0",
+    "@fortawesome/free-solid-svg-icons": "^7.1.0",
+    "@fortawesome/react-fontawesome": "^3.0.0",
     "@next/env": "16.1.1",
     "@types/nodemailer": "^6.4.16",
     "amqplib": "^0.10.5",
@@ -23,7 +23,6 @@
     "openai": "^4.67.3",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "react-dropdown": "^1.11.0",
     "react-joyride": "^2.8.1",
     "react-plotly.js": "^2.6.0",
     "react-resizable": "^3.0.5",

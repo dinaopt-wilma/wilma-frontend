@@ -2,10 +2,10 @@ import React, {useEffect, useState} from "react";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
 import {deleteTopic, postTopic} from "@/api/topics";
-import Dropdown from "react-dropdown";
 import "./CustomTopics.css";
 import {keycloak} from "@/auth/keycloak";
 import {full_topic} from "@/types/topic";
+import Dropdown from "@/components/Dropdown/Dropdown";
 
 export interface CustomTopicsProps {
     topics: full_topic[];
@@ -99,8 +99,8 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
                 <div className="custom-topic-controls">
                     <Dropdown
                             options={areaOptions}
-                            onChange={(e) => setArea(e.value)}
-                            value={areaOptions.find(opt => opt.value === area)}
+                            onChange={(option: any) => setArea(option.value)}
+                            value={area}
                     />
                     <input
                             type="text"

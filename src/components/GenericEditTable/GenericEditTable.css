@@ -110,20 +110,3 @@
 
     background-color: var(--clr-primary-lt);
 }
-
-.table-edit-input .Dropdown-root {
-    width: 100%;
-    height: 100%;
-}
-
-.table-edit-input .Dropdown-control {
-    width: 100% !important;
-    height: 100% !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.table-edit-input .Dropdown-menu {
-    width: 100% !important;
-}

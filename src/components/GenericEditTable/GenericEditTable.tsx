@@ -5,7 +5,7 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
 import "@/components/GenericEditTable/GenericEditTable.css"
 import TextareaAutosize from "react-textarea-autosize";
-import Dropdown from "react-dropdown";
+import Dropdown from "@/components/Dropdown/Dropdown";
 
 
 export interface ApiFunctions<T> {
@@ -371,7 +371,6 @@ export default function GenericEditTable<T extends { id?: number }>({
                                                         {isEditing && !col.displayOnly ? (
                                                                 col.type === 'dropdown' && col.dropdownOptions ? (
                                                                         <Dropdown
-                                                                                className='table-edit-input'
                                                                                 options={col.dropdownOptions}
                                                                                 onChange={e => handleDropdownChange(index, col.key, e.value)}
                                                                                 value={String(item[col.key] ?? '')}
