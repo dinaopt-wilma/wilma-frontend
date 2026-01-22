@@ -44,6 +44,7 @@ export default function CompanyProfilePage() {
         if (field?.type === 'number') {
             processedValue = Number(value) || 0;
             if (processedValue < 0) processedValue = 0;
+            if (processedValue > 2147483647) processedValue = 2147483647;
         }
 
         setFormData(prev => prev ? {...prev, [name]: processedValue} : null);
