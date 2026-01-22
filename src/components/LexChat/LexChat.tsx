@@ -1,6 +1,6 @@
 'use client';
 
-import React, {ChangeEvent, KeyboardEvent, useEffect, useState} from 'react';
+import React, {ChangeEvent, KeyboardEvent, useEffect, useRef, useState} from 'react';
 // @ts-ignore
 import {ResizableBox} from 'react-resizable';
 import 'react-resizable/css/styles.css';
@@ -28,6 +28,10 @@ const LexChat: React.FC<LexChatProps> = ({enabled, setShowLex}) => {
     const [showSuggestions, setShowSuggestions] = useState(true);
     const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
     const [dimensions, setDimensions] = useState({width: 400, height: 500});
+    const [position, setPosition] = useState({x: 100, y: 100});
+    const [isDragging, setIsDragging] = useState(false);
+    const [dragOffset, setDragOffset] = useState({x: 0, y: 0});
+    const containerRef = useRef<HTMLDivElement>(null);
 
     async function getDefinition(word: string): Promise<string | React.ReactElement<any>> {
         let definition: LexResponse = {
@@ -145,6 +149,40 @@ const LexChat: React.FC<LexChatProps> = ({enabled, setShowLex}) => {
         }
     };
 
+    const handleMouseDown = (e: React.MouseEvent) => {
+        if ((e.target as HTMLElement).closest('.lexchat-header')) {
+            setIsDragging(true);
+            setDragOffset({
+                x: e.clientX - position.x,
+                y: e.clientY - position.y
+            });
+        }
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+        if (isDragging) {
+            setPosition({
+                x: e.clientX - dragOffset.x,
+                y: e.clientY - dragOffset.y
+            });
+        }
+    };
+
+    const handleMouseUp = () => {
+        setIsDragging(false);
+    };
+
+    useEffect(() => {
+        if (isDragging) {
+            window.addEventListener('mousemove', handleMouseMove);
+            window.addEventListener('mouseup', handleMouseUp);
+            return () => {
+                window.removeEventListener('mousemove', handleMouseMove);
+                window.removeEventListener('mouseup', handleMouseUp);
+            };
+        }
+    }, [isDragging, dragOffset]);
+
     useEffect(() => {
         if (selectedSuggestionIndex >= 0 && suggestions[selectedSuggestionIndex]) {
             setInput(suggestions[selectedSuggestionIndex]);
@@ -154,7 +192,16 @@ const LexChat: React.FC<LexChatProps> = ({enabled, setShowLex}) => {
     if (!enabled) return null;
 
     return (
-            <div>
+            <div
+                    ref={containerRef}
+                    style={{
+                        position: 'fixed',
+                        left: `${position.x}px`,
+                        top: `${position.y}px`,
+                        zIndex: 1000
+                    }}
+                    onMouseDown={handleMouseDown}
+            >
                 <ResizableBox
                         width={dimensions.width}
                         height={dimensions.height}

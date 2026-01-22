@@ -4,7 +4,7 @@ import {UseFetch} from "@/api/util/fetchWrapper";
 const API_URL: string | undefined = process.env.API_URL
 
 export async function createCorporateAnalysis(analysis: CorporateAnalysis, jwt: string): Promise<CorporateAnalysis> {
-    const response = await UseFetch(`${API_URL}corporateanalyses/`, jwt, {
+    const response = await UseFetch(`${API_URL}corporate-analyses/`, jwt, {
         method: 'POST',
         body: JSON.stringify(analysis),
     });
@@ -13,13 +13,13 @@ export async function createCorporateAnalysis(analysis: CorporateAnalysis, jwt: 
 }
 
 export async function getAllCorporateAnalyses(jwt: string): Promise<CorporateAnalysis[]> {
-    const response = await UseFetch(`${API_URL}corporateanalyses/`, jwt, {});
+    const response = await UseFetch(`${API_URL}corporate-analyses/`, jwt, {});
 
     return await response.json();
 }
 
 export async function updateCorporateAnalysis(id: number, analysis: CorporateAnalysis, jwt: string): Promise<CorporateAnalysis> {
-    const response = await UseFetch(`${API_URL}corporateanalyses/${id}`, jwt, {
+    const response = await UseFetch(`${API_URL}corporate-analyses/${id}`, jwt, {
         method: 'PUT',
         body: JSON.stringify(analysis),
     });
@@ -27,10 +27,12 @@ export async function updateCorporateAnalysis(id: number, analysis: CorporateAna
     return await response.json();
 }
 
-export async function deleteCorporateAnalysis(id: number, jwt: string): Promise<DeleteResponse> {
-    const response = await UseFetch(`${API_URL}corporateanalyses/${id}`, jwt, {
+export async function deleteCorporateAnalysis(id: number, jwt: string): Promise<void> {
+    const response = await UseFetch(`${API_URL}corporate-analyses/${id}`, jwt, {
         method: 'DELETE',
     });
 
-    return await response.json();
+    if (!response.ok) {
+        throw new Error("Delete failed");
+    }
 }

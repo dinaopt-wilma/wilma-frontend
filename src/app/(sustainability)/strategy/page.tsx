@@ -1,10 +1,11 @@
 'use client'
 import React, {useEffect, useState} from "react";
-import "@/app/(preparation)/strategy/strategy.css"
+import "@/app/(sustainability)/strategy/styles.css"
 import {StrategyCategory} from "@/types/preparation/strategyCategory";
 import {getStrategyCategories, updateStrategyPoint} from "@/api/preparation/strategy";
 import {keycloak} from "@/auth/keycloak";
 import {StrategyPoint} from "@/types/preparation/strategyPoint";
+import NavButtons from "@/components/NavButtons/NavButtons";
 
 export default function Strategy() {
     const [strategyCategories, setStrategyCategories] = useState<StrategyCategory[]>();
@@ -32,7 +33,7 @@ export default function Strategy() {
             is_done: !changedPoint.is_done
         };
 
-        const res = await updateStrategyPoint(updatedPoint.category_id, updatedPoint.id, updatedPoint, keycloak.token ?? '');
+        const res = await updateStrategyPoint(updatedPoint.id, updatedPoint, keycloak.token ?? '');
 
         if (res) {
             setStrategyCategories(prevCategories => {
@@ -124,26 +125,33 @@ export default function Strategy() {
 
     return (
             <div className={"strategy-page"}>
-                <div className={"strategy-sidebar"}>
-                    {renderWrapper()}
+                <div className={"strategy-wrapper"}>
+                    <div className={"strategy-sidebar"}>
+                        {renderWrapper()}
+                    </div>
+
+                    <div className={"strategy-container"}>
+                        <h1>Nachhaltigkeitsstrategie</h1>
+                        <span className={"text-container"}>
+                            Mit Hilfe einer Nachhaltigkeitsstrategie können Unternehmen einen langfristigen Beitrag definieren,
+                            wie das Unternehmen eine nachhaltige Entwicklung unterstützen kann und wie Sie sich hin-sichtlich
+                            der Nachhaltigkeit weiterentwickeln wollen. Sie legt unter anderem fest, welche Ziele verfolgt
+                            werden, wie diese erreicht werden sollen und wie Erfolge überprüft werden können.
+                        </span>
+
+                        <span className={"text-container"}>
+                            <br/><br/>
+                            Die nachfolgenden Schritte stellen eine mögliche beispielhafte Vorgehensweise für die
+                            Erstellung einer Nachhaltigkeitsstrategie vor:
+                        </span>
+
+                        {renderTapBodyItem()}
+                    </div>
                 </div>
 
-                <div className={"strategy-container"}>
-                    <h1>Nachhaltigkeitsstrategie</h1>
-                    <span className={"text-container"}>
-                        Mit Hilfe einer Nachhaltigkeitsstrategie können Unternehmen einen langfristigen Beitrag definieren,
-                        wie das Unternehmen eine nachhaltige Entwicklung unterstützen kann und wie Sie sich hin-sichtlich
-                        der Nachhaltigkeit weiterentwickeln wollen. Sie legt unter anderem fest, welche Ziele verfolgt
-                        werden, wie diese erreicht werden sollen und wie Erfolge überprüft werden können.
-                    </span>
 
-                    <span className={"text-container"}>
-                        <br/><br/>
-                        Die nachfolgenden Schritte stellen eine mögliche beispielhafte Vorgehensweise für die
-                        Erstellung einer Nachhaltigkeitsstrategie vor:
-                    </span>
-
-                    {renderTapBodyItem()}
+                <div className="nav-section">
+                    <NavButtons prevUrl={"/results"} nextUrl={"/risk-management"}/>
                 </div>
             </div>
     )

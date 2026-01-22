@@ -1,14 +1,16 @@
 import {full_topic} from "@/types/topic";
 import Image from "next/image";
 import {CustomTopics} from "@/components/TopicChoice/CustomTopic/CustomTopics";
-import NavButtons from "@/components/NavButtons/NavButtons";
 import {TopicTree} from "@/components/TopicChoice/Tree/TopicTree";
 import {TopicCards} from "@/components/TopicChoice/Cards/TopicCards";
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
 import {useTopicContext} from "@/app/topics/context";
 import {ChoiceList} from "@/components/TopicChoice/Sidebar/ChoiceList";
-import {Statistics} from "@/components/TopicChoice/Sidebar/Statistics";
 import "./DefaultView.css";
+import {getProgress} from "@/api/progress";
+import {keycloak} from "@/auth/keycloak";
+import ProgressBar from "@/components/ProgressBar/ProgressBar";
+import {FocusOverview} from "@/components/FocusOverview/FocusOverview";
 
 interface DefaultViewProps {
     topics: full_topic[];
@@ -18,9 +20,18 @@ interface DefaultViewProps {
 
 export const DefaultView = ({topics, setTopics, updateTopic}: DefaultViewProps) => {
     const [list, setList] = useState(true);
-    const [showStatistics, setShowStatistics] = useState(false);
+
+    const [currentProgress, setCurrentProgress] = useState(0);
+    const [totalProgress, setTotalProgress] = useState(0);
 
     const {done} = useTopicContext();
+
+    useEffect(() => {
+        getProgress("topic", keycloak.token ?? '').then((r: progress) => {
+            setCurrentProgress(r.current);
+            setTotalProgress(r.total);
+        });
+    }, [topics]);
 
     return (
             <div className={"topics-wrapper"}>
@@ -34,9 +45,10 @@ export const DefaultView = ({topics, setTopics, updateTopic}: DefaultViewProps) 
                                             width={250}
                                             height={250}
                                     />
-                                    <p>
-                                        Sie haben alle Themen erfolgreich bewertet. Sie können jetzt eigene Themen
-                                        hinzufügen/löschen oder mit der Analyse fortfahren.
+                                    <FocusOverview topics={topics}/>
+                                    <p className={"text-center"}>
+                                        Sie haben alle Themen erfolgreich bewertet. <br/>
+                                        Sie können jetzt eigene Themen hinzufügen/löschen oder mit den weiteren Schritten fortfahren.
                                     </p>
                                     <CustomTopics topics={topics} setTopics={setTopics}/>
                                 </div>
@@ -77,16 +89,8 @@ export const DefaultView = ({topics, setTopics, updateTopic}: DefaultViewProps) 
                 </div>
                 <div className={"results-container"}>
                     <div className={"results"}>
+                        <ProgressBar current={currentProgress} total={totalProgress}/>
                         <ChoiceList topics={topics} setTopics={setTopics}/>
-                        <div className={"plot-wrapper"}>
-                            <button
-                                    onClick={() => setShowStatistics(!showStatistics)}
-                                    className={"mt-[10px]"}
-                            >
-                                Fokus {showStatistics ? 'ausblenden' : 'einblenden'}
-                            </button>
-                            {showStatistics && <Statistics topics={topics}/>}
-                        </div>
                     </div>
                 </div>
             </div>

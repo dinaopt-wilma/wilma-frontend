@@ -3,7 +3,6 @@
 import React, {useEffect, useState} from "react";
 import {getTopics, putFullTopic} from "@/api/topics";
 import {NO, YES} from "@/constants/topic_status";
-import {getProgress} from "@/api/progress";
 import {keycloak} from "@/auth/keycloak";
 import {useTopicContext} from "@/app/topics/context";
 import {full_topic, TopicType} from "@/types/topic";
@@ -11,19 +10,7 @@ import {DefaultView} from "@/components/TopicChoice/DefaultView/DefaultView";
 import {VSMEView} from "@/components/TopicChoice/VSMEView/VSMEView";
 import NavButtons from "@/components/NavButtons/NavButtons";
 
-type TopicContainerProps = {
-    currentProgress: number;
-    setCurrentProgress: (value: number) => void;
-    totalProgress: number;
-    setTotalProgress: (value: number) => void;
-};
-
-const TopicContainer: React.FC<TopicContainerProps> = ({
-                                                           currentProgress,
-                                                           setCurrentProgress,
-                                                           totalProgress,
-                                                           setTotalProgress
-                                                       }) => {
+const TopicContainer = () => {
     const [topics, setTopics] = useState<full_topic[] | null>(null);
     const {done, setDone, topicLevel} = useTopicContext();
 
@@ -39,13 +26,6 @@ const TopicContainer: React.FC<TopicContainerProps> = ({
                     }))
                 });
     }, []);
-
-    useEffect(() => {
-        getProgress("topic", keycloak.token ?? '').then((r: progress) => {
-            setCurrentProgress(r.current);
-            setTotalProgress(r.total);
-        });
-    }, [topics]);
 
     useEffect(() => {
         if (!topics) return;

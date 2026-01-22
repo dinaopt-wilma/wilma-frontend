@@ -5,17 +5,17 @@ import {keycloak} from "@/auth/keycloak";
 import ThresholdInput from "@/components/ThresholdInput/ThresholdInput";
 import "@/app/matrix/style.css";
 import {Help} from "@/components/Help/Help";
-import dynamic from "next/dynamic";
 import {topic, TopicType} from "@/types/topic";
 import {matrixRow, threshold} from "@/types/matrix";
 import {getChosenType} from "@/api/topics";
 import TextareaAutosize from "react-textarea-autosize";
-
-// @ts-ignore
-const Plot = dynamic(() => import('react-plotly.js'), {ssr: false});
+import Plot from "@/components/Plot";
+import MatrixDetailList, {MatrixDetailItem} from "@/components/MatrixDetailList/MatrixDetailList";
+import {calculateJitteredData} from "@/util/jitter";
 
 interface GroupedTopic {
     topic: topic;
+    type: TopicType;
     ratings: rating[];
 }
 
@@ -39,47 +39,6 @@ interface filters {
     nonEssential: boolean;
 }
 
-const calculateJitteredData = (data: CalculatedTopic[]): JitteredTopic[] => {
-    const counts = new Map<string, number>();
-    const JITTER_FACTOR = 0.05;
-
-    const jitteredData: JitteredTopic[] = [];
-
-    data.forEach((d) => {
-        const x = d.external_impact;
-        const y = d.financial_impact;
-
-        const key = `${x.toFixed(2)},${y.toFixed(2)}`;
-
-        const xNum = Number(x.toFixed(2));
-        const yNum = Number(y.toFixed(2));
-
-        if (!counts.has(key)) {
-            counts.set(key, 1);
-            jitteredData.push({
-                ...d,
-                x_jittered: xNum,
-                y_jittered: yNum,
-            });
-        } else {
-            const count = counts.get(key)!;
-            counts.set(key, count + 1);
-
-            const offset = (count * JITTER_FACTOR) - (JITTER_FACTOR * (counts.get(key)! - 1) / 2);
-            const sign = (count % 2 === 0) ? -1 : 1;
-
-            jitteredData.push({
-                ...d,
-                x_jittered: xNum + sign * offset,
-                y_jittered: yNum + sign * offset,
-            });
-        }
-    });
-
-    return jitteredData;
-};
-
-
 export default function MatrixView() {
     const [rawData, setRawData] = useState<matrixRow[]>([]);
     const [threshold, setThreshold] = useState<threshold>({
@@ -99,6 +58,7 @@ export default function MatrixView() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [topicLevel, setTopicLevel] = useState<TopicType>(TopicType.ESRS);
+    const [showDetailList, setShowDetailList] = useState(false);
 
     const rootStyles = useMemo(() => getComputedStyle(document.documentElement), []);
     const colorEnvironment = useMemo(
@@ -143,13 +103,14 @@ export default function MatrixView() {
             if (!topicMap.has(topicId)) {
                 topicMap.set(topicId, {
                     topic: row.topic,
+                    type: row.full_topic.type!,
                     ratings: []
                 });
             }
 
             topicMap.get(topicId)!.ratings.push({
                 ...row.rating,
-                iroType: row.iro.type
+                ...row.iro,
             } as any);
         });
 
@@ -158,7 +119,7 @@ export default function MatrixView() {
 
     const calculateFinancialImpact = useCallback((ratings: any[]) => {
         const financialRatings = ratings.filter(r =>
-                r.iroType === 'Chance' || r.iroType === 'Risiko'
+                r.type === 'Chance' || r.type === 'Risiko'
         );
 
         if (financialRatings.length === 0) return 0;
@@ -171,7 +132,7 @@ export default function MatrixView() {
     }, []);
 
     const calculateExternalImpact = useCallback((ratings: any[]) => {
-        const impactRatings = ratings.filter(r => r.iroType === 'Auswirkung');
+        const impactRatings = ratings.filter(r => r.type === 'Auswirkung');
 
         if (impactRatings.length === 0) return 0;
 
@@ -189,23 +150,27 @@ export default function MatrixView() {
     }, []);
 
     const calculatedData = useMemo<CalculatedTopic[]>(() => {
-        return groupedByTopic.map(({topic, ratings}) => ({
-            name: topic.name,
-            code: topic.code,
-            financial_impact: calculateFinancialImpact(ratings),
-            external_impact: calculateExternalImpact(ratings),
-        }));
+        return groupedByTopic
+                .map(({topic, type, ratings}) => ({
+                    name: topic.name,
+                    code: topic.code,
+                    type: type,
+                    financial_impact: calculateFinancialImpact(ratings),
+                    external_impact: calculateExternalImpact(ratings),
+                }));
     }, [groupedByTopic, calculateFinancialImpact, calculateExternalImpact]);
 
     const calculatedDataWithJitter = useMemo<JitteredTopic[]>(() => {
-        return calculateJitteredData(calculatedData);
+        return calculateJitteredData(calculatedData, 'external_impact', 'financial_impact');
     }, [calculatedData]);
 
     const classifyStatus = useCallback(
-            (x: number, y: number) =>
-                    y >= threshold.inside_out_threshold || x >= threshold.outside_in_threshold
-                            ? "wesentlich"
-                            : "unwesentlich",
+            (x: number, y: number) => {
+                if (topicLevel !== TopicType.ESRS) return "wesentlich";
+                return y >= threshold.inside_out_threshold || x >= threshold.outside_in_threshold
+                        ? "wesentlich"
+                        : "unwesentlich"
+            },
             [threshold.inside_out_threshold, threshold.outside_in_threshold]
     );
 
@@ -228,6 +193,10 @@ export default function MatrixView() {
                         size: 18,
                         symbol: "circle",
                         cliponaxis: false,
+                        line: {
+                            width: 1.5,
+                            color: "black",
+                        },
                     },
                     type: "scatter",
                     mode: "markers",
@@ -286,7 +255,7 @@ export default function MatrixView() {
                 titlefont: {size: 24},
                 xaxis: {
                     range: [-0.3, 5.3],
-                    title: {text: "Inside-Out", font: {size: 18}},
+                    title: {text: "Inside-Out<br>(Auswirkungswesentlichkeit)", font: {size: 18}},
                     showgrid: true,
                     zeroline: true,
                     fixedrange: true,
@@ -294,7 +263,7 @@ export default function MatrixView() {
                 },
                 yaxis: {
                     range: [-0.3, 5.3],
-                    title: {text: "Outside-In", font: {size: 18}},
+                    title: {text: "Outside-In<br>(Finanzielle Wesentlichkeit)", font: {size: 18},},
                     showgrid: true,
                     zeroline: true,
                     fixedrange: true,
@@ -318,9 +287,9 @@ export default function MatrixView() {
                         line: {color: "gray", dash: "dot", width: 2},
                     },
                 ],
-                margin: {l: 50, r: 50, t: 50, b: 80},
+                margin: {l: 140, r: 50, t: 50, b: 70},
                 showlegend: false,
-            }), [threshold]
+            }), [threshold, topicLevel]
     );
 
     const config = useMemo(
@@ -334,6 +303,40 @@ export default function MatrixView() {
                 responsive: true,
             }), []
     );
+
+    const detailListData = useMemo<MatrixDetailItem[]>(() => {
+        return groupedByTopic.map(({topic, type, ratings}) => {
+            const financialImpact = calculateFinancialImpact(ratings);
+            const externalImpact = calculateExternalImpact(ratings);
+            const isMaterial = classifyStatus(financialImpact, externalImpact) === "wesentlich";
+
+            return {
+                id: topic.id!,
+                esrs_code: topic.code,
+                type: type,
+                topic_name: topic.name,
+                outside_in: financialImpact,
+                inside_out: externalImpact,
+                is_material: isMaterial,
+                remarks: "",
+                iros: ratings.map((r: any) => ({
+                    iro_name: r.text || 'Unnamed IRO',
+                    iro_type: r.type,
+                    rating: {
+                        id: r.id,
+                        financial_impact: r.financial_impact,
+                        financial_probability: r.financial_probability,
+                        impact_extent: r.impact_extent,
+                        impact_scope: r.impact_scope,
+                        impact_severity: r.impact_severity,
+                        impact_probability: r.impact_probability,
+                        impact_immutability: r.impact_immutability,
+                        is_reality: r.is_reality
+                    }
+                }))
+            };
+        });
+    }, [groupedByTopic, calculateFinancialImpact, calculateExternalImpact, classifyStatus]);
 
     if (loading) return <div className="matrix-page">Lade Daten...</div>;
     if (error) return <div className="matrix-page">{error}</div>;
@@ -370,13 +373,6 @@ export default function MatrixView() {
                                                         </div>
                                                     }/>
                                         </h3>
-                                        <ThresholdInput
-                                                label="Outside-In (Finanzielle Wesentlichkeit)"
-                                                value={threshold.outside_in_threshold}
-                                                reason={threshold.outside_in_threshold_reason}
-                                                onValueChange={handleThresholdChange("outside_in_threshold")}
-                                                onReasonChange={handleThresholdChange("outside_in_threshold_reason")}
-                                        />
 
                                         <ThresholdInput
                                                 label="Inside-Out (Auswirkungswesentlichkeit)"
@@ -384,6 +380,13 @@ export default function MatrixView() {
                                                 reason={threshold.inside_out_threshold_reason}
                                                 onValueChange={handleThresholdChange("inside_out_threshold")}
                                                 onReasonChange={handleThresholdChange("inside_out_threshold_reason")}
+                                        />
+                                        <ThresholdInput
+                                                label="Outside-In (Finanzielle Wesentlichkeit)"
+                                                value={threshold.outside_in_threshold}
+                                                reason={threshold.outside_in_threshold_reason}
+                                                onValueChange={handleThresholdChange("outside_in_threshold")}
+                                                onReasonChange={handleThresholdChange("outside_in_threshold_reason")}
                                         />
                                     </>
                             ) : <>
@@ -403,17 +406,17 @@ export default function MatrixView() {
                             <div className="categories">
                                 {[
                                     {
-                                        label: "Environment (E)",
+                                        label: <><b>E</b>nvironment (<b>E</b>)</>,
                                         color: colorEnvironment,
                                         key: "environment" as keyof filters,
                                     },
                                     {
-                                        label: "Social (S)",
+                                        label: <><b>S</b>ocial (<b>S</b>)</>,
                                         color: colorSocial,
                                         key: "social" as keyof filters,
                                     },
                                     {
-                                        label: "Governance (G)",
+                                        label: <><b>G</b>overnance (<b>G</b>)</>,
                                         color: colorGovernance,
                                         key: "governance" as keyof filters,
                                     },
@@ -434,12 +437,24 @@ export default function MatrixView() {
                             </div>
                         </div>
 
+                        <button onClick={() => setShowDetailList(true)} className="detail-button">
+                            Detailliste
+                        </button>
+
                         <p className="note">
                             <strong>Hinweis:</strong> Es ist empfehlenswert, die Ergebnisse der doppelten
                             Wesentlichkeitsanalyse zu überprüfen und zu validieren.
                         </p>
                     </div>
                 </div>
+
+                {showDetailList && (
+                        <MatrixDetailList
+                                data={detailListData}
+                                level={topicLevel}
+                                onClose={() => setShowDetailList(false)}
+                        />
+                )}
             </div>
     );
 }

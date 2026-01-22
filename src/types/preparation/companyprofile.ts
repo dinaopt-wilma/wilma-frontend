@@ -14,7 +14,3 @@ type CompanyProfile = {
     contact_information: string;
     additional_info: string;
 }
-
-type DeleteResponse = {
-    message: string;
-}

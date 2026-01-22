@@ -2,16 +2,15 @@ import React, {useEffect, useState} from "react";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
 import {deleteTopic, postTopic} from "@/api/topics";
-import Dropdown from "react-dropdown";
 import "./CustomTopics.css";
 import {keycloak} from "@/auth/keycloak";
 import {full_topic} from "@/types/topic";
+import Dropdown from "@/components/Dropdown/Dropdown";
 
 export interface CustomTopicsProps {
     topics: full_topic[];
     setTopics: (topics: full_topic[]) => void;
 }
-
 
 export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
     const [input, setInput] = useState('');
@@ -19,6 +18,12 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
     const [customTopics, setCustomTopics] = useState<full_topic[]>([]);
     const [taken, setTaken] = useState<string[]>([]);
     const [message, setMessage] = useState<string>("");
+
+    const areaOptions = [
+        {value: "E", label: "Environment (E)"},
+        {value: "S", label: "Social (S)"},
+        {value: "G", label: "Governance (G)"}
+    ];
 
     useEffect(() => {
         setCustomTopics(topics.filter((topic) =>
@@ -41,7 +46,6 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
                 topicNames.push(topic.SubSubTopic !== null ? topic.SubSubTopic.name : topic.SubTopic.name);
             }
         });
-
 
         setTaken(topicNames);
     }
@@ -74,7 +78,6 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
         setInput("");
     }
 
-
     return (
             <div className="custom-topic-wrapper">
                 <div className="custom-topic-list">
@@ -95,8 +98,8 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
                 </div>
                 <div className="custom-topic-controls">
                     <Dropdown
-                            options={["E", "S", "G"]}
-                            onChange={(e) => setArea(e.value)}
+                            options={areaOptions}
+                            onChange={(option: any) => setArea(option.value)}
                             value={area}
                     />
                     <input

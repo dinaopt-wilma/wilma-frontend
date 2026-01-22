@@ -8,11 +8,11 @@ export default function PreparationLayout({children}: Readonly<{ children: React
 
     const getArea = () => {
         switch (pathname) {
-            case "/businessanalysis":
-                return "Betrachtung Unternehmensanalyse und Umfeldanalyse"
-            case "/communicationplan":
-                return "Festlegung grober Zeit- und Kommunikationsplan"
-            case "/companyprofile":
+            case "/business-analysis":
+                return "Unternehmens- und Umfeldanalyse"
+            case "/communication-plan":
+                return "Zeit- und Kommunikationsplan"
+            case "/company-profile":
                 return "Unternehmensprofil"
             case "/stakeholder":
                 return "Stakeholder"
@@ -25,9 +25,18 @@ export default function PreparationLayout({children}: Readonly<{ children: React
         }
     }
 
+    const getHelp = () => {
+        switch (pathname) {
+            case "/communication-plan":
+                return "Mit Hilfe des Zeit- und Kommunikationsplans soll definiert werden: Wann, Wer, Was, Wie und an Wen kommuniziert wird."
+            default:
+                return ""
+        }
+    }
+
     return (
             <div className={"layout-container"}>
-                <Header area={getArea()} step={0}/>
+                <Header area={getArea()} step={0} helpText={getHelp()} />
                 <div className={"layout-children-container"}>
                     {children}
                 </div>

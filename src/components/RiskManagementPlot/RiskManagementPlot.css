@@ -1,0 +1,26 @@
+.risk-plot-component {
+    display: flex;
+    justify-content: center;
+    height: 100%;
+    margin: 1rem auto 0;
+    position: relative;
+}
+
+.risk-plot-wrapper {
+    width: auto;
+    aspect-ratio: 1.6;
+    max-width: 70%;
+}
+
+.results-page .tab-content {
+    overflow: hidden;
+}
+
+.risk-plot-sidebar {
+    display: flex;
+    align-items: center;
+    overflow: auto;
+    position: absolute;
+    left: 85%;
+    height: 100%;
+}

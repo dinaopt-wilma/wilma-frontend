@@ -25,16 +25,12 @@
     height: 100%;
 }
 
-.stakeholder-table-section {
-    display: flex;
-    flex-direction: column;
-    width: 50%;
-    padding-right: 1rem;
-    flex: 1 1 0;
+.stakeholder-main .tab-content {
+    align-items: center;
 }
 
 .matrix-container {
-    width: 50%;
+    width: 75%;
     padding-left: 1rem;
     display: flex;
     flex-direction: column;

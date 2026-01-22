@@ -15,8 +15,6 @@ const TopicMapping = {
 
 
 export default function Topics() {
-    const [currentProgress, setCurrentProgress] = useState(0);
-    const [totalProgress, setTotalProgress] = useState(0);
     const {topicLevel, setTopicLevel} = useTopicContext();
     const [loading, setLoading] = useState(true);
 
@@ -52,10 +50,7 @@ export default function Topics() {
                         {TopicMapping[topicLevel]}
                     </button>
                 </div>
-
-                <TopicContainer totalProgress={totalProgress} setTotalProgress={setTotalProgress}
-                                currentProgress={currentProgress} setCurrentProgress={setCurrentProgress}
-                />
+                <TopicContainer/>
             </div>
     )
 }

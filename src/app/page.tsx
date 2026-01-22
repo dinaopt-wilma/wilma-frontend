@@ -63,7 +63,7 @@ export default function Home() {
                         <div className={"steps"}>
                             <div className="step-container">
                                 <div>
-                                    <Link href={"/companyprofile"}>
+                                    <Link href={"/company-profile"}>
                                         <button>
                                             <span>Beschreibung Unternehmensprofil</span>
                                         </button>
@@ -84,16 +84,16 @@ export default function Home() {
                                     </Link>
                                 </div>
                                 <div>
-                                    <Link href={"/communicationplan"}>
+                                    <Link href={"/communication-plan"}>
                                         <button>
-                                            <span>Festlegung grober <br/> Zeit- und Kommunikationsplan</span>
+                                            <span>Festlegung grober Zeit- und Kommunikationsplan</span>
                                         </button>
                                     </Link>
                                 </div>
                                 <div>
-                                    <Link href={"/businessanalysis"}>
+                                    <Link href={"/business-analysis"}>
                                         <button>
-                                            <span>Betrachtung Unternehmens- und Umfeldanalyse</span>
+                                            <span>Unternehmens- und Umfeldanalyse</span>
                                         </button>
                                     </Link>
                                 </div>
@@ -126,11 +126,47 @@ export default function Home() {
 
                         <h3>3. Nachhaltigkeitssteuerung (optional)</h3>
                         <div className={"step-container"}>
-                            <Link href={"/strategy"}>
-                                <button>
-                                    <span>Nachhaltigkeitsstrategie</span>
-                                </button>
-                            </Link>
+
+                            <div>
+                                <Link href={"/results"}>
+                                    <button>
+                                        <span>Best Practices und Maßnahmenplan</span>
+                                    </button>
+                                </Link>
+                            </div>
+
+                            <div>
+                                <Link href={"/strategy"}>
+                                    <button>
+                                        <span>Nachhaltigkeitsstrategie</span>
+                                    </button>
+                                </Link>
+                            </div>
+
+                            <div>
+                                <Link href={"/risk-management"}>
+                                    <button>
+                                        <span>Risikomanagement</span>
+                                    </button>
+                                </Link>
+                            </div>
+
+                            <div>
+                                <Link href={"/management-system"}>
+                                    <button>
+                                        <span>Verknüpfung mit Managementsystemen</span>
+                                    </button>
+                                </Link>
+                            </div>
+
+                            <div>
+                                <Link href={"/further-procedure"}>
+                                    <button>
+                                        <span>Weiteres Vorgehen</span>
+                                    </button>
+                                </Link>
+                            </div>
+
                         </div>
                     </div>
                 </div>

@@ -22,9 +22,15 @@ export default function IRO_Layout({children,}: Readonly<{
                         setShowLex={setShowLex}
                         helpText={
                             <div>
+                                IROs steht für Impacts (Auswirkungen), Risks (Risiken) und Opportunities (Chancen).<br/>
+                                Chancen: Potenzielle positive finanzielle Entwicklungen für das Unternehmen.<br/>
+                                Risiken: Potenzielle negative finanzielle Konsequenzen für das Unternehmen.<br/>
+                                Auswirkungen: Die positiven oder negativen Effekte des Unternehmens auf externe Faktoren,
+                                wie zum Beispiel Umwelt und Gesellschaft.<br/><br/>
+
                                 Im Rahmen der doppelten Wesentlichkeitsanalyse ist es empfehlenswert, <br/>
                                 sowohl Chancen und Risiken als auch Auswirkungen zu formulieren. <br/>
-                                Die IROs sind in ganzen Sätzen unter Berücksichtigung der nachfolgenden Kriterien zu formulieren: <br/>
+                                Die IROs sind in ganzen Sätzen unter Berücksichtigung der nachfolgenden Kriterien zu formulieren: <br/><br/>
 
                                 <ul className="list-disc list-inside">
                                     <li>

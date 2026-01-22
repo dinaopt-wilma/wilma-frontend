@@ -78,9 +78,9 @@ export async function getChosenType(jwt: string): Promise<any> {
 }
 
 
-export async function postChosenType(type: chosen_type, jwt: string): Promise<any> {
+export async function putChosenType(type: chosen_type, jwt: string): Promise<any> {
     let result = await UseFetch(API_URL + `topics/type`, jwt, {
-        method: "POST",
+        method: "PUT",
         body: JSON.stringify(type)
     });
 

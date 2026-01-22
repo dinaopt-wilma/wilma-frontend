@@ -1,9 +1,9 @@
 import React, {useEffect, useState} from "react";
-import Dropdown from "react-dropdown";
 import {NumberInput} from "@/components/Rating/NumberInput/NumberInput";
 import "./RatingField.css";
 import TextareaAutosize from "react-textarea-autosize";
 import {Help} from "@/components/Help/Help";
+import Dropdown from "@/components/Dropdown/Dropdown";
 
 export let RatingField = (props: {
     iro: iro,
@@ -28,6 +28,16 @@ export let RatingField = (props: {
     const [timing, setTiming] = useState<string[]>([]);
     const [chain, setChain] = useState<string>("");
     const [comment, setComment] = useState<string>("");
+
+    const positiveNegativeOptions = [
+        {value: "Positiv", label: "Positiv"},
+        {value: "Negativ", label: "Negativ"}
+    ];
+
+    const realityPotentialOptions = [
+        {value: "Tatsächlich", label: "Tatsächlich"},
+        {value: "Potenziell", label: "Potenziell"}
+    ];
 
     useEffect(() => {
         initState();
@@ -192,15 +202,15 @@ export let RatingField = (props: {
                                     <div className="dropdown-container">
                                         <Dropdown
                                                 value={isPositive ? "Positiv" : "Negativ"}
-                                                onChange={(e) => setIsPositive(e.value === "Positiv")}
-                                                options={["Positiv", "Negativ"]}
+                                                onChange={(option) => setIsPositive(option.value === "Positiv")}
+                                                options={positiveNegativeOptions}
                                         />
                                     </div>
                                     <div className="dropdown-container">
                                         <Dropdown
                                                 value={isReality ? "Tatsächlich" : "Potenziell"}
-                                                onChange={(e) => setIsReality(e.value === "Tatsächlich")}
-                                                options={["Tatsächlich", "Potenziell"]}
+                                                onChange={(option) => setIsReality(option.value === "Tatsächlich")}
+                                                options={realityPotentialOptions}
                                         />
                                     </div>
                                 </div>

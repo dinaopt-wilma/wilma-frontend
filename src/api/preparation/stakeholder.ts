@@ -44,7 +44,7 @@ export async function updateStakeholder(id: number, stakeholder: Stakeholder, jw
     return await response.json();
 }
 
-export async function deleteStakeholder(id: number, jwt: string): Promise<any> {
+export async function deleteStakeholder(id: number, jwt: string): Promise<void> {
     const response = await UseFetch(`${API_URL}stakeholders/${id}`, jwt, {
         method: 'DELETE',
     });
@@ -52,6 +52,4 @@ export async function deleteStakeholder(id: number, jwt: string): Promise<any> {
     if (!response.ok) {
         throw new Error(`Failed to delete stakeholder: ${response.status}`);
     }
-
-    return await response.json();
 }

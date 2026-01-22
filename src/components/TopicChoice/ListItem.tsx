@@ -5,7 +5,7 @@ import {faCheck, faQuestion, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {get_definition} from "@/api/definitions";
 import Link from "next/link";
 import {Help} from "@/components/Help/Help";
-import {full_topic} from "@/types/topic";
+import {full_topic, TopicType} from "@/types/topic";
 import "./ListItem.css";
 
 type ListItemProps = {
@@ -33,7 +33,8 @@ export const ListItem: React.FC<ListItemProps> = ({
     const id = useId();
 
     useEffect(() => {
-        fetchHelpMessage().then(setHelpMessage);
+        if (item.type === TopicType.ESRS)
+            fetchHelpMessage().then(setHelpMessage);
     }, []);
 
     const fetchHelpMessage = async (): Promise<React.ReactElement<any> | null> => {

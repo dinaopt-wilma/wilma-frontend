@@ -33,8 +33,7 @@
 }
 
 .section {
-    margin-bottom: 20px;
-    margin-top: 20px;
+    margin: 10px 0;
 }
 
 .categories input {
@@ -46,6 +45,10 @@
     align-items: center;
 }
 
+.categories-container span {
+    margin-top: 3px;
+}
+
 .color-box {
     width: 10px;
     height: 10px;
@@ -54,4 +57,12 @@
 .note {
     font-size: 1.1rem;
     margin-bottom: 10px;
+}
+
+.detail-button {
+    width: 100%;
+    margin: 7px 0;
+
+    background-color: var(--wilma-green);
+    color: white;
 }

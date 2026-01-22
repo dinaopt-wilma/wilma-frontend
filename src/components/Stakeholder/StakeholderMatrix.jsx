@@ -1,13 +1,22 @@
 'use client';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {StakeholderCategory} from '@/types/preparation/stakeholder';
-import dynamic from "next/dynamic";
-
-// @ts-ignore
-const Plot = dynamic(() => import('react-plotly.js'), {ssr: false});
+import Plot from "@/components/Plot";
+import {calculateJitteredData} from "@/util/jitter";
 
 const StakeholderMatrix = ({stakeholders = []}) => {
     const [graphData, setGraphData] = useState(null);
+
+    const rootStyles = useMemo(() => getComputedStyle(document.documentElement), []);
+    const green = useMemo(
+            () => rootStyles.getPropertyValue("--wilma-green").trim(), [rootStyles]
+    );
+    const red = useMemo(
+            () => rootStyles.getPropertyValue("--wilma-red").trim(), [rootStyles]
+    );
+    const blue = useMemo(
+            () => rootStyles.getPropertyValue("--wilma-blue").trim(), [rootStyles]
+    );
 
     useEffect(() => {
         if (!stakeholders) {
@@ -15,14 +24,16 @@ const StakeholderMatrix = ({stakeholders = []}) => {
             return;
         }
 
-        const internalStakeholders = stakeholders.filter(s => s.category === StakeholderCategory.INTERNAL);
-        const externalStakeholders = stakeholders.filter(s => s.category === StakeholderCategory.EXTERNAL);
-        const quietStakeholders = stakeholders.filter(s => s.category === StakeholderCategory.QUIET);
+        const jitteredAll = calculateJitteredData(stakeholders, 'interest', 'impact');
+
+        const internalStakeholders = jitteredAll.filter(s => s.category === StakeholderCategory.INTERNAL);
+        const externalStakeholders = jitteredAll.filter(s => s.category === StakeholderCategory.EXTERNAL);
+        const quietStakeholders = jitteredAll.filter(s => s.category === StakeholderCategory.QUIET);
 
         const traces = [
-            createTrace(internalStakeholders, 'Intern', 'rgb(75, 192, 192)'),
-            createTrace(externalStakeholders, 'Extern', 'rgb(255, 159, 64)'),
-            createTrace(quietStakeholders, 'Still', 'rgb(153, 102, 255)')
+            createTrace(internalStakeholders, 'Intern', green),
+            createTrace(externalStakeholders, 'Extern', red),
+            createTrace(quietStakeholders, 'Still', blue)
         ];
 
         const shapes = [
@@ -99,8 +110,8 @@ const StakeholderMatrix = ({stakeholders = []}) => {
                 title: 'Interesse',
                 range: [0.5, 5.5],
                 fixedrange: true,
-                tickvals: [1, 2, 3, 4, 5],
-                ticktext: ['1', '2', '3', '4', '5'],
+                tickvals: [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5],
+                ticktext: ['1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5'],
                 showgrid: false,
                 zeroline: false
             },
@@ -108,8 +119,8 @@ const StakeholderMatrix = ({stakeholders = []}) => {
                 title: 'Einfluss',
                 range: [0.5, 5.5],
                 fixedrange: true,
-                tickvals: [1, 2, 3, 4, 5],
-                ticktext: ['1', '2', '3', '4', '5'],
+                tickvals: [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5],
+                ticktext: ['1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5'],
                 showgrid: false,
                 zeroline: false
             },
@@ -130,16 +141,28 @@ const StakeholderMatrix = ({stakeholders = []}) => {
         });
     }, [stakeholders]);
 
-    const createTrace = (stakeholders, name, color) => ({
-        x: stakeholders.map(s => s.interest),
-        y: stakeholders.map(s => s.impact),
-        text: stakeholders.map(s => s.type),
-        mode: 'markers+text',
-        textposition: 'top center',
-        type: 'scatter',
-        name,
-        marker: {size: 12, color}
-    });
+    const createTrace = (stakeholders, name, color) => {
+        return {
+            x: stakeholders.map(s => s.x_jittered),
+            y: stakeholders.map(s => s.y_jittered),
+            text: stakeholders.map(s => s.type),
+            mode: 'markers',
+            textposition: 'top center',
+            type: 'scatter',
+            name,
+            cliponaxis: false,
+            marker: {
+                size: 18,
+                color,
+                line: {
+                    width: 1.5,
+                    color: "black",
+                },
+            },
+            customdata: stakeholders.map(s => [s.interest, s.impact]),
+            hovertemplate: '<b>%{text}</b><br>Interesse: %{customdata[0]}<br>Einfluss: %{customdata[1]}<extra></extra>'
+        };
+    };
 
     const createAnnotation = (x, y, text) => ({
         x, y,

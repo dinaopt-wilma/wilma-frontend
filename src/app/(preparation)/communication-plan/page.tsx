@@ -2,25 +2,24 @@
 
 import React from 'react';
 import NavButtons from "@/components/NavButtons/NavButtons";
-import {Header} from "@/components/Header/Header";
 import GenericEditTable, {ApiFunctions, ColumnDefinition} from "@/components/GenericEditTable/GenericEditTable";
 import {
     createCommunicationPlan,
     deleteCommunicationPlan,
     getAllCommunicationPlans,
     updateCommunicationPlan
-} from "@/api/preparation/communicationplan";
+} from "@/api/preparation/communicationPlan";
 import "./style.css";
 
 export default function CommunicationPlan() {
     const communicationPlanColumns: ColumnDefinition<CommunicationPlan>[] = [
-        {key: 'name', header: 'Bezeichnung', type: "string"},
-        {key: 'target', header: 'Ziele und Zweck', type: "string"},
-        {key: 'responsiblePerson', header: 'Verantwortliche/r', type: "string"},
-        {key: 'recipient', header: 'Empfänger/in', type: "string"},
-        {key: 'frequency', header: 'Zeitpunkt und Häufigkeit', type: "string"},
-        {key: 'medium', header: 'Kommunikationsmedium', type: "string"},
-        {key: 'comment', header: 'Bemerkungen', type: "string"},
+        {key: 'name', header: 'Bezeichnung', type: "string", placeholder: "Kick-off"},
+        {key: 'target', header: 'Ziele und Zweck', type: "string", placeholder: "Projektstart, Rollenverteilung, Zielsetzung"},
+        {key: 'responsiblePerson', header: 'Verantwortliche/r', type: "string", placeholder: "Projektleitung"},
+        {key: 'recipient', header: 'Empfänger/in', type: "string", placeholder: "Projektteam, Stakeholder"},
+        {key: 'frequency', header: 'Zeitpunkt und Häufigkeit', type: "string", placeholder: "Einmalig zu Projektbeginn"},
+        {key: 'medium', header: 'Kommunikationsmedium', type: "string", placeholder: "Präsenz"},
+        {key: 'comment', header: 'Bemerkungen', type: "string", placeholder: "Protokoll im Nachgang versenden"},
     ];
 
     const communicationPlanApi: ApiFunctions<CommunicationPlan> = {
@@ -52,7 +51,7 @@ export default function CommunicationPlan() {
                 </div>
 
                 <div className="nav-section">
-                    <NavButtons prevUrl={"/stakeholder"} nextUrl={"/businessanalysis"}/>
+                    <NavButtons prevUrl={"/stakeholder"} nextUrl={"/business-analysis"}/>
                 </div>
             </div>
     );
