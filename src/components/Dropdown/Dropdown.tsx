@@ -35,7 +35,9 @@ const Dropdown: React.FC<DropdownProps> = ({
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+            const target = event.target as Node;
+
+            if (dropdownRef.current && !dropdownRef.current.contains(target) && menuRef.current && !menuRef.current.contains(target)) {
                 setIsOpen(false);
                 setHighlightedIndex(-1);
             }
