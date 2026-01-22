@@ -9,9 +9,9 @@ export default function PreparationLayout({children}: Readonly<{ children: React
     const getArea = () => {
         switch (pathname) {
             case "/business-analysis":
-                return "Unternehmensanalyse und Umfeldanalyse"
+                return "Unternehmens- und Umfeldanalyse"
             case "/communication-plan":
-                return "Festlegung grober Zeit- und Kommunikationsplan"
+                return "Zeit- und Kommunikationsplan"
             case "/company-profile":
                 return "Unternehmensprofil"
             case "/stakeholder":
