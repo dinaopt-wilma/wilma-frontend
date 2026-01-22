@@ -3,7 +3,6 @@ import {deleteIRO, getIROs, postIRO, putIRO} from "@/api/iros";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faCheck, faGripLines, faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
 import "./IROView.css";
-import Dropdown from "react-dropdown";
 import IROSuggestions from "@/components/IROs/IROSuggestions/IROSuggestions";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {getProgress} from "@/api/progress";
@@ -12,6 +11,7 @@ import {keycloak} from "@/auth/keycloak";
 import {TYPES_ORDER} from "@/constants/order";
 import {useDragAndDrop} from "@/hooks/DragAndDrop";
 import {full_topic, TopicType} from "@/types/topic";
+import Dropdown from "@/components/Dropdown/Dropdown";
 
 interface IROViewProps {
     topics: full_topic[],
@@ -60,7 +60,8 @@ export const IROView = ({
         isDragging,
         isDropTarget
     } = useDragAndDrop<iro>({
-        onItemUpdate: async () => {},
+        onItemUpdate: async () => {
+        },
         getItemType: (iro) => iro.type
     });
 
@@ -153,7 +154,7 @@ export const IROView = ({
             setIros(iros.map(item => item.id === updatedIro.id ? updatedIro : item));
         }
 
-        baseDrop(e, targetType);
+        await baseDrop(e, targetType);
     };
 
     if (topics.length === 0) {
@@ -266,7 +267,11 @@ export const IROView = ({
                     </div>
                     <div className={"iro-input"}>
                         <Dropdown
-                                options={["Chance", "Risiko", "Auswirkung"]}
+                                options={[
+                                    {label: "Chance", value: "Chance"},
+                                    {label: "Risiko", value: "Risiko"},
+                                    {label: "Auswirkung", value: "Auswirkung"},
+                                ]}
                                 onChange={(e) => setType(e.value)}
                                 value={type}/>
                         <TextareaAutosize
