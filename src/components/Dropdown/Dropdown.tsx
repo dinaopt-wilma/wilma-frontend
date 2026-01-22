@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
+import {createPortal} from 'react-dom';
 import './Dropdown.css';
 
 interface DropdownOption {
@@ -22,6 +23,11 @@ const Dropdown: React.FC<DropdownProps> = ({
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const [highlightedIndex, setHighlightedIndex] = useState<number>(-1);
     const [dropdownDirection, setDropdownDirection] = useState<'up' | 'down'>('down');
+    const [menuPosition, setMenuPosition] = useState<{ top: number; left: number; width: number }>({
+        top: 0,
+        left: 0,
+        width: 0
+    });
     const dropdownRef = useRef<HTMLDivElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
 
@@ -40,18 +46,41 @@ const Dropdown: React.FC<DropdownProps> = ({
     }, []);
 
     useEffect(() => {
-        if (isOpen && menuRef.current && dropdownRef.current) {
-            const menuRect = menuRef.current.getBoundingClientRect();
-            const controlRect = dropdownRef.current.getBoundingClientRect();
-            const spaceBelow = window.innerHeight - controlRect.bottom;
-            const spaceAbove = controlRect.top;
+        const updatePosition = () => {
+            if (isOpen && dropdownRef.current && menuRef.current) {
+                const rect = dropdownRef.current.getBoundingClientRect();
+                const spaceBelow = window.innerHeight - rect.bottom;
+                const spaceAbove = rect.top;
+                const menuHeight = menuRef.current.offsetHeight || 200;
 
-            if (spaceBelow < menuRect.height && spaceAbove > spaceBelow) {
-                setDropdownDirection('up');
-            } else {
-                setDropdownDirection('down');
+                if (spaceBelow < menuHeight && spaceAbove > spaceBelow) {
+                    setDropdownDirection('up');
+                    setMenuPosition({
+                        top: rect.top + window.scrollY - menuHeight,
+                        left: rect.left + window.scrollX,
+                        width: rect.width
+                    });
+                } else {
+                    setDropdownDirection('down');
+                    setMenuPosition({
+                        top: rect.bottom + window.scrollY,
+                        left: rect.left + window.scrollX,
+                        width: rect.width
+                    });
+                }
             }
+        };
+
+        if (isOpen) {
+            updatePosition();
+            window.addEventListener('scroll', updatePosition, true);
+            window.addEventListener('resize', updatePosition);
         }
+
+        return () => {
+            window.removeEventListener('scroll', updatePosition, true);
+            window.removeEventListener('resize', updatePosition);
+        };
     }, [isOpen]);
 
     useEffect(() => {
@@ -107,37 +136,47 @@ const Dropdown: React.FC<DropdownProps> = ({
         setHighlightedIndex(-1);
     };
 
-    return (
-            <div className="dropdown-root" ref={dropdownRef}>
-                <div
-                        className="dropdown-control"
-                        onClick={() => setIsOpen(!isOpen)}
-                        onKeyDown={handleKeyDown}
-                        tabIndex={0}
-                >
-                    {selectedOption ? selectedOption.label : placeholder}
-                    <span className="dropdown-arrow"/>
-                </div>
-                {isOpen && (
+    const menuContent = isOpen ? (
+            <div
+                    className={`dropdown-menu ${dropdownDirection === 'up' ? 'dropdown-menu-up' : ''}`}
+                    ref={menuRef}
+                    style={{
+                        position: 'fixed',
+                        top: `${menuPosition.top}px`,
+                        left: `${menuPosition.left}px`,
+                        width: `${menuPosition.width}px`,
+                    }}
+            >
+                {options.map((option, index) => (
                         <div
-                                className={`dropdown-menu ${dropdownDirection === 'up' ? 'dropdown-menu-up' : ''}`}
-                                ref={menuRef}
+                                key={option.value}
+                                className={`dropdown-option ${
+                                        option.value === value ? 'is-selected' : ''
+                                } ${highlightedIndex === index ? 'is-highlighted' : ''}`}
+                                onClick={() => handleOptionClick(option)}
+                                onMouseEnter={() => setHighlightedIndex(index)}
                         >
-                            {options.map((option, index) => (
-                                    <div
-                                            key={option.value}
-                                            className={`dropdown-option ${
-                                                    option.value === value ? 'is-selected' : ''
-                                            } ${highlightedIndex === index ? 'is-highlighted' : ''}`}
-                                            onClick={() => handleOptionClick(option)}
-                                            onMouseEnter={() => setHighlightedIndex(index)}
-                                    >
-                                        {option.label}
-                                    </div>
-                            ))}
+                            {option.label}
                         </div>
-                )}
+                ))}
             </div>
+    ) : null;
+
+    return (
+            <>
+                <div className="dropdown-root" ref={dropdownRef}>
+                    <div
+                            className="dropdown-control"
+                            onClick={() => setIsOpen(!isOpen)}
+                            onKeyDown={handleKeyDown}
+                            tabIndex={0}
+                    >
+                        {selectedOption ? selectedOption.label : placeholder}
+                        <span className="dropdown-arrow"/>
+                    </div>
+                </div>
+                {menuContent && createPortal(menuContent, document.body)}
+            </>
     );
 };
 
