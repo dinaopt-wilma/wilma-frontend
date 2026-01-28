@@ -1,6 +1,6 @@
 'use client'
 import GenericEditTable, {ApiFunctions, ColumnDefinition} from "@/components/GenericEditTable/GenericEditTable";
-import {getAllRiskManagements, updateRiskManagement} from "@/api/sustainability/riskManagement";
+import {getRiskDetails, updateRiskDetail} from "@/api/sustainability/riskManagement";
 import "@/app/(sustainability)/risk-management/styles.css"
 import NavButtons from "@/components/NavButtons/NavButtons";
 import React from "react";
@@ -11,8 +11,8 @@ import {Help} from "@/components/Help/Help";
 export default function riskManagement() {
 
     const riskManagementApiFunctions: ApiFunctions<RiskDetail> = {
-        getAll: getAllRiskManagements,
-        update: updateRiskManagement
+        getAll: getRiskDetails,
+        update: updateRiskDetail
     }
 
     const riskManagementColumns: ColumnDefinition<RiskDetail>[] = [

@@ -1,13 +1,12 @@
 'use client'
 import {useEffect, useMemo, useState} from "react";
-import {getAllRiskManagements} from "@/api/sustainability/riskManagement";
+import {getRiskDetails} from "@/api/sustainability/riskManagement";
 import {keycloak} from "@/auth/keycloak";
 import {Layout, Shape} from "plotly.js";
 import "@/components/RiskManagementPlot/RiskManagementPlot.css"
 import Plot from "@/components/Plot";
 
 export default function RiskManagementPlot() {
-
     const [risks, setRisks] = useState<RiskDetail[]>([]);
     const [error, setError] = useState<string>();
 
@@ -22,7 +21,7 @@ export default function RiskManagementPlot() {
     }, []);
 
     useEffect(() => {
-        getAllRiskManagements(keycloak.token ?? '').then((resRisks) => setRisks(resRisks)).catch(() => setError("Fehler beim laden der Matrix"));
+        getRiskDetails(keycloak.token ?? '').then((resRisks) => setRisks(resRisks)).catch(() => setError("Fehler beim laden der Matrix"));
     }, []);
 
     const getMatrixBlock = (probability: number, impact: number) => {
@@ -138,9 +137,27 @@ export default function RiskManagementPlot() {
             t: 50,
         },
         hovermode: 'closest',
+        hoverdistance: 5,
         autosize: true,
         paper_bgcolor: 'rgba(0,0,0,0)',
         plot_bgcolor: 'rgba(0,0,0,0)',
+    };
+
+    const wrapText = (str: string, max: number) => {
+        const words = str.split(' ');
+        const lines = [];
+        let currentLine = '';
+
+        words.forEach(word => {
+            if ((currentLine + word).length > max) {
+                lines.push(currentLine.trim());
+                currentLine = word + ' ';
+            } else {
+                currentLine += word + ' ';
+            }
+        });
+        lines.push(currentLine.trim());
+        return lines.join('<br>');
     };
 
     const plotData = [
@@ -150,7 +167,8 @@ export default function RiskManagementPlot() {
             mode: 'markers+text',
             type: 'scatter',
             name: 'Risiken',
-            customdata: filteredRisks?.map(r => "<b>" + r.topic_name + "</b> <br> " + r.iro_text) || [],
+            customdata: filteredRisks?.map(r =>
+                    `<b>${r.topic_name}</b><br>${wrapText(r.iro_text, 50)}`) || [],
             textposition: 'top',
             textfont: {
                 color: colors.black
@@ -158,8 +176,12 @@ export default function RiskManagementPlot() {
             cliponaxis: false,
             marker: {
                 color: filteredRisks?.map(r => getMarkerColor(r)) || colors.black,
-                size: 12,
-                symbol: 'circle'
+                size: 18,
+                symbol: 'circle',
+                line: {
+                    width: 1.5,
+                    color: "black",
+                },
             },
             hovertemplate: '%{customdata}<br>Eintrittswahrscheinlichkeit: %{x}<br>Auswirkung: %{y}<extra></extra>'
         }
