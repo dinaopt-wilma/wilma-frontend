@@ -19,6 +19,12 @@ export const companyProfileFields: FieldConfig[] = [
         placeholder: 'Musterfirma'
     },
     {
+        name: "company_structure",
+        label: "Unternehmensstruktur",
+        tab: "operations",
+        placeholder: "Einzel- oder Konzernebene / Muttergesellschaft, Tochtergesellschaft etc."
+    },
+    {
         name: 'legal_form',
         label: 'Rechtsform',
         type: 'text',

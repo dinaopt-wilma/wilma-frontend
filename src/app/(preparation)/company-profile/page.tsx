@@ -7,6 +7,7 @@ import {keycloak} from "@/auth/keycloak";
 import "@/app/(preparation)/company-profile/style.css"
 import TextareaAutosize from "react-textarea-autosize";
 import {companyProfileFields, FieldConfig} from "@/app/(preparation)/company-profile/fields";
+import Dropdown from "@/components/Dropdown/Dropdown";
 
 const tabs = [
     {id: 'basic', label: 'Basisinformationen'},
@@ -29,12 +30,17 @@ export default function CompanyProfilePage() {
                 setFormData(profile);
             } catch (err) {
                 setError('Fehler beim Laden des Unternehmensprofils');
-                console.error(err);
             }
         };
 
         loadCompanyProfile().then(() => setLoading(false));
     }, []);
+
+    useEffect(() => {
+        if (formData && formData["voluntary_report"] !== undefined) {
+            handleFieldBlur();
+        }
+    }, [formData?.["voluntary_report"]]);
 
     const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const {name, value} = e.target;
@@ -59,7 +65,6 @@ export default function CompanyProfilePage() {
             setError(null);
         } catch (err) {
             setError('Fehler beim Speichern des Unternehmensprofils');
-            console.error(err);
         }
     };
 
@@ -83,6 +88,7 @@ export default function CompanyProfilePage() {
                     <TextareaAutosize
                             {...commonProps}
                             placeholder={field.placeholder}
+                            // @ts-ignore
                             value={getInputValue(field)}
                     />
                 </div>
@@ -103,6 +109,25 @@ export default function CompanyProfilePage() {
     return (
             <div className="company-profile-page">
                 <div className="company-profile-container">
+                    <div className="profile-sidebar">
+                        <div className="sidebar-field">
+                            <label htmlFor={"voluntary_report"}>Angabe Berichtspflicht</label>
+                            <Dropdown
+                                    options={[
+                                        {label: "Freiwillig", value: "Freiwillig"},
+                                        {label: "Pflicht", value: "Pflicht"},
+                                    ]}
+                                    value={formData ? (formData["voluntary_report"] ? "Freiwillig" : "Pflicht") : "Freiwillig"}
+                                    onChange={(option) => {
+                                        setFormData(prev => prev ? {
+                                            ...prev,
+                                            "voluntary_report": option.value === "Freiwillig"
+                                        } : null);
+                                    }}
+                            />
+                        </div>
+                    </div>
+
                     <div className="tabs-container">
                         <div className="tabs-header">
                             {tabs.map(tab => (
