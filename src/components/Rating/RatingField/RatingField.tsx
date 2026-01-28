@@ -158,6 +158,22 @@ export let RatingField = (props: {
     function renderTimingSection() {
         return (
                 <div className="timing-section">
+                    <div className={"timing-header"}>
+                        <b>
+                            Zeithorizont (optional):
+                            <Help message={
+                                <>
+                                    Folgender Zeithorizont gilt als Empfehlung:
+
+                                    <ul>
+                                        <li>Kurzfristig: &lt;1 Jahr</li>
+                                        <li>Mittelfristig: 1-5 Jahre</li>
+                                        <li>Langfristig: &gt; 5 Jahre</li>
+                                    </ul>
+                                </>
+                            }/>
+                        </b>
+                    </div>
                     <div className="checkbox-group">
                         <label className="checkbox-label">
                             <input
@@ -278,8 +294,6 @@ export let RatingField = (props: {
                                             )
                                     }
                                 </div>
-
-                                <b>Zeithorizont (optional):</b>
                                 {renderTimingSection()}
                             </div>
                     ) : (
@@ -308,7 +322,6 @@ export let RatingField = (props: {
                                             onBlur={onChange}
                                     />
                                 </div>
-                                <b>Zeithorizont (optional):</b>
                                 {renderTimingSection()}
                             </div>
                     )
