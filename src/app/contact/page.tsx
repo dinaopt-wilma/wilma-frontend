@@ -139,7 +139,7 @@ export default function Contact() {
                         {isSubmitting && <p>Nachricht wird gesendet...</p>}
                         <p className={error ? 'error' : 'success'}>
                             {message.split('\n').map((msg, index) => (
-                                    <div key={index}>{msg}</div>
+                                    <span key={index}>{msg}<br/></span>
                             ))}
                         </p>
                     </form>
