@@ -1,5 +1,5 @@
 'use client';
-import React, {createContext, useContext, useMemo} from 'react';
+import React, {createContext, useContext, useEffect, useMemo, useState} from 'react';
 
 interface Colors {
     green: string;
@@ -12,16 +12,24 @@ interface Colors {
 const ColorContext = createContext<Colors | null>(null);
 
 export const ColorProvider: React.FC<{ children: React.ReactNode; }> = ({children}) => {
-    const colors = useMemo<Colors>(() => {
-        const styles = getComputedStyle(document.documentElement);
-        return {
-            green: styles.getPropertyValue('--wilma-green'),
-            blue: styles.getPropertyValue('--wilma-blue'),
-            red: styles.getPropertyValue('--wilma-red'),
-            black: styles.getPropertyValue('--black'),
-            primaryColor: styles.getPropertyValue('--clr-primary-lt')
-        };
+    const [colors, setColors] = useState<Colors | null>(null);
+
+    useEffect(() => {
+        if (typeof window !== 'undefined' && document.documentElement) {
+            const styles = getComputedStyle(document.documentElement);
+            setColors({
+                green: styles.getPropertyValue('--wilma-green'),
+                blue: styles.getPropertyValue('--wilma-blue'),
+                red: styles.getPropertyValue('--wilma-red'),
+                black: styles.getPropertyValue('--black'),
+                primaryColor: styles.getPropertyValue('--clr-primary-lt'),
+            });
+        }
     }, []);
+
+    if (!colors) {
+        return null;
+    }
 
     return (
             <ColorContext.Provider value={colors}>
