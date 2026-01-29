@@ -45,8 +45,8 @@ export default function TopicDetailModal({topic, onClose}: TopicDetailModalProps
                                 {topic.code} - {topic.name}
                             </h2>
                             <div>
-                                {topic.chancesCount} Chancen · {topic.risksCount} Risiken
-                                · {topic.impactsCount} Auswirkungen
+                                {topic.chancesCount} {topic.chancesCount === 1 ? "Chance" : "Chancen"} · {topic.risksCount} {topic.risksCount === 1 ? "Risiko" : "Risiken"}
+                                · {topic.impactsCount} {topic.impactsCount === 1 ? "Auswirkung" : "Auswirkungen"}
                             </div>
                         </div>
                         <button className="close-button" onClick={onClose}>

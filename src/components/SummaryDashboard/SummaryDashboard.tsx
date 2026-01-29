@@ -92,15 +92,15 @@ export default function SummaryDashboard({data}: { data: TopicItem[] }) {
                                 <div className="card-stats">
                                     <div className="stat-item">
                                         <span className="stat-value">{summary.chancesCount}</span>
-                                        <span className="stat-label">Chancen</span>
+                                        <span className="stat-label">{summary.chancesCount === 1 ? "Chance" : "Chancen"}</span>
                                     </div>
                                     <div className="stat-item">
                                         <span className="stat-value">{summary.risksCount}</span>
-                                        <span className="stat-label">Risiken</span>
+                                        <span className="stat-label">{summary.risksCount === 1 ? "Risiko" : "Risiken"}</span>
                                     </div>
                                     <div className="stat-item">
                                         <span className="stat-value">{summary.impactsCount}</span>
-                                        <span className="stat-label">Auswirkungen</span>
+                                        <span className="stat-label">{summary.impactsCount === 1 ? "Auswirkung" : "Auswirkungen"}</span>
                                     </div>
                                 </div>
 
