@@ -61,21 +61,17 @@ const TopicContainer = () => {
 
     return (
             <div className={"h-[85vh] flex flex-col"}>
-                {
-                    topicLevel === TopicType.ESRS ? (
-                            <DefaultView topics={topics} setTopics={setTopics} updateTopic={updateTopic}/>
-                    ) : (
-                            <VSMEView topics={topics} setTopics={setTopics} updateTopic={updateTopic}/>
-                    )
-                }
+                {topicLevel === TopicType.ESRS ? (
+                        <DefaultView topics={topics} setTopics={setTopics} updateTopic={updateTopic}/>
+                ) : (
+                        <VSMEView topics={topics} setTopics={setTopics} updateTopic={updateTopic}/>
+                )}
 
-                {
-                        done && (
-                                <div className={"mt-auto"}>
-                                    <NavButtons prevUrl={"/"} nextUrl={"/iros"} disablePrevious={true}/>
-                                </div>
-                        )
-                }
+                {done && (
+                        <div className={"mt-auto"}>
+                            <NavButtons prevUrl={"/"} nextUrl={"/iros"} disablePrevious={true}/>
+                        </div>
+                )}
             </div>
     );
 };

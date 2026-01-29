@@ -38,24 +38,24 @@
     padding: 50px;
 }
 
-.submit-btn {
+.contact-page .submit-btn {
     color: var(--white);
     background-color: var(--wilma-green);
 }
 
-.submit-btn:hover {
+.contact-page .submit-btn:hover {
     background-color: var(--wilma-darker-green) !important;
 }
 
-.section {
+.contact-page .section {
     margin-bottom: 1rem;
 }
 
-.section input {
+.contact-page .section input {
     width: 100%;
 }
 
-.section textarea {
+.contact-page .section textarea {
     width: 100%;
 }
 
