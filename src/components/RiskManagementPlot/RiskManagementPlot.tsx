@@ -108,7 +108,6 @@ export default function RiskManagementPlot() {
                 }
             },
             range: [0, 100],
-            fixedrange: true,
             ticksuffix: '%',
             showgrid: false,
             zeroline: false
@@ -121,14 +120,9 @@ export default function RiskManagementPlot() {
                 }
             },
             range: [0.5, 5.5],
-            fixedrange: true,
             tickvals: [1, 2, 3, 4, 5],
             showgrid: false,
             zeroline: false
-        },
-        legend: {
-            x: -0.3,
-            y: 0.5,
         },
         margin: {
             l: 50,
@@ -136,11 +130,7 @@ export default function RiskManagementPlot() {
             b: 50,
             t: 50,
         },
-        hovermode: 'closest',
-        hoverdistance: 5,
-        autosize: true,
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        hoverdistance: 5
     };
 
     const wrapText = (str: string, max: number) => {
@@ -170,18 +160,8 @@ export default function RiskManagementPlot() {
             customdata: filteredRisks?.map(r =>
                     `<b>${r.topic_name}</b><br>${wrapText(r.iro_text, 50)}`) || [],
             textposition: 'top',
-            textfont: {
-                color: colors.black
-            },
-            cliponaxis: false,
             marker: {
                 color: filteredRisks?.map(r => getMarkerColor(r)) || colors.black,
-                size: 18,
-                symbol: 'circle',
-                line: {
-                    width: 1.5,
-                    color: "black",
-                },
             },
             hovertemplate: '%{customdata}<br>Eintrittswahrscheinlichkeit: %{x}<br>Auswirkung: %{y}<extra></extra>'
         }
@@ -199,13 +179,6 @@ export default function RiskManagementPlot() {
                     <Plot
                             data={plotData as any}
                             layout={layout}
-                            config={{
-                                displayModeBar: false,
-                                responsive: true,
-                                scrollZoom: false,
-                            }}
-                            useResizeHandler={true}
-                            style={{width: '100%', height: '100%'}}
                     />
                 </div>
 

@@ -122,16 +122,7 @@ export default function MatrixView() {
                 return {
                     x: filteredData.map((d) => d.x_jittered),
                     y: filteredData.map((d) => d.y_jittered),
-                    marker: {
-                        color,
-                        size: 18,
-                        symbol: "circle",
-                        cliponaxis: false,
-                        line: {
-                            width: 1.5,
-                            color: "black",
-                        },
-                    },
+                    marker: {color},
                     type: "scatter",
                     mode: "markers",
                     text: textLabels,
@@ -179,23 +170,16 @@ export default function MatrixView() {
 
     const layout = useMemo(
             () => ({
-                autosize: true,
                 title: "Wesentlichkeitsmatrix",
                 titlefont: {size: 24},
                 xaxis: {
                     range: [-0.3, 5.3],
                     title: {text: "Inside-Out<br>(Auswirkungswesentlichkeit)", font: {size: 18}},
-                    showgrid: true,
-                    zeroline: true,
-                    fixedrange: true,
                     dtick: 0.5,
                 },
                 yaxis: {
                     range: [-0.3, 5.3],
                     title: {text: "Outside-In<br>(Finanzielle Wesentlichkeit)", font: {size: 18},},
-                    showgrid: true,
-                    zeroline: true,
-                    fixedrange: true,
                     dtick: 0.5,
                 },
                 shapes: [
@@ -219,18 +203,6 @@ export default function MatrixView() {
                 margin: {l: 140, r: 50, t: 50, b: 70},
                 showlegend: false,
             }), [threshold, topicLevel]
-    );
-
-    const config = useMemo(
-            () => ({
-                displayModeBar: false,
-                scrollZoom: false,
-                displaylogo: false,
-                draggable: false,
-                editable: false,
-                staticPlot: false,
-                responsive: true,
-            }), []
     );
 
     const detailListData = useMemo<TopicItem[]>(() => {
@@ -280,9 +252,6 @@ export default function MatrixView() {
                                 data={traces}
                                 // @ts-ignore
                                 layout={layout}
-                                config={config}
-                                useResizeHandler={true}
-                                style={{width: '100%', height: '100%'}}
                         />
                     </div>
                     <div className="sidebar">
