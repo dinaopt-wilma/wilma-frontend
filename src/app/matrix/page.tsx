@@ -5,19 +5,17 @@ import {keycloak} from "@/auth/keycloak";
 import ThresholdInput from "@/components/ThresholdInput/ThresholdInput";
 import "@/app/matrix/style.css";
 import {Help} from "@/components/Help/Help";
-import {topic, TopicType} from "@/types/topic";
+import {TopicType} from "@/types/topic";
 import {matrixRow, threshold} from "@/types/matrix";
 import {getChosenType} from "@/api/topics";
 import TextareaAutosize from "react-textarea-autosize";
 import Plot from "@/components/Plot";
-import MatrixDetailList, {MatrixDetailItem} from "@/components/MatrixDetailList/MatrixDetailList";
+import MatrixDetailList from "@/components/MatrixDetailList/MatrixDetailList";
 import {calculateJitteredData} from "@/util/jitter";
-
-interface GroupedTopic {
-    topic: topic;
-    type: TopicType;
-    ratings: rating[];
-}
+import {TopicItem} from "@/types/topic_details";
+import {calculateExternalImpact, calculateFinancialImpact} from "@/util/impacts";
+import {groupByTopic, GroupedTopic} from "@/util/group";
+import {classifyStatus} from "@/util/classify_materiality";
 
 interface CalculatedTopic {
     name: string;
@@ -94,60 +92,8 @@ export default function MatrixView() {
     }, []);
 
     const groupedByTopic = useMemo<GroupedTopic[]>(() => {
-        const topicMap = new Map<number, GroupedTopic>();
-
-        rawData.forEach(row => {
-            const topicId = row.topic.id;
-            if (!topicId) return;
-
-            if (!topicMap.has(topicId)) {
-                topicMap.set(topicId, {
-                    topic: row.topic,
-                    type: row.full_topic.type!,
-                    ratings: []
-                });
-            }
-
-            topicMap.get(topicId)!.ratings.push({
-                ...row.rating,
-                ...row.iro,
-            } as any);
-        });
-
-        return Array.from(topicMap.values());
+        return groupByTopic(rawData);
     }, [rawData]);
-
-    const calculateFinancialImpact = useCallback((ratings: any[]) => {
-        const financialRatings = ratings.filter(r =>
-                r.type === 'Chance' || r.type === 'Risiko'
-        );
-
-        if (financialRatings.length === 0) return 0;
-
-        const impacts = financialRatings.map(rating =>
-                ((rating.financial_impact ?? 0) * (rating.financial_probability ?? 0)) / 100
-        );
-
-        return Math.max(...impacts);
-    }, []);
-
-    const calculateExternalImpact = useCallback((ratings: any[]) => {
-        const impactRatings = ratings.filter(r => r.type === 'Auswirkung');
-
-        if (impactRatings.length === 0) return 0;
-
-        const impacts = impactRatings.map(rating => {
-            const probability = rating.is_reality ? 1.0 : (rating.impact_probability ?? 100) / 100.0;
-
-            const severity = rating.impact_severity !== undefined && rating.impact_severity !== null
-                    ? ((rating.impact_extent ?? 0) + (rating.impact_scope ?? 0) + (rating.impact_severity ?? 0)) / 3
-                    : ((rating.impact_extent ?? 0) + (rating.impact_scope ?? 0)) / 2;
-
-            return probability * severity;
-        });
-
-        return impacts.reduce((sum, val) => sum + val, 0) / impacts.length;
-    }, []);
 
     const calculatedData = useMemo<CalculatedTopic[]>(() => {
         return groupedByTopic
@@ -164,20 +110,15 @@ export default function MatrixView() {
         return calculateJitteredData(calculatedData, 'external_impact', 'financial_impact');
     }, [calculatedData]);
 
-    const classifyStatus = useCallback(
-            (x: number, y: number) => {
-                if (topicLevel !== TopicType.ESRS) return "wesentlich";
-                return y >= threshold.inside_out_threshold || x >= threshold.outside_in_threshold
-                        ? "wesentlich"
-                        : "unwesentlich"
-            },
+    const classify = useCallback(
+            (x: number, y: number) => classifyStatus(x, y, topicLevel, threshold),
             [threshold.inside_out_threshold, threshold.outside_in_threshold]
     );
 
     const createTrace = useCallback(
             (data: JitteredTopic[], color: string, name: string) => {
                 const filteredData = data.filter((d) => {
-                    const status = classifyStatus(d.external_impact, d.financial_impact);
+                    const status = classify(d.financial_impact, d.external_impact);
                     return filters[status === "wesentlich" ? "essential" : "nonEssential"];
                 });
 
@@ -207,7 +148,7 @@ export default function MatrixView() {
                     hovertemplate:
                             "<b>%{text}</b><br>Inside-Out: %{customdata[0]}<br>Outside-In: %{customdata[1]}<extra></extra>",
                 };
-            }, [filters, classifyStatus]
+            }, [filters, classify]
     );
 
     const handleFilterChange = useCallback(
@@ -304,11 +245,11 @@ export default function MatrixView() {
             }), []
     );
 
-    const detailListData = useMemo<MatrixDetailItem[]>(() => {
+    const detailListData = useMemo<TopicItem[]>(() => {
         return groupedByTopic.map(({topic, type, ratings}) => {
             const financialImpact = calculateFinancialImpact(ratings);
             const externalImpact = calculateExternalImpact(ratings);
-            const isMaterial = classifyStatus(financialImpact, externalImpact) === "wesentlich";
+            const isMaterial = classify(financialImpact, externalImpact) === "wesentlich";
 
             return {
                 id: topic.id!,
@@ -336,7 +277,7 @@ export default function MatrixView() {
                 }))
             };
         });
-    }, [groupedByTopic, calculateFinancialImpact, calculateExternalImpact, classifyStatus]);
+    }, [groupedByTopic, calculateFinancialImpact, calculateExternalImpact, classify]);
 
     if (loading) return <div className="matrix-page">Lade Daten...</div>;
     if (error) return <div className="matrix-page">{error}</div>;

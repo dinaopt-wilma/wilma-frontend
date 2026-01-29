@@ -223,3 +223,16 @@ input[type=checkbox] {
     border-radius: 50%;
     border: 1px solid black;
 }
+
+.close-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    transition: color 0.2s;
+}
+
+.close-button:hover:enabled {
+    color: black;
+    background-color: unset;
+}

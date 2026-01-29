@@ -1,124 +1,101 @@
-'use client'
-
-import React, {useEffect, useState} from "react";
-import {fetchReportData, requestReportGeneration} from "@/api/report";
+"use client";
+import React, {useEffect, useMemo, useState} from "react";
+import {getMatrixValues, getThreshold} from "@/api/matrix";
 import {keycloak} from "@/auth/keycloak";
+import {matrixRow, threshold} from "@/types/matrix";
+import SummaryDashboard from "@/components/SummaryDashboard/SummaryDashboard";
+import {TopicItem} from "@/types/topic_details";
+import {calculateExternalImpact, calculateFinancialImpact} from "@/util/impacts";
+import {groupByTopic, GroupedTopic} from "@/util/group";
+import {classifyStatus} from "@/util/classify_materiality";
+import {TopicType} from "@/types/topic";
+import {getChosenType} from "@/api/topics";
 
 export default function Summary() {
-    const [generated, setGenerated] = useState<boolean>(false);
-    const [error, setError] = useState<boolean>(false);
+    const [rawData, setRawData] = useState<matrixRow[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const [threshold, setThreshold] = useState<threshold | null>(null);
+    const [topicLevel, setTopicLevel] = useState<TopicType | null>(null);
 
     useEffect(() => {
-        requestGeneration().then(() => setGenerated(true))
-    })
+        const fetchAllData = async () => {
+            try {
+                const token = keycloak.token ?? "";
+                const [matrixValues, thresholdValues, level] = await Promise.all([
+                    getMatrixValues(token),
+                    getThreshold(token),
+                    getChosenType(token)
+                ]);
 
-    async function requestGeneration() {
-        const result = await requestReportGeneration(keycloak.token ?? '');
-
-        if (result !== 200) {
-            setError(true);
-        }
-    }
-
-    async function getReport(format: string) {
-        try {
-            const result = await fetchReportData(format, keycloak.token ?? '');
-
-            if (!result.success || !result.data) {
-                return;
+                setRawData(matrixValues);
+                setThreshold(thresholdValues);
+                setTopicLevel(level.type);
+            } catch (err) {
+                console.error("Error fetching data:", err);
+                setError("Fehler beim Laden der Daten");
             }
+        };
 
-            const {base64, contentType, filename} = result.data;
-
-            const byteCharacters = atob(base64);
-            const byteArrays = [];
-
-            for (let offset = 0; offset < byteCharacters.length; offset += 512) {
-                const slice = byteCharacters.slice(offset, offset + 512);
-
-                const byteNumbers = new Array(slice.length);
-                for (let i = 0; i < slice.length; i++) {
-                    byteNumbers[i] = slice.charCodeAt(i);
-                }
-
-                const byteArray = new Uint8Array(byteNumbers);
-                byteArrays.push(byteArray);
-            }
-
-            const blob = new Blob(byteArrays, {type: contentType});
-
-            const url = window.URL.createObjectURL(blob);
-
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = filename;
-
-            document.body.appendChild(link);
-            link.click();
-
-            document.body.removeChild(link);
-            window.URL.revokeObjectURL(url);
-        } catch (error) {
-            console.error('Error downloading report: ', error);
-        }
-    }
+        fetchAllData().then(() => setLoading(false));
+    }, []);
 
 
-    return (
-            <div className={"flex flex-col w-full h-full"}>
-                <div className={"flex grow items-center justify-center"}>
-                    {
-                            !generated && (
 
-                                    <div className={"text-center"}>
-                                        Dokumentation wird generiert...
-                                    </div>
-                            )
+    const groupedByTopic = useMemo<GroupedTopic[]>(() => {
+        return groupByTopic(rawData);
+    }, [rawData]);
+
+    const dashboardData = useMemo<TopicItem[]>(() => {
+        return groupedByTopic.map(({topic, type, ratings}) => {
+            const financialImpact = calculateFinancialImpact(ratings);
+            const externalImpact = calculateExternalImpact(ratings);
+
+            return {
+                id: topic.id!,
+                esrs_code: topic.code,
+                type: type,
+                topic_name: topic.name,
+                outside_in: financialImpact,
+                inside_out: externalImpact,
+                is_material: classifyStatus(financialImpact, externalImpact, topicLevel!, threshold!) === "wesentlich",
+                remarks: "",
+                iros: ratings.map((r: any) => ({
+                    iro_name: r.text || 'Unnamed IRO',
+                    iro_type: r.type,
+                    rating: {
+                        id: r.id,
+                        financial_impact: r.financial_impact,
+                        financial_probability: r.financial_probability,
+                        impact_extent: r.impact_extent,
+                        impact_scope: r.impact_scope,
+                        impact_severity: r.impact_severity,
+                        impact_probability: r.impact_probability,
+                        impact_immutability: r.impact_immutability,
+                        is_reality: r.is_reality,
+                        is_positive: r.is_positive,
+                        comment: r.comment
                     }
+                }))
+            };
+        });
+    }, [groupedByTopic, calculateFinancialImpact, calculateExternalImpact]);
 
-                    {
-                            error && (
-                                    <div className={"text-center"}>
-                                        Fehler beim generieren der Dokumentation.
-                                    </div>
-                            )
-                    }
-
-                    {
-                            generated && !error && (
-                                    <div className={"text-center flex flex-col mb-10"}>
-                                        Die Dokumentation steht zum Download bereit.
-
-                                        <div className={"flex flex-row justify-center mt-5"}>
-                                            <button
-                                                    className={"w-[100px] ma-2"}
-                                                    onClick={async () => {
-                                                        await getReport("docx");
-                                                    }}
-                                            >
-                                                .docx
-                                            </button>
-                                            <button
-                                                    className={"w-[100px] ma-2"}
-                                                    onClick={async () => {
-                                                        await getReport("tex");
-                                                    }}
-                                            >
-                                                .tex
-                                            </button>
-                                            <button
-                                                    className={"w-[100px] ma-2"}
-                                                    onClick={async () => {
-                                                        await getReport("md");
-                                                    }}
-                                            >
-                                                .md
-                                            </button>
-                                        </div>
-                                    </div>
-                            )
-                    }
+    if (loading) {
+        return (
+                <div>
+                    Lade Daten...
                 </div>
-            </div>
-    )
+        );
+    }
+
+    if (error) {
+        return (
+                <div>
+                    {error}
+                </div>
+        );
+    }
+
+    return <SummaryDashboard data={dashboardData}/>;
 }

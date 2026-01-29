@@ -3,27 +3,11 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faChevronDown, faChevronUp, faSearch, faTimes} from "@fortawesome/free-solid-svg-icons";
 import "./MatrixDetailList.css";
 import {TopicType} from "@/types/topic";
-
-export interface IRORating {
-    iro_name: string;
-    iro_type: string;
-    rating: rating;
-}
-
-export interface MatrixDetailItem {
-    id: number;
-    esrs_code: string;
-    type: TopicType;
-    topic_name: string;
-    outside_in: number;
-    inside_out: number;
-    is_material: boolean;
-    remarks: string;
-    iros: IRORating[];
-}
+import {TopicItem} from "@/types/topic_details";
+import {IroTable} from "@/components/IROTable/IROTable";
 
 interface MatrixDetailListProps {
-    data: MatrixDetailItem[];
+    data: TopicItem[];
     level: TopicType;
     onClose: () => void;
 }
@@ -146,8 +130,8 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
         });
     }, [data, searchQuery, materialityFilter, subCategoryFilter, typeFilter, level]);
 
-    const groupedData = useMemo<Record<string, MatrixDetailItem>>(() => {
-        const groups: Record<string, MatrixDetailItem> = {};
+    const groupedData = useMemo<Record<string, TopicItem>>(() => {
+        const groups: Record<string, TopicItem> = {};
         filteredData.forEach(item => {
             const match = item.esrs_code.match(/^[ESG][A-Z-]*\d+/);
             const groupKey = match ? match[0] : "Other";
@@ -166,7 +150,7 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
         return groups;
     }, [filteredData, iroTypeFilter]);
 
-    const getGroupName = (item: MatrixDetailItem) => {
+    const getGroupName = (item: TopicItem) => {
         const parts = item.topic_name.split(" - ");
         return parts.length > 1 ? parts[0] : item.topic_name;
     };
@@ -344,41 +328,12 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
 
                                                 {expandedGroups.has(groupKey) && (
                                                         <div className="topic-content">
-                                                            <table className="iro-table">
-                                                                <thead>
-                                                                <tr>
-                                                                    <th>IRO</th>
-                                                                    <th>Typ</th>
-                                                                    <th>Art</th>
-                                                                    <th>Ausmaß</th>
-                                                                    <th>Umfang</th>
-                                                                    <th>Schweregrad</th>
-                                                                    <th>Unabänderlichkeit</th>
-                                                                    <th>Eintrittswahrscheinlichkeit</th>
-                                                                    <th>Bemerkungen</th>
-                                                                </tr>
-                                                                </thead>
-                                                                <tbody>
-                                                                {item.iros.map(iro => (
-                                                                        <tr key={iro.rating.id}>
-                                                                            <td>{iro.iro_name}</td>
-                                                                            <td>{iro.iro_type === "Auswirkung" &&
-                                                                                    (iro.rating.is_positive ? "Positive " : "Negative ")}
-                                                                                {iro.iro_type === "Auswirkung" && <br/>}
-                                                                                {iro.iro_type}
-                                                                            </td>
-                                                                            <td>{iro.iro_type === "Auswirkung" ?
-                                                                                    (iro.rating.is_reality ? "Tatsächlich" : "Potenziell") : "-"}</td>
-                                                                            <td>{iro.rating.impact_extent ?? iro.rating.financial_impact}</td>
-                                                                            <td>{iro.rating.impact_scope ?? "-"}</td>
-                                                                            <td>{iro.rating.impact_severity ?? "-"}</td>
-                                                                            <td>{iro.rating.impact_immutability ?? "-"}</td>
-                                                                            <td>{iro.rating.financial_probability ?? iro.rating.impact_probability ?? "-"}</td>
-                                                                            <td>{iro.rating.comment ?? "-"}</td>
-                                                                        </tr>
-                                                                ))}
-                                                                </tbody>
-                                                            </table>
+                                                            <IroTable
+                                                                    iros={item.iros.map(iro => ({
+                                                                        item,
+                                                                        iro,
+                                                                    }))}
+                                                            />
                                                         </div>
                                                 )}
                                             </div>

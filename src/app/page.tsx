@@ -65,28 +65,28 @@ export default function Home() {
                                 <div>
                                     <Link href={"/company-profile"}>
                                         <button>
-                                            <span>Beschreibung Unternehmensprofil</span>
+                                            <span>Unternehmensprofil</span>
                                         </button>
                                     </Link>
                                 </div>
                                 <div>
                                     <Link href={"/workgroup"}>
                                         <button>
-                                            <span>Benennung Kernteam</span>
+                                            <span>Kernteam</span>
                                         </button>
                                     </Link>
                                 </div>
                                 <div>
                                     <Link href={"/stakeholder"}>
                                         <button>
-                                            <span>Identifikation Stakeholder</span>
+                                            <span>Stakeholder</span>
                                         </button>
                                     </Link>
                                 </div>
                                 <div>
                                     <Link href={"/communication-plan"}>
                                         <button>
-                                            <span>Festlegung grober Zeit- und Kommunikationsplan</span>
+                                            <span>Grober Zeit- und Kommunikationsplan</span>
                                         </button>
                                     </Link>
                                 </div>
@@ -118,7 +118,7 @@ export default function Home() {
                             <div className={"step-container"}>
                                 <Link href={"/summary"}>
                                     <button>
-                                        <span>Zusammenfassung und Dokumentation</span>
+                                        <span>Zusammenfassung</span>
                                     </button>
                                 </Link>
                             </div>
