@@ -16,7 +16,8 @@ import {calculateExternalImpact, calculateFinancialImpact} from "@/util/impacts"
 import {groupByTopic, GroupedTopic} from "@/util/group";
 import {classifyStatus} from "@/util/classify_materiality";
 import {getEmptyThreshold} from "@/util/threshold";
-import {useTopicContext} from "@/providers/TopicContext";
+import {useTopicContext} from "@/providers/TopicContextProvider";
+import {useColors} from "@/providers/ColorProvider";
 
 interface CalculatedTopic {
     name: string;
@@ -52,17 +53,7 @@ export default function MatrixView() {
     const [error, setError] = useState<string | null>(null);
     const {topicLevel} = useTopicContext();
     const [showDetailList, setShowDetailList] = useState(false);
-
-    const rootStyles = useMemo(() => getComputedStyle(document.documentElement), []);
-    const colorEnvironment = useMemo(
-            () => rootStyles.getPropertyValue("--wilma-green").trim(), [rootStyles]
-    );
-    const colorSocial = useMemo(
-            () => rootStyles.getPropertyValue("--wilma-red").trim(), [rootStyles]
-    );
-    const colorGovernance = useMemo(
-            () => rootStyles.getPropertyValue("--wilma-blue").trim(), [rootStyles]
-    );
+    const {red, green, blue} = useColors();
 
     useEffect(() => {
         const fetchAll = async () => {
@@ -162,11 +153,11 @@ export default function MatrixView() {
         const environment = filters.environment ? calculatedDataWithJitter.filter((d) => d.code.startsWith("E")) : [];
 
         return [
-            createTrace(governance, colorGovernance, "Governance"),
-            createTrace(social, colorSocial, "Social"),
-            createTrace(environment, colorEnvironment, "Environment"),
+            createTrace(governance, red, "Governance"),
+            createTrace(social, blue, "Social"),
+            createTrace(environment, green, "Environment"),
         ];
-    }, [calculatedDataWithJitter, filters, createTrace, colorGovernance, colorSocial, colorEnvironment]);
+    }, [calculatedDataWithJitter, filters, createTrace, red, blue, green]);
 
     const layout = useMemo(
             () => ({
@@ -305,17 +296,17 @@ export default function MatrixView() {
                                 {[
                                     {
                                         label: <><b>E</b>nvironment (<b>E</b>)</>,
-                                        color: colorEnvironment,
+                                        color: green,
                                         key: "environment" as keyof filters,
                                     },
                                     {
                                         label: <><b>S</b>ocial (<b>S</b>)</>,
-                                        color: colorSocial,
+                                        color: blue,
                                         key: "social" as keyof filters,
                                     },
                                     {
                                         label: <><b>G</b>overnance (<b>G</b>)</>,
-                                        color: colorGovernance,
+                                        color: red,
                                         key: "governance" as keyof filters,
                                     },
                                 ].map(({label, color, key}) => (

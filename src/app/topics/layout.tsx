@@ -3,7 +3,7 @@ import {Header} from "@/components/Header/Header";
 import React, {useState} from "react";
 import LexChat from "@/components/LexChat/LexChat";
 import {topicsJoyride} from "@/app/topics/joyride";
-import {useTopicContext} from "@/providers/TopicContext";
+import {useTopicContext} from "@/providers/TopicContextProvider";
 import Joyride from "@/components/Joyride";
 import {TopicType} from "@/types/topic";
 

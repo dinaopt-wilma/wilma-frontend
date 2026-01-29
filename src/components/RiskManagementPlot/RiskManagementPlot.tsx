@@ -5,20 +5,12 @@ import {keycloak} from "@/auth/keycloak";
 import {Layout, Shape} from "plotly.js";
 import "@/components/RiskManagementPlot/RiskManagementPlot.css"
 import Plot from "@/components/Plot";
+import {useColors} from "@/providers/ColorProvider";
 
 export default function RiskManagementPlot() {
     const [risks, setRisks] = useState<RiskDetail[]>([]);
     const [error, setError] = useState<string>();
-
-    const colors = useMemo(() => {
-        const styles = getComputedStyle(document.documentElement);
-        return {
-            green: styles.getPropertyValue('--wilma-green'),
-            blue: styles.getPropertyValue('--wilma-blue'),
-            red: styles.getPropertyValue('--wilma-red'),
-            black: styles.getPropertyValue('--black')
-        };
-    }, []);
+    const {green, blue, red, black} = useColors();
 
     useEffect(() => {
         getRiskDetails(keycloak.token ?? '').then((resRisks) => setRisks(resRisks)).catch(() => setError("Fehler beim laden der Matrix"));
@@ -51,13 +43,13 @@ export default function RiskManagementPlot() {
 
         switch (blockColor) {
             case "green":
-                return colors.green;
+                return green;
             case "blue":
-                return colors.blue;
+                return blue;
             case "red":
-                return colors.red;
+                return red;
             default:
-                return colors.black;
+                return black;
         }
     }
 
@@ -79,11 +71,11 @@ export default function RiskManagementPlot() {
     const shapes: Partial<Shape>[] = [];
     for (let row = 0; row < 5; row++) {
         for (let col = 0; col < 5; col++) {
-            let color = colors.blue;
+            let color = blue;
             if (col < row) {
-                color = colors.green;
+                color = green;
             } else if (col > row + 1) {
-                color = colors.red;
+                color = red;
             }
 
             const x = col * 20;
@@ -161,7 +153,7 @@ export default function RiskManagementPlot() {
                     `<b>${r.topic_name}</b><br>${wrapText(r.iro_text, 50)}`) || [],
             textposition: 'top',
             marker: {
-                color: filteredRisks?.map(r => getMarkerColor(r)) || colors.black,
+                color: filteredRisks?.map(r => getMarkerColor(r)) || black,
             },
             hovertemplate: '%{customdata}<br>Eintrittswahrscheinlichkeit: %{x}<br>Auswirkung: %{y}<extra></extra>'
         }

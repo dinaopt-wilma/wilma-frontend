@@ -1,5 +1,5 @@
 import {full_topic, TopicType} from "@/types/topic";
-import {useTopicContext} from "@/providers/TopicContext";
+import {useTopicContext} from "@/providers/TopicContextProvider";
 import React, {useMemo, useState} from "react";
 import {ListItem} from "@/components/TopicChoice/ListItem";
 import "./VSMEView.css";

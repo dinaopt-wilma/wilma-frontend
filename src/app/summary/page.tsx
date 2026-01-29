@@ -8,7 +8,7 @@ import {TopicItem} from "@/types/topic_details";
 import {calculateExternalImpact, calculateFinancialImpact} from "@/util/impacts";
 import {groupByTopic, GroupedTopic} from "@/util/group";
 import {classifyStatus} from "@/util/classify_materiality";
-import {useTopicContext} from "@/providers/TopicContext";
+import {useTopicContext} from "@/providers/TopicContextProvider";
 
 export default function Summary() {
     const [rawData, setRawData] = useState<matrixRow[]>([]);

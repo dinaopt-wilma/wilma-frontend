@@ -1,8 +1,9 @@
 'use client';
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Stakeholder, StakeholderCategory} from '@/types/preparation/stakeholder';
 import Plot from "@/components/Plot";
 import {calculateJitteredData} from "@/util/jitter";
+import {useColors} from "@/providers/ColorProvider";
 
 interface GraphData {
     data: any[];
@@ -11,17 +12,7 @@ interface GraphData {
 
 const StakeholderMatrix = ({stakeholders = []}: { stakeholders: Stakeholder[] }) => {
     const [graphData, setGraphData] = useState<GraphData | null>(null);
-
-    const rootStyles = useMemo(() => getComputedStyle(document.documentElement), []);
-    const green = useMemo(
-            () => rootStyles.getPropertyValue("--wilma-green").trim(), [rootStyles]
-    );
-    const red = useMemo(
-            () => rootStyles.getPropertyValue("--wilma-red").trim(), [rootStyles]
-    );
-    const blue = useMemo(
-            () => rootStyles.getPropertyValue("--wilma-blue").trim(), [rootStyles]
-    );
+    const {red, green, blue} = useColors();
 
     useEffect(() => {
         if (!stakeholders) {

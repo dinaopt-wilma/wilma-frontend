@@ -1,7 +1,7 @@
 'use client'
 import TopicContainer from "@/components/TopicChoice/TopicContainer";
 import React from "react";
-import {useTopicContext} from "@/providers/TopicContext";
+import {useTopicContext} from "@/providers/TopicContextProvider";
 import {TypeChoicePopup} from "@/components/TopicChoice/TypeChoicePopup";
 
 const TopicMapping = {

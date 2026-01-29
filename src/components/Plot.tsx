@@ -2,17 +2,13 @@
 import React, {useMemo} from 'react';
 import dynamic from 'next/dynamic';
 import {useTheme} from "@/providers/ThemeProvider";
+import {useColors} from "@/providers/ColorProvider";
 
 const PlotlyComponent = dynamic(() => import('react-plotly.js'), {ssr: false});
 
 const Plot = ({data = [], layout = {}, config = {}, ...props}: any) => {
     const {isDark} = useTheme();
-
-    const primaryColor = useMemo(() => {
-        return getComputedStyle(document.documentElement)
-                .getPropertyValue('--clr-primary-lt')
-                .trim();
-    }, []);
+    const {primaryColor} = useColors();
 
     const themedLayout = useMemo(() => {
         const axisDefaults = {

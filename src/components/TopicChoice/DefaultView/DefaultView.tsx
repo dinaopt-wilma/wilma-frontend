@@ -4,7 +4,7 @@ import {CustomTopics} from "@/components/TopicChoice/CustomTopic/CustomTopics";
 import {TopicTree} from "@/components/TopicChoice/Tree/TopicTree";
 import {TopicCards} from "@/components/TopicChoice/Cards/TopicCards";
 import React, {useEffect, useState} from "react";
-import {useTopicContext} from "@/providers/TopicContext";
+import {useTopicContext} from "@/providers/TopicContextProvider";
 import {ChoiceList} from "@/components/TopicChoice/Sidebar/ChoiceList";
 import "./DefaultView.css";
 import {getProgress} from "@/api/progress";
