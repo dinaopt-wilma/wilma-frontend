@@ -8,23 +8,17 @@ import "@/app/(preparation)/company-profile/style.css"
 import TextareaAutosize from "react-textarea-autosize";
 import {companyProfileFields, FieldConfig} from "@/app/(preparation)/company-profile/fields";
 import Dropdown from "@/components/Dropdown/Dropdown";
-
-const tabs = [
-    {id: 'basic', label: 'Basisinformationen'},
-    {id: 'operations', label: 'Weitere Angaben'},
-] as const;
+import TabMenu, {TabItem} from "@/components/TabMenu/TabMenu";
 
 export default function CompanyProfilePage() {
     const [companyProfile, setCompanyProfile] = useState<CompanyProfile | null>(null);
-    const [loading, setLoading] = useState<boolean>(false);
+    const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const [formData, setFormData] = useState<CompanyProfile | null>(null);
-    const [activeTab, setActiveTab] = useState<'basic' | 'operations'>('basic');
 
     useEffect(() => {
         const loadCompanyProfile = async () => {
             try {
-                setLoading(true);
                 const profile = await getCompanyProfile(keycloak.token ?? '');
                 setCompanyProfile(profile);
                 setFormData(profile);
@@ -35,12 +29,6 @@ export default function CompanyProfilePage() {
 
         loadCompanyProfile().then(() => setLoading(false));
     }, []);
-
-    useEffect(() => {
-        if (formData && formData["voluntary_report"] !== undefined) {
-            handleFieldBlur();
-        }
-    }, [formData?.["voluntary_report"]]);
 
     const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const {name, value} = e.target;
@@ -56,11 +44,11 @@ export default function CompanyProfilePage() {
         setFormData(prev => prev ? {...prev, [name]: processedValue} : null);
     };
 
-    const handleFieldBlur = async () => {
-        if (!formData || JSON.stringify(formData) === JSON.stringify(companyProfile)) return;
+    const handleFieldBlur = async (updatedData: CompanyProfile) => {
+        if (JSON.stringify(updatedData) === JSON.stringify(companyProfile)) return;
 
         try {
-            const updatedProfile = await updateCompanyProfile(formData, keycloak.token ?? '');
+            const updatedProfile = await updateCompanyProfile(updatedData, keycloak.token ?? '');
             setCompanyProfile(updatedProfile);
             setError(null);
         } catch (err) {
@@ -90,8 +78,22 @@ export default function CompanyProfilePage() {
                             placeholder={field.placeholder}
                             // @ts-ignore
                             value={getInputValue(field)}
+                            onBlur={(e) => {
+                                const updatedData = {...formData!, [e.target.name]: e.target.value};
+                                handleFieldBlur(updatedData);
+                            }}
                     />
                 </div>
+        );
+    };
+
+    const renderTabContent = (tabId: 'basic' | 'operations') => {
+        return (
+                <>
+                    {companyProfileFields
+                            .filter(field => field.tab === tabId)
+                            .map(renderField)}
+                </>
         );
     };
 
@@ -106,6 +108,17 @@ export default function CompanyProfilePage() {
         );
     }
 
+    const tabs: TabItem[] = [
+        {
+            label: "Basisinformationen",
+            item: renderTabContent('basic')
+        },
+        {
+            label: "Weitere Angaben",
+            item: renderTabContent('operations')
+        }
+    ];
+
     return (
             <div className="company-profile-page">
                 <div className="company-profile-container">
@@ -117,35 +130,21 @@ export default function CompanyProfilePage() {
                                         {label: "Freiwillig", value: "Freiwillig"},
                                         {label: "Pflicht", value: "Pflicht"},
                                     ]}
-                                    value={formData ? (formData["voluntary_report"] ? "Freiwillig" : "Pflicht") : "Freiwillig"}
+                                    value={formData?.voluntary_report ? "Freiwillig" : "Pflicht"}
                                     onChange={(option) => {
-                                        setFormData(prev => prev ? {
-                                            ...prev,
-                                            "voluntary_report": option.value === "Freiwillig"
-                                        } : null);
+                                        const newData = {
+                                            ...formData!,
+                                            voluntary_report: option.value === "Freiwillig"
+                                        };
+                                        setFormData(newData);
+                                        handleFieldBlur(newData);
                                     }}
                             />
                         </div>
                     </div>
 
                     <div className="tabs-container">
-                        <div className="tabs-header">
-                            {tabs.map(tab => (
-                                    <button
-                                            key={tab.id}
-                                            className={`tab-button ${activeTab === tab.id ? 'active' : ''}`}
-                                            onClick={() => setActiveTab(tab.id)}
-                                    >
-                                        {tab.label}
-                                    </button>
-                            ))}
-                        </div>
-
-                        <div className="tab-content">
-                            {companyProfileFields
-                                    .filter(field => field.tab === activeTab)
-                                    .map(renderField)}
-                        </div>
+                        <TabMenu tabs={tabs}/>
                     </div>
                 </div>
 

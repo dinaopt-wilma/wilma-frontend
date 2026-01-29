@@ -1,5 +1,5 @@
 import {Footer} from "@/components/Footer/Footer";
-import "@/app/about/style.css"
+import "@/app/about/styles.css"
 import {Header} from "@/components/Header/Header";
 
 export default function About() {

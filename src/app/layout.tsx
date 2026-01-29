@@ -6,6 +6,7 @@ import "normalize.css/normalize.css";
 import "./globals.css";
 import ThemeSwitch from "@/components/ThemeSwitch/ThemeSwitch";
 import {ThemeProvider} from "@/providers/ThemeProvider";
+import {TopicContextProvider} from "@/providers/TopicContext";
 
 const inter = Inter({subsets: ["latin"]});
 
@@ -24,10 +25,12 @@ export default function RootLayout({
             <body className={inter.className}>
             <KeycloakProvider>
                 <ThemeProvider>
-                    <div className={"theme-switch-wrapper"}>
-                        <ThemeSwitch/>
-                    </div>
-                    {children}
+                    <TopicContextProvider>
+                        <div className={"theme-switch-wrapper"}>
+                            <ThemeSwitch/>
+                        </div>
+                        {children}
+                    </TopicContextProvider>
                 </ThemeProvider>
             </KeycloakProvider>
             </body>

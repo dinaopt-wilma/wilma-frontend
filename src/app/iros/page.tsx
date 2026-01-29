@@ -10,12 +10,12 @@ import {sortTopics} from "@/util/sort";
 
 export default function IROPage() {
     const [topics, setTopics] = useState<full_topic[]>([]);
-    let [currentTopics, setCurrentTopics] = useState<full_topic[]>([]);
+    const [currentTopics, setCurrentTopics] = useState<full_topic[]>([]);
 
-    let [area, setArea] = useState<Area>('E');
+    const [area, setArea] = useState<Area>('E');
 
-    let [currentProgress, setCurrentProgress] = useState(0);
-    let [totalProgress, setTotalProgress] = useState(0);
+    const [currentProgress, setCurrentProgress] = useState(0);
+    const [totalProgress, setTotalProgress] = useState(0);
 
 
     useEffect(() => {
@@ -35,8 +35,8 @@ export default function IROPage() {
 
     async function removeTopic(topic: full_topic) {
         let updated = topic;
-
         updated.status = NO;
+
         await putFullTopic(updated, keycloak.token ?? '')
 
         const newList = topics.filter((item) =>

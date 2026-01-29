@@ -4,7 +4,7 @@ import React, {useEffect, useState} from "react";
 import {getTopics, putFullTopic} from "@/api/topics";
 import {NO, YES} from "@/constants/topic_status";
 import {keycloak} from "@/auth/keycloak";
-import {useTopicContext} from "@/app/topics/context";
+import {useTopicContext} from "@/providers/TopicContext";
 import {full_topic, TopicType} from "@/types/topic";
 import {DefaultView} from "@/components/TopicChoice/DefaultView/DefaultView";
 import {VSMEView} from "@/components/TopicChoice/VSMEView/VSMEView";

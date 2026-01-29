@@ -3,11 +3,10 @@ import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {getMatrixValues, getThreshold, updateThreshold} from "@/api/matrix";
 import {keycloak} from "@/auth/keycloak";
 import ThresholdInput from "@/components/ThresholdInput/ThresholdInput";
-import "@/app/matrix/style.css";
+import "@/app/matrix/styles.css";
 import {Help} from "@/components/Help/Help";
 import {TopicType} from "@/types/topic";
 import {matrixRow, threshold} from "@/types/matrix";
-import {getChosenType} from "@/api/topics";
 import TextareaAutosize from "react-textarea-autosize";
 import Plot from "@/components/Plot";
 import MatrixDetailList from "@/components/MatrixDetailList/MatrixDetailList";
@@ -16,6 +15,8 @@ import {TopicItem} from "@/types/topic_details";
 import {calculateExternalImpact, calculateFinancialImpact} from "@/util/impacts";
 import {groupByTopic, GroupedTopic} from "@/util/group";
 import {classifyStatus} from "@/util/classify_materiality";
+import {getEmptyThreshold} from "@/util/threshold";
+import {useTopicContext} from "@/providers/TopicContext";
 
 interface CalculatedTopic {
     name: string;
@@ -39,13 +40,7 @@ interface filters {
 
 export default function MatrixView() {
     const [rawData, setRawData] = useState<matrixRow[]>([]);
-    const [threshold, setThreshold] = useState<threshold>({
-        inside_out_threshold: 0,
-        outside_in_threshold: 0,
-        inside_out_threshold_reason: "",
-        outside_in_threshold_reason: "",
-        remark: "",
-    });
+    const [threshold, setThreshold] = useState<threshold>(getEmptyThreshold);
     const [filters, setFilters] = useState<filters>({
         governance: true,
         social: true,
@@ -55,7 +50,7 @@ export default function MatrixView() {
     });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [topicLevel, setTopicLevel] = useState<TopicType>(TopicType.ESRS);
+    const {topicLevel} = useTopicContext();
     const [showDetailList, setShowDetailList] = useState(false);
 
     const rootStyles = useMemo(() => getComputedStyle(document.documentElement), []);
@@ -73,15 +68,13 @@ export default function MatrixView() {
         const fetchAll = async () => {
             try {
                 const token = keycloak.token ?? "";
-                const [matrixValues, thresholdValues, level] = await Promise.all([
+                const [matrixValues, thresholdValues] = await Promise.all([
                     getMatrixValues(token),
-                    getThreshold(token),
-                    getChosenType(token)
+                    getThreshold(token)
                 ]);
 
                 setRawData(matrixValues);
                 setThreshold(thresholdValues);
-                setTopicLevel(level.type);
             } catch (err) {
                 console.error("Error fetching matrix data:", err);
                 setError("Fehler beim Laden der Daten");
@@ -111,7 +104,7 @@ export default function MatrixView() {
     }, [calculatedData]);
 
     const classify = useCallback(
-            (x: number, y: number) => classifyStatus(x, y, topicLevel, threshold),
+            (x: number, y: number) => classifyStatus(x, y, topicLevel!, threshold),
             [threshold.inside_out_threshold, threshold.outside_in_threshold]
     );
 
@@ -167,12 +160,7 @@ export default function MatrixView() {
 
                         const newThreshold = {...threshold, [field]: value};
                         setThreshold(newThreshold);
-
-                        try {
-                            await updateThreshold(newThreshold, keycloak.token ?? "");
-                        } catch (error) {
-                            console.error("Error updating threshold:", error);
-                        }
+                        updateThreshold(newThreshold, keycloak.token ?? "").catch((err) => console.error(err));
                     }, [threshold]
     );
 
@@ -392,7 +380,7 @@ export default function MatrixView() {
                 {showDetailList && (
                         <MatrixDetailList
                                 data={detailListData}
-                                level={topicLevel}
+                                level={topicLevel!}
                                 onClose={() => setShowDetailList(false)}
                         />
                 )}

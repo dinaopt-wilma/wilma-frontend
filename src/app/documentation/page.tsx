@@ -3,122 +3,86 @@
 import React, {useEffect, useState} from "react";
 import {fetchReportData, requestReportGeneration} from "@/api/report";
 import {keycloak} from "@/auth/keycloak";
+import "./styles.css";
+
+type ReportStatus = 'idle' | 'generating' | 'ready' | 'error';
 
 export default function Summary() {
-    const [generated, setGenerated] = useState<boolean>(false);
-    const [error, setError] = useState<boolean>(false);
+    const [status, setStatus] = useState<ReportStatus>('idle');
 
     useEffect(() => {
-        requestGeneration().then(() => setGenerated(true))
-    })
+        let mounted = true;
 
-    async function requestGeneration() {
-        const result = await requestReportGeneration(keycloak.token ?? '');
+        async function initializeReport() {
+            setStatus('generating');
+            const result = await requestReportGeneration(keycloak.token ?? '');
 
-        if (result !== 200) {
-            setError(true);
+            if (!mounted) return;
+            setStatus(result === 200 ? 'ready' : 'error');
         }
-    }
 
-    async function getReport(format: string) {
+        initializeReport();
+
+        return () => { mounted = false; };
+    }, []);
+
+    async function downloadReport(format: string) {
         try {
             const result = await fetchReportData(format, keycloak.token ?? '');
-
-            if (!result.success || !result.data) {
-                return;
-            }
+            if (!result.success || !result.data) return;
 
             const {base64, contentType, filename} = result.data;
 
-            const byteCharacters = atob(base64);
-            const byteArrays = [];
+            const binaryString = atob(base64);
+            const bytes = Uint8Array.from(binaryString, char => char.charCodeAt(0));
+            const blob = new Blob([bytes], {type: contentType});
 
-            for (let offset = 0; offset < byteCharacters.length; offset += 512) {
-                const slice = byteCharacters.slice(offset, offset + 512);
-
-                const byteNumbers = new Array(slice.length);
-                for (let i = 0; i < slice.length; i++) {
-                    byteNumbers[i] = slice.charCodeAt(i);
-                }
-
-                const byteArray = new Uint8Array(byteNumbers);
-                byteArrays.push(byteArray);
-            }
-
-            const blob = new Blob(byteArrays, {type: contentType});
-
-            const url = window.URL.createObjectURL(blob);
-
+            const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
             link.download = filename;
-
-            document.body.appendChild(link);
             link.click();
 
-            document.body.removeChild(link);
-            window.URL.revokeObjectURL(url);
+            URL.revokeObjectURL(url);
         } catch (error) {
-            console.error('Error downloading report: ', error);
+            console.error('Error downloading report:', error);
         }
     }
 
+    const downloadButtons = ['docx', 'tex', 'md'].map(format => (
+            <button
+                    key={format}
+                    className="download-btn"
+                    onClick={() => downloadReport(format)}
+            >
+                .{format}
+            </button>
+    ));
 
     return (
-            <div className={"flex flex-col w-full h-full"}>
-                <div className={"flex grow items-center justify-center"}>
-                    {
-                            !generated && (
+            <div className="documentation-wrapper">
+                <div className="documentation-items">
+                    {status === 'generating' && (
+                            <div className="text-center">
+                                Dokumentation wird generiert...
+                            </div>
+                    )}
 
-                                    <div className={"text-center"}>
-                                        Dokumentation wird generiert...
-                                    </div>
-                            )
-                    }
+                    {status === 'error' && (
+                            <div className="text-center">
+                                Fehler beim Generieren der Dokumentation.
+                            </div>
+                    )}
 
-                    {
-                            error && (
-                                    <div className={"text-center"}>
-                                        Fehler beim generieren der Dokumentation.
-                                    </div>
-                            )
-                    }
-
-                    {
-                            generated && !error && (
-                                    <div className={"text-center flex flex-col mb-10"}>
-                                        Die Dokumentation steht zum Download bereit.
-
-                                        <div className={"flex flex-row justify-center mt-5"}>
-                                            <button
-                                                    className={"w-[100px] ma-2"}
-                                                    onClick={async () => {
-                                                        await getReport("docx");
-                                                    }}
-                                            >
-                                                .docx
-                                            </button>
-                                            <button
-                                                    className={"w-[100px] ma-2"}
-                                                    onClick={async () => {
-                                                        await getReport("tex");
-                                                    }}
-                                            >
-                                                .tex
-                                            </button>
-                                            <button
-                                                    className={"w-[100px] ma-2"}
-                                                    onClick={async () => {
-                                                        await getReport("md");
-                                                    }}
-                                            >
-                                                .md
-                                            </button>
-                                        </div>
-                                    </div>
-                            )
-                    }
+                    {status === 'ready' && (
+                            <div className="text-center flex flex-col mb-10">
+                                Die Dokumentation steht zum Download bereit.
+                                <div className="flex flex-row justify-center mt-5 gap-2">
+                                    {downloadButtons}
+                                </div>
+                            </div>
+                    )}
                 </div>
             </div>
-    )
+    );
 }

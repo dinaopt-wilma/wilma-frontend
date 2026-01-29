@@ -2,7 +2,6 @@
 
 import React from 'react';
 import NavButtons from "@/components/NavButtons/NavButtons";
-import {Header} from "@/components/Header/Header";
 import GenericEditTable, {ApiFunctions, ColumnDefinition} from "@/components/GenericEditTable/GenericEditTable";
 import {createWorkGroup, deleteWorkGroup, getAllWorkGroups, updateWorkGroup} from "@/api/preparation/workgroup";
 import "./style.css";

@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {useTopicContext} from "@/app/topics/context";
+import {useTopicContext} from "@/providers/TopicContext";
 import {ConfirmationDialogue} from "@/components/Popup/ConfirmationDialogue";
 import {TopicType} from "@/types/topic";
 

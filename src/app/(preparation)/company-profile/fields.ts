@@ -1,4 +1,4 @@
-import {formatCurrency} from "@/api/util/util";
+import {formatCurrency} from "@/util/currency";
 
 export type FieldConfig = {
     name: keyof CompanyProfile;

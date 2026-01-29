@@ -9,7 +9,6 @@ import TabMenu, {TabItem} from "@/components/TabMenu/TabMenu";
 import {Help} from "@/components/Help/Help";
 
 export default function riskManagement() {
-
     const riskManagementApiFunctions: ApiFunctions<RiskDetail> = {
         getAll: getRiskDetails,
         update: updateRiskDetail
@@ -27,7 +26,9 @@ export default function riskManagement() {
     const tabs: TabItem[] = [
         {
             label: "Tabelle",
-            item: <GenericEditTable title={<>Risikotabelle<Help message={"Diese dynamische Risikotabelle zeigt alle vorher identifizierten und bewerteten Risiken aus Schritt 2 und Schritt 3 an."}/></>} columns={riskManagementColumns}
+            item: <GenericEditTable title={<>Risikotabelle<Help
+                    message={"Diese dynamische Risikotabelle zeigt alle vorher identifizierten und bewerteten Risiken aus Schritt 2 und Schritt 3 an."}/></>}
+                                    columns={riskManagementColumns}
                                     api={riskManagementApiFunctions}/>
         },
         {

@@ -12,13 +12,8 @@ export default function Strategy() {
     const [loading, setLoading] = useState<boolean>(true);
     const [selectedCategory, setSelectedCategory] = useState<StrategyCategory>();
 
-    const fetchData = async () => {
-        const res = await getStrategyCategories(keycloak.token ?? '');
-        setStrategyCategories(res);
-    }
-
     useEffect(() => {
-        fetchData().then(() => setLoading(false));
+        getStrategyCategories(keycloak.token ?? '').then(setStrategyCategories).then(() => setLoading(false));
     }, []);
 
     useEffect(() => {
@@ -34,41 +29,40 @@ export default function Strategy() {
         };
 
         const res = await updateStrategyPoint(updatedPoint.id, updatedPoint, keycloak.token ?? '');
+        if (!res) return;
 
-        if (res) {
-            setStrategyCategories(prevCategories => {
-                if (!prevCategories) return [];
+        setStrategyCategories(prevCategories => {
+            if (!prevCategories) return [];
 
-                const updatedCategories = prevCategories.map(category => ({
-                    ...category,
-                    strategy_points: category.strategy_points.map(point => {
-                        if (point.id === changedPoint.id) {
-                            return {...point, is_done: !point.is_done};
-                        }
+            const updatedCategories = prevCategories.map(category => ({
+                ...category,
+                strategy_points: category.strategy_points.map(point => {
+                    if (point.id === changedPoint.id) {
+                        return {...point, is_done: !point.is_done};
+                    }
 
-                        if (point.sub_points) {
-                            return {
-                                ...point,
-                                sub_points: point.sub_points.map(subPoint => {
-                                    if (subPoint.id === changedPoint.id) {
-                                        return {...subPoint, is_done: !subPoint.is_done};
-                                    }
-                                    return subPoint;
-                                })
-                            };
-                        }
-                        return point;
-                    }),
-                }));
+                    if (point.sub_points) {
+                        return {
+                            ...point,
+                            sub_points: point.sub_points.map(subPoint => {
+                                if (subPoint.id === changedPoint.id) {
+                                    return {...subPoint, is_done: !subPoint.is_done};
+                                }
+                                return subPoint;
+                            })
+                        };
+                    }
+                    return point;
+                }),
+            }));
 
-                const updatedSelected = updatedCategories.find(cat => cat.id === selectedCategory?.id);
-                if (updatedSelected) {
-                    setSelectedCategory(updatedSelected);
-                }
+            const updatedSelected = updatedCategories.find(cat => cat.id === selectedCategory?.id);
+            if (updatedSelected) {
+                setSelectedCategory(updatedSelected);
+            }
 
-                return updatedCategories;
-            });
-        }
+            return updatedCategories;
+        });
     }
 
     if (!strategyCategories || loading) {
@@ -101,10 +95,6 @@ export default function Strategy() {
         ))
     }
 
-    const handleCategoryClick = (category: StrategyCategory) => {
-        setSelectedCategory(category)
-    }
-
     const renderWrapper = () => {
         return (
                 <ul>
@@ -113,7 +103,7 @@ export default function Strategy() {
                                 <li
                                         key={category.id}
                                         className={selectedCategory?.id === category.id ? "selected-category-item" : "category-item"}
-                                        onClick={() => handleCategoryClick(category)}
+                                        onClick={() => setSelectedCategory(category)}
                                 >
                                     <div>{category.name}</div>
                                 </li>

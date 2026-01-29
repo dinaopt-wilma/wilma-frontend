@@ -1,4 +1,4 @@
-'use client'
+"use client";
 import "@/app/(sustainability)/results/styles.css"
 import NavButtons from "@/components/NavButtons/NavButtons";
 import React from "react";
@@ -8,7 +8,6 @@ import TabMenu, {TabItem} from "@/components/TabMenu/TabMenu";
 import {Help} from "@/components/Help/Help";
 
 export default function ResultsPage() {
-
     const steps = [
         "Frühzeitige Auseinandersetzung mit der Thematik",
         "Absprache mit Wirtschaftsprüfer*In",
@@ -95,7 +94,6 @@ export default function ResultsPage() {
 
     return (
             <div className={"results-page"}>
-
                 <TabMenu tabs={tabs}/>
 
                 <div className="nav-section">

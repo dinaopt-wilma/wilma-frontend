@@ -1,5 +1,5 @@
 import {Footer} from "@/components/Footer/Footer";
-import "./wiki.css";
+import "./styles.css";
 import {Header} from "@/components/Header/Header";
 
 export default function Wiki() {

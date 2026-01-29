@@ -8,29 +8,26 @@ import {TopicItem} from "@/types/topic_details";
 import {calculateExternalImpact, calculateFinancialImpact} from "@/util/impacts";
 import {groupByTopic, GroupedTopic} from "@/util/group";
 import {classifyStatus} from "@/util/classify_materiality";
-import {TopicType} from "@/types/topic";
-import {getChosenType} from "@/api/topics";
+import {useTopicContext} from "@/providers/TopicContext";
 
 export default function Summary() {
     const [rawData, setRawData] = useState<matrixRow[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [threshold, setThreshold] = useState<threshold | null>(null);
-    const [topicLevel, setTopicLevel] = useState<TopicType | null>(null);
+    const {topicLevel} = useTopicContext();
 
     useEffect(() => {
         const fetchAllData = async () => {
             try {
                 const token = keycloak.token ?? "";
-                const [matrixValues, thresholdValues, level] = await Promise.all([
+                const [matrixValues, thresholdValues] = await Promise.all([
                     getMatrixValues(token),
-                    getThreshold(token),
-                    getChosenType(token)
+                    getThreshold(token)
                 ]);
 
                 setRawData(matrixValues);
                 setThreshold(thresholdValues);
-                setTopicLevel(level.type);
             } catch (err) {
                 console.error("Error fetching data:", err);
                 setError("Fehler beim Laden der Daten");
@@ -39,7 +36,6 @@ export default function Summary() {
 
         fetchAllData().then(() => setLoading(false));
     }, []);
-
 
 
     const groupedByTopic = useMemo<GroupedTopic[]>(() => {

@@ -1,5 +1,6 @@
-import React, {createContext, useContext, useEffect} from 'react';
-import {putChosenType} from "@/api/topics";
+'use client';
+import React, {createContext, useContext, useEffect, useState} from 'react';
+import {getChosenType, putChosenType} from "@/api/topics";
 import {keycloak} from "@/auth/keycloak";
 import {TopicType} from "@/types/topic";
 
@@ -15,23 +16,28 @@ const Context = createContext<TopicContextType | undefined>(undefined);
 export const useTopicContext = () => {
     const context = useContext(Context);
     if (context === undefined) {
-        throw new Error('useTopicContext must be used within a TutorialProvider');
+        throw new Error('useTopicContext must be used within a TopicContextProvider');
     }
     return context;
 };
 
 export const TopicContextProvider: React.FC<{
     children: React.ReactNode;
-    done: boolean;
-    setDone: (v: boolean) => void;
-    topicLevel: TopicType | null;
-    setTopicLevel: (t: TopicType | null) => void;
-}> = ({children, done, setDone, topicLevel, setTopicLevel}) => {
+}> = ({children}) => {
+    const [done, setDone] = useState(false);
+    const [topicLevel, setTopicLevel] = useState<TopicType | null>(null);
+
     useEffect(() => {
-        topicLevel !== null && putChosenType({
-            id: 0,
-            type: topicLevel,
-        }, keycloak.token ?? '')
+        getChosenType(keycloak.token ?? '').then((r) => setTopicLevel(r.type));
+    }, []);
+
+    useEffect(() => {
+        if (topicLevel !== null) {
+            putChosenType({
+                id: 0,
+                type: topicLevel,
+            }, keycloak.token ?? '');
+        }
     }, [topicLevel]);
 
     return (

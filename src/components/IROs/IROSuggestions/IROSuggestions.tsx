@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from "react";
 import "./IROSuggestions.css";
-import {fetchIROSuggestions} from "@/api/openai";
+import {fetchIROSuggestions} from "@/api/aiService";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faPlus, faRotate, faTrash} from "@fortawesome/free-solid-svg-icons";
 import TextareaAutosize from 'react-textarea-autosize';
