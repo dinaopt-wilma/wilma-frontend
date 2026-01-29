@@ -1,4 +1,5 @@
 import React from "react";
+import "./ProgressBar.css";
 
 const ProgressBar: React.FC<progress> = ({current, total, asSteps}) => {
     const percentage = Math.min((current / total) * 100, 100);
@@ -7,28 +8,14 @@ const ProgressBar: React.FC<progress> = ({current, total, asSteps}) => {
         return null;
     }
 
-    if (asSteps) {
-        return (
-                <div className="min-w-96 min-h-9 bg-gray-300 rounded-full relative overflow-hidden mx-auto shadow-md">
-                    <div
-                            className="absolute h-full transition-all duration-300"
-                            style={{width: `${percentage}%`, background: "var(--wilma-green)"}}
-                    ></div>
-                    <p className="absolute inset-0 flex items-center justify-center text-xl font-bold text-gray-800">
-                        Schritt {current} von {total}
-                    </p>
-                </div>
-        );
-    }
+    const label = asSteps
+            ? `Schritt ${current} von ${total}`
+            : `Fortschritt: ${Math.round(percentage)}%`;
+
     return (
-            <div className="min-w-96 min-h-9 bg-gray-300 rounded-full relative overflow-hidden mx-auto shadow-md">
-                <div
-                        className="absolute h-full transition-all duration-300"
-                        style={{width: `${percentage}%`, background: "var(--wilma-green)"}}
-                ></div>
-                <p className="absolute inset-0 flex items-center justify-center text-xl font-bold text-gray-800">
-                    Fortschritt: {Math.round(percentage)}%
-                </p>
+            <div className="progress-bar-container">
+                <div className="progress-bar-fill" style={{width: `${percentage}%`}}/>
+                <p className="progress-bar-text">{label}</p>
             </div>
     );
 };
