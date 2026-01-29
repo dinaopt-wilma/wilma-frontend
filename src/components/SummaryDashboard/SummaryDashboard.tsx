@@ -49,18 +49,32 @@ export default function SummaryDashboard({data}: { data: TopicItem[] }) {
         });
 
         return Object.values(summaryMap).sort((a, b) => {
-            const getOrder = (code: string) => {
-                const letter = code[0];
-                const order: Record<string, number> = {E: 0, S: 1, G: 2};
-                return order[letter] ?? 3;
-            };
+            const codeA = a.code;
+            const codeB = b.code;
 
-            const letterCompare = getOrder(a.code) - getOrder(b.code);
-            if (letterCompare !== 0) return letterCompare;
+            const letterMatchA = codeA.match(/^([ESG])/);
+            const letterMatchB = codeB.match(/^([ESG])/);
 
-            const numA = parseInt(a.code.match(/\d+/)?.[0] || "0");
-            const numB = parseInt(b.code.match(/\d+/)?.[0] || "0");
-            return numA - numB;
+            const letterA = letterMatchA?.[1] || '';
+            const letterB = letterMatchB?.[1] || '';
+
+            const letterOrder: Record<string, number> = {'E': 0, 'S': 1, 'G': 2};
+
+            if (letterA && letterB) {
+                const letterComparison = letterOrder[letterA] - letterOrder[letterB];
+                if (letterComparison !== 0) return letterComparison;
+            }
+
+            const subLetterA = codeA.match(/-([A-Z]+)/)?.[1] || '';
+            const subLetterB = codeB.match(/-([A-Z]+)/)?.[1] || '';
+
+            const subLetterComparison = subLetterA.localeCompare(subLetterB);
+            if (subLetterComparison !== 0) return subLetterComparison;
+
+            const numberA = parseInt(codeA.match(/\d+/)?.[0] || '0');
+            const numberB = parseInt(codeB.match(/\d+/)?.[0] || '0');
+
+            return numberA - numberB;
         });
     }, [data]);
 
