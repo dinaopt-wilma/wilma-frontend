@@ -1,5 +1,5 @@
 'use client';
-import React, {createContext, useContext, useEffect, useMemo, useState} from 'react';
+import React, {createContext, useContext, useEffect, useState} from 'react';
 
 interface Colors {
     green: string;
