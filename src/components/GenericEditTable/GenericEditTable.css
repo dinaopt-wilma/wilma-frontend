@@ -30,6 +30,10 @@
     align-items: flex-start;
 }
 
+.table-section-view .dropdown-control {
+    width: 100%;
+}
+
 .table-wrapper {
     flex: 1;
     overflow-x: auto;

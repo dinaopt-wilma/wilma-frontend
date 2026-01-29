@@ -1,11 +1,16 @@
 'use client';
 import React, {useEffect, useMemo, useState} from 'react';
-import {StakeholderCategory} from '@/types/preparation/stakeholder';
+import {Stakeholder, StakeholderCategory} from '@/types/preparation/stakeholder';
 import Plot from "@/components/Plot";
 import {calculateJitteredData} from "@/util/jitter";
 
-const StakeholderMatrix = ({stakeholders = []}) => {
-    const [graphData, setGraphData] = useState(null);
+interface GraphData {
+    data: any[];
+    layout: any;
+}
+
+const StakeholderMatrix = ({stakeholders = []}: { stakeholders: Stakeholder[] }) => {
+    const [graphData, setGraphData] = useState<GraphData | null>(null);
 
     const rootStyles = useMemo(() => getComputedStyle(document.documentElement), []);
     const green = useMemo(
@@ -94,7 +99,7 @@ const StakeholderMatrix = ({stakeholders = []}) => {
         });
     }, [stakeholders]);
 
-    const createTrace = (stakeholders, name, color) => {
+    const createTrace = (stakeholders: any[], name: string, color: any) => {
         return {
             x: stakeholders.map(s => s.x_jittered),
             y: stakeholders.map(s => s.y_jittered),
@@ -109,7 +114,7 @@ const StakeholderMatrix = ({stakeholders = []}) => {
         };
     };
 
-    const createAnnotation = (x, y, text) => ({
+    const createAnnotation = (x: number, y: number, text: string) => ({
         x, y,
         xref: 'x',
         yref: 'y',

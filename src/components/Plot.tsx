@@ -23,6 +23,7 @@ const Plot = ({data = [], layout = {}, config = {}, ...props}: any) => {
 
         return {
             autosize: true,
+            showLegend: true,
             template: isDark ? 'plotly_dark' : 'plotly_white',
             paper_bgcolor: isDark ? '#262727' : primaryColor,
             plot_bgcolor: isDark ? '#262727' : primaryColor,
