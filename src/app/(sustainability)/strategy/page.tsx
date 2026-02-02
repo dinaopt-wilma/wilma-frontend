@@ -76,19 +76,27 @@ export default function Strategy() {
     const renderTapBodyItem = () => {
         return selectedCategory?.strategy_points?.map((point) => (
                 <div key={point.id} className={"point"}>
-                    <input className={"point-checkbox"} type={"checkbox"}
-                           checked={point.is_done}
-                           onChange={() => onCheckboxChange(point)}/>
-                    <span className={"point-name"}>{point.name}:</span>
-                    <span>{point.description}</span>
+                    <div className={"point-header"}>
+                        <input className={"point-checkbox"} type={"checkbox"}
+                               checked={point.is_done}
+                               onChange={() => onCheckboxChange(point)}/>
+                        <div className={"point-content"}>
+                            <span className={"point-name"}>{point.name}: </span>
+                            <span>{point.description}</span>
+                        </div>
+                    </div>
 
                     {point.sub_points && point.sub_points.map((subpoint) => (
                             <div key={subpoint.id} className={"sub-point"}>
-                                <input className={"point-checkbox"} type={"checkbox"}
-                                       checked={subpoint.is_done}
-                                       onChange={() => onCheckboxChange(subpoint)}/>
-                                <span className={"point-name"}>{subpoint.name}:</span>
-                                <span>{subpoint.description}</span>
+                                <div className={"point-header"}>
+                                    <input className={"point-checkbox"} type={"checkbox"}
+                                           checked={subpoint.is_done}
+                                           onChange={() => onCheckboxChange(subpoint)}/>
+                                    <div className={"point-content"}>
+                                        <span className={"point-name"}>{subpoint.name}: </span>
+                                        <span>{subpoint.description}</span>
+                                    </div>
+                                </div>
                             </div>
                     ))}
                 </div>
@@ -124,7 +132,7 @@ export default function Strategy() {
                         <h1>Nachhaltigkeitsstrategie</h1>
                         <span className={"text-container"}>
                             Mit Hilfe einer Nachhaltigkeitsstrategie können Unternehmen einen langfristigen Beitrag definieren,
-                            wie das Unternehmen eine nachhaltige Entwicklung unterstützen kann und wie Sie sich hin-sichtlich
+                            wie das Unternehmen eine nachhaltige Entwicklung unterstützen kann und wie Sie sich hinsichtlich
                             der Nachhaltigkeit weiterentwickeln wollen. Sie legt unter anderem fest, welche Ziele verfolgt
                             werden, wie diese erreicht werden sollen und wie Erfolge überprüft werden können.
                         </span>
