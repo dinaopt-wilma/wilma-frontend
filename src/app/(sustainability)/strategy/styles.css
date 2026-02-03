@@ -39,6 +39,7 @@
 .point-name {
     color: var(--wilma-green);
     font-weight: bold;
+    margin-left: 0;
 }
 
 .point-checkbox {
@@ -92,6 +93,15 @@
 
 .category-item {
     opacity: 85%;
+}
+
+.point-header {
+    display: flex;
+    align-items: baseline;
+}
+
+.point-content {
+    flex: 1;
 }
 
 .selected-category-item {

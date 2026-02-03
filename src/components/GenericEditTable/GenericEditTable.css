@@ -66,10 +66,15 @@
 .table-edit-input {
     width: 100%;
     padding: 0 5px;
+    max-height: 100px;
+    overflow-y: auto;
 }
 
 .text-display {
     overflow-x: auto;
+    white-space: pre-wrap;
+    max-height: 100px;
+    overflow-y: auto;
 }
 
 .table-edit-input-checkbox {
