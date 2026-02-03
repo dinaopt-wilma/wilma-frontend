@@ -39,6 +39,34 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, [onClose]);
 
+    const sortGroupKeys = (keys: string[]) => {
+        return keys.sort((a, b) => {
+            const letterMatchA = a.match(/^([ESG])/);
+            const letterMatchB = b.match(/^([ESG])/);
+
+            const letterA = letterMatchA?.[1] || '';
+            const letterB = letterMatchB?.[1] || '';
+
+            const letterOrder: Record<string, number> = {'E': 0, 'S': 1, 'G': 2};
+
+            if (letterA && letterB) {
+                const letterComparison = letterOrder[letterA] - letterOrder[letterB];
+                if (letterComparison !== 0) return letterComparison;
+            }
+
+            const subLetterA = a.match(/-([A-Z])/)?.[1] || '';
+            const subLetterB = b.match(/-([A-Z])/)?.[1] || '';
+
+            const subLetterComparison = subLetterA.localeCompare(subLetterB);
+            if (subLetterComparison !== 0) return subLetterComparison;
+
+            const numberA = parseInt(a.match(/\d+/)?.[0] || '0');
+            const numberB = parseInt(b.match(/\d+/)?.[0] || '0');
+
+            return numberA - numberB;
+        });
+    };
+
     const subCategoriesByParent = useMemo(() => {
         const map: Record<string, string[]> = {E: [], S: [], G: []};
         data.forEach(item => {
@@ -48,7 +76,7 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
                 if (!map[parent].includes(match[1])) map[parent].push(match[1]);
             }
         });
-        Object.keys(map).forEach(k => map[k].sort());
+        Object.keys(map).forEach(k => map[k] = sortGroupKeys(map[k]));
         return map;
     }, [data]);
 
@@ -81,34 +109,6 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
 
     const toggleTypeFilter = (type: TopicType) => {
         setTypeFilter(prev => prev.includes(type) ? prev.filter(t => t !== type) : [...prev, type]);
-    };
-
-    const sortGroupKeys = (keys: string[]) => {
-        return keys.sort((a, b) => {
-            const letterMatchA = a.match(/^([ESG])/);
-            const letterMatchB = b.match(/^([ESG])/);
-
-            const letterA = letterMatchA?.[1] || '';
-            const letterB = letterMatchB?.[1] || '';
-
-            const letterOrder: Record<string, number> = {'E': 0, 'S': 1, 'G': 2};
-
-            if (letterA && letterB) {
-                const letterComparison = letterOrder[letterA] - letterOrder[letterB];
-                if (letterComparison !== 0) return letterComparison;
-            }
-
-            const subLetterA = a.match(/-([A-Z])/)?.[1] || '';
-            const subLetterB = b.match(/-([A-Z])/)?.[1] || '';
-
-            const subLetterComparison = subLetterA.localeCompare(subLetterB);
-            if (subLetterComparison !== 0) return subLetterComparison;
-
-            const numberA = parseInt(a.match(/\d+/)?.[0] || '0');
-            const numberB = parseInt(b.match(/\d+/)?.[0] || '0');
-
-            return numberA - numberB;
-        });
     };
 
     const filteredData = useMemo(() => {
@@ -213,10 +213,10 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
                                                                     </div>
                                                                     {openDropdowns.has(parent) && (
                                                                             <div className="filter-options filter-options-scrollable"
-                                                                                 style={{paddingLeft: 31}}>
+                                                                                 style={{paddingLeft: 24}}>
                                                                                 {children.map(sub => (
                                                                                         <label key={sub}
-                                                                                               className="filter-checkbox">
+                                                                                               className="filter-checkbox code-filter">
                                                                                             <input type="checkbox"
                                                                                                    checked={subCategoryFilter.includes(sub)}
                                                                                                    onChange={() => toggleChild(sub)}/>

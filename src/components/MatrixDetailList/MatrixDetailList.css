@@ -76,9 +76,9 @@
 }
 
 .filter-options-scrollable {
-    max-height: 80px;
     overflow-y: auto;
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
     gap: 4px;
 }
 
@@ -87,6 +87,11 @@
     align-items: center;
     gap: 6px;
     cursor: pointer;
+}
+
+.code-filter {
+    width: 75px;
+    margin-left: 8px;
 }
 
 .filter-checkbox span {
