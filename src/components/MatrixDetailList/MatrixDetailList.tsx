@@ -5,6 +5,7 @@ import "./MatrixDetailList.css";
 import {TopicType} from "@/types/topic";
 import {TopicItem} from "@/types/topic_details";
 import {IroTable} from "@/components/IROTable/IROTable";
+import {sortTopicCodes} from "@/util/sort";
 
 interface MatrixDetailListProps {
     data: TopicItem[];
@@ -39,44 +40,16 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, [onClose]);
 
-    const sortGroupKeys = (keys: string[]) => {
-        return keys.sort((a, b) => {
-            const letterMatchA = a.match(/^([ESG])/);
-            const letterMatchB = b.match(/^([ESG])/);
-
-            const letterA = letterMatchA?.[1] || '';
-            const letterB = letterMatchB?.[1] || '';
-
-            const letterOrder: Record<string, number> = {'E': 0, 'S': 1, 'G': 2};
-
-            if (letterA && letterB) {
-                const letterComparison = letterOrder[letterA] - letterOrder[letterB];
-                if (letterComparison !== 0) return letterComparison;
-            }
-
-            const subLetterA = a.match(/-([A-Z])/)?.[1] || '';
-            const subLetterB = b.match(/-([A-Z])/)?.[1] || '';
-
-            const subLetterComparison = subLetterA.localeCompare(subLetterB);
-            if (subLetterComparison !== 0) return subLetterComparison;
-
-            const numberA = parseInt(a.match(/\d+/)?.[0] || '0');
-            const numberB = parseInt(b.match(/\d+/)?.[0] || '0');
-
-            return numberA - numberB;
-        });
-    };
-
     const subCategoriesByParent = useMemo(() => {
         const map: Record<string, string[]> = {E: [], S: [], G: []};
         data.forEach(item => {
-            const match = item.esrs_code.match(/^([ESG][A-Z-]*\d+)/);
+            const match = item.esrs_code.match(/^([ESG]([A-Z-]*\d+)?)/);
             if (match) {
                 const parent = match[1][0];
                 if (!map[parent].includes(match[1])) map[parent].push(match[1]);
             }
         });
-        Object.keys(map).forEach(k => map[k] = sortGroupKeys(map[k]));
+        Object.keys(map).forEach(k => map[k] = sortTopicCodes(map[k]));
         return map;
     }, [data]);
 
@@ -116,7 +89,7 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
             if (level !== TopicType.ESRS && !typeFilter.includes(item.type)) return false;
 
             if (subCategoryFilter.length < 1) return false;
-            const subCat = item.esrs_code.match(/^[ESG][A-Z-]*\d+/)?.[0];
+            const subCat = item.esrs_code.match(/^([ESG]([A-Z-]*\d+)?)/)?.[0];
             if (subCategoryFilter.length > 0 && (!subCat || !subCategoryFilter.includes(subCat))) return false;
 
             const materialKey = item.is_material ? "wesentlich" : "nicht_wesentlich";
@@ -134,7 +107,7 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
         const groups: Record<string, TopicItem> = {};
         filteredData.forEach(item => {
             const match = item.esrs_code.match(/^[ESG][A-Z-]*\d+/);
-            const groupKey = match ? match[0] : "Other";
+            const groupKey = match ? match[0] : item.esrs_code[0];
 
             const filteredIros = item.iros
                     .filter(iro => iroTypeFilter.includes(iro.iro_type))
@@ -198,18 +171,19 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
                                                         return (
                                                                 <div key={parent} className="filter-dropdown">
                                                                     <div className="filter-checkbox">
-                                                        <span onClick={() => toggleDropdown(parent)}>
-                                                            <FontAwesomeIcon
-                                                                    icon={openDropdowns.has(parent) ? faChevronDown : faChevronUp}/>
-                                                        </span>
+                                                                        <span onClick={() => toggleDropdown(parent)}>
+                                                                            <FontAwesomeIcon
+                                                                                    icon={openDropdowns.has(parent) ? faChevronDown : faChevronUp}/>
+                                                                        </span>
                                                                         <input type="checkbox" checked={anySelected}
                                                                                onChange={() => toggleParent(parent)}/>
                                                                         <span>
-                                                            {parent === "E" && <><b>E</b>nvironment (<b>E</b>)</>}
+                                                                            {parent === "E" && <><b>E</b>nvironment
+                                                                                (<b>E</b>)</>}
                                                                             {parent === "S" && <><b>S</b>ocial (<b>S</b>)</>}
                                                                             {parent === "G" && <><b>G</b>overnance
                                                                                 (<b>G</b>)</>}
-                                                        </span>
+                                                                        </span>
                                                                     </div>
                                                                     {openDropdowns.has(parent) && (
                                                                             <div className="filter-options filter-options-scrollable"
@@ -280,21 +254,18 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
                                             <div className="filter-group">
                                                 <label>IRO-Typ:</label>
                                                 <div className="filter-options">
-                                                    <label className="filter-checkbox">
-                                                        <input type="checkbox" checked={iroTypeFilter.includes("Chance")}
-                                                               onChange={() => toggleIroTypeFilter("Chance")}/>
-                                                        <span>Chance</span>
-                                                    </label>
-                                                    <label className="filter-checkbox">
-                                                        <input type="checkbox" checked={iroTypeFilter.includes("Risiko")}
-                                                               onChange={() => toggleIroTypeFilter("Risiko")}/>
-                                                        <span>Risiko</span>
-                                                    </label>
-                                                    <label className="filter-checkbox">
-                                                        <input type="checkbox" checked={iroTypeFilter.includes("Auswirkung")}
-                                                               onChange={() => toggleIroTypeFilter("Auswirkung")}/>
-                                                        <span>Auswirkung</span>
-                                                    </label>
+                                                    {
+                                                        ["Chance", "Risiko", "Auswirkung"].map((iro_type) => {
+                                                            return (
+                                                                    <label className="filter-checkbox" key={iro_type}>
+                                                                        <input type="checkbox"
+                                                                               checked={iroTypeFilter.includes(iro_type)}
+                                                                               onChange={() => toggleIroTypeFilter(iro_type)}/>
+                                                                        <span>{iro_type}</span>
+                                                                    </label>
+                                                            )
+                                                        })
+                                                    }
                                                 </div>
                                             </div>
                                         </div>
@@ -304,7 +275,7 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
                     </div>
 
                     <div className="modal-content">
-                        {sortGroupKeys(Object.keys(groupedData))
+                        {sortTopicCodes(Object.keys(groupedData))
                                 .map(groupKey => {
                                     const item = groupedData[groupKey];
                                     return (
@@ -328,12 +299,7 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
 
                                                 {expandedGroups.has(groupKey) && (
                                                         <div className="topic-content">
-                                                            <IroTable
-                                                                    iros={item.iros.map(iro => ({
-                                                                        item,
-                                                                        iro,
-                                                                    }))}
-                                                            />
+                                                            <IroTable iros={item.iros.map(iro => ({item, iro}))}/>
                                                         </div>
                                                 )}
                                             </div>
