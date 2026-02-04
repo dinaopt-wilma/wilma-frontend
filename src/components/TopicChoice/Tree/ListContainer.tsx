@@ -55,21 +55,19 @@ export const ListContainer: React.FC<ListContainerProps> = ({
     return (
             <div className="list-wrapper">
                 <div className="list-header">
-                    {
-                        page > 0 ? (
-                                <button
-                                        onClick={handlePreviousPage}
-                                        className="w-[30px] flex justify-center"
-                                >
-                                    <FontAwesomeIcon icon={faAngleLeft}/>
-                                </button>
-                        ) : (
-                                <div className="w-[30px]"/>
-                        )
-                    }
+                    {page > 0 ? (
+                            <button
+                                    onClick={handlePreviousPage}
+                                    className="w-[30px] flex justify-center"
+                            >
+                                <FontAwesomeIcon icon={faAngleLeft}/>
+                            </button>
+                    ) : (
+                            <div className="w-[30px]"/>
+                    )}
 
                     <div className="mr-[30px]">
-                        <div className="flex flex-row text-center items-center gap-2">
+                        <div className="flex flex-row text-center items-center">
                             <button onClick={() => setVar(!isExpanded)}>
                                 <FontAwesomeIcon icon={isExpanded ? faAngleDown : faAngleUp}/>
                             </button>
@@ -77,38 +75,32 @@ export const ListContainer: React.FC<ListContainerProps> = ({
                         </div>
                     </div>
 
-                    {
-                        page < totalPages - 1 ? (
-                                <button
-                                        onClick={handleNextPage}
-                                        className="w-[30px] flex justify-center"
-                                >
-                                    <FontAwesomeIcon icon={faAngleRight}/>
-                                </button>
-                        ) : (
-                                <div className="w-[30px]"/>
-                        )
-                    }
+                    {page < totalPages - 1 ? (
+                            <button
+                                    onClick={handleNextPage}
+                                    className="w-[30px] flex justify-center"
+                            >
+                                <FontAwesomeIcon icon={faAngleRight}/>
+                            </button>
+                    ) : (
+                            <div className="w-[30px]"/>
+                    )}
                 </div>
 
-                {
-                        isExpanded && (
-                                <div className="list">
-                                    <ul>
-                                        {
-                                            paginatedTopics.map((item) => (
-                                                    <ListItem
-                                                            key={item.id}
-                                                            item={item}
-                                                            updateTopic={updateTopic}
-                                                            showMaybe={false}
-                                                    />
-                                            ))
-                                        }
-                                    </ul>
-                                </div>
-                        )
-                }
+                {isExpanded && (
+                        <div className="list">
+                            <ul>
+                                {paginatedTopics.map((item) => (
+                                        <ListItem
+                                                key={item.id}
+                                                item={item}
+                                                updateTopic={updateTopic}
+                                                showMaybe={false}
+                                        />
+                                ))}
+                            </ul>
+                        </div>
+                )}
             </div>
     );
 };
