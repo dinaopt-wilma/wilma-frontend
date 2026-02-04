@@ -65,8 +65,7 @@ export const Header = (props: {
                                             </button>)
                                     )}
                                 </>
-                        )
-                }
+                        )}
                 {props.simple && (
                         <Link href={"/documentation"}>
                             <button>Dokumentation</button>
@@ -78,11 +77,7 @@ export const Header = (props: {
                 <Link href={"/about"}>
                     <button>Über Wilma</button>
                 </Link>
-                <button
-                        onClick={() => {
-                            logout();
-                        }}
-                >
+                <button onClick={() => logout()}>
                     Logout
                 </button>
             </header>

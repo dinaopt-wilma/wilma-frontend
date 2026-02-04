@@ -11,7 +11,6 @@ interface ITabMenuProps {
 }
 
 export default function TabMenu({tabs}: ITabMenuProps) {
-
     const [activeIndex, setActiveIndex] = useState<number>(0);
 
     return (

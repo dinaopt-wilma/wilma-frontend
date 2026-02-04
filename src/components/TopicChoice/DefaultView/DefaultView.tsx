@@ -36,55 +36,53 @@ export const DefaultView = ({topics, setTopics, updateTopic}: DefaultViewProps) 
     return (
             <div className={"topics-wrapper"}>
                 <div className={"topics-main"}>
-                    {
-                        done ? (
-                                <div className={"flex flex-col items-center w-full h-full"}>
-                                    <Image
-                                            src="/images/wilma/thumbs_up.png"
-                                            alt="wilma thumbs"
-                                            width={250}
-                                            height={250}
-                                    />
-                                    <FocusOverview topics={topics}/>
-                                    <p className={"text-center"}>
-                                        Sie haben alle Themen erfolgreich bewertet. <br/>
-                                        Sie können jetzt eigene Themen hinzufügen/löschen oder mit den weiteren Schritten fortfahren.
-                                    </p>
-                                    <CustomTopics topics={topics} setTopics={setTopics}/>
+                    {done ? (
+                            <div className={"flex flex-col items-center w-full h-full"}>
+                                <Image
+                                        src="/images/wilma/thumbs_up.png"
+                                        alt="wilma thumbs"
+                                        width={250}
+                                        height={250}
+                                />
+                                <FocusOverview topics={topics}/>
+                                <p className={"text-center"}>
+                                    Sie haben alle Themen erfolgreich bewertet. <br/>
+                                    Sie können jetzt eigene Themen hinzufügen/löschen oder mit den weiteren
+                                    Schritten fortfahren.
+                                </p>
+                                <CustomTopics topics={topics} setTopics={setTopics}/>
+                            </div>
+                    ) : (
+                            <div>
+                                <div className={"method-choice"}>
+                                    <button
+                                            className={list ? 'active' : undefined}
+                                            onClick={() => setList(true)}
+                                            id={"method-choice-list"}
+                                    >
+                                        Liste
+                                    </button>
+                                    <button
+                                            className={!list ? 'active' : undefined}
+                                            onClick={() => setList(false)}
+                                            id={"method-choice-voting"}
+                                    >
+                                        Voting
+                                    </button>
                                 </div>
-                        ) : (
-                                <div>
-                                    <div className={"method-choice"}>
-                                        <button
-                                                className={list ? 'active' : undefined}
-                                                onClick={() => setList(true)}
-                                                id={"method-choice-list"}
-                                        >
-                                            Liste
-                                        </button>
-                                        <button
-                                                className={!list ? 'active' : undefined}
-                                                onClick={() => setList(false)}
-                                                id={"method-choice-voting"}
-                                        >
-                                            Voting
-                                        </button>
-                                    </div>
-                                    {
-                                        list ? (
-                                                <TopicTree
-                                                        topics={topics}
-                                                        updateTopic={updateTopic}
-                                                />
-                                        ) : (
-                                                <TopicCards
-                                                        topics={topics}
-                                                        updateTopic={updateTopic}
-                                                />
-                                        )
-                                    }
-                                </div>
-                        )
+                                {list ? (
+                                        <TopicTree
+                                                topics={topics}
+                                                updateTopic={updateTopic}
+                                        />
+                                ) : (
+                                        <TopicCards
+                                                topics={topics}
+                                                updateTopic={updateTopic}
+                                        />
+                                )}
+                            </div>
+                    )
                     }
                 </div>
                 <div className={"results-container"}>

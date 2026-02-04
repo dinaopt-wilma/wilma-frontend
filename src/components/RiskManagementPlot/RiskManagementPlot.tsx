@@ -168,10 +168,7 @@ export default function RiskManagementPlot() {
     return (
             <div className={"risk-plot-component container"}>
                 <div className={"risk-plot-wrapper"}>
-                    <Plot
-                            data={plotData as any}
-                            layout={layout}
-                    />
+                    <Plot data={plotData as any} layout={layout}/>
                 </div>
 
                 <div className={"risk-plot-sidebar"}>

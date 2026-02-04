@@ -425,16 +425,13 @@ export default function GenericEditTable<T extends { id?: number }>({
                                             {
                                                     api.delete &&
                                                     (<td className='trash-cell'>
-                                                        {
-                                                                isEditing && (
-                                                                        <button onClick={() => handleDeleteRow(index)}>
-                                                                            <FontAwesomeIcon icon={faTrash}/>
-                                                                        </button>
-                                                                )
-                                                        }
+                                                        {isEditing && (
+                                                                <button onClick={() => handleDeleteRow(index)}>
+                                                                    <FontAwesomeIcon icon={faTrash}/>
+                                                                </button>
+                                                        )}
                                                     </td>)
                                             }
-
                                         </tr>
                                 );
                             })}

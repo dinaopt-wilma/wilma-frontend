@@ -121,10 +121,6 @@ export const IROView = ({
         setIros(prev => [...prev, newIRO]);
     }
 
-    function handleTopicClick(topic: full_topic) {
-        setCurrentTopic(topic);
-    }
-
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>, iro: iro) => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
@@ -171,46 +167,42 @@ export const IROView = ({
             <div className={"iro-wrapper"}>
                 <div className={"iro-sidebar"}>
                     <ul>
-                        {
-                            topics.map((topic) => (
-                                    <li
-                                            key={topic.id}
-                                            onClick={() => handleTopicClick(topic)}
-                                            title={topic.comment ?? undefined}
-                                            style={{
-                                                ...(hasTopicIro(topic) ? {color: "var(--wilma-green)"} : {}),
-                                                ...(currentTopic === topic ? {fontWeight: "bold"} : {opacity: "85%"}),
-                                            }}
-                                    >
-                                        <div className={"w-full"}>
-                                            <b>({topic.Topic.code}) {topic.Topic.name}{topic.SubTopic && ":"}</b>
-                                            <br/>
-                                            {topic.SubTopic?.name}{topic.SubSubTopic && ":"} <br/>
-                                            {topic.SubSubTopic?.name}
-                                            <div className={"flex justify-end"}>
-                                                {hasTopicIro(topic) &&
-                                                        <FontAwesomeIcon className={"m-5"} icon={faCheck}/>}
-                                            </div>
+                        {topics.map((topic) => (
+                                <li
+                                        key={topic.id}
+                                        onClick={() => setCurrentTopic(topic)}
+                                        title={topic.comment ?? undefined}
+                                        style={{
+                                            ...(hasTopicIro(topic) ? {color: "var(--wilma-green)"} : {}),
+                                            ...(currentTopic === topic ? {fontWeight: "bold"} : {opacity: "85%"}),
+                                        }}
+                                >
+                                    <div className={"w-full"}>
+                                        <b>({topic.Topic.code}) {topic.Topic.name}{topic.SubTopic && ":"}</b>
+                                        <br/>
+                                        {topic.SubTopic?.name}{topic.SubSubTopic && ":"} <br/>
+                                        {topic.SubSubTopic?.name}
+                                        <div className={"flex justify-end"}>
+                                            {hasTopicIro(topic) &&
+                                                    <FontAwesomeIcon className={"m-5"} icon={faCheck}/>}
                                         </div>
+                                    </div>
 
-                                        {
-                                                !hasTopicIro(topic) && topic.type !== TopicType.VSME_BASE && (
-                                                        <div className={"flex flex-row w-full justify-start"}>
-                                                            <div className={"grow"}/>
-                                                            <button
-                                                                    onClick={(e) => {
-                                                                        e.stopPropagation();
-                                                                        deleteTopic(topic);
-                                                                    }}
-                                                            >
-                                                                <FontAwesomeIcon icon={faTrash}/>
-                                                            </button>
-                                                        </div>
-                                                )
-                                        }
-                                    </li>
-                            ))
-                        }
+                                    {!hasTopicIro(topic) && topic.type !== TopicType.VSME_BASE && (
+                                            <div className={"flex flex-row w-full justify-start"}>
+                                                <div className={"grow"}/>
+                                                <button
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            deleteTopic(topic);
+                                                        }}
+                                                >
+                                                    <FontAwesomeIcon icon={faTrash}/>
+                                                </button>
+                                            </div>
+                                    )}
+                                </li>
+                        ))}
                     </ul>
                 </div>
                 <div className={"iro-content"}>

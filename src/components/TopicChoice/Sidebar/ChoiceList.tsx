@@ -109,52 +109,52 @@ export const ChoiceList = (props: any) => {
 
         props.setTopics(newList);
         await deleteAllIROs(keycloak.token ?? '');
-        await deleteAllIROs(keycloak.token ?? '');
         await resetThreshold(keycloak.token ?? '');
     }
 
-    if (sortedTopics !== null)
-        return (
-                <div className={"choice-list"}>
-                    <a className="m-15 pt-5">Aktuelle Themenliste:</a>
-                    <div className="search-container">
-                        <input
-                                type="text"
-                                placeholder="Thema suchen..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                className="search-input"
-                        />
-                    </div>
-                    <div className="overflow-auto grow">
-                        <ul>
-                            {getFilteredTopics().map((item: full_topic, index: number) => {
-                                let cur_topic: sub_topic | sub_sub_topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic;
-                                if (item.status === null)
-                                    return null;
-                                return (
-                                        <li
-                                                className={getTopicClass(item)}
-                                                key={index}
-                                                onClick={() => resetChoice(item)}
-                                                title={item.comment ?? undefined}
-                                        >
-                                            ({item.Topic.code}) {item.Topic.name}{cur_topic !== null ? ":" : ""} {cur_topic?.name}
-                                        </li>
-                                );
-                            })}
-                        </ul>
-                    </div>
-                    <button onClick={() => setIsDialogueOpen(true)} className="mb-5 mt-5">
-                        Datenbank zurücksetzen
-                    </button>
+    if (sortedTopics === null) return null;
 
-                    <ConfirmationDialogue
-                            isOpen={isDialogueOpen}
-                            message="Dies wird alle Ihre Themenauswahlen, IROs und IRO Bewertungen löschen. Möchten Sie fortfahren?"
-                            onConfirm={resetAllChoices}
-                            onCancel={() => setIsDialogueOpen(false)}
+    return (
+            <div className={"choice-list"}>
+                <a className="m-15 pt-5">Aktuelle Themenliste:</a>
+                <div className="search-container">
+                    <input
+                            type="text"
+                            placeholder="Thema suchen..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="search-input"
                     />
                 </div>
-        );
+                <div className="overflow-auto grow">
+                    <ul>
+                        {getFilteredTopics().map((item: full_topic, index: number) => {
+                            let cur_topic: sub_topic | sub_sub_topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic;
+                            if (item.status === null)
+                                return null;
+                            return (
+                                    <li
+                                            className={getTopicClass(item)}
+                                            key={index}
+                                            onClick={() => resetChoice(item)}
+                                            title={item.comment ?? undefined}
+                                    >
+                                        ({item.Topic.code}) {item.Topic.name}{cur_topic !== null ? ":" : ""} {cur_topic?.name}
+                                    </li>
+                            );
+                        })}
+                    </ul>
+                </div>
+                <button onClick={() => setIsDialogueOpen(true)} className="mb-5 mt-5">
+                    Datenbank zurücksetzen
+                </button>
+
+                <ConfirmationDialogue
+                        isOpen={isDialogueOpen}
+                        message="Dies wird alle Ihre Themenauswahlen, IROs und IRO Bewertungen löschen. Möchten Sie fortfahren?"
+                        onConfirm={resetAllChoices}
+                        onCancel={() => setIsDialogueOpen(false)}
+                />
+            </div>
+    );
 }

@@ -159,119 +159,115 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
                         <div onClick={() => setShowFilters(!showFilters)} style={{cursor: 'pointer'}}>
                             <FontAwesomeIcon icon={showFilters ? faChevronDown : faChevronUp}/> Filter
                         </div>
-                        {
-                                showFilters && (
-                                        <div className="filter-section">
-                                            <div className="filter-group">
-                                                <label>Code:</label>
-                                                <div className="filter-options">
-                                                    {["E", "S", "G"].map(parent => {
-                                                        const children = subCategoriesByParent[parent];
-                                                        const anySelected = children.some(c => subCategoryFilter.includes(c));
-                                                        return (
-                                                                <div key={parent} className="filter-dropdown">
-                                                                    <div className="filter-checkbox">
+                        {showFilters && (
+                                <div className="filter-section">
+                                    <div className="filter-group">
+                                        <label>Code:</label>
+                                        <div className="filter-options">
+                                            {["E", "S", "G"].map(parent => {
+                                                const children = subCategoriesByParent[parent];
+                                                const anySelected = children.some(c => subCategoryFilter.includes(c));
+                                                return (
+                                                        <div key={parent} className="filter-dropdown">
+                                                            <div className="filter-checkbox">
                                                                         <span onClick={() => toggleDropdown(parent)}>
                                                                             <FontAwesomeIcon
                                                                                     icon={openDropdowns.has(parent) ? faChevronDown : faChevronUp}/>
                                                                         </span>
-                                                                        <input type="checkbox" checked={anySelected}
-                                                                               onChange={() => toggleParent(parent)}/>
-                                                                        <span>
+                                                                <input type="checkbox" checked={anySelected}
+                                                                       onChange={() => toggleParent(parent)}/>
+                                                                <span>
                                                                             {parent === "E" && <><b>E</b>nvironment
                                                                                 (<b>E</b>)</>}
-                                                                            {parent === "S" && <><b>S</b>ocial (<b>S</b>)</>}
-                                                                            {parent === "G" && <><b>G</b>overnance
-                                                                                (<b>G</b>)</>}
+                                                                    {parent === "S" && <><b>S</b>ocial (<b>S</b>)</>}
+                                                                    {parent === "G" && <><b>G</b>overnance
+                                                                        (<b>G</b>)</>}
                                                                         </span>
+                                                            </div>
+                                                            {openDropdowns.has(parent) && (
+                                                                    <div className="filter-options filter-options-scrollable"
+                                                                         style={{paddingLeft: 24}}>
+                                                                        {children.map(sub => (
+                                                                                <label key={sub}
+                                                                                       className="filter-checkbox code-filter">
+                                                                                    <input type="checkbox"
+                                                                                           checked={subCategoryFilter.includes(sub)}
+                                                                                           onChange={() => toggleChild(sub)}/>
+                                                                                    <span>{sub}</span>
+                                                                                </label>
+                                                                        ))}
                                                                     </div>
-                                                                    {openDropdowns.has(parent) && (
-                                                                            <div className="filter-options filter-options-scrollable"
-                                                                                 style={{paddingLeft: 24}}>
-                                                                                {children.map(sub => (
-                                                                                        <label key={sub}
-                                                                                               className="filter-checkbox code-filter">
-                                                                                            <input type="checkbox"
-                                                                                                   checked={subCategoryFilter.includes(sub)}
-                                                                                                   onChange={() => toggleChild(sub)}/>
-                                                                                            <span>{sub}</span>
-                                                                                        </label>
-                                                                                ))}
-                                                                            </div>
-                                                                    )}
-                                                                </div>
-                                                        );
-                                                    })}
-                                                </div>
-                                            </div>
-
-                                            <div className="filter-group">
-                                                <label>Wesentlichkeit:</label>
-                                                <div className="filter-options">
-                                                    <label className="filter-checkbox">
-                                                        <input type="checkbox"
-                                                               checked={materialityFilter.includes("wesentlich")}
-                                                               onChange={() => toggleMaterialityFilter("wesentlich")}/>
-                                                        <span>Wesentlich</span>
-                                                    </label>
-                                                    <label className="filter-checkbox">
-                                                        <input type="checkbox"
-                                                               checked={materialityFilter.includes("nicht_wesentlich")}
-                                                               onChange={() => toggleMaterialityFilter("nicht_wesentlich")}/>
-                                                        <span>Nicht wesentlich</span>
-                                                    </label>
-                                                </div>
-                                            </div>
-
-                                            {level !== TopicType.ESRS && (
-                                                    <div className="filter-group">
-                                                        <label>Themen:</label>
-                                                        <div className="filter-options">
-                                                            <label className="filter-checkbox">
-                                                                <input type="checkbox"
-                                                                       checked={typeFilter.includes(TopicType.VSME_BASE)}
-                                                                       onChange={() => toggleTypeFilter(TopicType.VSME_BASE)}/>
-                                                                <span>VSME Basis</span>
-                                                            </label>
-                                                            {level === TopicType.VSME_EXTRA && (
-                                                                    <label className="filter-checkbox">
-                                                                        <input type="checkbox"
-                                                                               checked={typeFilter.includes(TopicType.VSME_EXTRA)}
-                                                                               onChange={() => toggleTypeFilter(TopicType.VSME_EXTRA)}/>
-                                                                        <span>VSME Umfassend</span>
-                                                                    </label>
                                                             )}
+                                                        </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+
+                                    <div className="filter-group">
+                                        <label>Wesentlichkeit:</label>
+                                        <div className="filter-options">
+                                            <label className="filter-checkbox">
+                                                <input type="checkbox"
+                                                       checked={materialityFilter.includes("wesentlich")}
+                                                       onChange={() => toggleMaterialityFilter("wesentlich")}/>
+                                                <span>Wesentlich</span>
+                                            </label>
+                                            <label className="filter-checkbox">
+                                                <input type="checkbox"
+                                                       checked={materialityFilter.includes("nicht_wesentlich")}
+                                                       onChange={() => toggleMaterialityFilter("nicht_wesentlich")}/>
+                                                <span>Nicht wesentlich</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    {level !== TopicType.ESRS && (
+                                            <div className="filter-group">
+                                                <label>Themen:</label>
+                                                <div className="filter-options">
+                                                    <label className="filter-checkbox">
+                                                        <input type="checkbox"
+                                                               checked={typeFilter.includes(TopicType.VSME_BASE)}
+                                                               onChange={() => toggleTypeFilter(TopicType.VSME_BASE)}/>
+                                                        <span>VSME Basis</span>
+                                                    </label>
+                                                    {level === TopicType.VSME_EXTRA && (
                                                             <label className="filter-checkbox">
                                                                 <input type="checkbox"
-                                                                       checked={typeFilter.includes(TopicType.VSME_CUSTOM)}
-                                                                       onChange={() => toggleTypeFilter(TopicType.VSME_CUSTOM)}/>
-                                                                <span>Eigene Themen</span>
+                                                                       checked={typeFilter.includes(TopicType.VSME_EXTRA)}
+                                                                       onChange={() => toggleTypeFilter(TopicType.VSME_EXTRA)}/>
+                                                                <span>VSME Umfassend</span>
                                                             </label>
-                                                        </div>
-                                                    </div>
-                                            )}
-
-                                            <div className="filter-group">
-                                                <label>IRO-Typ:</label>
-                                                <div className="filter-options">
-                                                    {
-                                                        ["Chance", "Risiko", "Auswirkung"].map((iro_type) => {
-                                                            return (
-                                                                    <label className="filter-checkbox" key={iro_type}>
-                                                                        <input type="checkbox"
-                                                                               checked={iroTypeFilter.includes(iro_type)}
-                                                                               onChange={() => toggleIroTypeFilter(iro_type)}/>
-                                                                        <span>{iro_type}</span>
-                                                                    </label>
-                                                            )
-                                                        })
-                                                    }
+                                                    )}
+                                                    <label className="filter-checkbox">
+                                                        <input type="checkbox"
+                                                               checked={typeFilter.includes(TopicType.VSME_CUSTOM)}
+                                                               onChange={() => toggleTypeFilter(TopicType.VSME_CUSTOM)}/>
+                                                        <span>Eigene Themen</span>
+                                                    </label>
                                                 </div>
                                             </div>
-                                        </div>
+                                    )}
 
-                                )
-                        }
+                                    <div className="filter-group">
+                                        <label>IRO-Typ:</label>
+                                        <div className="filter-options">
+                                            {["Chance", "Risiko", "Auswirkung"].map((iro_type) => {
+                                                return (
+                                                        <label className="filter-checkbox" key={iro_type}>
+                                                            <input type="checkbox"
+                                                                   checked={iroTypeFilter.includes(iro_type)}
+                                                                   onChange={() => toggleIroTypeFilter(iro_type)}/>
+                                                            <span>{iro_type}</span>
+                                                        </label>
+                                                )
+                                            })}
+                                        </div>
+                                    </div>
+                                </div>
+
+                        )}
                     </div>
 
                     <div className="modal-content">
