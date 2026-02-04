@@ -53,15 +53,16 @@ export default function GenericEditTable<T extends { id?: number }>({
     const firstInputRefs = useRef<(HTMLInputElement | HTMLTextAreaElement | null)[]>([]);
 
     const loadItems = async () => {
-        api.getAll(keycloak.token ?? '').then((r) => {
-            setItems(r);
-            onItemsChange?.(r);
-        }).catch(() => setError('Fehler beim Laden'));
+        api.getAll(keycloak.token ?? '').then(setItems).catch(() => setError('Fehler beim Laden'));
     };
 
     useEffect(() => {
         loadItems();
     }, []);
+
+    useEffect(() => {
+        onItemsChange?.(items);
+    }, [items]);
 
     const handleEditClick = () => {
         setEditedItems([...items]);
@@ -100,11 +101,7 @@ export default function GenericEditTable<T extends { id?: number }>({
                 undoStack.push({index: index, eventType: "delete", item: rowToDelete});
                 const newEdited = editedItems.filter((_, i) => i !== index);
                 setEditedItems(newEdited);
-                setItems(prev => {
-                    const updated = prev.filter(row => row.id !== rowToDelete.id);
-                    onItemsChange?.(updated);
-                    return updated;
-                });
+                setItems(prev => prev.filter(row => row.id !== rowToDelete.id));
             } catch {
                 setError('Zeile konnte nicht gelöscht werden.');
                 setTimeout(() => setError(null), 5000);
@@ -175,11 +172,7 @@ export default function GenericEditTable<T extends { id?: number }>({
                             updated[index] = {...prev[index], ...updatedRow};
                             return updated;
                         });
-                        setItems(prev => {
-                            const updated = prev.map(row => row.id === editedRow.id ? {...row, ...updatedRow} : row);
-                            onItemsChange?.(updated);
-                            return updated;
-                        });
+                        setItems(prev => prev.map(row => row.id === editedRow.id ? {...row, ...updatedRow} : row));
                     }
                 }
             } else {
@@ -194,11 +187,7 @@ export default function GenericEditTable<T extends { id?: number }>({
                         return updated;
                     });
 
-                    setItems(prev => {
-                        const updated = [...prev, newRow];
-                        onItemsChange?.(updated);
-                        return updated;
-                    });
+                    setItems(prev => [...prev, newRow]);
                 }
             }
         } catch (err) {
