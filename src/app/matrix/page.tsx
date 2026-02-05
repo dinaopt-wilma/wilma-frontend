@@ -168,6 +168,24 @@ export default function MatrixView() {
                     title: {text: "Outside-In<br>(Finanzielle Wesentlichkeit)", font: {size: 18},},
                     dtick: 0.5,
                 },
+                shapes: [
+                    topicLevel === TopicType.ESRS && {
+                        type: "line",
+                        x0: threshold.inside_out_threshold,
+                        x1: threshold.inside_out_threshold,
+                        y0: 0,
+                        y1: threshold.outside_in_threshold,
+                        line: {color: "gray", dash: "dot", width: 2},
+                    },
+                    topicLevel === TopicType.ESRS && {
+                        type: "line",
+                        y0: threshold.outside_in_threshold,
+                        y1: threshold.outside_in_threshold,
+                        x0: 0,
+                        x1: threshold.inside_out_threshold,
+                        line: {color: "gray", dash: "dot", width: 2},
+                    },
+                ],
                 margin: {l: 140, r: 50, t: 50, b: 70},
                 showlegend: false,
             }), [threshold, topicLevel]
@@ -175,7 +193,7 @@ export default function MatrixView() {
 
     const detailListData = useMemo<TopicItem[]>(() => {
         return prepareTopicItems(groupedByTopic, topicLevel!, threshold!);
-    }, [groupedByTopic]);
+    }, [groupedByTopic, threshold]);
 
     if (loading) return <div className="matrix-page">Lade Daten...</div>;
     if (error) return <div className="matrix-page">{error}</div>;
