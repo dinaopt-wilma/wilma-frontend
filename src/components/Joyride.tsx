@@ -1,4 +1,4 @@
-import ReactJoyride, {ACTIONS, CallBackProps, EVENTS, STATUS} from "react-joyride";
+import ReactJoyride, {ACTIONS, CallBackProps, EVENTS, STATUS} from "react-joyride-react19-compat";
 import React, {useState} from "react";
 
 interface JoyrideProps {
