@@ -1,0 +1,46 @@
+import {TopicType} from "@/types/topic";
+import {threshold} from "@/types/matrix";
+import {GroupedTopic} from "@/util/group";
+import {calculateExternalImpact, calculateFinancialImpact} from "@/util/impacts";
+
+export const classifyStatus = (x: number, y: number, topicLevel: TopicType, threshold: threshold) => {
+    if (topicLevel !== TopicType.ESRS) return "wesentlich";
+    return y >= threshold.inside_out_threshold || x >= threshold.outside_in_threshold
+        ? "wesentlich"
+        : "unwesentlich";
+};
+
+export const prepareTopicItems = (topics: GroupedTopic[], topicLevel: TopicType, threshold: threshold) => {
+    return topics.map(({topic, type, ratings}) => {
+        const financialImpact = calculateFinancialImpact(ratings);
+        const externalImpact = calculateExternalImpact(ratings);
+
+        return {
+            id: topic.id!,
+            esrs_code: topic.code,
+            type: type,
+            topic_name: topic.name,
+            outside_in: financialImpact,
+            inside_out: externalImpact,
+            is_material: classifyStatus(financialImpact, externalImpact, topicLevel, threshold) === "wesentlich",
+            remarks: "",
+            iros: ratings.map((r: any) => ({
+                iro_name: r.text,
+                iro_type: r.type,
+                rating: {
+                    id: r.id,
+                    financial_impact: r.financial_impact,
+                    financial_probability: r.financial_probability,
+                    impact_extent: r.impact_extent,
+                    impact_scope: r.impact_scope,
+                    impact_severity: r.impact_severity,
+                    impact_probability: r.impact_probability,
+                    impact_immutability: r.impact_immutability,
+                    is_reality: r.is_reality,
+                    is_positive: r.is_positive,
+                    comment: r.comment
+                }
+            }))
+        };
+    });
+}

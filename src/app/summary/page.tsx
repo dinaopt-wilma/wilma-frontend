@@ -5,9 +5,8 @@ import {keycloak} from "@/auth/keycloak";
 import {matrixRow, threshold} from "@/types/matrix";
 import SummaryDashboard from "@/components/SummaryDashboard/SummaryDashboard";
 import {TopicItem} from "@/types/topic_details";
-import {calculateExternalImpact, calculateFinancialImpact} from "@/util/impacts";
-import {groupByTopic, GroupedTopic} from "@/util/group";
-import {classifyStatus} from "@/util/classify_materiality";
+import {groupByTopic} from "@/util/group";
+import {prepareTopicItems} from "@/util/materiality";
 import {useTopicContext} from "@/providers/TopicContextProvider";
 
 export default function Summary() {
@@ -37,45 +36,9 @@ export default function Summary() {
         fetchAllData().then(() => setLoading(false));
     }, []);
 
-
-    const groupedByTopic = useMemo<GroupedTopic[]>(() => {
-        return groupByTopic(rawData);
-    }, [rawData]);
-
     const dashboardData = useMemo<TopicItem[]>(() => {
-        return groupedByTopic.map(({topic, type, ratings}) => {
-            const financialImpact = calculateFinancialImpact(ratings);
-            const externalImpact = calculateExternalImpact(ratings);
-
-            return {
-                id: topic.id!,
-                esrs_code: topic.code,
-                type: type,
-                topic_name: topic.name,
-                outside_in: financialImpact,
-                inside_out: externalImpact,
-                is_material: classifyStatus(financialImpact, externalImpact, topicLevel!, threshold!) === "wesentlich",
-                remarks: "",
-                iros: ratings.map((r: any) => ({
-                    iro_name: r.text || 'Unnamed IRO',
-                    iro_type: r.type,
-                    rating: {
-                        id: r.id,
-                        financial_impact: r.financial_impact,
-                        financial_probability: r.financial_probability,
-                        impact_extent: r.impact_extent,
-                        impact_scope: r.impact_scope,
-                        impact_severity: r.impact_severity,
-                        impact_probability: r.impact_probability,
-                        impact_immutability: r.impact_immutability,
-                        is_reality: r.is_reality,
-                        is_positive: r.is_positive,
-                        comment: r.comment
-                    }
-                }))
-            };
-        });
-    }, [groupedByTopic, calculateFinancialImpact, calculateExternalImpact]);
+        return prepareTopicItems(groupByTopic(rawData), topicLevel!, threshold!);
+    }, [rawData]);
 
     if (loading) {
         return (
