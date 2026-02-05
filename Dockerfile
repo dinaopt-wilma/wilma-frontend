@@ -12,7 +12,7 @@ WORKDIR /usr/src/app
 
 # install dependencies
 COPY package*.json ./
-RUN npm install --force
+RUN npm install
 
 # build
 COPY . .
