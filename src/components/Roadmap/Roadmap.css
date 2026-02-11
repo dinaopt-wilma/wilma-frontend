@@ -1,0 +1,97 @@
+.roadmap-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 20px 50px;
+    overflow-y: auto;
+}
+
+.roadmap-grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 50px;
+    width: 100%;
+    position: relative;
+}
+
+.roadmap-step-card {
+    position: relative;
+    border-radius: 10px;
+    border-top: 5px solid var(--wilma-green);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    z-index: 2;
+    align-self: start;
+    width: 100%;
+}
+
+.roadmap-step-logo {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.roadmap-phase-badge {
+    background-color: var(--wilma-light-blue);
+    color: var(--wilma-dark-blue);
+    padding: 5px 15px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    display: inline-block;
+}
+
+.roadmap-step-title {
+    color: var(--wilma-green);
+    margin-bottom: 10px;
+}
+
+.roadmap-step-description {
+    margin-bottom: 15px;
+    flex-grow: 1;
+    transition: all 0.3s ease;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    max-width: 100%;
+}
+
+.roadmap-step-description-collapsed {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.roadmap-step-description-expanded {
+    display: block;
+    overflow: visible;
+}
+
+.roadmap-read-more-button {
+    color: var(--wilma-green);
+    text-decoration: underline;
+}
+
+.roadmap-read-more-button:hover {
+    opacity: 0.8;
+}
+
+.roadmap-svg-container {
+    position: absolute;
+    z-index: 1;
+    overflow: visible;
+}
+
+.roadmap-connector-path {
+    stroke: var(--wilma-lighter-grey);
+    stroke-width: 4;
+    fill: none;
+}

@@ -1,0 +1,19 @@
+.faq-container {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    margin: 0 auto;
+    max-width: 1280px;
+}
+
+.answer-button {
+    color: var(--wilma-green);
+    padding: 0;
+    text-decoration: underline;
+}
+
+.faq-container h2 {
+    color: var(--wilma-green);
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+}

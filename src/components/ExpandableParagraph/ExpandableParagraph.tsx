@@ -1,5 +1,4 @@
-"use client";
-
+"use client"
 import React, {useState, useRef, useEffect, ReactNode} from "react";
 import "@/components/ExpandableParagraph/ExpandableParagraph.css";
 
