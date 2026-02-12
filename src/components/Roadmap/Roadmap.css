@@ -18,6 +18,7 @@
 .roadmap-step-card {
     position: relative;
     border-radius: 10px;
+    border: 1px solid var(--wilma-lighter-grey);
     border-top: 5px solid var(--wilma-green);
     padding: 10px;
     display: flex;
@@ -25,7 +26,7 @@
     align-items: center;
     text-align: center;
     z-index: 2;
-    align-self: start;
+    height: 100%;
     width: 100%;
 }
 
@@ -33,8 +34,6 @@
     position: absolute;
     top: 8px;
     right: 8px;
-    width: 60px;
-    height: 60px;
     object-fit: contain;
     pointer-events: none;
 }
@@ -56,32 +55,10 @@
 .roadmap-step-description {
     margin-bottom: 15px;
     flex-grow: 1;
-    transition: all 0.3s ease;
     word-wrap: break-word;
     overflow-wrap: break-word;
     hyphens: auto;
     max-width: 100%;
-}
-
-.roadmap-step-description-collapsed {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.roadmap-step-description-expanded {
-    display: block;
-    overflow: visible;
-}
-
-.roadmap-read-more-button {
-    color: var(--wilma-green);
-    text-decoration: underline;
-}
-
-.roadmap-read-more-button:hover {
-    opacity: 0.8;
 }
 
 .roadmap-svg-container {
