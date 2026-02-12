@@ -6,16 +6,16 @@ export interface GroupedTopic {
     ratings: any[];
 }
 
-export const groupByTopic = (rawData: any[]): GroupedTopic[] => {
+export const groupByTopic = (rawData: any[], bySubs: boolean = false): GroupedTopic[] => {
     const topicMap = new Map<number, GroupedTopic>();
 
     rawData.forEach(row => {
-        const topicId = row.topic.id;
+        const topicId = bySubs ? row.full_topic.id : row.topic.id;
         if (!topicId) return;
 
         if (!topicMap.has(topicId)) {
             topicMap.set(topicId, {
-                topic: row.topic,
+                topic: bySubs ? row : row.topic,
                 type: row.full_topic.type!,
                 ratings: []
             });

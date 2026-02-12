@@ -13,13 +13,18 @@ interface MatrixDetailListProps {
     onClose: () => void;
 }
 
+interface HierarchicalNode {
+    fullTopic: TopicItem;
+    children: Map<string, HierarchicalNode>;
+}
+
 export default function MatrixDetailList({data, level, onClose}: MatrixDetailListProps) {
     const [searchQuery, setSearchQuery] = useState("");
     const [materialityFilter, setMaterialityFilter] = useState<string[]>(["wesentlich", "nicht_wesentlich"]);
     const [subCategoryFilter, setSubCategoryFilter] = useState<string[]>([]);
     const [iroTypeFilter, setIroTypeFilter] = useState<string[]>(["Chance", "Risiko", "Auswirkung"]);
     const [typeFilter, setTypeFilter] = useState<TopicType[]>([]);
-    const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
+    const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set());
     const [openDropdowns, setOpenDropdowns] = useState<Set<string>>(new Set(["E", "S", "G"]));
     const [showFilters, setShowFilters] = useState<boolean>(false);
 
@@ -43,6 +48,7 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
     const subCategoriesByParent = useMemo(() => {
         const map: Record<string, string[]> = {E: [], S: [], G: []};
         data.forEach(item => {
+            if (!item.esrs_code) return;
             const match = item.esrs_code.match(/^([ESG]([A-Z-]*\d+)?)/);
             if (match) {
                 const parent = match[1][0];
@@ -89,55 +95,170 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
             if (level !== TopicType.ESRS && !typeFilter.includes(item.type)) return false;
 
             if (subCategoryFilter.length < 1) return false;
-            const subCat = item.esrs_code.match(/^([ESG]([A-Z-]*\d+)?)/)?.[0];
-            if (subCategoryFilter.length > 0 && (!subCat || !subCategoryFilter.includes(subCat))) return false;
+            if (item.esrs_code) {
+                const subCat = item.esrs_code.match(/^([ESG]([A-Z-]*\d+)?)/)?.[0];
+                if (subCategoryFilter.length > 0 && (!subCat || !subCategoryFilter.includes(subCat))) return false;
+            }
 
             const materialKey = item.is_material ? "wesentlich" : "nicht_wesentlich";
             if (!materialityFilter.includes(materialKey)) return false;
 
             if (searchQuery.trim()) {
                 const query = searchQuery.toLowerCase();
-                return item.topic_name.toLowerCase().includes(query) || item.esrs_code.toLowerCase().includes(query);
+                const codeMatch = item.esrs_code ? item.esrs_code.toLowerCase().includes(query) : false;
+                return item.topic_name.toLowerCase().includes(query) || codeMatch;
             }
             return true;
         });
     }, [data, searchQuery, materialityFilter, subCategoryFilter, typeFilter, level]);
 
-    const groupedData = useMemo<Record<string, TopicItem>>(() => {
-        const groups: Record<string, TopicItem> = {};
+    const hierarchicalData = useMemo(() => {
+        const topLevelMap = new Map<string, HierarchicalNode>();
+
         filteredData.forEach(item => {
-            const match = item.esrs_code.match(/^[ESG][A-Z-]*\d+/);
-            const groupKey = match ? match[0] : item.esrs_code[0];
+            if (!item.full_topic) return;
 
-            const filteredIros = item.iros
-                    .filter(iro => iroTypeFilter.includes(iro.iro_type))
-                    .sort((a, b) => {
-                        const typeOrder = ["Chance", "Risiko", "Auswirkung"];
-                        const typeCompare = typeOrder.indexOf(a.iro_type) - typeOrder.indexOf(b.iro_type);
-                        if (typeCompare !== 0) return typeCompare;
-                        return a.iro_name.localeCompare(b.iro_name);
+            const ft = item.full_topic;
+            const topicCode = item.esrs_code || ft.topic.code;
+            const topicKey = topicCode.match(/^[ESG][A-Z-]*\d+/)?.[0] || topicCode;
+
+            if (!topLevelMap.has(topicKey)) {
+                topLevelMap.set(topicKey, {
+                    fullTopic: {
+                        ...item,
+                        topic_name: ft.topic.name,
+                        id: ft.topic.id
+                    },
+                    children: new Map()
+                });
+            }
+
+            const topNode = topLevelMap.get(topicKey)!;
+
+            if (ft.sub_topic) {
+                const subKey = `${topicKey}-sub-${ft.sub_topic.id}`;
+
+                if (!topNode.children.has(subKey)) {
+                    topNode.children.set(subKey, {
+                        fullTopic: {
+                            ...item,
+                            topic_name: ft.sub_topic.name,
+                            id: ft.sub_topic.id
+                        },
+                        children: new Map()
                     });
+                }
 
-            groups[groupKey] = {...item, iros: filteredIros};
+                const subNode = topNode.children.get(subKey)!;
+
+                if (ft.sub_sub_topic) {
+                    const subSubKey = `${subKey}-subsub-${ft.sub_sub_topic.id}`;
+
+                    if (!subNode.children.has(subSubKey)) {
+                        subNode.children.set(subSubKey, {
+                            fullTopic: {
+                                ...item,
+                                topic_name: ft.sub_sub_topic.name,
+                                id: ft.sub_sub_topic.id
+                            },
+                            children: new Map()
+                        });
+                    }
+                }
+            }
         });
-        return groups;
-    }, [filteredData, iroTypeFilter]);
 
-    const getGroupName = (item: TopicItem) => {
-        const parts = item.topic_name.split(" - ");
-        return parts.length > 1 ? parts[0] : item.topic_name;
+        return topLevelMap;
+    }, [filteredData]);
+
+    const getFilteredIros = (item: TopicItem) => {
+        return item.iros
+                .filter(iro => iroTypeFilter.includes(iro.iro_type))
+                .sort((a, b) => {
+                    const typeOrder = ["Chance", "Risiko", "Auswirkung"];
+                    const typeCompare = typeOrder.indexOf(a.iro_type) - typeOrder.indexOf(b.iro_type);
+                    if (typeCompare !== 0) return typeCompare;
+                    return a.iro_name.localeCompare(b.iro_name);
+                });
     };
 
-    const toggleGroup = (groupKey: string) => {
-        setExpandedGroups(prev => {
+    const toggleNode = (nodeKey: string) => {
+        setExpandedNodes(prev => {
             const next = new Set(prev);
-            next.has(groupKey) ? next.delete(groupKey) : next.add(groupKey);
+            next.has(nodeKey) ? next.delete(nodeKey) : next.add(nodeKey);
             return next;
         });
     };
 
     const toggleMaterialityFilter = (mat: string) => {
         setMaterialityFilter(prev => prev.includes(mat) ? prev.filter(m => m !== mat) : [...prev, mat]);
+    };
+
+    const getTopicName = (fullTopic: TopicItem) => {
+        return fullTopic.topic_name;
+    };
+
+    const isNodeMaterial = (node: HierarchicalNode): boolean => {
+        if (node.fullTopic.is_material) return true;
+        for (const child of node.children.values()) {
+            if (isNodeMaterial(child)) return true;
+        }
+        return false;
+    };
+
+    const renderNode = (nodeKey: string, node: HierarchicalNode, depth: number) => {
+        const isExpanded = expandedNodes.has(nodeKey);
+        const hasChildren = node.children.size > 0;
+        const topicName = getTopicName(node.fullTopic);
+        const filteredIros = getFilteredIros(node.fullTopic);
+        const isMaterial = depth === 0 ? isNodeMaterial(node) : node.fullTopic.is_material;
+
+        return (
+                <div key={nodeKey} className="topic-group">
+                    <div className="topic-header" onClick={() => toggleNode(nodeKey)}>
+                        <div className="topic-header-left">
+                            <FontAwesomeIcon icon={isExpanded ? faChevronDown : faChevronUp}/>
+                            <strong>
+                                {depth === 0 && `${nodeKey} - `}
+                                {topicName}
+                            </strong>
+                            {!hasChildren && (
+                                    <span className="group-count">
+                                ({filteredIros.length} IRO{filteredIros.length !== 1 && "s"})
+                            </span>
+                            )}
+                        </div>
+
+                        <div className="topic-header-right">
+                            {!hasChildren && (
+                                    <>
+                                <span className="topic-score">
+                                    Inside-Out: {node.fullTopic.inside_out.toFixed(2)}
+                                </span>
+                                        <span className="topic-score">
+                                    Outside-In: {node.fullTopic.outside_in.toFixed(2)}
+                                </span>
+                                    </>
+                            )}
+                            <span className={`material-badge ${isMaterial ? "material" : "non-material"}`}>
+                            {isMaterial ? "Wesentlich" : "Nicht wesentlich"}
+                        </span>
+                        </div>
+                    </div>
+
+                    {isExpanded && (
+                            <div className="topic-content">
+                                {hasChildren ? (
+                                        sortTopicCodes(Array.from(node.children.keys())).map(childKey =>
+                                                renderNode(childKey, node.children.get(childKey)!, depth + 1)
+                                        )
+                                ) : (
+                                        <IroTable iros={filteredIros.map(iro => ({item: node.fullTopic, iro}))}/>
+                                )}
+                            </div>
+                    )}
+                </div>
+        );
     };
 
     return (
@@ -266,43 +387,15 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
                                         </div>
                                     </div>
                                 </div>
-
                         )}
                     </div>
 
                     <div className="modal-content">
-                        {sortTopicCodes(Object.keys(groupedData))
-                                .map(groupKey => {
-                                    const item = groupedData[groupKey];
-                                    return (
-                                            <div key={groupKey} className="topic-group">
-                                                <div className="topic-header" onClick={() => toggleGroup(groupKey)}>
-                                                    <div className="topic-header-left">
-                                                        <FontAwesomeIcon
-                                                                icon={expandedGroups.has(groupKey) ? faChevronDown : faChevronUp}/>
-                                                        <strong>{groupKey} -{" "}{getGroupName(item)}</strong>
-                                                        <span className="group-count">({item.iros.length} IRO{item.iros.length !== 1 && "s"})</span>
-                                                    </div>
+                        {sortTopicCodes(Array.from(hierarchicalData.keys())).map(topKey =>
+                                renderNode(topKey, hierarchicalData.get(topKey)!, 0)
+                        )}
 
-                                                    <div className="topic-header-right">
-                                                        <span className="topic-score">Inside-Out:{" "}{item.inside_out.toFixed(2)}</span>
-                                                        <span className="topic-score">Outside-In:{" "}{item.outside_in.toFixed(2)}</span>
-                                                        <span className={`material-badge ${item.is_material ? "material" : "non-material"}`}>
-                                                        {item.is_material ? "Wesentlich" : "Nicht wesentlich"}
-                                                    </span>
-                                                    </div>
-                                                </div>
-
-                                                {expandedGroups.has(groupKey) && (
-                                                        <div className="topic-content">
-                                                            <IroTable iros={item.iros.map(iro => ({item, iro}))}/>
-                                                        </div>
-                                                )}
-                                            </div>
-                                    );
-                                })}
-
-                        {Object.keys(groupedData).length === 0 && (
+                        {hierarchicalData.size === 0 && (
                                 <div className="no-results">
                                     Keine Ergebnisse gefunden
                                 </div>

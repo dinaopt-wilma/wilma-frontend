@@ -76,7 +76,7 @@ export default function MatrixView() {
     }, []);
 
     const groupedByTopic = useMemo<GroupedTopic[]>(() => {
-        return groupByTopic(rawData);
+        return groupByTopic(rawData, false);
     }, [rawData]);
 
     const calculatedData = useMemo<CalculatedTopic[]>(() => {
@@ -192,8 +192,9 @@ export default function MatrixView() {
     );
 
     const detailListData = useMemo<TopicItem[]>(() => {
-        return prepareTopicItems(groupedByTopic, topicLevel!, threshold!);
-    }, [groupedByTopic, threshold]);
+        const groupedBySubs = groupByTopic(rawData, true);
+        return prepareTopicItems(groupedBySubs, topicLevel!, threshold!, true);
+    }, [rawData, topicLevel, threshold]);
 
     if (loading) return <div className="matrix-page">Lade Daten...</div>;
     if (error) return <div className="matrix-page">{error}</div>;
