@@ -27,5 +27,5 @@ export const calculateExternalImpact = (ratings: any[]): number => {
         return probability * severity;
     });
 
-    return impacts.reduce((sum, val) => sum + val, 0) / impacts.length;
+    return Math.max(...impacts);
 };

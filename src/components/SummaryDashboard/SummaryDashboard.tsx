@@ -1,7 +1,6 @@
-import React, {useMemo, useState} from "react";
+import React, {useMemo} from "react";
 import "./SummaryDashboard.css";
 import {TopicItem} from "@/types/topic_details";
-import TopicDetailModal from "@/components/SummaryDashboard/TopicDetailModal/TopicDetailModal";
 import "@/components/MatrixDetailList/MatrixDetailList.css";
 import {sortTopicCodes} from "@/util/sort";
 
@@ -16,8 +15,6 @@ export interface TopicSummary {
 }
 
 export default function SummaryDashboard({data}: { data: TopicItem[] }) {
-    const [selectedTopic, setSelectedTopic] = useState<TopicSummary | null>(null);
-
     const topicSummaries = useMemo(() => {
         const summaryMap: Record<string, TopicSummary> = {};
 
@@ -64,11 +61,8 @@ export default function SummaryDashboard({data}: { data: TopicItem[] }) {
             <div className="summary-dashboard">
                 <div className="dashboard-grid">
                     {topicSummaries.map((summary) => (
-                            <div
-                                    key={summary.code}
-                                    className={`topic-card ${summary.isMaterial ? "material" : "non-material"}`}
-                                    onClick={() => setSelectedTopic(summary)}
-                            >
+                            <div key={summary.code}
+                                 className={`topic-card ${summary.isMaterial ? "material" : "non-material"}`}>
                                 <div className="card-header">
                                     <div className="card-category">{getCategoryLabel(summary.code)}</div>
                                     <div className={`card-badge ${summary.isMaterial ? "material" : "non-material"}`}>
@@ -92,18 +86,9 @@ export default function SummaryDashboard({data}: { data: TopicItem[] }) {
                                         <span className="stat-label">{summary.impactsCount === 1 ? "Auswirkung" : "Auswirkungen"}</span>
                                     </div>
                                 </div>
-
-                                <button className="view-details-btn">Details anzeigen</button>
                             </div>
                     ))}
                 </div>
-
-                {selectedTopic && (
-                        <TopicDetailModal
-                                topic={selectedTopic}
-                                onClose={() => setSelectedTopic(null)}
-                        />
-                )}
             </div>
     );
 }

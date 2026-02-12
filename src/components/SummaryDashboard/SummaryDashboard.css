@@ -14,7 +14,6 @@
     background: var(--clr-primary-lt);
     border: 2px solid var(--clr-primary);
     padding: 24px;
-    cursor: pointer;
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
