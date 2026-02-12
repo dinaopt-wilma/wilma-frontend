@@ -235,8 +235,8 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
                             </strong>
                             {!hasChildren && (
                                     <span className="group-count">
-                                ({filteredIros.length} IRO{filteredIros.length !== 1 && "s"})
-                            </span>
+                                        ({filteredIros.length} IRO{filteredIros.length !== 1 && "s"})
+                                    </span>
                             )}
                         </div>
 
