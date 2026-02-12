@@ -90,6 +90,16 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
         setTypeFilter(prev => prev.includes(type) ? prev.filter(t => t !== type) : [...prev, type]);
     };
 
+    const hasVisibleContent = (node: HierarchicalNode): boolean => {
+        if (node.children.size === 0) {
+            return getFilteredIros(node.fullTopic).length > 0;
+        }
+        for (const child of node.children.values()) {
+            if (hasVisibleContent(child)) return true;
+        }
+        return false;
+    };
+
     const filteredData = useMemo(() => {
         return data.filter(item => {
             if (level !== TopicType.ESRS && !typeFilter.includes(item.type)) return false;
@@ -207,6 +217,7 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
     };
 
     const renderNode = (nodeKey: string, node: HierarchicalNode, depth: number) => {
+        if (!hasVisibleContent(node)) return null;
         const isExpanded = expandedNodes.has(nodeKey);
         const hasChildren = node.children.size > 0;
         const topicName = getTopicName(node.fullTopic);
