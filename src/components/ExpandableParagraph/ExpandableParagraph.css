@@ -17,3 +17,8 @@
     padding: 0;
     text-decoration: underline;
 }
+
+.expandable-paragraph-button:hover:enabled {
+    background-color: transparent;
+    color: var(--wilma-green);
+}

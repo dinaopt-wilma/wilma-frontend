@@ -6,7 +6,7 @@ export default function FAQ() {
             <div className={"faq-container"}>
                 <h2>Hinweise</h2>
                 <p>
-                    Bitte prüfen Sie zu Beginn, die für Ihr Unternehmen aktuell gültigen gesetzlichen Regelegungen im
+                    Bitte prüfen Sie zu Beginn die für Ihr Unternehmen aktuell gültigen gesetzlichen Regelungen im
                     Bereich der Nachhaltigkeitsberichterstattung. Selbstverständlich kann die Wesentlichkeitsanalyse
                     auch freiwillig durchgeführt werden.
                 </p>
