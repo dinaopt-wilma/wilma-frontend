@@ -1,4 +1,3 @@
-"use client"
 import {Footer} from "@/components/Footer/Footer";
 import "@/app/introduction/styles.css";
 import {Header} from "@/components/Header/Header";
