@@ -1,0 +1,20 @@
+.introduction-page {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.introduction-page-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: hidden;
+    margin: 0 auto;
+    max-width: 1280px;
+    padding: 0 40px;
+}
+
+.introduction-page .tab-content {
+    overflow: hidden;
+}

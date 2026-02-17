@@ -1,0 +1,74 @@
+.roadmap-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 20px 50px;
+    overflow-y: auto;
+}
+
+.roadmap-grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 50px;
+    width: 100%;
+    position: relative;
+}
+
+.roadmap-step-card {
+    position: relative;
+    border-radius: 10px;
+    border: 1px solid var(--wilma-lighter-grey);
+    border-top: 5px solid var(--wilma-green);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    z-index: 2;
+    height: 100%;
+    width: 100%;
+}
+
+.roadmap-step-logo {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.roadmap-phase-badge {
+    background-color: var(--wilma-light-blue);
+    color: var(--wilma-dark-blue);
+    padding: 5px 15px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    display: inline-block;
+}
+
+.roadmap-step-title {
+    color: var(--wilma-green);
+    margin-bottom: 10px;
+}
+
+.roadmap-step-description {
+    margin-bottom: 15px;
+    flex-grow: 1;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    max-width: 100%;
+}
+
+.roadmap-svg-container {
+    position: absolute;
+    z-index: 1;
+    overflow: visible;
+}
+
+.roadmap-connector-path {
+    stroke: var(--wilma-lighter-grey);
+    stroke-width: 4;
+    fill: none;
+}

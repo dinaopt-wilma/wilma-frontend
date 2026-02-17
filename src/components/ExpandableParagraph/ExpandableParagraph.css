@@ -1,0 +1,24 @@
+.expandable-paragraph-content {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.expandable-paragraph-content-expanded {
+    -webkit-line-clamp: unset;
+    display: block;
+    overflow: visible;
+}
+
+.expandable-paragraph-button {
+    color: var(--wilma-green);
+    padding: 0;
+    text-decoration: underline;
+}
+
+.expandable-paragraph-button:hover:enabled {
+    background-color: transparent;
+    color: var(--wilma-green);
+}
