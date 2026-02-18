@@ -11,7 +11,7 @@ export const questions = [
     },
     {
         question: "Wie erfolgt eine Aktualisierung der Wesentlichkeitsanalyse?",
-        answer: "Bewertungen überprüfen, IROs aktualisieren, Zeithorizonte neu bestimmen etc."
+        answer: "IROs aktualisieren, Bewertungen überprüfen, Zeithorizonte neu bestimmen etc."
     },
     {
         question: "Wie geht es weiter nach der Durchführung der Wesentlichkeitsanalyse?",
@@ -21,6 +21,6 @@ export const questions = [
         question: "Gibt es eine Möglichkeit, sich mit anderen Unternehmen auszutauschen?",
         answer: "Über beispielsweise Branchenverbände und regionale themenspezifische Veranstaltungen können Sie sich " +
             "mit anderen Unternehmen austauschen. Auch eine Online-Recherche zu bereits veröffentlichten" +
-            " Nachhaltigkeitsberichten nach den diversen Standards und durchgeführten Wesentlichkeitsanalysen können hilfreich sein."
+            " Nachhaltigkeitsberichten nach den diversen Standards und bereits durchgeführten Wesentlichkeitsanalysen kann hilfreich sein."
     },
 ]
