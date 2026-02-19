@@ -58,4 +58,4 @@ docker run -d -it --name wilma-frontend -p 3000:3000 wilma/frontend
 ...append any desired config with the `-e` flag.
 
 ## Package audits
-Last package audit was done on 11.02.2026 and reported 0 vulnerabilities.
+Last package audit was done on 19.02.2026 and reported 0 vulnerabilities.
