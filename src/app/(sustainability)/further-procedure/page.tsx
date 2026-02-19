@@ -1,6 +1,8 @@
 import NavButtons from "@/components/NavButtons/NavButtons";
 import React from "react";
 import "@/app/(sustainability)/further-procedure/styles.css"
+import Image from "next/image";
+import Link from "next/link";
 
 export default function FurtherProcedure() {
     return (
@@ -46,6 +48,15 @@ export default function FurtherProcedure() {
                            href={"https://www.efrag.org/en"}>
                             https://www.efrag.org/en
                         </a>
+                    </div>
+
+                    <div className={"outro"}>
+                        <Link href={"/dino"}>
+                            <Image src={"/images/wilma/thumbs_up.png"} alt={"Wilma Thumbs Up"} width={200}
+                                   height={200}/>
+                        </Link>
+                        Herzlichen Glückwunsch! <br/>
+                        Sie haben alle Schritte erfolgreich abgeschlossen!
                     </div>
                 </div>
 

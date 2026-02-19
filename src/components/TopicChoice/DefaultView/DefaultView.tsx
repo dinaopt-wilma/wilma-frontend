@@ -23,6 +23,8 @@ export const DefaultView = ({topics, setTopics, updateTopic}: DefaultViewProps) 
 
     const [currentProgress, setCurrentProgress] = useState(0);
     const [totalProgress, setTotalProgress] = useState(0);
+    const [message, setMessage] = useState("");
+    const [prevPercentage, setPrevPercentage] = useState(100);
 
     const {done} = useTopicContext();
 
@@ -30,12 +32,39 @@ export const DefaultView = ({topics, setTopics, updateTopic}: DefaultViewProps) 
         getProgress("topic", keycloak.token ?? '').then((r: progress) => {
             setCurrentProgress(r.current);
             setTotalProgress(r.total);
+
+            const percentage = (r.current / r.total) * 100;
+
+            switch (true) {
+                case prevPercentage < 25:
+                    if (percentage >= 25) setMessage("Weiter so!");
+                    break;
+                case prevPercentage < 50:
+                    if (percentage >= 50) setMessage("Halbzeit!");
+                    break;
+                case prevPercentage < 75:
+                    if (percentage >= 75) setMessage("Fast geschafft!");
+                    break;
+            }
+
+            setPrevPercentage(percentage);
         });
     }, [topics]);
+
+    useEffect(() => {
+        console.log(message);
+        if (message !== "") setTimeout(() => setMessage(""), 1250);
+    }, [message]);
 
     return (
             <div className={"topics-wrapper"}>
                 <div className={"topics-main"}>
+                    {message !== "" && (
+                            <div className={"topics-motivation"}>
+                                <Image src={"/images/wilma/thumbs_up.png"} alt={"Wilma Idea"} width={250} height={250}/>
+                                {message}
+                            </div>
+                    )}
                     {done ? (
                             <div className={"flex flex-col items-center w-full h-full"}>
                                 <Image

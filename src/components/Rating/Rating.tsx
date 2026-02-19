@@ -16,6 +16,7 @@ import {TYPES_ORDER} from "@/constants/order";
 import "./Rating.css";
 import {full_topic} from "@/types/topic";
 import {sortTopics} from "@/util/sort";
+import Empty from "@/components/Empty/Empty";
 
 type JoinedIro = {
     iro: iro;
@@ -219,9 +220,7 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
 
                     <div className="rating-field-wrapper">
                         {currentIros.length === 0 ? (
-                                <div className="rating-empty">
-                                    Kein IRO gewählt.
-                                </div>
+                                <Empty text={"Keine IROs hinzugefügt."}/>
                         ) : (
                                 selectedIro && (
                                         <RatingField

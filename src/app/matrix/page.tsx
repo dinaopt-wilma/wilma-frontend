@@ -247,7 +247,7 @@ export default function MatrixView() {
                                     <h3>Bemerkungen:</h3>
                                     <TextareaAutosize
                                             style={{width: '100%', padding: "5px"}}
-                                            value={threshold.remark}
+                                            value={threshold.remark ?? ""}
                                             onChange={handleThresholdChange("remark")}
                                             minRows={3}
                                             placeholder={"Hier können Sie optional Bemerkungen hinterlassen"}
