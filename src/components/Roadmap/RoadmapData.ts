@@ -7,7 +7,7 @@ export type RoadmapStep = {
 export const roadmapSteps: RoadmapStep[] = [
     {
         title: "Vorbereitungen",
-        description: "In dieser Phase wird u.a. das Projektteam zusammengestellt, Zuständigkeiten festgelegt und die" +
+        description: "In dieser Phase wird u.a. das Projektteam zusammengestellt, Zuständigkeiten festgelegt und die " +
             "organisatorischen Grundlagen für die Nachhaltigkeitsberichterstattung geschaffen.",
         inWilma: true
     },
@@ -19,7 +19,7 @@ export const roadmapSteps: RoadmapStep[] = [
     },
     {
         title: "Stakeholder",
-        description: "Hier werden die relevanten internen und externen Anspruchsgruppen identifiziert, analysiert " +
+        description: "Hier werden die relevanten Anspruchsgruppen identifiziert, analysiert " +
             "und über das geplante Vorgehen informiert bzw. aktiv mit einbezogen.",
         inWilma: true
     },
@@ -37,7 +37,7 @@ export const roadmapSteps: RoadmapStep[] = [
     },
     {
         title: "Datensammlung (KPIs)",
-        description: "Hier werden die für die Berichterstattung relevanten Kennzahlen identifiziert und erhoben. " +
+        description: "Hier werden, die für die Berichterstattung relevanten Kennzahlen identifiziert und erhoben. " +
             "Die Durchführung von GAP-Analysen ist hierbei sinnvoll. Mit diesen Kennzahlen können Fortschritte gemessen werden",
         inWilma: false
     },
@@ -48,7 +48,7 @@ export const roadmapSteps: RoadmapStep[] = [
     },
     {
         title: "Veröffentlichung",
-        description: "Um Transparenz zu schaffen, werden die Ergebnisse und der Bericht an Stakeholder kommuniziert und der Öffentlichkeit zugänglich gemacht.",
+        description: "Um Transparenz zu schaffen, können die Ergebnisse und der Bericht an Stakeholder kommuniziert und der Öffentlichkeit zugänglich gemacht werden.",
         inWilma: false
     },
     {

@@ -21,7 +21,8 @@ export default function About() {
                         Für einen Nachhaltigkeitsbericht ist die Wesentlichkeitsanalyse ein zentrales Element, um die
                         Relevanz der einzelnen Nachhaltigkeitsthemen für das Unternehmen zu bewerten. Mit Einführung der
                         European Sustainability Reporting Standards (ESRS) ist die doppelte Wesentlichkeitsanalyse zum
-                        Pflichtbestandteil geworden.
+                        Pflichtbestandteil geworden. Auch im Rahmen der freiwilligen Nachhaltigkeitsberichterstattung
+                        (z. B. VSME) ist die Durchführung einer Wesentlichkeitsanalyse lohnenswert.
                     </p>
                     <p>
                         Dieses Tool garantiert keine Rechtssicherheit. Eine Absprache mit Ihrem Wirtschaftsprüfer ist
@@ -29,7 +30,7 @@ export default function About() {
                     </p>
 
                     <h3>
-                        Wofür steht Wilma? Wesentliche Themen identifizieren leicht gemacht mit Assistenz
+                        Wofür steht Wilma? (Wesentliche Themen identifizieren leicht gemacht mit Assistenz)
                     </h3>
 
                     <p>

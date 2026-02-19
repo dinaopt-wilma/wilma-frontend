@@ -10,7 +10,7 @@ export default function Introduction() {
 
     const tabItems: TabItem[] = [
         {
-            label: "Einführung",
+            label: "Anleitung",
             item: <IntroductionDetails/>
         },
         {
