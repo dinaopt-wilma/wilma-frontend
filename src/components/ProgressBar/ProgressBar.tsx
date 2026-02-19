@@ -11,7 +11,15 @@ const ProgressBar: React.FC<progress> = ({current, total, asSteps}) => {
 
     return (
             <div className="progress-bar-container">
-                <div className="progress-bar-fill" style={{width: `${percentage}%`}}/>
+                <div
+                        className="progress-bar-fill"
+                        style={{
+                            width: `${percentage}%`,
+                            background: `linear-gradient(to right, #e6541e, #bb8800, var(--wilma-green))`,
+                            backgroundSize: `${(100 / percentage) * 100}%`,
+                            backgroundRepeat: "no-repeat",
+                        }}
+                />
                 <p className="progress-bar-text">{label}</p>
             </div>
     );

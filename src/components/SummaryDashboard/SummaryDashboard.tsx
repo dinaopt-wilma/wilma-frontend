@@ -3,6 +3,7 @@ import "./SummaryDashboard.css";
 import {TopicItem} from "@/types/topic_details";
 import "@/components/MatrixDetailList/MatrixDetailList.css";
 import {sortTopicCodes} from "@/util/sort";
+import Empty from "@/components/Empty/Empty";
 
 export interface TopicSummary {
     code: string;
@@ -59,6 +60,7 @@ export default function SummaryDashboard({data}: { data: TopicItem[] }) {
 
     return (
             <div className="summary-dashboard">
+                {topicSummaries.length === 0 && <Empty/>}
                 <div className="dashboard-grid">
                     {topicSummaries.map((summary) => (
                             <div key={summary.code}

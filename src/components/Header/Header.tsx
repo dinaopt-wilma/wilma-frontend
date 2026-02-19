@@ -1,5 +1,4 @@
-'use client'
-
+"use client"
 import Image from "next/image";
 import React from "react";
 import "./Header.css";
@@ -46,26 +45,25 @@ export const Header = (props: {
                             />
                         </Link>
                 )}
-                {props.simple ? <div className={"flex-spacer"}/> :
-                        (
-                                <>
-                                    {whichModule()}
+                {props.simple ? <div className={"flex-spacer"}/> : (
+                        <>
+                            {whichModule()}
 
-                                    <span>{props.area}</span>
-                                    {props.helpText && (<Help message={props.helpText}/>)}
-                                    <div className="flex-spacer"/>
-                                    {props.setTutorial && (
-                                            // @ts-ignore
-                                            (<button onClick={() => props.setTutorial(true)}>Tutorial
-                                            </button>)
-                                    )}
-                                    {props.setShowLex && (
-                                            // @ts-ignore
-                                            (<button onClick={() => props.setShowLex(true)}>Wortsuche
-                                            </button>)
-                                    )}
-                                </>
-                        )}
+                            <span>{props.area}</span>
+                            {props.helpText && (<Help message={props.helpText}/>)}
+                            <div className="flex-spacer"/>
+                            {props.setTutorial && (
+                                    // @ts-ignore
+                                    (<button onClick={() => props.setTutorial(true)}>Tutorial
+                                    </button>)
+                            )}
+                            {props.setShowLex && (
+                                    // @ts-ignore
+                                    (<button onClick={() => props.setShowLex(true)}>Wortsuche
+                                    </button>)
+                            )}
+                        </>
+                )}
                 {props.simple && (
                         <Link href={"/documentation"}>
                             <button>Dokumentation</button>

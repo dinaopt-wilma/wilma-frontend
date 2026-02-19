@@ -4,6 +4,8 @@ import React, {useEffect, useState} from "react";
 import {fetchReportData, requestReportGeneration} from "@/api/report";
 import {keycloak} from "@/auth/keycloak";
 import "./styles.css";
+import Image from "next/image";
+import confetti from "canvas-confetti";
 
 type ReportStatus = 'idle' | 'generating' | 'ready' | 'error';
 
@@ -18,13 +20,49 @@ export default function Summary() {
             const result = await requestReportGeneration(keycloak.token ?? '');
 
             if (!mounted) return;
-            setStatus(result === 200 ? 'ready' : 'error');
+
+            if (result === 200) {
+                setStatus('ready');
+                triggerConfetti();
+            } else {
+                setStatus('error');
+            }
         }
 
         initializeReport();
 
         return () => { mounted = false; };
     }, []);
+
+    function triggerConfetti() {
+        const duration = 1500;
+        const end = Date.now() + duration;
+
+        const frame = () => {
+            confetti({
+                particleCount: 5,
+                angle: 60,
+                spread: 55,
+                origin: {x: 0, y: 0.9},
+                startVelocity: 90,
+                colors: ['#4ade80', '#60a5fa', '#f472b6'],
+            });
+            confetti({
+                particleCount: 5,
+                angle: 120,
+                spread: 55,
+                origin: {x: 1, y: 0.9},
+                startVelocity: 90,
+                colors: ['#4ade80', '#60a5fa', '#f472b6'],
+            });
+
+            if (Date.now() < end) {
+                requestAnimationFrame(frame);
+            }
+        };
+
+        frame();
+    }
 
     async function downloadReport(format: string) {
         try {
@@ -75,7 +113,9 @@ export default function Summary() {
                     )}
 
                     {status === 'ready' && (
-                            <div className="text-center flex flex-col mb-10">
+                            <div className="text-center flex flex-col mb-10 justify-center items-center">
+                                <Image src={"/images/wilma/thumbs_up.png"} alt={"Wilma Thumbs"} width={200}
+                                       height={200}/>
                                 Die Dokumentation steht zum Download bereit.
                                 <div className="flex flex-row justify-center mt-5 gap-2">
                                     {downloadButtons}
