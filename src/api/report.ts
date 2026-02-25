@@ -4,6 +4,24 @@ import {UseFetch} from "@/api/util/fetchWrapper";
 const API_URL: string | undefined = process.env.API_URL
 
 /**
+ * Request a pre-filled DNK template
+ */
+export async function fetchDNKTemplate(jwt: string) {
+    const res = await UseFetch(API_URL + `reports/dnk`, jwt, {})
+    const arrayBuffer = await res.arrayBuffer()
+    const base64 = Buffer.from(arrayBuffer).toString('base64')
+
+    return {
+        success: true,
+        data: {
+            base64,
+            contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            filename: 'export.xlsx'
+        }
+    }
+}
+
+/**
  *  Requests report generation by the API
  */
 export async function requestReportGeneration(jwt: string) {

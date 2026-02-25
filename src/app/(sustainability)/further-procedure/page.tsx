@@ -1,10 +1,33 @@
+"use client"
 import NavButtons from "@/components/NavButtons/NavButtons";
 import React from "react";
 import "@/app/(sustainability)/further-procedure/styles.css"
 import Image from "next/image";
 import Link from "next/link";
+import {fetchDNKTemplate} from "@/api/report";
+import {keycloak} from "@/auth/keycloak";
 
 export default function FurtherProcedure() {
+    function downloadFromBase64(base64: string, contentType: string, filename: string) {
+        const blob = new Blob(
+                [Uint8Array.from(atob(base64), c => c.charCodeAt(0))],
+                {type: contentType}
+        )
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = filename
+        a.click()
+        URL.revokeObjectURL(url)
+    }
+
+    async function downloadFile() {
+        const result = await fetchDNKTemplate(keycloak.token ?? "")
+        if (result.success) {
+            downloadFromBase64(result.data.base64, result.data.contentType, result.data.filename)
+        }
+    }
+
     return (
             <div className={"further-procedure-page"}>
                 <div className={"further-procedure-container"}>
@@ -23,6 +46,16 @@ export default function FurtherProcedure() {
                             <li>Unternehmen berichtet freiwillig nach ESRS Set1</li>
                             <li>Unternehmen berichtet freiwillig im Sinne der VSME</li>
                         </ul>
+
+                        <p>
+                            Die Ergebnisse der Wesentlichkeitsanalyse mit Wilma können mithilfe eines Excel-Exports zum
+                            DNK übertragen
+                            werden:
+                        </p>
+
+                        <button onClick={downloadFile}>
+                            Daten exportieren
+                        </button>
                     </div>
 
                     <div className={"further-procedure-block"}>
