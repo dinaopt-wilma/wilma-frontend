@@ -15,7 +15,6 @@ interface SwotCellProps {
 }
 
 export default function SwotCell(props: SwotCellProps) {
-
     if (props.isEditing) {
         return (
                 <div className="swot-cell-container">

@@ -1,5 +1,6 @@
 import React from "react";
 import "./AreaHeader.css";
+import {getESGText} from "@/util/esg_text";
 
 export type Area = 'E' | 'S' | 'G';
 
@@ -11,24 +12,15 @@ interface IAreaHeaderProps {
 export default function AreaHeader({area, setArea}: IAreaHeaderProps) {
     return (
             <div className={"area-header"}>
-                <button
-                        className={area === 'E' ? "active" : undefined}
-                        onClick={() => setArea('E')}
-                >
-                    <b>E</b>nvironment (<b>E</b>)
-                </button>
-                <button
-                        className={area === 'S' ? "active" : undefined}
-                        onClick={() => setArea('S')}
-                >
-                    <b>S</b>ocial (<b>S</b>)
-                </button>
-                <button
-                        className={area === 'G' ? "active" : undefined}
-                        onClick={() => setArea('G')}
-                >
-                    <b>G</b>overnance (<b>G</b>)
-                </button>
+                {["E", "S", "G"].map((a) =>
+                        <button
+                                className={area === a ? "active" : undefined}
+                                onClick={() => setArea(a as Area)}
+                                key={a}
+                        >
+                            {getESGText(a)}
+                        </button>
+                )}
             </div>
     )
 }

@@ -2,22 +2,18 @@
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    align-items: center;
 }
 
 .disclaimer h1 {
-    font-size: 3rem;
     margin-bottom: 1rem;
 }
 
 .disclaimer p {
     margin-bottom: 2rem;
-    font-size: 1.5rem;
-    line-height: 2rem;
 }
 
 .disclaimer-container {
-    margin-left: auto;
-    margin-right: auto;
-    padding: 1.5rem;
+    width: 75%;
     text-align: justify;
 }

@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from "react";
 import "./IROSuggestions.css";
-import {fetchIROSuggestions} from "@/api/openai";
+import {fetchIROSuggestions} from "@/api/aiService";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faPlus, faRotate, faTrash} from "@fortawesome/free-solid-svg-icons";
 import TextareaAutosize from 'react-textarea-autosize';
@@ -101,67 +101,61 @@ export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSu
                         Vorschläge verfeinern
                     </button>
                 </div>
-                {
-                        promptOptionsOpen && (
-                                <InfoInput
-                                        onClose={() => setPromptOptionsOpen(false)}
-                                        additionalInformation={additionalInformation}
-                                        setAdditionalInformation={setAdditionalInformation}
-                                />
-                        )
-                }
-                {
-                    currentSuggestions !== null ? (
-                            <ul className="suggestion-list">
-                                {
-                                        currentSuggestions.length === 0 && (
-                                                <div className="loading-container">
-                                                    <div className="flex-spacer"/>
-                                                    <div className="loading-text">
-                                                        Lade Vorschläge...
-                                                    </div>
-                                                    <div className="flex-spacer"/>
-                                                </div>
-                                        )
-                                }
-                                {currentSuggestions.map((item, i) => (
-                                        <li key={i}>
-                                            <div className="suggestion-item">
-                                                <div>
-                                                    <b>{item.type}</b>:
-                                                </div>
-                                                <TextareaAutosize
-                                                        value={item.iro}
-                                                        // @ts-ignore
-                                                        onChange={e => {
-                                                            let newSuggestions = [...currentSuggestions]
-                                                            newSuggestions[i].iro = e.target.value;
-                                                            setCurrentSuggestions(newSuggestions);
-                                                        }}
-                                                />
-                                                <div className="button-row">
-                                                    <div className="flex-spacer"/>
-                                                    <button onClick={() => {
-                                                        acceptSuggestion(item.type, item.iro);
-                                                        deleteSuggestion(i);
-                                                    }}>
-                                                        <FontAwesomeIcon icon={faPlus}/>
-                                                    </button>
-                                                    <button onClick={() => deleteSuggestion(i)}>
-                                                        <FontAwesomeIcon icon={faTrash}/>
-                                                    </button>
-                                                </div>
+                {promptOptionsOpen && (
+                        <InfoInput
+                                onClose={() => setPromptOptionsOpen(false)}
+                                additionalInformation={additionalInformation}
+                                setAdditionalInformation={setAdditionalInformation}
+                        />
+                )}
+                {currentSuggestions !== null ? (
+                        <ul className="suggestion-list">
+                            {currentSuggestions.length === 0 && (
+                                    <div className="loading-container">
+                                        <div className="flex-spacer"/>
+                                        <div className="loading-text">
+                                            Lade Vorschläge...
+                                        </div>
+                                        <div className="flex-spacer"/>
+                                    </div>
+                            )}
+                            {currentSuggestions.map((item, i) => (
+                                    <li key={i}>
+                                        <div className="suggestion-item">
+                                            <div>
+                                                <b>{item.type}</b>:
                                             </div>
-                                        </li>
-                                ))}
-                            </ul>
-                    ) : (
-                            <div>
-                                Keine Vorschläge. Möglicherweise wurde kein API-Key angegeben, weshalb keine
-                                Vorschläge geladen werden konnten.
-                            </div>
-                    )
-                }
+                                            <TextareaAutosize
+                                                    value={item.iro}
+                                                    // @ts-ignore
+                                                    onChange={e => {
+                                                        let newSuggestions = [...currentSuggestions]
+                                                        newSuggestions[i].iro = e.target.value;
+                                                        setCurrentSuggestions(newSuggestions);
+                                                    }}
+                                            />
+                                            <div className="button-row">
+                                                <div className="flex-spacer"/>
+                                                <button onClick={() => {
+                                                    acceptSuggestion(item.type, item.iro);
+                                                    deleteSuggestion(i);
+                                                }}>
+                                                    <FontAwesomeIcon icon={faPlus}/>
+                                                </button>
+                                                <button onClick={() => deleteSuggestion(i)}>
+                                                    <FontAwesomeIcon icon={faTrash}/>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </li>
+                            ))}
+                        </ul>
+                ) : (
+                        <div>
+                            Keine Vorschläge. Möglicherweise wurde kein API-Key angegeben, weshalb keine
+                            Vorschläge geladen werden konnten.
+                        </div>
+                )}
             </div>
     )
 }

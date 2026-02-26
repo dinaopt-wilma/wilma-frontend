@@ -47,7 +47,7 @@ export const Footer: React.FC = () => {
                         <Link href="/disclaimer">Disclaimer</Link>
                         <Link href="/contact">Kontakt</Link>
                     </div>
-                    <p>&copy; Westfälische Hochschule Gelsenkirchen Bocholt Recklinghausen</p>
+                    <p style={{marginBottom: 0}}>&copy; Westfälische Hochschule Gelsenkirchen Bocholt Recklinghausen</p>
                 </div>
 
                 {/* Right Logos */}

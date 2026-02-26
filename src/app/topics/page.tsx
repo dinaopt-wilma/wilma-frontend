@@ -1,9 +1,7 @@
 'use client'
 import TopicContainer from "@/components/TopicChoice/TopicContainer";
-import React, {useEffect, useState} from "react";
-import {useTopicContext} from "@/app/topics/context";
-import {getChosenType} from "@/api/topics";
-import {keycloak} from "@/auth/keycloak";
+import React from "react";
+import {useTopicContext} from "@/providers/TopicContextProvider";
 import {TypeChoicePopup} from "@/components/TopicChoice/TypeChoicePopup";
 
 const TopicMapping = {
@@ -16,28 +14,8 @@ const TopicMapping = {
 
 export default function Topics() {
     const {topicLevel, setTopicLevel} = useTopicContext();
-    const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        getChosenType(keycloak.token ?? '').then(r => {
-            setTopicLevel(r.type);
-            setLoading(false);
-        });
-    }, []);
-
-    if (loading) {
-        return (
-                <div>
-                    Loading...
-                </div>
-        )
-    }
-
-    if (topicLevel === null) {
-        return (
-                <TypeChoicePopup/>
-        )
-    }
+    if (topicLevel === null) return <TypeChoicePopup/>
 
     return (
             <div className={"grow"}>

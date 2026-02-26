@@ -2,14 +2,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import {Footer} from "@/components/Footer/Footer";
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import "@/app/styles.css";
 import {getProgress} from "@/api/progress";
 import {keycloak} from "@/auth/keycloak";
 import {Header} from "@/components/Header/Header";
+import confetti from "canvas-confetti";
 
 export default function Home() {
     const [currentProgress, setCurrentProgress] = useState<number>(0);
+    const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
     useEffect(() => {
         getProgress("total", keycloak.token ?? '').then((r) => {
@@ -40,18 +42,63 @@ export default function Home() {
         }
     ];
 
+    const isDecember = new Date().getMonth() === 11;
+
+    useEffect(() => {
+        if (!isDecember) return;
+
+        const myConfetti = confetti.create(canvasRef.current!, {resize: true});
+
+        const snowfall = setInterval(() => {
+            myConfetti({
+                particleCount: 60,
+                startVelocity: 0,
+                spread: 360,
+                origin: {x: Math.random(), y: 0},
+                colors: ["#ffffff", "#ccecff", "#a0d8ef"],
+                ticks: 2000,
+                gravity: 0.8,
+                scalar: 0.6,
+                drift: 0.3,
+                shapes: ["circle"],
+            });
+        }, 100);
+
+        return () => {
+            clearInterval(snowfall);
+            myConfetti.reset();
+        };
+    }, []);
+
     return (
             <main className="main">
+                {isDecember && <canvas ref={canvasRef} className={"snow-canvas"}/>}
                 <Header simple hideWilma/>
                 <div className="home-screen">
                     <div className={"wilma-wrapper"}>
-                        <Image
-                                src={"/images/wilma/multitask.png"}
-                                alt={"Wilma thumbs up"}
-                                width={250}
-                                height={250}
-                                style={{marginRight: "15px"}}
-                        />
+                        <div style={{position: "relative", width: 250, height: 250, marginRight: "15px"}}>
+                            <Image
+                                    src={"/images/wilma/multitask.png"}
+                                    alt={"Wilma Multitask"}
+                                    width={250}
+                                    height={250}
+                            />
+                            {isDecember && (
+                                    <Image
+                                            src={"/images/santa.png"}
+                                            alt={"Santa hat"}
+                                            width={100}
+                                            height={100}
+                                            style={{
+                                                objectFit: "contain",
+                                                position: "absolute",
+                                                top: "-9%",
+                                                left: "35%",
+                                                rotate: "-18deg"
+                                            }}
+                                    />
+                            )}
+                        </div>
                         <h1>Hallo!</h1> <br/>
                         <span>Was möchten Sie heute tun?</span>
                     </div>
@@ -65,28 +112,28 @@ export default function Home() {
                                 <div>
                                     <Link href={"/company-profile"}>
                                         <button>
-                                            <span>Beschreibung Unternehmensprofil</span>
+                                            <span>Unternehmensprofil</span>
                                         </button>
                                     </Link>
                                 </div>
                                 <div>
                                     <Link href={"/workgroup"}>
                                         <button>
-                                            <span>Benennung Kernteam</span>
+                                            <span>Kernteam</span>
                                         </button>
                                     </Link>
                                 </div>
                                 <div>
                                     <Link href={"/stakeholder"}>
                                         <button>
-                                            <span>Identifikation Stakeholder</span>
+                                            <span>Stakeholder</span>
                                         </button>
                                     </Link>
                                 </div>
                                 <div>
                                     <Link href={"/communication-plan"}>
                                         <button>
-                                            <span>Festlegung grober Zeit- und Kommunikationsplan</span>
+                                            <span>Zeit- und Kommunikationsplan</span>
                                         </button>
                                     </Link>
                                 </div>
@@ -100,7 +147,8 @@ export default function Home() {
                             </div>
                         </div>
                         <h3>
-                            2. Wesentlichkeitsanalyse ({currentProgress} von 4 abgeschlossen)
+                            2. Wesentlichkeitsanalyse ({currentProgress} von 4
+                            abgeschlossen{currentProgress === 4 && "!"}) {currentProgress === 4 && "🎉"}
                         </h3>
                         <div className={"step-container"}>
                             {steps.map((step) => (
@@ -118,7 +166,7 @@ export default function Home() {
                             <div className={"step-container"}>
                                 <Link href={"/summary"}>
                                     <button>
-                                        <span>Zusammenfassung und Dokumentation</span>
+                                        <span>Zusammenfassung</span>
                                     </button>
                                 </Link>
                             </div>

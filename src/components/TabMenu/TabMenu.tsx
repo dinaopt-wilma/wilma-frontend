@@ -1,3 +1,4 @@
+"use client"
 import React, {ReactNode, useState} from 'react';
 import '@/components/TabMenu/TabMenu.css';
 
@@ -11,7 +12,6 @@ interface ITabMenuProps {
 }
 
 export default function TabMenu({tabs}: ITabMenuProps) {
-
     const [activeIndex, setActiveIndex] = useState<number>(0);
 
     return (

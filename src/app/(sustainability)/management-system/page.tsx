@@ -37,11 +37,8 @@ export default function ManagementSystem() {
 
     return (
             <div className={"management-system-page"}>
-
                 <div className={"management-system-container"}>
-
                     <h2>Verknüpfung mit Managementsystemen </h2>
-
                     <h3>Kern-ISO-Normen</h3>
 
                     {renderIsoTable()}

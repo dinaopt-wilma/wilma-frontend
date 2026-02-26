@@ -2,6 +2,7 @@ import React from "react";
 import {full_topic} from "@/types/topic";
 import "./FocusOverview.css";
 import {YES} from "@/constants/topic_status";
+import {getESGText} from "@/util/esg_text";
 
 interface TopicOverviewProps {
     topics: full_topic[];
@@ -22,17 +23,6 @@ export const FocusOverview = ({topics}: TopicOverviewProps) => {
         return {selected, total};
     };
 
-    const getText = (category: string) => {
-        switch (category) {
-            case 'E':
-                return <><b>E</b>nvironment (<b>E</b>)</>
-            case 'S':
-                return <><b>S</b>ocial (<b>S</b>)</>
-            case 'G':
-                return <><b>G</b>overnance (<b>G</b>)</>
-        }
-    }
-
     return (
             <div className="topic-overview">
                 {categories.map(cat => {
@@ -43,7 +33,7 @@ export const FocusOverview = ({topics}: TopicOverviewProps) => {
                     return (
                             <div key={cat} className="overview-item">
                                 <span className="overview-text">
-                                    {getText(cat)}:
+                                    {getESGText(cat)}:
                                 </span>
                                 <div className="overview-boxes">
                                     {[...Array(10)].map((_, i) => (

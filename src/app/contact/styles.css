@@ -4,16 +4,6 @@
     flex-direction: column;
 }
 
-.contact-page label {
-    display: block;
-    font-size: 1.5rem;
-}
-
-.contact-page p {
-    font-size: 1.5rem;
-    margin-bottom: 1.5rem;
-}
-
 .contact-page input {
     width: 50%;
 }
@@ -24,7 +14,6 @@
 }
 
 .contact-page h1 {
-    font-size: 3rem;
     margin-bottom: 1.5rem;
 }
 
@@ -33,28 +22,47 @@
 }
 
 .contact-container {
-    margin-left: auto;
-    margin-right: auto;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: row;
     padding: 1rem;
 }
 
-.submit-btn {
+.contact-container form {
+    flex-grow: 1;
+    margin-right: 25px;
+}
+
+.contact-info {
+    padding: 50px;
+}
+
+.contact-page .submit-btn {
     color: var(--white);
     background-color: var(--wilma-green);
 }
 
-.submit-btn:hover {
+.contact-page .submit-btn:hover {
     background-color: var(--wilma-darker-green) !important;
 }
 
-.section {
+.contact-page .section {
     margin-bottom: 1rem;
 }
 
-.error {
+.contact-page .section input {
+    width: 100%;
+}
+
+.contact-page .section textarea {
+    width: 100%;
+}
+
+.contact-page .error {
     color: var(--wilma-red);
 }
 
-.success {
+.contact-page .success {
     color: var(--wilma-green);
 }

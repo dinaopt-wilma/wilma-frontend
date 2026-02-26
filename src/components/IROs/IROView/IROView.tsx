@@ -12,6 +12,7 @@ import {TYPES_ORDER} from "@/constants/order";
 import {useDragAndDrop} from "@/hooks/DragAndDrop";
 import {full_topic, TopicType} from "@/types/topic";
 import Dropdown from "@/components/Dropdown/Dropdown";
+import Empty from "@/components/Empty/Empty";
 
 interface IROViewProps {
     topics: full_topic[],
@@ -35,6 +36,7 @@ export const IROView = ({
     const [input, setInput] = useState('');
     const [type, setType] = useState<string>("Chance");
     const [showSuggestions, setShowSuggestions] = useState(false);
+    const [message, setMessage] = useState("");
 
     const currentIros = useMemo(
             () => iros.filter(iro => iro.fulltopic_id === currentTopic?.id),
@@ -108,6 +110,26 @@ export const IROView = ({
         setIros(prev => [...prev, newIRO]);
         setType("Chance");
         setInput("");
+
+        if (Math.random() > 0.75) {
+            const messages = [
+                "Weiter so!",
+                "Super gemacht!",
+                "Klasse Arbeit!",
+                "Gut gemacht!",
+                "Starke Leistung!",
+                "Hut ab!",
+                "Toller Einsatz!",
+                "Echt stark!"
+            ];
+
+            const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+            setMessage(randomMessage);
+
+            setTimeout(() => {
+                setMessage("");
+            }, 2000)
+        }
     }
 
     const acceptSuggestion = async (type: string, iro: string) => {
@@ -119,10 +141,6 @@ export const IROView = ({
         }, keycloak.token ?? '');
 
         setIros(prev => [...prev, newIRO]);
-    }
-
-    function handleTopicClick(topic: full_topic) {
-        setCurrentTopic(topic);
     }
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>, iro: iro) => {
@@ -160,9 +178,7 @@ export const IROView = ({
     if (topics.length === 0) {
         return (
                 <div className={"iro-wrapper"}>
-                    <div className={"text-center m-auto"}>
-                        Keine Themen gewählt.
-                    </div>
+                    <Empty text={"Keine Themen gewählt."}/>
                 </div>
         )
     }
@@ -171,46 +187,42 @@ export const IROView = ({
             <div className={"iro-wrapper"}>
                 <div className={"iro-sidebar"}>
                     <ul>
-                        {
-                            topics.map((topic) => (
-                                    <li
-                                            key={topic.id}
-                                            onClick={() => handleTopicClick(topic)}
-                                            title={topic.comment ?? undefined}
-                                            style={{
-                                                ...(hasTopicIro(topic) ? {color: "var(--wilma-green)"} : {}),
-                                                ...(currentTopic === topic ? {fontWeight: "bold"} : {opacity: "85%"}),
-                                            }}
-                                    >
-                                        <div className={"w-full"}>
-                                            <b>({topic.Topic.code}) {topic.Topic.name}{topic.SubTopic && ":"}</b>
-                                            <br/>
-                                            {topic.SubTopic?.name}{topic.SubSubTopic && ":"} <br/>
-                                            {topic.SubSubTopic?.name}
-                                            <div className={"flex justify-end"}>
-                                                {hasTopicIro(topic) &&
-                                                        <FontAwesomeIcon className={"m-5"} icon={faCheck}/>}
-                                            </div>
+                        {topics.map((topic) => (
+                                <li
+                                        key={topic.id}
+                                        onClick={() => setCurrentTopic(topic)}
+                                        title={topic.comment ?? undefined}
+                                        style={{
+                                            ...(hasTopicIro(topic) ? {color: "var(--wilma-green)"} : {}),
+                                            ...(currentTopic === topic ? {fontWeight: "bold"} : {opacity: "85%"}),
+                                        }}
+                                >
+                                    <div className={"w-full"}>
+                                        <b>({topic.Topic.code}) {topic.Topic.name}{topic.SubTopic && ":"}</b>
+                                        <br/>
+                                        {topic.SubTopic?.name}{topic.SubSubTopic && ":"} <br/>
+                                        {topic.SubSubTopic?.name}
+                                        <div className={"flex justify-end"}>
+                                            {hasTopicIro(topic) &&
+                                                    <FontAwesomeIcon className={"m-5"} icon={faCheck}/>}
                                         </div>
+                                    </div>
 
-                                        {
-                                                !hasTopicIro(topic) && topic.type !== TopicType.VSME_BASE && (
-                                                        <div className={"flex flex-row w-full justify-start"}>
-                                                            <div className={"grow"}/>
-                                                            <button
-                                                                    onClick={(e) => {
-                                                                        e.stopPropagation();
-                                                                        deleteTopic(topic);
-                                                                    }}
-                                                            >
-                                                                <FontAwesomeIcon icon={faTrash}/>
-                                                            </button>
-                                                        </div>
-                                                )
-                                        }
-                                    </li>
-                            ))
-                        }
+                                    {!hasTopicIro(topic) && topic.type !== TopicType.VSME_BASE && (
+                                            <div className={"flex flex-row w-full justify-start"}>
+                                                <div className={"grow"}/>
+                                                <button
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            deleteTopic(topic);
+                                                        }}
+                                                >
+                                                    <FontAwesomeIcon icon={faTrash}/>
+                                                </button>
+                                            </div>
+                                    )}
+                                </li>
+                        ))}
                     </ul>
                 </div>
                 <div className={"iro-content"}>
@@ -274,6 +286,11 @@ export const IROView = ({
                                 ]}
                                 onChange={(e) => setType(e.value)}
                                 value={type}/>
+                        {message !== "" &&
+                                <div className={"motivation-message"}>
+                                    {message}
+                                </div>
+                        }
                         <TextareaAutosize
                                 value={input}
                                 placeholder={"IRO Text"}

@@ -3,21 +3,21 @@ import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {getMatrixValues, getThreshold, updateThreshold} from "@/api/matrix";
 import {keycloak} from "@/auth/keycloak";
 import ThresholdInput from "@/components/ThresholdInput/ThresholdInput";
-import "@/app/matrix/style.css";
+import "@/app/matrix/styles.css";
 import {Help} from "@/components/Help/Help";
-import {topic, TopicType} from "@/types/topic";
+import {TopicType} from "@/types/topic";
 import {matrixRow, threshold} from "@/types/matrix";
-import {getChosenType} from "@/api/topics";
 import TextareaAutosize from "react-textarea-autosize";
 import Plot from "@/components/Plot";
-import MatrixDetailList, {MatrixDetailItem} from "@/components/MatrixDetailList/MatrixDetailList";
+import MatrixDetailList from "@/components/MatrixDetailList/MatrixDetailList";
 import {calculateJitteredData} from "@/util/jitter";
-
-interface GroupedTopic {
-    topic: topic;
-    type: TopicType;
-    ratings: rating[];
-}
+import {TopicItem} from "@/types/topic_details";
+import {calculateExternalImpact, calculateFinancialImpact} from "@/util/impacts";
+import {groupByTopic, GroupedTopic} from "@/util/group";
+import {classifyStatus, prepareTopicItems} from "@/util/materiality";
+import {getEmptyThreshold} from "@/util/threshold";
+import {useTopicContext} from "@/providers/TopicContextProvider";
+import {useColors} from "@/providers/ColorProvider";
 
 interface CalculatedTopic {
     name: string;
@@ -41,13 +41,7 @@ interface filters {
 
 export default function MatrixView() {
     const [rawData, setRawData] = useState<matrixRow[]>([]);
-    const [threshold, setThreshold] = useState<threshold>({
-        inside_out_threshold: 0,
-        outside_in_threshold: 0,
-        inside_out_threshold_reason: "",
-        outside_in_threshold_reason: "",
-        remark: "",
-    });
+    const [threshold, setThreshold] = useState<threshold>(getEmptyThreshold);
     const [filters, setFilters] = useState<filters>({
         governance: true,
         social: true,
@@ -57,33 +51,21 @@ export default function MatrixView() {
     });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [topicLevel, setTopicLevel] = useState<TopicType>(TopicType.ESRS);
+    const {topicLevel} = useTopicContext();
     const [showDetailList, setShowDetailList] = useState(false);
-
-    const rootStyles = useMemo(() => getComputedStyle(document.documentElement), []);
-    const colorEnvironment = useMemo(
-            () => rootStyles.getPropertyValue("--wilma-green").trim(), [rootStyles]
-    );
-    const colorSocial = useMemo(
-            () => rootStyles.getPropertyValue("--wilma-red").trim(), [rootStyles]
-    );
-    const colorGovernance = useMemo(
-            () => rootStyles.getPropertyValue("--wilma-blue").trim(), [rootStyles]
-    );
+    const {red, green, blue} = useColors();
 
     useEffect(() => {
         const fetchAll = async () => {
             try {
                 const token = keycloak.token ?? "";
-                const [matrixValues, thresholdValues, level] = await Promise.all([
+                const [matrixValues, thresholdValues] = await Promise.all([
                     getMatrixValues(token),
-                    getThreshold(token),
-                    getChosenType(token)
+                    getThreshold(token)
                 ]);
 
                 setRawData(matrixValues);
                 setThreshold(thresholdValues);
-                setTopicLevel(level.type);
             } catch (err) {
                 console.error("Error fetching matrix data:", err);
                 setError("Fehler beim Laden der Daten");
@@ -94,60 +76,8 @@ export default function MatrixView() {
     }, []);
 
     const groupedByTopic = useMemo<GroupedTopic[]>(() => {
-        const topicMap = new Map<number, GroupedTopic>();
-
-        rawData.forEach(row => {
-            const topicId = row.topic.id;
-            if (!topicId) return;
-
-            if (!topicMap.has(topicId)) {
-                topicMap.set(topicId, {
-                    topic: row.topic,
-                    type: row.full_topic.type!,
-                    ratings: []
-                });
-            }
-
-            topicMap.get(topicId)!.ratings.push({
-                ...row.rating,
-                ...row.iro,
-            } as any);
-        });
-
-        return Array.from(topicMap.values());
+        return groupByTopic(rawData, false);
     }, [rawData]);
-
-    const calculateFinancialImpact = useCallback((ratings: any[]) => {
-        const financialRatings = ratings.filter(r =>
-                r.type === 'Chance' || r.type === 'Risiko'
-        );
-
-        if (financialRatings.length === 0) return 0;
-
-        const impacts = financialRatings.map(rating =>
-                ((rating.financial_impact ?? 0) * (rating.financial_probability ?? 0)) / 100
-        );
-
-        return Math.max(...impacts);
-    }, []);
-
-    const calculateExternalImpact = useCallback((ratings: any[]) => {
-        const impactRatings = ratings.filter(r => r.type === 'Auswirkung');
-
-        if (impactRatings.length === 0) return 0;
-
-        const impacts = impactRatings.map(rating => {
-            const probability = rating.is_reality ? 1.0 : (rating.impact_probability ?? 100) / 100.0;
-
-            const severity = rating.impact_severity !== undefined && rating.impact_severity !== null
-                    ? ((rating.impact_extent ?? 0) + (rating.impact_scope ?? 0) + (rating.impact_severity ?? 0)) / 3
-                    : ((rating.impact_extent ?? 0) + (rating.impact_scope ?? 0)) / 2;
-
-            return probability * severity;
-        });
-
-        return impacts.reduce((sum, val) => sum + val, 0) / impacts.length;
-    }, []);
 
     const calculatedData = useMemo<CalculatedTopic[]>(() => {
         return groupedByTopic
@@ -164,20 +94,10 @@ export default function MatrixView() {
         return calculateJitteredData(calculatedData, 'external_impact', 'financial_impact');
     }, [calculatedData]);
 
-    const classifyStatus = useCallback(
-            (x: number, y: number) => {
-                if (topicLevel !== TopicType.ESRS) return "wesentlich";
-                return y >= threshold.inside_out_threshold || x >= threshold.outside_in_threshold
-                        ? "wesentlich"
-                        : "unwesentlich"
-            },
-            [threshold.inside_out_threshold, threshold.outside_in_threshold]
-    );
-
     const createTrace = useCallback(
             (data: JitteredTopic[], color: string, name: string) => {
                 const filteredData = data.filter((d) => {
-                    const status = classifyStatus(d.external_impact, d.financial_impact);
+                    const status = classifyStatus(d.financial_impact, d.external_impact, topicLevel!, threshold!);
                     return filters[status === "wesentlich" ? "essential" : "nonEssential"];
                 });
 
@@ -188,16 +108,7 @@ export default function MatrixView() {
                 return {
                     x: filteredData.map((d) => d.x_jittered),
                     y: filteredData.map((d) => d.y_jittered),
-                    marker: {
-                        color,
-                        size: 18,
-                        symbol: "circle",
-                        cliponaxis: false,
-                        line: {
-                            width: 1.5,
-                            color: "black",
-                        },
-                    },
+                    marker: {color},
                     type: "scatter",
                     mode: "markers",
                     text: textLabels,
@@ -207,7 +118,7 @@ export default function MatrixView() {
                     hovertemplate:
                             "<b>%{text}</b><br>Inside-Out: %{customdata[0]}<br>Outside-In: %{customdata[1]}<extra></extra>",
                 };
-            }, [filters, classifyStatus]
+            }, [filters]
     );
 
     const handleFilterChange = useCallback(
@@ -226,12 +137,7 @@ export default function MatrixView() {
 
                         const newThreshold = {...threshold, [field]: value};
                         setThreshold(newThreshold);
-
-                        try {
-                            await updateThreshold(newThreshold, keycloak.token ?? "");
-                        } catch (error) {
-                            console.error("Error updating threshold:", error);
-                        }
+                        updateThreshold(newThreshold, keycloak.token ?? "").catch((err) => console.error(err));
                     }, [threshold]
     );
 
@@ -242,31 +148,24 @@ export default function MatrixView() {
         const environment = filters.environment ? calculatedDataWithJitter.filter((d) => d.code.startsWith("E")) : [];
 
         return [
-            createTrace(governance, colorGovernance, "Governance"),
-            createTrace(social, colorSocial, "Social"),
-            createTrace(environment, colorEnvironment, "Environment"),
+            createTrace(governance, red, "Governance"),
+            createTrace(social, blue, "Social"),
+            createTrace(environment, green, "Environment"),
         ];
-    }, [calculatedDataWithJitter, filters, createTrace, colorGovernance, colorSocial, colorEnvironment]);
+    }, [calculatedDataWithJitter, filters, createTrace, red, blue, green]);
 
     const layout = useMemo(
             () => ({
-                autosize: true,
                 title: "Wesentlichkeitsmatrix",
                 titlefont: {size: 24},
                 xaxis: {
                     range: [-0.3, 5.3],
                     title: {text: "Inside-Out<br>(Auswirkungswesentlichkeit)", font: {size: 18}},
-                    showgrid: true,
-                    zeroline: true,
-                    fixedrange: true,
                     dtick: 0.5,
                 },
                 yaxis: {
                     range: [-0.3, 5.3],
                     title: {text: "Outside-In<br>(Finanzielle Wesentlichkeit)", font: {size: 18},},
-                    showgrid: true,
-                    zeroline: true,
-                    fixedrange: true,
                     dtick: 0.5,
                 },
                 shapes: [
@@ -292,51 +191,10 @@ export default function MatrixView() {
             }), [threshold, topicLevel]
     );
 
-    const config = useMemo(
-            () => ({
-                displayModeBar: false,
-                scrollZoom: false,
-                displaylogo: false,
-                draggable: false,
-                editable: false,
-                staticPlot: false,
-                responsive: true,
-            }), []
-    );
-
-    const detailListData = useMemo<MatrixDetailItem[]>(() => {
-        return groupedByTopic.map(({topic, type, ratings}) => {
-            const financialImpact = calculateFinancialImpact(ratings);
-            const externalImpact = calculateExternalImpact(ratings);
-            const isMaterial = classifyStatus(financialImpact, externalImpact) === "wesentlich";
-
-            return {
-                id: topic.id!,
-                esrs_code: topic.code,
-                type: type,
-                topic_name: topic.name,
-                outside_in: financialImpact,
-                inside_out: externalImpact,
-                is_material: isMaterial,
-                remarks: "",
-                iros: ratings.map((r: any) => ({
-                    iro_name: r.text || 'Unnamed IRO',
-                    iro_type: r.type,
-                    rating: {
-                        id: r.id,
-                        financial_impact: r.financial_impact,
-                        financial_probability: r.financial_probability,
-                        impact_extent: r.impact_extent,
-                        impact_scope: r.impact_scope,
-                        impact_severity: r.impact_severity,
-                        impact_probability: r.impact_probability,
-                        impact_immutability: r.impact_immutability,
-                        is_reality: r.is_reality
-                    }
-                }))
-            };
-        });
-    }, [groupedByTopic, calculateFinancialImpact, calculateExternalImpact, classifyStatus]);
+    const detailListData = useMemo<TopicItem[]>(() => {
+        const groupedBySubs = groupByTopic(rawData, true);
+        return prepareTopicItems(groupedBySubs, topicLevel!, threshold!, true);
+    }, [rawData, topicLevel, threshold]);
 
     if (loading) return <div className="matrix-page">Lade Daten...</div>;
     if (error) return <div className="matrix-page">{error}</div>;
@@ -345,61 +203,57 @@ export default function MatrixView() {
             <div className="matrix-page">
                 <div className="matrix-plot-wrapper">
                     <div className="plot">
-                        {/* @ts-ignore */}
                         <Plot
                                 // @ts-ignore
                                 data={traces}
                                 // @ts-ignore
                                 layout={layout}
-                                config={config}
-                                useResizeHandler={true}
-                                style={{width: '100%', height: '100%'}}
                         />
                     </div>
                     <div className="sidebar">
-                        {
-                            topicLevel === TopicType.ESRS ? (
-                                    <>
-                                        <h3>Schwellenwert festlegen
-                                            (1–5):
-                                            <Help
-                                                    message={
-                                                        <div>
-                                                            1 - sehr gering, <br/>
-                                                            2 - gering, <br/>
-                                                            3 - mittel, <br/>
-                                                            4 - hoch, <br/>
-                                                            5 - sehr hoch
-                                                        </div>
-                                                    }/>
-                                        </h3>
+                        {topicLevel === TopicType.ESRS ? (
+                                <>
+                                    <h3>Schwellenwert festlegen
+                                        (1–5):
+                                        <Help
+                                                message={
+                                                    <div>
+                                                        1 - sehr gering, <br/>
+                                                        2 - gering, <br/>
+                                                        3 - mittel, <br/>
+                                                        4 - hoch, <br/>
+                                                        5 - sehr hoch
+                                                    </div>
+                                                }/>
+                                    </h3>
 
-                                        <ThresholdInput
-                                                label="Inside-Out (Auswirkungswesentlichkeit)"
-                                                value={threshold.inside_out_threshold}
-                                                reason={threshold.inside_out_threshold_reason}
-                                                onValueChange={handleThresholdChange("inside_out_threshold")}
-                                                onReasonChange={handleThresholdChange("inside_out_threshold_reason")}
-                                        />
-                                        <ThresholdInput
-                                                label="Outside-In (Finanzielle Wesentlichkeit)"
-                                                value={threshold.outside_in_threshold}
-                                                reason={threshold.outside_in_threshold_reason}
-                                                onValueChange={handleThresholdChange("outside_in_threshold")}
-                                                onReasonChange={handleThresholdChange("outside_in_threshold_reason")}
-                                        />
-                                    </>
-                            ) : <>
-                                <h3>Bemerkungen:</h3>
-                                <TextareaAutosize
-                                        style={{width: '100%', padding: "5px"}}
-                                        value={threshold.remark}
-                                        onChange={handleThresholdChange("remark")}
-                                        minRows={3}
-                                        placeholder={"Hier können Sie optional Bemerkungen hinterlassen"}
-                                />
-                            </>
-                        }
+                                    <ThresholdInput
+                                            label="Inside-Out (Auswirkungswesentlichkeit)"
+                                            value={threshold.inside_out_threshold}
+                                            reason={threshold.inside_out_threshold_reason}
+                                            onValueChange={handleThresholdChange("inside_out_threshold")}
+                                            onReasonChange={handleThresholdChange("inside_out_threshold_reason")}
+                                    />
+                                    <ThresholdInput
+                                            label="Outside-In (Finanzielle Wesentlichkeit)"
+                                            value={threshold.outside_in_threshold}
+                                            reason={threshold.outside_in_threshold_reason}
+                                            onValueChange={handleThresholdChange("outside_in_threshold")}
+                                            onReasonChange={handleThresholdChange("outside_in_threshold_reason")}
+                                    />
+                                </>
+                        ) : (
+                                <>
+                                    <h3>Bemerkungen:</h3>
+                                    <TextareaAutosize
+                                            style={{width: '100%', padding: "5px"}}
+                                            value={threshold.remark ?? ""}
+                                            onChange={handleThresholdChange("remark")}
+                                            minRows={3}
+                                            placeholder={"Hier können Sie optional Bemerkungen hinterlassen"}
+                                    />
+                                </>
+                        )}
 
                         <div className="section">
                             <h3>Kategorie:</h3>
@@ -407,17 +261,17 @@ export default function MatrixView() {
                                 {[
                                     {
                                         label: <><b>E</b>nvironment (<b>E</b>)</>,
-                                        color: colorEnvironment,
+                                        color: green,
                                         key: "environment" as keyof filters,
                                     },
                                     {
                                         label: <><b>S</b>ocial (<b>S</b>)</>,
-                                        color: colorSocial,
+                                        color: blue,
                                         key: "social" as keyof filters,
                                     },
                                     {
                                         label: <><b>G</b>overnance (<b>G</b>)</>,
-                                        color: colorGovernance,
+                                        color: red,
                                         key: "governance" as keyof filters,
                                     },
                                 ].map(({label, color, key}) => (
@@ -451,7 +305,7 @@ export default function MatrixView() {
                 {showDetailList && (
                         <MatrixDetailList
                                 data={detailListData}
-                                level={topicLevel}
+                                level={topicLevel!}
                                 onClose={() => setShowDetailList(false)}
                         />
                 )}

@@ -4,7 +4,7 @@ import React, {useEffect, useState} from "react";
 import {getTopics, putFullTopic} from "@/api/topics";
 import {NO, YES} from "@/constants/topic_status";
 import {keycloak} from "@/auth/keycloak";
-import {useTopicContext} from "@/app/topics/context";
+import {useTopicContext} from "@/providers/TopicContextProvider";
 import {full_topic, TopicType} from "@/types/topic";
 import {DefaultView} from "@/components/TopicChoice/DefaultView/DefaultView";
 import {VSMEView} from "@/components/TopicChoice/VSMEView/VSMEView";
@@ -61,21 +61,17 @@ const TopicContainer = () => {
 
     return (
             <div className={"h-[85vh] flex flex-col"}>
-                {
-                    topicLevel === TopicType.ESRS ? (
-                            <DefaultView topics={topics} setTopics={setTopics} updateTopic={updateTopic}/>
-                    ) : (
-                            <VSMEView topics={topics} setTopics={setTopics} updateTopic={updateTopic}/>
-                    )
-                }
+                {topicLevel === TopicType.ESRS ? (
+                        <DefaultView topics={topics} setTopics={setTopics} updateTopic={updateTopic}/>
+                ) : (
+                        <VSMEView topics={topics} setTopics={setTopics} updateTopic={updateTopic}/>
+                )}
 
-                {
-                        done && (
-                                <div className={"mt-auto"}>
-                                    <NavButtons prevUrl={"/"} nextUrl={"/iros"} disablePrevious={true}/>
-                                </div>
-                        )
-                }
+                {done && (
+                        <div className={"mt-auto"}>
+                            <NavButtons prevUrl={"/"} nextUrl={"/iros"} disablePrevious={true}/>
+                        </div>
+                )}
             </div>
     );
 };

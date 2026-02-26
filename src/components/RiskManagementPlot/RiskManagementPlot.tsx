@@ -1,28 +1,19 @@
 'use client'
 import {useEffect, useMemo, useState} from "react";
-import {getAllRiskManagements} from "@/api/sustainability/riskManagement";
+import {getRiskDetails} from "@/api/sustainability/riskManagement";
 import {keycloak} from "@/auth/keycloak";
 import {Layout, Shape} from "plotly.js";
 import "@/components/RiskManagementPlot/RiskManagementPlot.css"
 import Plot from "@/components/Plot";
+import {useColors} from "@/providers/ColorProvider";
 
 export default function RiskManagementPlot() {
-
     const [risks, setRisks] = useState<RiskDetail[]>([]);
     const [error, setError] = useState<string>();
-
-    const colors = useMemo(() => {
-        const styles = getComputedStyle(document.documentElement);
-        return {
-            green: styles.getPropertyValue('--wilma-green'),
-            blue: styles.getPropertyValue('--wilma-blue'),
-            red: styles.getPropertyValue('--wilma-red'),
-            black: styles.getPropertyValue('--black')
-        };
-    }, []);
+    const {green, blue, red, black} = useColors();
 
     useEffect(() => {
-        getAllRiskManagements(keycloak.token ?? '').then((resRisks) => setRisks(resRisks)).catch(() => setError("Fehler beim laden der Matrix"));
+        getRiskDetails(keycloak.token ?? '').then((resRisks) => setRisks(resRisks)).catch(() => setError("Fehler beim laden der Matrix"));
     }, []);
 
     const getMatrixBlock = (probability: number, impact: number) => {
@@ -52,13 +43,13 @@ export default function RiskManagementPlot() {
 
         switch (blockColor) {
             case "green":
-                return colors.green;
+                return green;
             case "blue":
-                return colors.blue;
+                return blue;
             case "red":
-                return colors.red;
+                return red;
             default:
-                return colors.black;
+                return black;
         }
     }
 
@@ -80,11 +71,11 @@ export default function RiskManagementPlot() {
     const shapes: Partial<Shape>[] = [];
     for (let row = 0; row < 5; row++) {
         for (let col = 0; col < 5; col++) {
-            let color = colors.blue;
+            let color = blue;
             if (col < row) {
-                color = colors.green;
+                color = green;
             } else if (col > row + 1) {
-                color = colors.red;
+                color = red;
             }
 
             const x = col * 20;
@@ -109,7 +100,6 @@ export default function RiskManagementPlot() {
                 }
             },
             range: [0, 100],
-            fixedrange: true,
             ticksuffix: '%',
             showgrid: false,
             zeroline: false
@@ -122,14 +112,9 @@ export default function RiskManagementPlot() {
                 }
             },
             range: [0.5, 5.5],
-            fixedrange: true,
             tickvals: [1, 2, 3, 4, 5],
             showgrid: false,
             zeroline: false
-        },
-        legend: {
-            x: -0.3,
-            y: 0.5,
         },
         margin: {
             l: 50,
@@ -137,10 +122,24 @@ export default function RiskManagementPlot() {
             b: 50,
             t: 50,
         },
-        hovermode: 'closest',
-        autosize: true,
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        hoverdistance: 5
+    };
+
+    const wrapText = (str: string, max: number) => {
+        const words = str.split(' ');
+        const lines = [];
+        let currentLine = '';
+
+        words.forEach(word => {
+            if ((currentLine + word).length > max) {
+                lines.push(currentLine.trim());
+                currentLine = word + ' ';
+            } else {
+                currentLine += word + ' ';
+            }
+        });
+        lines.push(currentLine.trim());
+        return lines.join('<br>');
     };
 
     const plotData = [
@@ -150,16 +149,11 @@ export default function RiskManagementPlot() {
             mode: 'markers+text',
             type: 'scatter',
             name: 'Risiken',
-            customdata: filteredRisks?.map(r => "<b>" + r.topic_name + "</b> <br> " + r.iro_text) || [],
+            customdata: filteredRisks?.map(r =>
+                    `<b>${r.topic_name}</b><br>${wrapText(r.iro_text, 50)}`) || [],
             textposition: 'top',
-            textfont: {
-                color: colors.black
-            },
-            cliponaxis: false,
             marker: {
-                color: filteredRisks?.map(r => getMarkerColor(r)) || colors.black,
-                size: 12,
-                symbol: 'circle'
+                color: filteredRisks?.map(r => getMarkerColor(r)) || black,
             },
             hovertemplate: '%{customdata}<br>Eintrittswahrscheinlichkeit: %{x}<br>Auswirkung: %{y}<extra></extra>'
         }
@@ -174,17 +168,7 @@ export default function RiskManagementPlot() {
     return (
             <div className={"risk-plot-component container"}>
                 <div className={"risk-plot-wrapper"}>
-                    <Plot
-                            data={plotData as any}
-                            layout={layout}
-                            config={{
-                                displayModeBar: false,
-                                responsive: true,
-                                scrollZoom: false,
-                            }}
-                            useResizeHandler={true}
-                            style={{width: '100%', height: '100%'}}
-                    />
+                    <Plot data={plotData as any} layout={layout}/>
                 </div>
 
                 <div className={"risk-plot-sidebar"}>

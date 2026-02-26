@@ -13,7 +13,7 @@ export default function Summary_Layout({children,}: Readonly<{
             <div className="layout-container">
                 <LexChat enabled={showLex} setShowLex={setShowLex}/>
                 <Header
-                        area="Zusammenfassung und Dokumentation"
+                        area="Zusammenfassung"
                         setShowLex={setShowLex}
                         step={5}
                 />

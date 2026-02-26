@@ -12,18 +12,17 @@
     "@fortawesome/free-solid-svg-icons": "^7.1.0",
     "@fortawesome/react-fontawesome": "^3.0.0",
     "@next/env": "16.1.1",
-    "@types/nodemailer": "^6.4.16",
     "amqplib": "^0.10.5",
+    "canvas-confetti": "^1.9.4",
     "darkreader": "^4.9.112",
     "font-awesome": "^4.7.0",
     "keycloak-js": "^25.0.5",
-    "next": "16.1.1",
-    "nodemailer": "^7.0.10",
+    "next": "^16.1.6",
+    "nodemailer": "^8.0.1",
     "normalize.css": "^8.0.1",
-    "openai": "^4.67.3",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "react-joyride": "^2.8.1",
+    "react-joyride-react19-compat": "^2.9.5-react19-compat",
     "react-plotly.js": "^2.6.0",
     "react-resizable": "^3.0.5",
     "react-textarea-autosize": "^8.5.4",
@@ -32,6 +31,7 @@
   },
   "devDependencies": {
     "@types/amqplib": "^0.10.6",
+    "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^20",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
@@ -45,6 +45,8 @@
   },
   "overrides": {
     "@types/react": "19.2.7",
-    "@types/react-dom": "19.2.3"
+    "@types/react-dom": "19.2.3",
+    "ajv": "8.18.0",
+    "minimatch": "10.2.1"
   }
 }

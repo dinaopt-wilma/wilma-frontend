@@ -16,14 +16,8 @@ const ThemeSwitch = () => {
 
     return (
             <div className="theme-switch-container">
-                <button
-                        onClick={toggleTheme}
-                        className={"theme-switch-button"}
-                >
-                    <FontAwesomeIcon
-                            icon={getIcon()}
-                            className={"theme-switch-icon"}
-                    />
+                <button onClick={toggleTheme} className={"theme-switch-button"}>
+                    <FontAwesomeIcon icon={getIcon()} className={"theme-switch-icon"}/>
                 </button>
             </div>
     );

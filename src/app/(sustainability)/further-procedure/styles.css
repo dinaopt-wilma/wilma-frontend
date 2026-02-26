@@ -15,6 +15,16 @@
     flex: 1;
 }
 
+.further-procedure-container .outro {
+    width: 100%;
+    padding-top: 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
 .further-procedure-container ul {
     list-style-type: disc;
     padding-left: 20px;

@@ -1,6 +1,6 @@
 'use client'
 import GenericEditTable, {ApiFunctions, ColumnDefinition} from "@/components/GenericEditTable/GenericEditTable";
-import {getAllRiskManagements, updateRiskManagement} from "@/api/sustainability/riskManagement";
+import {getRiskDetails, updateRiskDetail} from "@/api/sustainability/riskManagement";
 import "@/app/(sustainability)/risk-management/styles.css"
 import NavButtons from "@/components/NavButtons/NavButtons";
 import React from "react";
@@ -9,10 +9,9 @@ import TabMenu, {TabItem} from "@/components/TabMenu/TabMenu";
 import {Help} from "@/components/Help/Help";
 
 export default function riskManagement() {
-
     const riskManagementApiFunctions: ApiFunctions<RiskDetail> = {
-        getAll: getAllRiskManagements,
-        update: updateRiskManagement
+        getAll: getRiskDetails,
+        update: updateRiskDetail
     }
 
     const riskManagementColumns: ColumnDefinition<RiskDetail>[] = [
@@ -27,7 +26,9 @@ export default function riskManagement() {
     const tabs: TabItem[] = [
         {
             label: "Tabelle",
-            item: <GenericEditTable title={<>Risikotabelle<Help message={"Diese dynamische Risikotabelle zeigt alle vorher identifizierten und bewerteten Risiken aus Schritt 2 und Schritt 3 an."}/></>} columns={riskManagementColumns}
+            item: <GenericEditTable title={<>Risikotabelle<Help
+                    message={"Diese dynamische Risikotabelle zeigt alle vorher identifizierten und bewerteten Risiken aus Schritt 2 und Schritt 3 an."}/></>}
+                                    columns={riskManagementColumns}
                                     api={riskManagementApiFunctions}/>
         },
         {

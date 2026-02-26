@@ -44,3 +44,13 @@ export const sortTopics = (topics: full_topic[]) => {
         return numberA - numberB;
     });
 };
+
+export const sortTopicCodes = (codes: string[]) => {
+    const topics: full_topic[] = codes.map(code => ({
+        type: code.match(/^[ESG]\d+$/) ? TopicType.ESRS : TopicType.VSME_BASE,
+        Topic: { code }
+    } as full_topic));
+
+    const sorted = sortTopics(topics);
+    return sorted.map(t => t.Topic.code);
+};

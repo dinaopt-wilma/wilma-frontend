@@ -1,4 +1,4 @@
-import {formatCurrency} from "@/api/util/util";
+import {formatCurrency} from "@/util/currency";
 
 export type FieldConfig = {
     name: keyof CompanyProfile;
@@ -17,6 +17,12 @@ export const companyProfileFields: FieldConfig[] = [
         type: 'text',
         tab: 'basic',
         placeholder: 'Musterfirma'
+    },
+    {
+        name: "company_structure",
+        label: "Unternehmensstruktur",
+        tab: "operations",
+        placeholder: "Einzel- oder Konzernebene / Muttergesellschaft, Tochtergesellschaft etc."
     },
     {
         name: 'legal_form',

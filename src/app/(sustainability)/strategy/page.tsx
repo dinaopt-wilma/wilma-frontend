@@ -12,13 +12,8 @@ export default function Strategy() {
     const [loading, setLoading] = useState<boolean>(true);
     const [selectedCategory, setSelectedCategory] = useState<StrategyCategory>();
 
-    const fetchData = async () => {
-        const res = await getStrategyCategories(keycloak.token ?? '');
-        setStrategyCategories(res);
-    }
-
     useEffect(() => {
-        fetchData().then(() => setLoading(false));
+        getStrategyCategories(keycloak.token ?? '').then(setStrategyCategories).then(() => setLoading(false));
     }, []);
 
     useEffect(() => {
@@ -34,41 +29,40 @@ export default function Strategy() {
         };
 
         const res = await updateStrategyPoint(updatedPoint.id, updatedPoint, keycloak.token ?? '');
+        if (!res) return;
 
-        if (res) {
-            setStrategyCategories(prevCategories => {
-                if (!prevCategories) return [];
+        setStrategyCategories(prevCategories => {
+            if (!prevCategories) return [];
 
-                const updatedCategories = prevCategories.map(category => ({
-                    ...category,
-                    strategy_points: category.strategy_points.map(point => {
-                        if (point.id === changedPoint.id) {
-                            return {...point, is_done: !point.is_done};
-                        }
+            const updatedCategories = prevCategories.map(category => ({
+                ...category,
+                strategy_points: category.strategy_points.map(point => {
+                    if (point.id === changedPoint.id) {
+                        return {...point, is_done: !point.is_done};
+                    }
 
-                        if (point.sub_points) {
-                            return {
-                                ...point,
-                                sub_points: point.sub_points.map(subPoint => {
-                                    if (subPoint.id === changedPoint.id) {
-                                        return {...subPoint, is_done: !subPoint.is_done};
-                                    }
-                                    return subPoint;
-                                })
-                            };
-                        }
-                        return point;
-                    }),
-                }));
+                    if (point.sub_points) {
+                        return {
+                            ...point,
+                            sub_points: point.sub_points.map(subPoint => {
+                                if (subPoint.id === changedPoint.id) {
+                                    return {...subPoint, is_done: !subPoint.is_done};
+                                }
+                                return subPoint;
+                            })
+                        };
+                    }
+                    return point;
+                }),
+            }));
 
-                const updatedSelected = updatedCategories.find(cat => cat.id === selectedCategory?.id);
-                if (updatedSelected) {
-                    setSelectedCategory(updatedSelected);
-                }
+            const updatedSelected = updatedCategories.find(cat => cat.id === selectedCategory?.id);
+            if (updatedSelected) {
+                setSelectedCategory(updatedSelected);
+            }
 
-                return updatedCategories;
-            });
-        }
+            return updatedCategories;
+        });
     }
 
     if (!strategyCategories || loading) {
@@ -82,27 +76,31 @@ export default function Strategy() {
     const renderTapBodyItem = () => {
         return selectedCategory?.strategy_points?.map((point) => (
                 <div key={point.id} className={"point"}>
-                    <input className={"point-checkbox"} type={"checkbox"}
-                           checked={point.is_done}
-                           onChange={() => onCheckboxChange(point)}/>
-                    <span className={"point-name"}>{point.name}:</span>
-                    <span>{point.description}</span>
+                    <div className={"point-header"}>
+                        <input className={"point-checkbox"} type={"checkbox"}
+                               checked={point.is_done}
+                               onChange={() => onCheckboxChange(point)}/>
+                        <div className={"point-content"}>
+                            <span className={"point-name"}>{point.name}: </span>
+                            <span>{point.description}</span>
+                        </div>
+                    </div>
 
                     {point.sub_points && point.sub_points.map((subpoint) => (
                             <div key={subpoint.id} className={"sub-point"}>
-                                <input className={"point-checkbox"} type={"checkbox"}
-                                       checked={subpoint.is_done}
-                                       onChange={() => onCheckboxChange(subpoint)}/>
-                                <span className={"point-name"}>{subpoint.name}:</span>
-                                <span>{subpoint.description}</span>
+                                <div className={"point-header"}>
+                                    <input className={"point-checkbox"} type={"checkbox"}
+                                           checked={subpoint.is_done}
+                                           onChange={() => onCheckboxChange(subpoint)}/>
+                                    <div className={"point-content"}>
+                                        <span className={"point-name"}>{subpoint.name}: </span>
+                                        <span>{subpoint.description}</span>
+                                    </div>
+                                </div>
                             </div>
                     ))}
                 </div>
         ))
-    }
-
-    const handleCategoryClick = (category: StrategyCategory) => {
-        setSelectedCategory(category)
     }
 
     const renderWrapper = () => {
@@ -113,7 +111,7 @@ export default function Strategy() {
                                 <li
                                         key={category.id}
                                         className={selectedCategory?.id === category.id ? "selected-category-item" : "category-item"}
-                                        onClick={() => handleCategoryClick(category)}
+                                        onClick={() => setSelectedCategory(category)}
                                 >
                                     <div>{category.name}</div>
                                 </li>
@@ -134,7 +132,7 @@ export default function Strategy() {
                         <h1>Nachhaltigkeitsstrategie</h1>
                         <span className={"text-container"}>
                             Mit Hilfe einer Nachhaltigkeitsstrategie können Unternehmen einen langfristigen Beitrag definieren,
-                            wie das Unternehmen eine nachhaltige Entwicklung unterstützen kann und wie Sie sich hin-sichtlich
+                            wie das Unternehmen eine nachhaltige Entwicklung unterstützen kann und wie Sie sich hinsichtlich
                             der Nachhaltigkeit weiterentwickeln wollen. Sie legt unter anderem fest, welche Ziele verfolgt
                             werden, wie diese erreicht werden sollen und wie Erfolge überprüft werden können.
                         </span>

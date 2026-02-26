@@ -1,13 +1,10 @@
 'use client'
-import React, {useState} from 'react';
+import React, {FormEvent, useState} from 'react';
 import {sendmail} from '@/api/mail'
 import {Footer} from "@/components/Footer/Footer";
 import {keycloak} from "@/auth/keycloak";
-import "@/app/contact/contact.css"
+import "@/app/contact/styles.css"
 import {Header} from "@/components/Header/Header";
-
-interface FormEvent extends React.FormEvent<HTMLFormElement> {
-}
 
 export default function Contact() {
     const [mail, setMail] = useState({name: '', sender: '', subject: '', body: ''});
@@ -18,20 +15,25 @@ export default function Contact() {
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
 
-        // Basic validation
         const validationErrors: string[] = [];
         if (!mail?.name.trim()) {
-            validationErrors.push('Name ist erforderlich');
-        } else if (!mail.sender.trim()) {
-            validationErrors.push('E-Mail ist erforderlich');
-        } else if (!mail.subject.trim()) {
-            validationErrors.push('Betreff ist erforderlich');
-        } else if (!mail.body.trim()) {
-            validationErrors.push('Nachricht ist erforderlich');
+            validationErrors.push('Name darf nicht leer sein');
+        }
+        if (!mail.sender.trim()) {
+            validationErrors.push('E-Mail darf nicht leer sein');
+        }
+        if (!mail.subject.trim()) {
+            validationErrors.push('Betreff darf nicht leer sein');
+        }
+        if (!mail.body.trim()) {
+            validationErrors.push('Nachricht darf nicht leer sein');
         }
 
         if (validationErrors.length > 0) {
             setMessage(validationErrors.join('\n'));
+            setTimeout(() => {
+                setMessage('');
+            }, 4000);
             return;
         }
 
@@ -41,40 +43,47 @@ export default function Contact() {
         try {
             await sendmail(mail, keycloak.token ?? '');
             setError(false);
-            setMessage('Deine Nachricht wurde erfolgreich gesendet!');
+            setMessage('Nachricht erfolgreich gesendet');
             setMail({name: '', sender: '', subject: '', body: ''});
         } catch (error) {
             console.error(error);
             setError(true);
-            setMessage('Beim Senden der Nachricht ist ein Fehler aufgetreten.');
+            setMessage('Fehler beim Senden der Nachricht');
         } finally {
             setIsSubmitting(false);
         }
+
+        setTimeout(() => {
+            setMessage('');
+        }, 4000);
     };
 
 
     return (
             <div className="contact-page">
                 <Header simple/>
-                <div className="contact-container container">
-                    <h1>Kontakt</h1>
-                    <p>
-                        Westfälische Hochschule <br/>
-                        Standort Bocholt <br/>
-                        Fachbereich Wirtschaft und Informationstechnik <br/>
-                        Münsterstr. 265 <br/>
-                        DE-46397 Bocholt <br/>
-                        E-Mail:{" "}
-                        <a className={"contact-link"} href={"mailto:dinaopt@w-hs.de"}>
-                            dinaopt@w-hs.de
-                        </a>
-                        <br/>
-                        Homepage:{" "}
-                        <a className={"contact-link"}
-                           href={"https://www.w-hs.de/win/forschungsprojekt-dinaopt4kmu/ueber-das-projekt/"}>
-                            www.dinaopt.w-hs.de
-                        </a>
-                    </p>
+                <div className="contact-container">
+                    <div className={"contact-info"}>
+                        <h1>Kontakt</h1>
+                        <p>
+                            Westfälische Hochschule <br/>
+                            Standort Bocholt <br/>
+                            Fachbereich Wirtschaft und Informationstechnik <br/>
+                            Münsterstr. 265 <br/>
+                            DE-46397 Bocholt <br/>
+                            E-Mail:{" "}
+                            <a className={"contact-link"} href={"mailto:dinaopt@w-hs.de"}>
+                                dinaopt@w-hs.de
+                            </a>
+                            <br/>
+                            Homepage:{" "}
+                            <a className={"contact-link"}
+                               href={"https://www.w-hs.de/win/forschungsprojekt-dinaopt4kmu/ueber-das-projekt/"}>
+                                www.dinaopt.w-hs.de
+                            </a>
+                        </p>
+                    </div>
+                    <div className={"flex-spacer"}/>
                     <form onSubmit={handleSubmit}>
                         <h1>Kontaktformular</h1>
                         <div className="section">
@@ -127,11 +136,15 @@ export default function Contact() {
                         <button type="submit" className={"submit-btn"}>
                             Senden
                         </button>
-                        {isSubmitting && <p>Deine Nachricht wird gesendet...</p>}
-                        {message && error ? <p className="error">{message}</p> :
-                                <p className="success">{message}</p>}
+                        {isSubmitting && <p>Nachricht wird gesendet...</p>}
+                        <p className={error ? 'error' : 'success'}>
+                            {message.split('\n').map((msg, index) => (
+                                    <span key={index}>{msg}<br/></span>
+                            ))}
+                        </p>
                     </form>
                 </div>
                 <Footer/>
-            </div>)
+            </div>
+    )
 };

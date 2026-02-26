@@ -81,19 +81,7 @@ export const topicsJoyride = {
                         der Liste verschwinden und wieder bei der Themenübersicht auftauchen.
                     </div>
             ),
-            placement: 'top',
-        },
-        {
-            target: '.plot-wrapper',
-            content: (
-                    <div>
-                        Hier können Sie ein Diagramm aus- und einblenden, das zeigt, wie viele Themen aus den drei
-                        Oberbegriffen
-                        gewählt wurden.
-                        Es soll Ihnen zeigen, ob Ihr aktueller Schwerpunkt eher bei E, S oder G liegt.
-                    </div>
-            ),
-            placement: 'top'
+            placement: 'left',
         },
     ]
 };

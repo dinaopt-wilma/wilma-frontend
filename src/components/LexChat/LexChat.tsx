@@ -227,16 +227,11 @@ const LexChat: React.FC<LexChatProps> = ({enabled, setShowLex}) => {
                             </div>
 
                             <div className="lexchat-history">
-                                {
-                                    chatHistory.map((entry, index) => (
-                                            <div
-                                                    key={index}
-                                                    className={`lexchat-message ${entry.sender}`}
-                                            >
-                                                <div className="lexchat-bubble">{entry.message}</div>
-                                            </div>
-                                    ))
-                                }
+                                {chatHistory.map((entry, index) => (
+                                        <div key={index} className={`lexchat-message ${entry.sender}`}>
+                                            <div className="lexchat-bubble">{entry.message}</div>
+                                        </div>
+                                ))}
                             </div>
 
                             <div className="lexchat-input-container">

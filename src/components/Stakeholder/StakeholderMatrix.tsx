@@ -1,22 +1,18 @@
 'use client';
-import React, {useEffect, useMemo, useState} from 'react';
-import {StakeholderCategory} from '@/types/preparation/stakeholder';
+import React, {useEffect, useState} from 'react';
+import {Stakeholder, StakeholderCategory} from '@/types/preparation/stakeholder';
 import Plot from "@/components/Plot";
 import {calculateJitteredData} from "@/util/jitter";
+import {useColors} from "@/providers/ColorProvider";
 
-const StakeholderMatrix = ({stakeholders = []}) => {
-    const [graphData, setGraphData] = useState(null);
+interface GraphData {
+    data: any[];
+    layout: any;
+}
 
-    const rootStyles = useMemo(() => getComputedStyle(document.documentElement), []);
-    const green = useMemo(
-            () => rootStyles.getPropertyValue("--wilma-green").trim(), [rootStyles]
-    );
-    const red = useMemo(
-            () => rootStyles.getPropertyValue("--wilma-red").trim(), [rootStyles]
-    );
-    const blue = useMemo(
-            () => rootStyles.getPropertyValue("--wilma-blue").trim(), [rootStyles]
-    );
+const StakeholderMatrix = ({stakeholders = []}: { stakeholders: Stakeholder[] }) => {
+    const [graphData, setGraphData] = useState<GraphData | null>(null);
+    const {red, green, blue} = useColors();
 
     useEffect(() => {
         if (!stakeholders) {
@@ -47,8 +43,7 @@ const StakeholderMatrix = ({stakeholders = []}) => {
                     color: 'rgba(0, 0, 0, 0.7)',
                     width: 2,
                     dash: 'dash'
-                },
-                layer: 'below'
+                }
             },
             {
                 type: 'line',
@@ -60,32 +55,7 @@ const StakeholderMatrix = ({stakeholders = []}) => {
                     color: 'rgba(0, 0, 0, 0.7)',
                     width: 2,
                     dash: 'dash'
-                },
-                layer: 'below'
-            },
-            {
-                type: 'line',
-                x0: 0.5,
-                y0: 0.5,
-                x1: 5.5,
-                y1: 0.5,
-                line: {
-                    color: 'rgba(0, 0, 0, 1)',
-                    width: 2
-                },
-                layer: 'below'
-            },
-            {
-                type: 'line',
-                x0: 0.5,
-                y0: 0.5,
-                x1: 0.5,
-                y1: 5.5,
-                line: {
-                    color: 'rgba(0, 0, 0, 1)',
-                    width: 2
-                },
-                layer: 'below'
+                }
             }
         ];
 
@@ -98,41 +68,20 @@ const StakeholderMatrix = ({stakeholders = []}) => {
 
         const layout = {
             title: 'Stakeholder-Matrix',
-            showlegend: true,
-            legend: {
-                x: 1.05,
-                y: 1,
-                xanchor: 'left',
-                yanchor: 'top'
-            },
-            hovermode: 'closest',
             xaxis: {
                 title: 'Interesse',
                 range: [0.5, 5.5],
-                fixedrange: true,
                 tickvals: [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5],
-                ticktext: ['1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5'],
-                showgrid: false,
-                zeroline: false
+                ticktext: ['1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5']
             },
             yaxis: {
                 title: 'Einfluss',
                 range: [0.5, 5.5],
-                fixedrange: true,
                 tickvals: [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5],
-                ticktext: ['1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5'],
-                showgrid: false,
-                zeroline: false
+                ticktext: ['1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5']
             },
             shapes: shapes,
-            annotations: annotations,
-            margin: {
-                l: 50,
-                r: 50,
-                b: 50,
-                t: 80,
-            },
-            autosize: true
+            annotations: annotations
         };
 
         setGraphData({
@@ -141,7 +90,7 @@ const StakeholderMatrix = ({stakeholders = []}) => {
         });
     }, [stakeholders]);
 
-    const createTrace = (stakeholders, name, color) => {
+    const createTrace = (stakeholders: any[], name: string, color: any) => {
         return {
             x: stakeholders.map(s => s.x_jittered),
             y: stakeholders.map(s => s.y_jittered),
@@ -150,31 +99,19 @@ const StakeholderMatrix = ({stakeholders = []}) => {
             textposition: 'top center',
             type: 'scatter',
             name,
-            cliponaxis: false,
-            marker: {
-                size: 18,
-                color,
-                line: {
-                    width: 1.5,
-                    color: "black",
-                },
-            },
+            marker: {color},
             customdata: stakeholders.map(s => [s.interest, s.impact]),
             hovertemplate: '<b>%{text}</b><br>Interesse: %{customdata[0]}<br>Einfluss: %{customdata[1]}<extra></extra>'
         };
     };
 
-    const createAnnotation = (x, y, text) => ({
+    const createAnnotation = (x: number, y: number, text: string) => ({
         x, y,
         xref: 'x',
         yref: 'y',
         text,
         showarrow: false,
-        font: {
-            family: 'Arial',
-            size: 16,
-            color: 'rgba(150, 150, 150, 0.7)'
-        }
+        font: {size: 16}
     });
 
     if (!graphData) {
@@ -183,16 +120,7 @@ const StakeholderMatrix = ({stakeholders = []}) => {
 
     return (
             <div className="border rounded-lg shadow-md w-full">
-                <Plot
-                        data={graphData.data}
-                        layout={graphData.layout}
-                        config={{
-                            displayModeBar: false,
-                            responsive: true
-                        }}
-                        useResizeHandler={true}
-                        style={{width: '100%', height: '100%'}}
-                />
+                <Plot data={graphData.data} layout={graphData.layout}/>
             </div>
     );
 };

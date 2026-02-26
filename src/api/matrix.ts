@@ -1,6 +1,7 @@
 'use server'
 import {UseFetch} from "@/api/util/fetchWrapper";
 import {threshold} from "@/types/matrix";
+import {getEmptyThreshold} from "@/util/threshold";
 
 const API_URL: string | undefined = process.env.API_URL;
 
@@ -32,13 +33,7 @@ export async function getThreshold(jwt: string): Promise<threshold> {
         return await result.json();
     } catch (error) {
         console.error('Error fetching data:', error);
-        return {
-            inside_out_threshold: 1,
-            outside_in_threshold: 1,
-            inside_out_threshold_reason: '',
-            outside_in_threshold_reason: '',
-            remark: '',
-        };
+        return getEmptyThreshold();
     }
 }
 
@@ -59,18 +54,6 @@ export async function updateThreshold(threshold: threshold, jwt: string): Promis
     }
 }
 
-export async function resetThreshold(jwt: string): Promise<void> {
-    const defaultthreshold = {
-        inside_out_threshold: 3,
-        outside_in_threshold: 3,
-        inside_out_threshold_reason: '',
-        outside_in_threshold_reason: '',
-        remark: '',
-    }
-    try {
-        await updateThreshold(defaultthreshold, jwt);
-    } catch (error) {
-        console.error("Error reset threshold:", error);
-        return;
-    }
+export async function resetThreshold(jwt: string) {
+    return await updateThreshold(getEmptyThreshold(), jwt);
 }

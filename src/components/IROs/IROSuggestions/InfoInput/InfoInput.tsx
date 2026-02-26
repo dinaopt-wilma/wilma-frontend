@@ -3,6 +3,7 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faClose} from "@fortawesome/free-solid-svg-icons";
 import {useEffect} from "react";
 import "./InfoInput.css";
+import {FieldConfig, FIELDS} from "@/components/IROs/IROSuggestions/InfoInput/fields";
 
 interface InfoInputProps {
     onClose: () => void;
@@ -29,112 +30,65 @@ const InfoInput = ({onClose, additionalInformation, setAdditionalInformation}: I
 
     useEffect(() => {
         window.addEventListener("keydown", handleKeyPress);
-
         return () => {
             window.removeEventListener("keydown", handleKeyPress);
         };
     }, []);
 
+    const renderField = (field: FieldConfig, index: number) => {
+        const value = additionalInformation?.[field.key] || '';
+        const isTextArea = field.type === 'textarea';
+        const className = isTextArea ? 'larger-input-group' : 'input-group';
+
+        return (
+                <div key={field.key} className={className}>
+                    <label htmlFor={field.key}>{field.label}</label>
+                    {!isTextArea && <div className="flex-spacer"/>}
+                    {isTextArea ? (
+                            <textarea
+                                    id={field.key}
+                                    value={value}
+                                    onChange={(e) => handleChange(field.key, e.target.value)}
+                                    placeholder={field.placeholder}
+                                    rows={field.rows}
+                            />
+                    ) : (
+                            <input
+                                    type={field.type}
+                                    id={field.key}
+                                    value={value}
+                                    onChange={(e) => handleChange(
+                                            field.key,
+                                            field.type === 'number' ? parseInt(e.target.value) || 0 : e.target.value
+                                    )}
+                                    placeholder={field.placeholder}
+                                    autoFocus={index === 0}
+                            />
+                    )}
+                </div>
+        );
+    };
+
     return (
-            <div className={"info-input-overlay"}>
-                <div className={"info-input-wrapper"}>
-                    <div className={"info-input-header"}>
+            <div className="info-input-overlay">
+                <div className="info-input-wrapper">
+                    <div className="info-input-header">
                         <h2>Informationen zum Unternehmen</h2>
-                        <div className={"flex-spacer"}/>
-                        <button onClick={onClose} className={"close-button"}>
+                        <div className="flex-spacer"/>
+                        <button onClick={onClose} className="close-button">
                             <FontAwesomeIcon icon={faClose}/>
                         </button>
                     </div>
 
-                    <div className={"input-group"}>
-                        <label htmlFor="employees">Anzahl Mitarbeitende:</label>
-                        <div className={"flex-spacer"}/>
-                        <input
-                                type="number"
-                                id="employees"
-                                value={additionalInformation?.employees || ''}
-                                onChange={(e) => handleChange('employees', parseInt(e.target.value) || 0)}
-                                placeholder="z.B. 50"
-                                autoFocus={true}
-                        />
-                    </div>
+                    {FIELDS.map(renderField)}
 
-                    <div className={"input-group"}>
-                        <label htmlFor="industry">Branche:</label>
-                        <div className={"flex-spacer"}/>
-                        <input
-                                type="text"
-                                id="industry"
-                                value={additionalInformation?.industry || ''}
-                                onChange={(e) => handleChange('industry', e.target.value)}
-                                placeholder="z.B. IT, Gesundheitswesen"
-                        />
-                    </div>
-
-                    <div className={"input-group"}>
-                        <label htmlFor="locations">Standorte:</label>
-                        <div className={"flex-spacer"}/>
-                        <input
-                                type="text"
-                                id="locations"
-                                value={additionalInformation?.locations || ''}
-                                onChange={(e) => handleChange('locations', e.target.value)}
-                                placeholder="z.B. Inland bzw. Ausland"
-                        />
-                    </div>
-
-                    <div className={"input-group"}>
-                        <label htmlFor="size">Unternehmensgröße:</label>
-                        <div className={"flex-spacer"}/>
-                        <input
-                                type="text"
-                                id="size"
-                                value={additionalInformation?.size || ''}
-                                onChange={(e) => handleChange('size', e.target.value)}
-                                placeholder="z.B. KMU, Großunternehmen"
-                        />
-                    </div>
-
-                    <div className={"larger-input-group"}>
-                        <label htmlFor="products">Produkte/Dienstleistungen:</label>
-                        <textarea
-                                id="products"
-                                value={additionalInformation?.products || ''}
-                                onChange={(e) => handleChange('products', e.target.value)}
-                                placeholder="Beschreiben Sie Ihre Produkte und/oder Dienstleistungen"
-                                rows={3}
-                        />
-                    </div>
-
-                    <div className={"larger-input-group"}>
-                        <label htmlFor="chain">Wertschöpfungskette:</label>
-                        <textarea
-                                id="chain"
-                                value={additionalInformation?.supplyChain || ''}
-                                onChange={(e) => handleChange('supplyChain', e.target.value)}
-                                placeholder="Relevante Informationen zur vor- und nachgelagerten Wertschöpfungskette"
-                                rows={4}
-                        />
-                    </div>
-
-                    <div className={"larger-input-group"}>
-                        <label htmlFor="additional">Sonstiges:</label>
-                        <textarea
-                                id="additional"
-                                value={additionalInformation?.additional || ''}
-                                onChange={(e) => handleChange('additional', e.target.value)}
-                                placeholder="Weitere Angaben"
-                                rows={4}
-                        />
-                    </div>
-
-                    <div className={"input-warning"}>
+                    <div className="input-warning">
                         ACHTUNG: Die hier angegebenen Daten werden ggf. an einen KI-Provider gesendet. Sie sollten hier
                         keine vertraulichen Daten eingeben.
                     </div>
                 </div>
             </div>
-    )
+    );
 }
 
 export default InfoInput;

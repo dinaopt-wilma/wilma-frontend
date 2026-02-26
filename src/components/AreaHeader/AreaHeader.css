@@ -1,4 +1,4 @@
-.active {
+.area-header .active {
     background-color: var(--wilma-green);
     color: var(--clr-primary-ltr);
 }

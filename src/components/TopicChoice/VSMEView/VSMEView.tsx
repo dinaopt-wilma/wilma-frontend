@@ -1,5 +1,5 @@
 import {full_topic, TopicType} from "@/types/topic";
-import {useTopicContext} from "@/app/topics/context";
+import {useTopicContext} from "@/providers/TopicContextProvider";
 import React, {useMemo, useState} from "react";
 import {ListItem} from "@/components/TopicChoice/ListItem";
 import "./VSMEView.css";
@@ -66,45 +66,39 @@ export const VSMEView = ({topics, setTopics, updateTopic}: VSMEViewProps) => {
                 </div>
                 <span>Das Basismodul des VSME ist ein freiwilliger Berichtsrahmen für KMU und enthält Mindestanforderungen. Zu den Themen des Basismoduls können Sie weitere Informationen eingeben.
                 <br/>Hinweis: Bitte beachten Sie, dass die übergreifenden Inhalte des VSME hier nicht aufgeführt werden.</span>
-                {
-                        showBase && (
-                                <ul>
-                                    {renderTopics(baseTopics)}
-                                </ul>
-                        )
-                }
-                {
-                        topicLevel === TopicType.VSME_EXTRA && (
-                                <>
-                                    <div className={"heading-container"} onClick={() => setShowExtra(!showExtra)}>
-                                        <button>
-                                            <FontAwesomeIcon icon={showExtra ? faAngleUp : faAngleDown}/>
-                                        </button>
-                                        <h3>Umfassendes Modul</h3>
-                                        <Help
-                                                message={
-                                                    <Image src={"/images/vsme_extra.png"} width={800} height={800}
-                                                           alt={"Überblick Umfassendes Modul"}/>
-                                                }
-                                        />
-                                    </div>
-                                    <span>Das umfassende Modul des VSME bietet vertiefende Inhalte. Diese Themen können optional übersprungen werden, indem sie mit dem &quot;
-                                        <FontAwesomeIcon
-                                                icon={faXmark}/>&quot; entfernt werden.
+                {showBase && (
+                        <ul>
+                            {renderTopics(baseTopics)}
+                        </ul>
+                )}
+                {topicLevel === TopicType.VSME_EXTRA && (
+                        <>
+                            <div className={"heading-container"} onClick={() => setShowExtra(!showExtra)}>
+                                <button>
+                                    <FontAwesomeIcon icon={showExtra ? faAngleUp : faAngleDown}/>
+                                </button>
+                                <h3>Umfassendes Modul</h3>
+                                <Help
+                                        message={
+                                            <Image src={"/images/vsme_extra.png"} width={800} height={800}
+                                                   alt={"Überblick Umfassendes Modul"}/>
+                                        }
+                                />
+                            </div>
+                            <span>Das umfassende Modul des VSME bietet vertiefende Inhalte. Diese Themen können optional übersprungen werden, indem sie mit dem &quot;
+                                <FontAwesomeIcon
+                                        icon={faXmark}/>&quot; entfernt werden.
                                         Entfernte Themen können jederzeit mit einem Klick auf das &quot;<FontAwesomeIcon
-                                                icon={faCheck}/>&quot; wiederhergestellt werden.
+                                        icon={faCheck}/>&quot; wiederhergestellt werden.
                                         <br/>Hinweis: Bitte beachten Sie, dass die übergreifenden Inhalte des VSME hier nicht aufgeführt werden.
                                     </span>
-                                    {
-                                            showExtra && (
-                                                    <ul>
-                                                        {renderTopics(extraTopics)}
-                                                    </ul>
-                                            )
-                                    }
-                                </>
-                        )
-                }
+                            {showExtra && (
+                                    <ul>
+                                        {renderTopics(extraTopics)}
+                                    </ul>
+                            )}
+                        </>
+                )}
                 <div className={"heading-container"} onClick={() => setShowCustom(!showCustom)}>
                     <button>
                         <FontAwesomeIcon icon={showCustom ? faAngleUp : faAngleDown}/>
@@ -113,11 +107,9 @@ export const VSMEView = ({topics, setTopics, updateTopic}: VSMEViewProps) => {
                 </div>
                 <span>Hier können Sie optional eigene Themen definieren.</span>
                 <div className={"custom-input-wrapper"}>
-                    {
-                            showCustom && (
-                                    <CustomTopics topics={topics} setTopics={setTopics}/>
-                            )
-                    }
+                    {showCustom && (
+                            <CustomTopics topics={topics} setTopics={setTopics}/>
+                    )}
                 </div>
             </div>
     )

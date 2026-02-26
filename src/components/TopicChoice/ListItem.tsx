@@ -1,4 +1,4 @@
-import React, {useEffect, useId, useState} from "react";
+import React, {useEffect, useState} from "react";
 import {MAYBE, NO, YES} from "@/constants/topic_status";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faCheck, faQuestion, faXmark} from "@fortawesome/free-solid-svg-icons";
@@ -30,7 +30,6 @@ export const ListItem: React.FC<ListItemProps> = ({
     const [supplyChain, setSupplyChain] = useState(item.supply_chain ?? "");
     const [help, setHelp] = useState<any>(null);
     const [helpMessage, setHelpMessage] = useState<React.ReactElement<any> | null>(null);
-    const id = useId();
 
     useEffect(() => {
         if (item.type === TopicType.ESRS)
@@ -67,7 +66,7 @@ export const ListItem: React.FC<ListItemProps> = ({
     const handleUpdate = () => updateTopic(item, item.status, comment, supplyChain);
 
     return (
-            <li key={id} className={`topic-card-item ${className}`}>
+            <li key={item.id} className={`topic-card-item ${className}`}>
                 <div className="flex flex-row items-start p-2">
                     <div>
                         <b>
@@ -92,13 +91,11 @@ export const ListItem: React.FC<ListItemProps> = ({
 
                     <div className="grow"/>
 
-                    {
-                            helpMessage && (
-                                    <Link href={help?.payload.source !== "Eigene Definition" ? help.payload.source : "#"}>
-                                        <Help message={helpMessage}/>
-                                    </Link>
-                            )
-                    }
+                    {helpMessage && (
+                            <Link href={help?.payload.source !== "Eigene Definition" ? help.payload.source : "#"}>
+                                <Help message={helpMessage}/>
+                            </Link>
+                    )}
                 </div>
 
                 <div className={"flex-spacer"}/>
@@ -127,38 +124,32 @@ export const ListItem: React.FC<ListItemProps> = ({
                         }}
                 />
 
-                {
-                        !readonly && (
-                                <div className="topic-responses">
-                                    {
-                                            !singleChoice && (
-                                                    <button onClick={() => updateTopic(item, YES, comment, supplyChain)} title="Ja">
-                                                        <FontAwesomeIcon icon={faCheck}/>
-                                                    </button>
-                                            )
-                                    }
-                                    {showMaybe && (
-                                            <button onClick={() => updateTopic(item, MAYBE, comment, supplyChain)}
-                                                    title="Vielleicht">
-                                                <FontAwesomeIcon icon={faQuestion}/>
-                                            </button>
-                                    )}
-                                    {
-                                        singleChoice ? (
-                                                <button onClick={() => updateTopic(item, item.status !== NO ? NO : YES, comment, supplyChain)}
-                                                        title={item.status !== NO ? "Entfernen" : "Hinzufügen"}>
-                                                    <FontAwesomeIcon icon={item.status !== NO ? faXmark : faCheck}/>
-                                                </button>
-                                        ) : (
-                                                <button onClick={() => updateTopic(item, NO, comment, supplyChain)}
-                                                        title="Nein">
-                                                    <FontAwesomeIcon icon={faXmark}/>
-                                                </button>
-                                        )
-                                    }
-                                </div>
-                        )
-                }
+                {!readonly && (
+                        <div className="topic-responses">
+                            {!singleChoice && (
+                                    <button onClick={() => updateTopic(item, YES, comment, supplyChain)} title="Ja">
+                                        <FontAwesomeIcon icon={faCheck}/>
+                                    </button>
+                            )}
+                            {showMaybe && (
+                                    <button onClick={() => updateTopic(item, MAYBE, comment, supplyChain)}
+                                            title="Vielleicht">
+                                        <FontAwesomeIcon icon={faQuestion}/>
+                                    </button>
+                            )}
+                            {singleChoice ? (
+                                    <button onClick={() => updateTopic(item, item.status !== NO ? NO : YES, comment, supplyChain)}
+                                            title={item.status !== NO ? "Entfernen" : "Hinzufügen"}>
+                                        <FontAwesomeIcon icon={item.status !== NO ? faXmark : faCheck}/>
+                                    </button>
+                            ) : (
+                                    <button onClick={() => updateTopic(item, NO, comment, supplyChain)}
+                                            title="Nein">
+                                        <FontAwesomeIcon icon={faXmark}/>
+                                    </button>
+                            )}
+                        </div>
+                )}
             </li>
     );
 };
