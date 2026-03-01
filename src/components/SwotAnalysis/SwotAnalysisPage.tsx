@@ -118,8 +118,9 @@ export default function SwotAnalysisPage() {
                         </thead>
                         <tbody>
                         <tr>
-                            <th rowSpan={2}>Umweltanalyse <br/> (Externe Analyse)</th>
-                            <th>Chancen</th>
+                            <th className={"vertical-header"} rowSpan={2}><span>Umfeldanalyse (Externe Analyse)</span>
+                            </th>
+                            <th className={"vertical-header"}><span>Chancen</span></th>
                             <td>
                                 <SwotCell items={getItemsForType(SwotStrategyType.SO)}
                                           strategyType={SwotStrategyType.SO}
@@ -134,7 +135,7 @@ export default function SwotAnalysisPage() {
                             </td>
                         </tr>
                         <tr>
-                            <th>Risiken</th>
+                            <th className={"vertical-header"}><span>Risiken</span></th>
                             <td>
                                 <SwotCell items={getItemsForType(SwotStrategyType.ST)}
                                           strategyType={SwotStrategyType.ST}
