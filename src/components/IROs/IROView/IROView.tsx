@@ -284,7 +284,7 @@ export const IROView = ({
                                     {label: "Risiko", value: "Risiko"},
                                     {label: "Auswirkung", value: "Auswirkung"},
                                 ]}
-                                onChange={(e) => setType(e.value)}
+                                onChange={(e) => setType(e.value as string)}
                                 value={type}/>
                         {message !== "" &&
                                 <div className={"motivation-message"}>
