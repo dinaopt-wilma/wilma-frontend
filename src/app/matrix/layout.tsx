@@ -26,9 +26,20 @@ export default function Matrix_Layout({children,}: Readonly<{
                         setShowLex={setShowLex}
                         helpText={isVSME ?
                                 <div>Hinweis: Der VSME gibt keine konkreten Schwellenwerte vor. <br/>
-                                    Die Wesentlichkeitsmatrix dient hier aktuell zur Themenpriorisierung.
+                                    Die Wesentlichkeitsmatrix dient hier aktuell zur Themenpriorisierung. <br/>
+                                    Eine Besonderheit im VSME stellt das Falls-zutreffend Prinzip (if-applicable)
+                                    dar. <br/>
+                                    Hierbei müssen Unternehmen gekennzeichnete, spezifische Datenpunkte nur berichten, <br/>
+                                    wenn sie diese für zutreffend halten. <br/>
+                                    Das Ergebnis der Wesentlichkeitsanalyse
+                                    kann dabei als Entscheidungsbasis dienen. <br/>
+
+                                    Zudem kann das Unternehmen Informationen weglassen, <br/>wenn es sich um die Angabe
+                                    von Verschlusssachen oder sensiblen Informationen handelt.
                                 </div>
-                                : undefined
+                                :
+                                <div> Wenn ein Unternehmen entscheidet, dass der Klimawandel (ESRS E1) nicht wesentlich
+                                    ist, <br/>muss dies ausführlich begründet werden.</div>
                         }
                 />
                 <div className={"layout-children-container"}>

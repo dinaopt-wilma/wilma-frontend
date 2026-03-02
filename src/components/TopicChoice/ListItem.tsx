@@ -7,6 +7,7 @@ import Link from "next/link";
 import {Help} from "@/components/Help/Help";
 import {full_topic, TopicType} from "@/types/topic";
 import "./ListItem.css";
+import {topicHelpMessages} from "@/components/TopicChoice/HelpMessages";
 
 type ListItemProps = {
     item: full_topic;
@@ -37,6 +38,10 @@ export const ListItem: React.FC<ListItemProps> = ({
     }, []);
 
     const fetchHelpMessage = async (): Promise<React.ReactElement<any> | null> => {
+        if (topicHelpMessages[topic.name]) {
+            return <div>{topicHelpMessages[topic.name]}</div>;
+        }
+
         let helpResponse = await get_definition(topic.name, "custom");
 
         if (helpResponse.error) {
@@ -92,7 +97,7 @@ export const ListItem: React.FC<ListItemProps> = ({
                     <div className="grow"/>
 
                     {helpMessage && (
-                            <Link href={help?.payload.source !== "Eigene Definition" ? help.payload.source : "#"}>
+                            <Link href={help?.payload?.source && help.payload.source !== "Eigene Definition" ? help.payload.source : "#"}>
                                 <Help message={helpMessage}/>
                             </Link>
                     )}
