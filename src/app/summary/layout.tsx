@@ -19,7 +19,7 @@ export default function Summary_Layout({children,}: Readonly<{
                 />
                 <div className="layout-children-container">
                     {children}
-                    <NavButtons prevUrl={"/"} nextUrl={"/"}/>
+                    <NavButtons prevUrl={"/matrix"} nextUrl={"/results"}/>
                 </div>
             </div>
     )

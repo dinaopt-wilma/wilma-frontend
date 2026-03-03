@@ -67,11 +67,9 @@ const TopicContainer = () => {
                         <VSMEView topics={topics} setTopics={setTopics} updateTopic={updateTopic}/>
                 )}
 
-                {done && (
-                        <div className={"mt-auto"}>
-                            <NavButtons prevUrl={"/"} nextUrl={"/iros"} disablePrevious={true}/>
-                        </div>
-                )}
+                <div className={"mt-auto"}>
+                    <NavButtons prevUrl={"/business-analysis"} nextUrl={"/iros"}/>
+                </div>
             </div>
     );
 };
