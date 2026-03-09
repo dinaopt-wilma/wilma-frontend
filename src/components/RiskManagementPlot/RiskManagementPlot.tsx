@@ -10,26 +10,20 @@ import {useColors} from "@/providers/ColorProvider";
 export default function RiskManagementPlot() {
     const [risks, setRisks] = useState<RiskDetail[]>([]);
     const [error, setError] = useState<string>();
-    const {green, blue, red, black} = useColors();
+    const {green, blue, red, black, gray} = useColors();
 
     useEffect(() => {
         getRiskDetails(keycloak.token ?? '').then((resRisks) => setRisks(resRisks)).catch(() => setError("Fehler beim laden der Matrix"));
     }, []);
 
-    const getMatrixBlock = (probability: number, impact: number) => {
-        let col = Math.min(Math.floor(probability / 20), 4);
-        let row = impact - 1;
 
-        const matrix = [
-            ["green", "green", "green", "green", "blue"],
-            ["green", "green", "green", "blue", "blue"],
-            ["green", "green", "blue", "blue", "red"],
-            ["green", "blue", "blue", "red", "red"],
-            ["blue", "blue", "red", "red", "red"],
-        ]
-
-        return matrix[row][col]
-    }
+    const MATRIX = [
+        ["green", "green", "green", "green", "blue"],
+        ["green", "green", "green", "blue", "blue"],
+        ["green", "green", "blue", "blue", "red"],
+        ["green", "blue", "blue", "red", "red"],
+        ["blue", "blue", "red", "red", "red"],
+    ];
 
     const filteredRisks = useMemo(() => {
         return risks.filter(risk =>
@@ -38,10 +32,13 @@ export default function RiskManagementPlot() {
         );
     }, [risks]);
 
-    const getMarkerColor = (risk: RiskDetail) => {
-        const blockColor = getMatrixBlock(risk.risk_probability, risk.risk_impact);
+    const getMatrixColor = (col: number, row: number): string => {
+        if (col < 0 || col > 4 || row < 0 || row > 4) {
+            return gray;
+        }
 
-        switch (blockColor) {
+        const colorString = MATRIX[row][col];
+        switch (colorString) {
             case "green":
                 return green;
             case "blue":
@@ -49,18 +46,24 @@ export default function RiskManagementPlot() {
             case "red":
                 return red;
             default:
-                return black;
+                return gray;
         }
+    };
+
+    const getMarkerColor = (risk: RiskDetail): string => {
+        const col = Math.min(Math.floor(risk.risk_probability / 20), 4);
+        const row = risk.risk_impact - 1;
+        return getMatrixColor(col, row);
     }
 
-    const createRect = (x0: number, x1: number, y0: number, y1: number, color: string): Partial<Shape> => ({
+    const createRect = (x0: number, x1: number, y0: number, y1: number, color: string, opacity: number): Partial<Shape> => ({
         type: 'rect',
         x0: x0,
         y0: y0,
         x1: x1,
         y1: y1,
         fillcolor: color,
-        opacity: 0.6,
+        opacity: opacity,
         line: {
             width: 1,
             color: 'black'
@@ -69,19 +72,36 @@ export default function RiskManagementPlot() {
     });
 
     const shapes: Partial<Shape>[] = [];
+
     for (let row = 0; row < 5; row++) {
         for (let col = 0; col < 5; col++) {
-            let color = blue;
-            if (col < row) {
-                color = green;
-            } else if (col > row + 1) {
-                color = red;
-            }
-
+            const color = getMatrixColor(col, row);
             const x = col * 20;
-            const y = 4.5 - row;
-            shapes.push(createRect(x, x + 20, y, y + 1, color));
+            const y = row;
+            shapes.push(createRect(x, x + 20, y, y + 1, color,0.6));
         }
+    }
+
+    for (let row = 0; row < 5; row++) {
+        const color = getMatrixColor(-1, row);
+        shapes.push(createRect(-20, 0, row, row + 1, color,0.2));
+    }
+
+    for (let row = 0; row < 5; row++) {
+        const color = getMatrixColor(5, row);
+        shapes.push(createRect(100, 120, row, row + 1, color,0.2));
+    }
+
+    for (let col = -1; col < 6; col++) {
+        const color = getMatrixColor(col, 5);
+        const x = col * 20;
+        shapes.push(createRect(x, x + 20, 5, 6, color,0.2));
+    }
+
+    for (let col = -1; col < 6; col++) {
+        const color = getMatrixColor(col, -1);
+        const x = col * 20;
+        shapes.push(createRect(x, x + 20, -1, 0, color,0.2));
     }
 
     const layout: Partial<Layout> = {
@@ -99,7 +119,7 @@ export default function RiskManagementPlot() {
                     size: 22
                 }
             },
-            range: [0, 100],
+            range: [-3, 103],
             ticksuffix: '%',
             showgrid: false,
             zeroline: false
@@ -111,8 +131,8 @@ export default function RiskManagementPlot() {
                     size: 22
                 }
             },
-            range: [0.5, 5.5],
-            tickvals: [1, 2, 3, 4, 5],
+            range: [-0.2, 5.2],
+            tickvals: [0, 1, 2, 3, 4, 5],
             showgrid: false,
             zeroline: false
         },
