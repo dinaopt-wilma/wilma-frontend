@@ -124,16 +124,16 @@ export default function Home() {
                                     </Link>
                                 </div>
                                 <div>
-                                    <Link href={"/stakeholder"}>
+                                    <Link href={"/communication-plan"}>
                                         <button>
-                                            <span>Stakeholder</span>
+                                            <span>Zeit- und Kommunikationsplan</span>
                                         </button>
                                     </Link>
                                 </div>
                                 <div>
-                                    <Link href={"/communication-plan"}>
+                                    <Link href={"/stakeholder"}>
                                         <button>
-                                            <span>Zeit- und Kommunikationsplan</span>
+                                            <span>Stakeholder</span>
                                         </button>
                                     </Link>
                                 </div>

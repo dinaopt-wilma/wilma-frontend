@@ -137,7 +137,7 @@ export default function StakeholderPage() {
                     <TabMenu tabs={tabs}/>
                 </div>
                 <div className="nav-section">
-                    <NavButtons prevUrl={"/workgroup"} nextUrl={"/communication-plan"}/>
+                    <NavButtons prevUrl={"/communication-plan"} nextUrl={"/business-analysis"}/>
                 </div>
             </div>
     );
