@@ -22,7 +22,6 @@ export let RatingField = (props: {
     const [impactExtent, setImpactExtent] = useState<number | "">("");
     const [impactScope, setImpactScope] = useState<number | "">("");
 
-    const [impactSeverity, setImpactSeverity] = useState<number | "">("");
     const [impactImmutability, setImpactImmutability] = useState<number | "">("");
 
     const [timing, setTiming] = useState<string[]>([]);
@@ -97,7 +96,6 @@ export let RatingField = (props: {
         setImpactProbability(props.rating?.impact_probability ?? "");
         setImpactExtent(props.rating?.impact_extent ?? "");
         setImpactScope(props.rating?.impact_scope ?? "");
-        setImpactSeverity(props.rating?.impact_severity ?? "");
         setImpactImmutability(props.rating?.impact_immutability ?? "");
         setTiming(props.rating?.timing ?? []);
         setComment(props.rating?.comment ?? "");
@@ -120,7 +118,6 @@ export let RatingField = (props: {
             impact_extent: impactExtent === "" ? undefined : impactExtent,
             impact_scope: impactScope === "" ? undefined : impactScope,
 
-            impact_severity: impactSeverity === "" ? undefined : impactSeverity,
             impact_immutability: impactImmutability === "" ? undefined : impactImmutability,
 
             timing: timing.length > 0 ? timing : undefined,
@@ -134,7 +131,6 @@ export let RatingField = (props: {
     const handleImpactProbability = createNumberInputHandler(setImpactProbability, 0, 100);
     const handleImpactExtent = createNumberInputHandler(setImpactExtent, 1, 5);
     const handleImpactScope = createNumberInputHandler(setImpactScope, 1, 5);
-    const handleImpactSeverity = createNumberInputHandler(setImpactSeverity, 1, 5);
     const handleImpactImmutability = createNumberInputHandler(setImpactImmutability, 1, 5);
 
     function renderTimingSection() {
@@ -236,16 +232,6 @@ export let RatingField = (props: {
                                     />
                                     {!isPositive && (
                                             <div className="negative-impact-fields">
-                                                <NumberInput
-                                                        label="Schweregrad"
-                                                        value={impactSeverity}
-                                                        onChange={handleImpactSeverity}
-                                                        min={1}
-                                                        max={5}
-                                                        step={1}
-                                                        placeholder={"1 - 5"}
-                                                        onBlur={onChange}
-                                                />
                                                 <NumberInput
                                                         label="Unabänderlichkeit"
                                                         value={impactImmutability}

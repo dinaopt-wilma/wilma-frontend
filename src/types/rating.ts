@@ -13,7 +13,6 @@ type rating = {
     impact_extent?: number;
     impact_scope?: number;
 
-    impact_severity?: number;
     impact_immutability?: number;
 
     timing?: string[];
