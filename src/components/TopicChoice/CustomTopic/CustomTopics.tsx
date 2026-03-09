@@ -27,7 +27,7 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
 
     useEffect(() => {
         setCustomTopics(topics.filter((topic) =>
-                topic.Topic.code === "E" || topic.Topic.code === "S" || topic.Topic.code === "G"
+                /^[ESG]-ET\d+$/.test(topic.Topic.code)
         ));
         setTakenNames();
     }, []);
