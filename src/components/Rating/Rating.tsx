@@ -113,11 +113,9 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
                     return hasBaseFields && rating.impact_probability != null;
                 } else if (!is_positive && is_reality) {
                     return hasBaseFields &&
-                            rating.impact_severity != null &&
                             rating.impact_immutability != null;
                 } else {
                     return hasBaseFields &&
-                            rating.impact_severity != null &&
                             rating.impact_immutability != null &&
                             rating.impact_probability != null;
                 }

@@ -23,7 +23,6 @@ export const IroTable: React.FC<IroTableProps> = ({iros}) => {
                     <th>Art</th>
                     <th>Ausmaß</th>
                     <th>Umfang</th>
-                    <th>Schweregrad</th>
                     <th>Unabänderlichkeit</th>
                     <th>Eintrittswahrscheinlichkeit</th>
                     <th>Bemerkungen</th>
@@ -51,7 +50,6 @@ export const IroTable: React.FC<IroTableProps> = ({iros}) => {
 
                             <td>{iro.rating.impact_extent ?? iro.rating.financial_impact ?? "-"}</td>
                             <td>{iro.rating.impact_scope ?? "-"}</td>
-                            <td>{iro.rating.impact_severity ?? "-"}</td>
                             <td>{iro.rating.impact_immutability ?? "-"}</td>
 
                             <td>
