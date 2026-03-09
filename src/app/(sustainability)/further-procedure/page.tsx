@@ -94,7 +94,7 @@ export default function FurtherProcedure() {
                 </div>
 
                 <div className="nav-section">
-                    <NavButtons prevUrl={"/management-system"} nextUrl={"/"}/>
+                    <NavButtons prevUrl={"/management-system"} nextUrl={"/"} disableNext={true}/>
                 </div>
             </div>
     )
