@@ -44,7 +44,7 @@ export default function WorkGroupPage() {
                 </div>
 
                 <div className="nav-section">
-                    <NavButtons prevUrl={"/company-profile"} nextUrl={"/stakeholder"}/>
+                    <NavButtons prevUrl={"/company-profile"} nextUrl={"/communication-plan"}/>
                 </div>
             </div>
     );

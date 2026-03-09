@@ -4,6 +4,7 @@ import {Stakeholder, StakeholderCategory} from '@/types/preparation/stakeholder'
 import Plot from "@/components/Plot";
 import {calculateJitteredData} from "@/util/jitter";
 import {useColors} from "@/providers/ColorProvider";
+import type {PlotData} from 'plotly.js';
 
 interface GraphData {
     data: any[];
@@ -27,6 +28,7 @@ const StakeholderMatrix = ({stakeholders = []}: { stakeholders: Stakeholder[] })
         const quietStakeholders = jitteredAll.filter(s => s.category === StakeholderCategory.QUIET);
 
         const traces = [
+            createQuadrantLabelTrace(),
             createTrace(internalStakeholders, 'Intern', green),
             createTrace(externalStakeholders, 'Extern', red),
             createTrace(quietStakeholders, 'Still', blue)
@@ -59,13 +61,6 @@ const StakeholderMatrix = ({stakeholders = []}: { stakeholders: Stakeholder[] })
             }
         ];
 
-        const annotations = [
-            createAnnotation(2, 2, 'Überwachen'),
-            createAnnotation(4, 2, 'Informieren'),
-            createAnnotation(2, 4, 'Zufriedenstellen'),
-            createAnnotation(4, 4, 'Schlüsselfiguren')
-        ];
-
         const layout = {
             title: 'Stakeholder-Matrix',
             xaxis: {
@@ -80,8 +75,7 @@ const StakeholderMatrix = ({stakeholders = []}: { stakeholders: Stakeholder[] })
                 tickvals: [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5],
                 ticktext: ['1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5']
             },
-            shapes: shapes,
-            annotations: annotations
+            shapes: shapes
         };
 
         setGraphData({
@@ -105,13 +99,17 @@ const StakeholderMatrix = ({stakeholders = []}: { stakeholders: Stakeholder[] })
         };
     };
 
-    const createAnnotation = (x: number, y: number, text: string) => ({
-        x, y,
-        xref: 'x',
-        yref: 'y',
-        text,
-        showarrow: false,
-        font: {size: 16}
+    const createQuadrantLabelTrace = (): Partial<PlotData> => ({
+        x: [2, 4, 2, 4],
+        y: [2, 2, 4, 4],
+        text: ['Überwachen', 'Informieren', 'Zufriedenstellen', 'Schlüsselfiguren'],
+        mode: 'text',
+        type: 'scatter',
+        hoverinfo: 'skip',
+        showlegend: false,
+        textfont: {
+            size: 16,
+        }
     });
 
     if (!graphData) {

@@ -159,7 +159,7 @@ export default function BusinessAnalysis() {
                 </div>
 
                 <div className="nav-section">
-                    <NavButtons prevUrl={"/communication-plan"} nextUrl={"/topics"}/>
+                    <NavButtons prevUrl={"/stakeholder"} nextUrl={"/topics"}/>
                 </div>
             </div>
     )
