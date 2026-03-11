@@ -7,6 +7,7 @@ import {ConfirmationDialogue} from "@/components/Popup/ConfirmationDialogue";
 import {keycloak} from "@/auth/keycloak";
 import {resetThreshold} from "@/api/matrix";
 import {full_topic, sub_sub_topic, sub_topic} from "@/types/topic";
+import {compareTopicCodes} from "@/util/sort";
 
 export const ChoiceList = (props: any) => {
     const [sortedTopics, setSortedTopics] = useState<full_topic[]>([]);
@@ -17,21 +18,15 @@ export const ChoiceList = (props: any) => {
         sortTopics();
     }, [props.topics]);
 
-    function sortTopics() {
+    function sortTopics(): void {
         if (!props.topics) return;
 
-        const getTypeOrder = (code: string) => ({E: 0, S: 1, G: 2}[code[0]] ?? 3);
-        const getCodeNumber = (code: string) => parseInt(code.slice(1)) || 0;
-
         setSortedTopics(
-                props.topics.slice().sort((a: full_topic, b: full_topic) => {
+                props.topics.slice().sort((a: full_topic, b: full_topic): number => {
                     // @ts-ignore
                     if (a.status !== b.status) return a.status > b.status ? 1 : -1;
 
-                    const typeDiff = getTypeOrder(a.Topic.code) - getTypeOrder(b.Topic.code);
-                    if (typeDiff !== 0) return typeDiff;
-
-                    const codeDiff = getCodeNumber(a.Topic.code) - getCodeNumber(b.Topic.code);
+                    const codeDiff = compareTopicCodes(a.Topic.code, b.Topic.code);
                     if (codeDiff !== 0) return codeDiff;
 
                     const nameDiff = a.Topic.name.localeCompare(b.Topic.name);
@@ -49,7 +44,7 @@ export const ChoiceList = (props: any) => {
         );
     }
 
-    function getFilteredTopics() {
+    function getFilteredTopics(): full_topic[] {
         if (!searchTerm.trim()) return sortedTopics;
 
         return sortedTopics.filter((item: full_topic) => {
@@ -66,7 +61,7 @@ export const ChoiceList = (props: any) => {
         });
     }
 
-    async function resetChoice(topic: full_topic, removeComments: boolean = false) {
+    async function resetChoice(topic: full_topic, removeComments: boolean = false): Promise<void> {
         let updated: full_topic = topic;
         updated.status = null;
 
@@ -86,7 +81,7 @@ export const ChoiceList = (props: any) => {
         props.setTopics(newList);
     }
 
-    function getTopicClass(topic: full_topic) {
+    function getTopicClass(topic: full_topic): string | undefined {
         if (topic.status === YES)
             return "topic-yes";
         if (topic.status === NO)
@@ -95,7 +90,7 @@ export const ChoiceList = (props: any) => {
             return "topic-maybe";
     }
 
-    async function resetAllChoices() {
+    async function resetAllChoices(): Promise<void> {
         let newList = props.topics;
 
         for (const topic of props.topics) {
