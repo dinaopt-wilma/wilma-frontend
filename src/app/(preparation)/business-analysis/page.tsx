@@ -8,7 +8,7 @@ import NavButtons from "@/components/NavButtons/NavButtons";
 import TabMenu, {TabItem} from "@/components/TabMenu/TabMenu";
 import {
     createInternalStrengths, createInternalWeakness, deleteInternalStrengths, deleteInternalWeakness,
-    getAllInternalStrengths, getAllInternalWeakness,
+    getAllInternalStrengths, getAllInternalWeaknesses,
     updateInternalStrengths, updateInternalWeakness
 } from "@/api/preparation/corporateAnalysis";
 import {
@@ -28,7 +28,7 @@ export default function BusinessAnalysis() {
         {value: Weight.medium, label: "Mittel"},
         {value: Weight.low, label: "Niedrig"},
         {value: Weight.very_low, label: "Sehr niedrig"}
-    ]
+    ];
 
     const createWeightSort = <T extends { weight?: Weight }>(textKey: keyof T) =>
             (a: T, b: T): number => {
@@ -39,41 +39,41 @@ export default function BusinessAnalysis() {
 
     const internalStrengthColumns: ColumnDefinition<InternalStrength>[] = [
         {key: "internalStrength", header: "Welche Stärken hat Ihr Unternehmen?", type: "string"},
-        {key: "weight", header: "Gewichtung", type: "dropdown", dropdownOptions: weightOptions}
-    ]
+        {key: "weight", header: "Gewichtung", type: "dropdown", dropdownOptions: weightOptions, placeholder: "Sehr hoch"}
+    ];
 
     const internalStrengthApi: ApiFunctions<InternalStrength> = {
         getAll: getAllInternalStrengths,
         create: createInternalStrengths,
         update: updateInternalStrengths,
         delete: deleteInternalStrengths
-    }
+    };
 
     const newInternalStrengthFactory = (): InternalStrength => ({
         internalStrength: "",
         weight: undefined
-    })
+    });
 
     const internalWeaknessColumns: ColumnDefinition<InternalWeakness>[] = [
         {key: "internalWeakness", header: "Welche Schwächen hat Ihr Unternehmen?", type: "string"},
-        {key: "weight", header: "Gewichtung", type: "dropdown", dropdownOptions: weightOptions}
-    ]
+        {key: "weight", header: "Gewichtung", type: "dropdown", dropdownOptions: weightOptions, placeholder: "Sehr hoch"}
+    ];
 
     const internalWeaknessApi: ApiFunctions<InternalWeakness> = {
-        getAll: getAllInternalWeakness,
+        getAll: getAllInternalWeaknesses,
         create: createInternalWeakness,
         update: updateInternalWeakness,
         delete: deleteInternalWeakness
-    }
+    };
 
     const newInternalWeaknessFactory = (): InternalWeakness => ({
         internalWeakness: "",
         weight: undefined
-    })
+    });
 
     const externalChanceColumns: ColumnDefinition<ExternalChance>[] = [
         {key: "externalChance", header: "Welche Chancen bietet das Umfeld?", type: "string"},
-        {key: "weight", header: "Gewichtung", type: "dropdown", dropdownOptions: weightOptions}
+        {key: "weight", header: "Gewichtung", type: "dropdown", dropdownOptions: weightOptions, placeholder: "Sehr hoch"}
     ];
 
     const externalChanceApi: ApiFunctions<ExternalChance> = {
@@ -90,7 +90,7 @@ export default function BusinessAnalysis() {
 
     const externalRiskColumns: ColumnDefinition<ExternalRisk>[] = [
         {key: "externalRisk", header: "Welche Risiken birgt das Umfeld?", type: "string"},
-        {key: "weight", header: "Gewichtung", type: "dropdown", dropdownOptions: weightOptions}
+        {key: "weight", header: "Gewichtung", type: "dropdown", dropdownOptions: weightOptions, placeholder: "Sehr hoch"}
     ];
 
     const externalRiskApi: ApiFunctions<ExternalRisk> = {

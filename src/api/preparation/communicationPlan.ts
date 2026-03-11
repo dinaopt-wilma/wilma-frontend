@@ -36,3 +36,14 @@ export async function deleteCommunicationPlan(id: number, jwt: string): Promise<
         throw new Error("Delete failed");
     }
 }
+
+export async function reorderCommunicationPlans(orderedIds: number[], jwt: string): Promise<void> {
+    const response = await UseFetch(`${API_URL}communication-plan/reorder`, jwt, {
+        method: 'PUT',
+        body: JSON.stringify({orderedIds}),
+    });
+
+    if (!response.ok) {
+        throw new Error("Reorder failed");
+    }
+}

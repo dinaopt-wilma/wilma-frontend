@@ -28,7 +28,7 @@ export default function PreparationLayout({children}: Readonly<{ children: React
     const getHelp = () => {
         switch (pathname) {
             case "/communication-plan":
-                return "Mit Hilfe des Zeit- und Kommunikationsplans soll definiert werden: Wann, Wer, Was, Wie und an Wen kommuniziert wird."
+                return "Mit Hilfe des Zeit- und Kommunikationsplans soll definiert werden: Wann, Wer, Was, Wie und an Wen kommuniziert."
             default:
                 return ""
         }
