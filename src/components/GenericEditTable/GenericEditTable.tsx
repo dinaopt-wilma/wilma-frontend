@@ -2,10 +2,11 @@ import React, {useEffect, useRef, useState} from "react";
 import {Stack, UndoItem} from "@/types/stack";
 import {keycloak} from "@/auth/keycloak";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
+import {faGripLines, faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
 import "@/components/GenericEditTable/GenericEditTable.css"
 import TextareaAutosize from "react-textarea-autosize";
 import Dropdown from "@/components/Dropdown/Dropdown";
+import {useDragAndDrop} from "@/hooks/DragAndDrop";
 
 
 export interface ApiFunctions<T> {
@@ -26,6 +27,11 @@ export interface ColumnDefinition<T> {
     placeholder?: string;
 }
 
+interface DraggableConfig<T> {
+    orderKey: keyof T;
+    onReorder: (orderedIds: number[], token: string) => Promise<void>;
+}
+
 interface GenericEditTable<T> {
     title: string | React.ReactElement<any>;
     columns: ColumnDefinition<T>[];
@@ -33,6 +39,7 @@ interface GenericEditTable<T> {
     newItemFactory?: () => T;
     onItemsChange?: (items: T[]) => void;
     sortConfig?: (a: T, b: T) => number;
+    draggable?: DraggableConfig<T>;
 }
 
 export default function GenericEditTable<T extends { id?: number }>({
@@ -42,6 +49,7 @@ export default function GenericEditTable<T extends { id?: number }>({
                                                                         newItemFactory,
                                                                         onItemsChange,
                                                                         sortConfig,
+                                                                        draggable,
                                                                     }: GenericEditTable<T>) {
 
     const [items, setItems] = useState<T[]>([]);
@@ -54,8 +62,28 @@ export default function GenericEditTable<T extends { id?: number }>({
 
     const firstInputRefs = useRef<(HTMLInputElement | HTMLTextAreaElement | null)[]>([]);
 
+    const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+    const [dragOverPosition, setDragOverPosition] = useState<'top' | 'bottom'>('top');
+
+    const {
+        draggedItem,
+        handleDragStart,
+        handleDragOver,
+        handleDragEnd,
+        isDragging,
+    } = useDragAndDrop<T & { id: number | null }>({
+        onItemUpdate: async () => {
+        },
+        getItemType: () => 'row',
+    });
+
+    const sortByOrderKey = (arr: T[]): T[] =>
+            [...arr].sort((a, b) => (Number(a[draggable!.orderKey]) || 0) - (Number(b[draggable!.orderKey]) || 0));
+
     const loadItems = async () => {
-        api.getAll(keycloak.token ?? '').then(setItems).catch(() => setError('Fehler beim Laden'));
+        api.getAll(keycloak.token ?? '').then(data => {
+            setItems(draggable ? sortByOrderKey(data) : data);
+        }).catch(() => setError('Fehler beim Laden'));
     };
 
     useEffect(() => {
@@ -67,7 +95,11 @@ export default function GenericEditTable<T extends { id?: number }>({
     }, [items]);
 
     const handleEditClick = () => {
-        setEditedItems([...items]);
+        setEditedItems(
+                draggable ? sortByOrderKey(items)
+                        : sortConfig ? [...items].sort(sortConfig)
+                                : [...items]
+        );
         setIsEditing(true);
     };
 
@@ -333,6 +365,50 @@ export default function GenericEditTable<T extends { id?: number }>({
         return columns.findIndex(col => !col.displayOnly);
     };
 
+    const handleRowDragOver = (e: React.DragEvent, index: number) => {
+        handleDragOver(e);
+        const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        const midY = rect.top + rect.height / 2;
+        setDragOverPosition(e.clientY < midY ? 'top' : 'bottom');
+        setDragOverIndex(index);
+    };
+
+    const handleRowDrop = async (e: React.DragEvent, targetIndex: number) => {
+        e.preventDefault();
+        if (!draggedItem || !draggable) return;
+
+        const draggedIndex = editedItems.findIndex(item => item.id === draggedItem.id);
+        const effectiveTarget = dragOverPosition === 'bottom' ? targetIndex + 1 : targetIndex;
+        const adjustedTarget = draggedIndex < effectiveTarget ? effectiveTarget - 1 : effectiveTarget;
+        if (draggedIndex === -1 || draggedIndex === adjustedTarget) return;
+
+        const newItems = [...editedItems];
+        const [movedItem] = newItems.splice(draggedIndex, 1);
+        newItems.splice(adjustedTarget, 0, movedItem);
+
+        const reordered = newItems.map((item, i) => ({
+            ...item,
+            [draggable.orderKey]: i,
+        }));
+
+        setEditedItems(reordered);
+        setItems(reordered);
+        setDragOverIndex(null);
+
+        const orderedIds = reordered.filter(item => item.id != null).map(item => item.id!);
+        try {
+            await draggable.onReorder(orderedIds, keycloak.token ?? '');
+        } catch {
+            setError('Reihenfolge konnte nicht gespeichert werden.');
+        }
+    };
+
+    const handleRowDragEnd = () => {
+        handleDragEnd();
+        setDragOverIndex(null);
+        setDragOverPosition('top');
+    };
+
     return (
             <div className='generic-table-container container'>
                 <div className='table-control'>
@@ -347,12 +423,14 @@ export default function GenericEditTable<T extends { id?: number }>({
                     <div className='table-wrapper'>
                         <table className='table-view'>
                             <colgroup>
+                                {draggable && <col style={{width: "40px"}}/>}
                                 {columns.map((col) => <col key={String(col.key)}/>)}
                                 {api.delete && <col style={{width: "40px"}}/>}
                             </colgroup>
 
                             <thead>
                             <tr>
+                                {draggable && <th></th>}
                                 {columns.map(col => <th key={String(col.key)}>{col.header}</th>)}
                                 {api.delete && <th></th>}
                             </tr>
@@ -360,11 +438,32 @@ export default function GenericEditTable<T extends { id?: number }>({
                             <tbody>
                             {(isEditing ? editedItems : items)
                                     .map((item, originalIndex) => ({item, originalIndex}))
-                                    .sort(sortConfig ? (a, b) => sortConfig(a.item, b.item) : undefined)
+                                    .sort(sortConfig && !isEditing ? (a, b) => sortConfig(a.item, b.item) : undefined)
                                     .map(({item, originalIndex}) => {
                                         const firstEditableIndex = getFirstEditableColumnIndex();
                                         return (
-                                                <tr key={item.id ?? `new-${originalIndex}`}>
+                                                <tr key={item.id ?? `new-${originalIndex}`}
+                                                    draggable={!!draggable && isEditing}
+                                                    onDragStart={draggable ? (e) => handleDragStart(e, item as T & {
+                                                        id: number | null
+                                                    }) : undefined}
+                                                    onDragOver={draggable ? (e) => handleRowDragOver(e, originalIndex) : undefined}
+                                                    onDrop={draggable ? (e) => handleRowDrop(e, originalIndex) : undefined}
+                                                    onDragEnd={draggable ? handleRowDragEnd : undefined}
+                                                    className={`${isDragging(item as T & {
+                                                        id: number | null
+                                                    }) ? 'dragging-row' : ''} ${dragOverIndex === originalIndex && !isDragging(item as T & {
+                                                        id: number | null
+                                                    }) ? (dragOverPosition === 'top' ? 'drag-over-row-top' : 'drag-over-row-bottom') : ''}`}
+                                                >
+                                                    {draggable && (
+                                                            <td className="drag-handle-cell">
+                                                                {isEditing && (
+                                                                        <FontAwesomeIcon icon={faGripLines}
+                                                                                         className="drag-handle-icon"/>
+                                                                )}
+                                                            </td>
+                                                    )}
                                                     {columns.map((col, colIndex) => (
                                                             <td key={String(col.key)}>
                                                                 {isEditing && !col.displayOnly ? (

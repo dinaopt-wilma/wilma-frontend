@@ -47,7 +47,7 @@ export async function createInternalWeakness(weakness: InternalWeakness, jwt: st
     return await response.json();
 }
 
-export async function getAllInternalWeakness(jwt: string): Promise<InternalWeakness[]> {
+export async function getAllInternalWeaknesses(jwt: string): Promise<InternalWeakness[]> {
     const response = await UseFetch(`${API_URL}internal-weaknesses/`, jwt, {});
 
     return await response.json();

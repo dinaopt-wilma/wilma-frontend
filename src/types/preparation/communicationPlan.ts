@@ -7,4 +7,5 @@ type CommunicationPlan = {
     frequency: string,
     medium: string,
     comment: string,
+    sort_order?: number,
 }
