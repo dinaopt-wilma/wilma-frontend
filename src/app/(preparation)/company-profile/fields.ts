@@ -1,5 +1,17 @@
 import {formatCurrency} from "@/util/currency";
 
+export type FieldHelpConfig =
+    | {
+    type: 'text';
+    text: string;
+}
+    | {
+    type: 'image';
+    imageSrc: string;
+    alt: string;
+    maxWidth?: number;
+};
+
 export type FieldConfig = {
     name: keyof CompanyProfile;
     label: string;
@@ -8,6 +20,7 @@ export type FieldConfig = {
     displayFormatter?: (value: any) => string;
     tab: 'basic' | 'operations';
     placeholder?: string;
+    help?: FieldHelpConfig;
 }
 
 export const companyProfileFields: FieldConfig[] = [
@@ -83,7 +96,13 @@ export const companyProfileFields: FieldConfig[] = [
         name: 'supply_chain',
         label: 'Beschreibung der Wertschöpfungskette',
         tab: 'operations',
-        placeholder: "Informationen zur vor- und nachgelagerten Wertschöpfungskette"
+        placeholder: "Informationen zur vor- und nachgelagerten Wertschöpfungskette",
+        help: {
+            type: 'image',
+            imageSrc: '/images/supplychain.png',
+            alt: 'Beispiel zur Wertschöpfungskette',
+            maxWidth: 820
+        }
     },
     {
         name: 'certifications',

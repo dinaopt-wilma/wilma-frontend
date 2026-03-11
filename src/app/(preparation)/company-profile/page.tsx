@@ -1,6 +1,6 @@
 'use client';
 
-import React, {ChangeEvent, useEffect, useState} from 'react';
+import React, {ChangeEvent, ReactElement, useEffect, useState} from 'react';
 import {getCompanyProfile, updateCompanyProfile} from "@/api/preparation/companyProfile";
 import NavButtons from '@/components/NavButtons/NavButtons';
 import {keycloak} from "@/auth/keycloak";
@@ -9,6 +9,7 @@ import TextareaAutosize from "react-textarea-autosize";
 import {companyProfileFields, FieldConfig} from "@/app/(preparation)/company-profile/fields";
 import Dropdown from "@/components/Dropdown/Dropdown";
 import TabMenu, {TabItem} from "@/components/TabMenu/TabMenu";
+import {Help} from "@/components/Help/Help";
 
 export default function CompanyProfilePage() {
     const [companyProfile, setCompanyProfile] = useState<CompanyProfile | null>(null);
@@ -62,6 +63,25 @@ export default function CompanyProfilePage() {
         return (field.type === 'number' && value === 0) ? '' : value || '';
     };
 
+    const renderHelpMessage = (field: FieldConfig): string | ReactElement | null => {
+        if (!field.help) return null;
+
+        if (field.help.type === 'text') {
+            return field.help.text;
+        }
+
+        return (
+                <img
+                        src={field.help.imageSrc}
+                        alt={field.help.alt}
+                        style={{
+                            width: `min(90vw, ${field.help.maxWidth ?? 520}px)`,
+                            height: "auto"
+                        }}
+                />
+        );
+    };
+
     const renderField = (field: FieldConfig) => {
         const commonProps = {
             id: field.name,
@@ -72,7 +92,12 @@ export default function CompanyProfilePage() {
 
         return (
                 <div key={field.name} className="field-group">
-                    <label htmlFor={field.name}>{field.label}</label>
+                    <div className="field-label-with-help">
+                        <label htmlFor={field.name}>{field.label}</label>
+                        {field.help && (
+                                <Help message={renderHelpMessage(field)!}/>
+                        )}
+                    </div>
                     <TextareaAutosize
                             {...commonProps}
                             placeholder={field.placeholder}
