@@ -25,6 +25,8 @@ export interface ColumnDefinition<T> {
     max?: number;
     dropdownOptions?: { value: string | number; label: string }[];
     placeholder?: string;
+    width?: number;
+    align?: 'left' | 'center' | 'right';
 }
 
 interface DraggableConfig<T> {
@@ -59,6 +61,18 @@ export default function GenericEditTable<T extends { id?: number }>({
 
     const [undoStack] = useState(new Stack<UndoItem<T>>());
     const [redoStack] = useState(new Stack<UndoItem<T>>());
+
+    useEffect(() => {
+        const definedWidths = columns
+                .map(col => col.width)
+                .filter((w): w is number => w !== undefined);
+        if (definedWidths.length > 0) {
+            const total = definedWidths.reduce((sum, w) => sum + w, 0);
+            if (total > 100) {
+                setError(`Konfigurationsfehler: Die Summe der Spaltenbreiten beträgt ${total}% und überschreitet 100%.`);
+            }
+        }
+    }, [columns]);
 
     const firstInputRefs = useRef<(HTMLInputElement | HTMLTextAreaElement | null)[]>([]);
 
@@ -424,7 +438,10 @@ export default function GenericEditTable<T extends { id?: number }>({
                         <table className='table-view'>
                             <colgroup>
                                 {draggable && <col style={{width: "40px"}}/>}
-                                {columns.map((col) => <col key={String(col.key)}/>)}
+                                {columns.map((col) => (
+                                        <col key={String(col.key)}
+                                             style={col.width !== undefined ? {width: `${col.width}%`} : undefined}/>
+                                ))}
                                 {api.delete && <col style={{width: "40px"}}/>}
                             </colgroup>
 
@@ -465,7 +482,8 @@ export default function GenericEditTable<T extends { id?: number }>({
                                                             </td>
                                                     )}
                                                     {columns.map((col, colIndex) => (
-                                                            <td key={String(col.key)}>
+                                                            <td key={String(col.key)}
+                                                                style={col.align ? {textAlign: col.align} : undefined}>
                                                                 {isEditing && !col.displayOnly ? (
                                                                         col.type === 'dropdown' && col.dropdownOptions ? (
                                                                                 <Dropdown

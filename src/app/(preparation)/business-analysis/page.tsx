@@ -39,7 +39,15 @@ export default function BusinessAnalysis() {
 
     const internalStrengthColumns: ColumnDefinition<InternalStrength>[] = [
         {key: "internalStrength", header: "Welche Stärken hat Ihr Unternehmen?", type: "string"},
-        {key: "weight", header: "Gewichtung", type: "dropdown", dropdownOptions: weightOptions, placeholder: "Sehr hoch"}
+        {
+            key: "weight",
+            header: "Gewichtung",
+            type: "dropdown",
+            dropdownOptions: weightOptions,
+            placeholder: "Gewichtung auswählen",
+            width: 15,
+            align: "center",
+        }
     ];
 
     const internalStrengthApi: ApiFunctions<InternalStrength> = {
@@ -56,7 +64,15 @@ export default function BusinessAnalysis() {
 
     const internalWeaknessColumns: ColumnDefinition<InternalWeakness>[] = [
         {key: "internalWeakness", header: "Welche Schwächen hat Ihr Unternehmen?", type: "string"},
-        {key: "weight", header: "Gewichtung", type: "dropdown", dropdownOptions: weightOptions, placeholder: "Sehr hoch"}
+        {
+            key: "weight",
+            header: "Gewichtung",
+            type: "dropdown",
+            dropdownOptions: weightOptions,
+            placeholder: "Gewichtung auswählen",
+            width: 15,
+            align: "center",
+        }
     ];
 
     const internalWeaknessApi: ApiFunctions<InternalWeakness> = {
@@ -73,7 +89,15 @@ export default function BusinessAnalysis() {
 
     const externalChanceColumns: ColumnDefinition<ExternalChance>[] = [
         {key: "externalChance", header: "Welche Chancen bietet das Umfeld?", type: "string"},
-        {key: "weight", header: "Gewichtung", type: "dropdown", dropdownOptions: weightOptions, placeholder: "Sehr hoch"}
+        {
+            key: "weight",
+            header: "Gewichtung",
+            type: "dropdown",
+            dropdownOptions: weightOptions,
+            placeholder: "Gewichtung auswählen",
+            width: 15,
+            align: "center",
+        }
     ];
 
     const externalChanceApi: ApiFunctions<ExternalChance> = {
@@ -90,7 +114,15 @@ export default function BusinessAnalysis() {
 
     const externalRiskColumns: ColumnDefinition<ExternalRisk>[] = [
         {key: "externalRisk", header: "Welche Risiken birgt das Umfeld?", type: "string"},
-        {key: "weight", header: "Gewichtung", type: "dropdown", dropdownOptions: weightOptions, placeholder: "Sehr hoch"}
+        {
+            key: "weight",
+            header: "Gewichtung",
+            type: "dropdown",
+            dropdownOptions: weightOptions,
+            placeholder: "Gewichtung auswählen",
+            width: 15,
+            align: "center",
+        }
     ];
 
     const externalRiskApi: ApiFunctions<ExternalRisk> = {
