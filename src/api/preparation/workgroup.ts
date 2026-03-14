@@ -36,3 +36,14 @@ export async function deleteWorkGroup(id: number, jwt: string): Promise<void> {
         throw new Error("Delete failed");
     }
 }
+
+export async function reorderWorkgroups(orderedIds: number[], jwt: string): Promise<void> {
+    const response = await UseFetch(`${API_URL}workgroups/reorder`, jwt, {
+        method: 'PUT',
+        body: JSON.stringify({orderedIds}),
+    });
+
+    if (!response.ok) {
+        throw new Error("Reorder failed");
+    }
+}

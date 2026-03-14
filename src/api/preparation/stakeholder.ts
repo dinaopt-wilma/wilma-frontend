@@ -53,3 +53,14 @@ export async function deleteStakeholder(id: number, jwt: string): Promise<void> 
         throw new Error(`Failed to delete stakeholder: ${response.status}`);
     }
 }
+
+export async function reorderStakeholders(orderedIds: number[], jwt: string): Promise<void> {
+    const response = await UseFetch(`${API_URL}stakeholders/reorder`, jwt, {
+        method: 'PUT',
+        body: JSON.stringify({orderedIds}),
+    });
+
+    if (!response.ok) {
+        throw new Error("Reorder failed");
+    }
+}
