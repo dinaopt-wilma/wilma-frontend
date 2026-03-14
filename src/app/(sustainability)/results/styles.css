@@ -5,10 +5,6 @@
     overflow: hidden;
 }
 
-.results-page h2 {
-    color: var(--wilma-green);
-}
-
 .results-page .tab-content {
     overflow: hidden;
 }
