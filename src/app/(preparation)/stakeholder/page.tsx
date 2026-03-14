@@ -5,6 +5,7 @@ import {
     createStakeholder,
     deleteStakeholder,
     getAllStakeholders,
+    reorderStakeholders,
     updateStakeholder,
 } from '@/api/preparation/stakeholder';
 import {Stakeholder, StakeholderCategory} from '@/types/preparation/stakeholder';
@@ -105,6 +106,7 @@ export default function StakeholderPage() {
                     api={apiFunctions}
                     newItemFactory={newItemFactory}
                     onItemsChange={(items: Stakeholder[]) => setStakeholders(items)}
+                    draggable={{orderKey: "sort_order", onReorder: reorderStakeholders}}
             />
         },
         {

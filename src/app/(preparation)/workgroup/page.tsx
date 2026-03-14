@@ -3,7 +3,13 @@
 import React from 'react';
 import NavButtons from "@/components/NavButtons/NavButtons";
 import GenericEditTable, {ApiFunctions, ColumnDefinition} from "@/components/GenericEditTable/GenericEditTable";
-import {createWorkGroup, deleteWorkGroup, getAllWorkGroups, updateWorkGroup} from "@/api/preparation/workgroup";
+import {
+    createWorkGroup,
+    deleteWorkGroup,
+    getAllWorkGroups,
+    reorderWorkgroups,
+    updateWorkGroup
+} from "@/api/preparation/workgroup";
 import "./style.css";
 
 export default function WorkGroupPage() {
@@ -40,6 +46,7 @@ export default function WorkGroupPage() {
                             columns={workGroupsColumns}
                             api={workGroupApi}
                             newItemFactory={newWorkGroupFactory}
+                            draggable={{orderKey: "sort_order", onReorder: reorderWorkgroups}}
                     />
                 </div>
 
