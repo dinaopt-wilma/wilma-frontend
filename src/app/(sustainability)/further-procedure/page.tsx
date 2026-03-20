@@ -46,7 +46,7 @@ export default function FurtherProcedure() {
                             <li>Unternehmen berichtet freiwillig nach ESRS Set1</li>
                             <li>Unternehmen berichtet freiwillig im Sinne der VSME</li>
                         </ul>
-
+                        {/*
                         <p>
                             Die Ergebnisse der Wesentlichkeitsanalyse mit Wilma können mithilfe eines Excel-Exports zum
                             DNK übertragen
@@ -56,6 +56,7 @@ export default function FurtherProcedure() {
                         <button onClick={downloadFile}>
                             Daten exportieren
                         </button>
+                        */}
                     </div>
 
                     <div className={"further-procedure-block"}>
