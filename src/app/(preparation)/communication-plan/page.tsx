@@ -7,6 +7,7 @@ import {
     createCommunicationPlan,
     deleteCommunicationPlan,
     getAllCommunicationPlans,
+    reorderCommunicationPlans,
     updateCommunicationPlan
 } from "@/api/preparation/communicationPlan";
 import "./style.css";
@@ -14,10 +15,20 @@ import "./style.css";
 export default function CommunicationPlan() {
     const communicationPlanColumns: ColumnDefinition<CommunicationPlan>[] = [
         {key: 'name', header: 'Bezeichnung', type: "string", placeholder: "Kick-off"},
-        {key: 'target', header: 'Ziele und Zweck', type: "string", placeholder: "Projektstart, Rollenverteilung, Zielsetzung"},
+        {
+            key: 'target',
+            header: 'Ziele und Zweck',
+            type: "string",
+            placeholder: "Projektstart, Rollenverteilung, Zielsetzung"
+        },
         {key: 'responsiblePerson', header: 'Verantwortliche/r', type: "string", placeholder: "Projektleitung"},
         {key: 'recipient', header: 'Empfänger/in', type: "string", placeholder: "Projektteam, Stakeholder"},
-        {key: 'frequency', header: 'Zeitpunkt und Häufigkeit', type: "string", placeholder: "Einmalig zu Projektbeginn"},
+        {
+            key: 'frequency',
+            header: 'Zeitpunkt und Häufigkeit',
+            type: "string",
+            placeholder: "Einmalig zu Projektbeginn"
+        },
         {key: 'medium', header: 'Kommunikationsmedium', type: "string", placeholder: "Präsenz"},
         {key: 'comment', header: 'Bemerkungen', type: "string", placeholder: "Protokoll im Nachgang versenden"},
     ];
@@ -36,7 +47,8 @@ export default function CommunicationPlan() {
         recipient: "",
         frequency: "",
         medium: "",
-        comment: ""
+        comment: "",
+        sort_order: 0,
     });
 
     return (
@@ -47,11 +59,12 @@ export default function CommunicationPlan() {
                             columns={communicationPlanColumns}
                             api={communicationPlanApi}
                             newItemFactory={newCommunicationPlanFactory}
+                            draggable={{orderKey: "sort_order", onReorder: reorderCommunicationPlans}}
                     />
                 </div>
 
                 <div className="nav-section">
-                    <NavButtons prevUrl={"/stakeholder"} nextUrl={"/business-analysis"}/>
+                    <NavButtons prevUrl={"/workgroup"} nextUrl={"/stakeholder"}/>
                 </div>
             </div>
     );

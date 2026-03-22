@@ -3,13 +3,13 @@ import {createPortal} from 'react-dom';
 import './Dropdown.css';
 
 export interface DropdownOption {
-    value: string;
+    value: string | number;
     label: string;
 }
 
 interface DropdownProps {
     options: DropdownOption[];
-    value: string;
+    value: string | number;
     onChange: (option: DropdownOption) => void;
     placeholder?: string;
 }
@@ -31,7 +31,7 @@ const Dropdown: React.FC<DropdownProps> = ({
     const dropdownRef = useRef<HTMLDivElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
 
-    const selectedOption = options.find(opt => opt.value === value);
+    const selectedOption = options.find(opt => String(opt.value) === String(value));
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -152,8 +152,7 @@ const Dropdown: React.FC<DropdownProps> = ({
                 {options.map((option, index) => (
                         <div
                                 key={option.value}
-                                className={`dropdown-option ${
-                                        option.value === value ? 'is-selected' : ''
+                                className={`dropdown-option ${String(option.value) === String(value) ? 'is-selected' : ''
                                 } ${highlightedIndex === index ? 'is-highlighted' : ''}`}
                                 onClick={() => handleOptionClick(option)}
                                 onMouseEnter={() => setHighlightedIndex(index)}

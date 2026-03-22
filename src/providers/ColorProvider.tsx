@@ -6,6 +6,7 @@ interface Colors {
     blue: string;
     red: string;
     black: string;
+    gray: string;
     primaryColor: string;
 }
 
@@ -22,6 +23,7 @@ export const ColorProvider: React.FC<{ children: React.ReactNode; }> = ({childre
                 blue: styles.getPropertyValue('--wilma-blue'),
                 red: styles.getPropertyValue('--wilma-red'),
                 black: styles.getPropertyValue('--black'),
+                gray: styles.getPropertyValue('--wilma-light-grey'),
                 primaryColor: styles.getPropertyValue('--clr-primary-lt'),
             });
         }

@@ -119,3 +119,27 @@
 
     background-color: var(--clr-primary-lt);
 }
+
+.drag-handle-cell {
+    width: 40px;
+    text-align: center;
+    vertical-align: middle;
+    padding: 0 !important;
+}
+
+.drag-handle-icon {
+    color: gray;
+    cursor: move;
+}
+
+.dragging-row {
+    opacity: 0.5;
+}
+
+.drag-over-row-top {
+    border-top: 2px solid var(--wilma-green);
+}
+
+.drag-over-row-bottom {
+    border-bottom: 2px solid var(--wilma-green);
+}

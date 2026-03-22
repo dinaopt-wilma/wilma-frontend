@@ -1,6 +1,6 @@
 .swot-cell-container {
     height: 30vh;
-    width: 15vw;
+    width: 20vw;
     display: flex;
     flex-direction: column;
     padding: 5px;
@@ -33,4 +33,14 @@
 
 .swot-empty-cell {
     list-style-type: none;
+}
+
+.swot-cell-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.swot-add-btn {
+    flex: 1;
 }

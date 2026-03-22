@@ -51,7 +51,7 @@ export const ListItem: React.FC<ListItemProps> = ({
 
         if (helpResponse?.payload?.definition) {
             return (
-                    <div>
+                    <div className="whitespace-pre-line">
                         {helpResponse.payload.definition}
                         <br/>
                         <br/>
@@ -92,7 +92,7 @@ export const ListItem: React.FC<ListItemProps> = ({
                     <div className="grow"/>
 
                     {helpMessage && (
-                            <Link href={help?.payload.source !== "Eigene Definition" ? help.payload.source : "#"}>
+                            <Link href={help?.payload?.source && help.payload.source !== "Eigene Definition" ? help.payload.source : "#"}>
                                 <Help message={helpMessage}/>
                             </Link>
                     )}

@@ -82,7 +82,7 @@ export const steps = [
             hinterlegte Bewertungsschema. Durch Klicken auf ein IRO wird das entsprechende Bewertungsschema geöffnet.
             Bei Chancen und Risiken werden das potenzielle Ausmaß (Skala von 1 bis 5) und die
             Eintrittswahrscheinlichkeit (in Prozent) angegeben. Bei den Auswirkungen kommen weitere unterschiedliche
-            Bewertungsdimensionen hinzu: Positiv, Negativ, Tatsächlich, Potenziell, Ausmaß, Umfang, Schweregrad,
+            Bewertungsdimensionen hinzu: Positiv, Negativ, Tatsächlich, Potenziell, Ausmaß, Umfang,
             Unabänderlichkeit und die Eintrittswahrscheinlichkeit. Eine Legende erläutert die einzelnen
             Bewertungskriterien und -stufen. Zusätzlich können Angaben zum Zeithorizont, zur Wertschöpfungskette und
             Kommentare zur Begründung der Bewertung hinterlegt werden. Wie in den Schritten zuvor gibt es auch hier

@@ -5,6 +5,7 @@ import {
     createStakeholder,
     deleteStakeholder,
     getAllStakeholders,
+    reorderStakeholders,
     updateStakeholder,
 } from '@/api/preparation/stakeholder';
 import {Stakeholder, StakeholderCategory} from '@/types/preparation/stakeholder';
@@ -105,6 +106,7 @@ export default function StakeholderPage() {
                     api={apiFunctions}
                     newItemFactory={newItemFactory}
                     onItemsChange={(items: Stakeholder[]) => setStakeholders(items)}
+                    draggable={{orderKey: "sort_order", onReorder: reorderStakeholders}}
             />
         },
         {
@@ -137,7 +139,7 @@ export default function StakeholderPage() {
                     <TabMenu tabs={tabs}/>
                 </div>
                 <div className="nav-section">
-                    <NavButtons prevUrl={"/workgroup"} nextUrl={"/communication-plan"}/>
+                    <NavButtons prevUrl={"/communication-plan"} nextUrl={"/business-analysis"}/>
                 </div>
             </div>
     );

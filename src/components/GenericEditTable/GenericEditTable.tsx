@@ -2,10 +2,11 @@ import React, {useEffect, useRef, useState} from "react";
 import {Stack, UndoItem} from "@/types/stack";
 import {keycloak} from "@/auth/keycloak";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
+import {faGripLines, faPlus, faTrash} from "@fortawesome/free-solid-svg-icons";
 import "@/components/GenericEditTable/GenericEditTable.css"
 import TextareaAutosize from "react-textarea-autosize";
 import Dropdown from "@/components/Dropdown/Dropdown";
+import {useDragAndDrop} from "@/hooks/DragAndDrop";
 
 
 export interface ApiFunctions<T> {
@@ -22,8 +23,15 @@ export interface ColumnDefinition<T> {
     displayOnly?: boolean;
     min?: number;
     max?: number;
-    dropdownOptions?: { value: string; label: string }[];
+    dropdownOptions?: { value: string | number; label: string }[];
     placeholder?: string;
+    width?: number;
+    align?: 'left' | 'center' | 'right';
+}
+
+interface DraggableConfig<T> {
+    orderKey: keyof T;
+    onReorder: (orderedIds: number[], token: string) => Promise<void>;
 }
 
 interface GenericEditTable<T> {
@@ -32,6 +40,8 @@ interface GenericEditTable<T> {
     api: ApiFunctions<T>;
     newItemFactory?: () => T;
     onItemsChange?: (items: T[]) => void;
+    sortConfig?: (a: T, b: T) => number;
+    draggable?: DraggableConfig<T>;
 }
 
 export default function GenericEditTable<T extends { id?: number }>({
@@ -40,6 +50,8 @@ export default function GenericEditTable<T extends { id?: number }>({
                                                                         api,
                                                                         newItemFactory,
                                                                         onItemsChange,
+                                                                        sortConfig,
+                                                                        draggable,
                                                                     }: GenericEditTable<T>) {
 
     const [items, setItems] = useState<T[]>([]);
@@ -50,10 +62,42 @@ export default function GenericEditTable<T extends { id?: number }>({
     const [undoStack] = useState(new Stack<UndoItem<T>>());
     const [redoStack] = useState(new Stack<UndoItem<T>>());
 
+    useEffect(() => {
+        const definedWidths = columns
+                .map(col => col.width)
+                .filter((w): w is number => w !== undefined);
+        if (definedWidths.length > 0) {
+            const total = definedWidths.reduce((sum, w) => sum + w, 0);
+            if (total > 100) {
+                setError(`Konfigurationsfehler: Die Summe der Spaltenbreiten beträgt ${total}% und überschreitet 100%.`);
+            }
+        }
+    }, [columns]);
+
     const firstInputRefs = useRef<(HTMLInputElement | HTMLTextAreaElement | null)[]>([]);
 
+    const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+    const [dragOverPosition, setDragOverPosition] = useState<'top' | 'bottom'>('top');
+
+    const {
+        draggedItem,
+        handleDragStart,
+        handleDragOver,
+        handleDragEnd,
+        isDragging,
+    } = useDragAndDrop<T & { id: number | null }>({
+        onItemUpdate: async () => {
+        },
+        getItemType: () => 'row',
+    });
+
+    const sortByOrderKey = (arr: T[]): T[] =>
+            [...arr].sort((a, b) => (Number(a[draggable!.orderKey]) || 0) - (Number(b[draggable!.orderKey]) || 0));
+
     const loadItems = async () => {
-        api.getAll(keycloak.token ?? '').then(setItems).catch(() => setError('Fehler beim Laden'));
+        api.getAll(keycloak.token ?? '').then(data => {
+            setItems(draggable ? sortByOrderKey(data) : data);
+        }).catch(() => setError('Fehler beim Laden'));
     };
 
     useEffect(() => {
@@ -65,7 +109,11 @@ export default function GenericEditTable<T extends { id?: number }>({
     }, [items]);
 
     const handleEditClick = () => {
-        setEditedItems([...items]);
+        setEditedItems(
+                draggable ? sortByOrderKey(items)
+                        : sortConfig ? [...items].sort(sortConfig)
+                                : [...items]
+        );
         setIsEditing(true);
     };
 
@@ -82,7 +130,7 @@ export default function GenericEditTable<T extends { id?: number }>({
     const handleDropdownChange = async (
             index: number,
             field: keyof T,
-            value: string
+            value: string | number
     ) => {
         const newEdited = [...editedItems];
         const updatedRow = {...newEdited[index], [field]: value};
@@ -321,7 +369,7 @@ export default function GenericEditTable<T extends { id?: number }>({
             return item[col.key] ? 'Ja' : 'Nein';
         }
         if (col.type === 'dropdown' && col.dropdownOptions) {
-            const option = col.dropdownOptions.find(opt => opt.value === String(item[col.key]));
+            const option = col.dropdownOptions.find(opt => String(opt.value) === String(item[col.key]));
             return option?.label ?? String(item[col.key] || '\u00A0');
         }
         return String(item[col.key] || '\u00A0');
@@ -329,6 +377,50 @@ export default function GenericEditTable<T extends { id?: number }>({
 
     const getFirstEditableColumnIndex = (): number => {
         return columns.findIndex(col => !col.displayOnly);
+    };
+
+    const handleRowDragOver = (e: React.DragEvent, index: number) => {
+        handleDragOver(e);
+        const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        const midY = rect.top + rect.height / 2;
+        setDragOverPosition(e.clientY < midY ? 'top' : 'bottom');
+        setDragOverIndex(index);
+    };
+
+    const handleRowDrop = async (e: React.DragEvent, targetIndex: number) => {
+        e.preventDefault();
+        if (!draggedItem || !draggable) return;
+
+        const draggedIndex = editedItems.findIndex(item => item.id === draggedItem.id);
+        const effectiveTarget = dragOverPosition === 'bottom' ? targetIndex + 1 : targetIndex;
+        const adjustedTarget = draggedIndex < effectiveTarget ? effectiveTarget - 1 : effectiveTarget;
+        if (draggedIndex === -1 || draggedIndex === adjustedTarget) return;
+
+        const newItems = [...editedItems];
+        const [movedItem] = newItems.splice(draggedIndex, 1);
+        newItems.splice(adjustedTarget, 0, movedItem);
+
+        const reordered = newItems.map((item, i) => ({
+            ...item,
+            [draggable.orderKey]: i,
+        }));
+
+        setEditedItems(reordered);
+        setItems(reordered);
+        setDragOverIndex(null);
+
+        const orderedIds = reordered.filter(item => item.id != null).map(item => item.id!);
+        try {
+            await draggable.onReorder(orderedIds, keycloak.token ?? '');
+        } catch {
+            setError('Reihenfolge konnte nicht gespeichert werden.');
+        }
+    };
+
+    const handleRowDragEnd = () => {
+        handleDragEnd();
+        setDragOverIndex(null);
+        setDragOverPosition('top');
     };
 
     return (
@@ -345,85 +437,115 @@ export default function GenericEditTable<T extends { id?: number }>({
                     <div className='table-wrapper'>
                         <table className='table-view'>
                             <colgroup>
-                                {columns.map((col) => <col key={String(col.key)}/>)}
+                                {draggable && <col style={{width: "40px"}}/>}
+                                {columns.map((col) => (
+                                        <col key={String(col.key)}
+                                             style={col.width !== undefined ? {width: `${col.width}%`} : undefined}/>
+                                ))}
                                 {api.delete && <col style={{width: "40px"}}/>}
                             </colgroup>
 
                             <thead>
                             <tr>
+                                {draggable && <th></th>}
                                 {columns.map(col => <th key={String(col.key)}>{col.header}</th>)}
                                 {api.delete && <th></th>}
                             </tr>
                             </thead>
                             <tbody>
-                            {(isEditing ? editedItems : items).map((item, index) => {
-                                const firstEditableIndex = getFirstEditableColumnIndex();
-                                return (
-                                        <tr key={item.id ?? index}>
-                                            {columns.map((col, colIndex) => (
-                                                    <td key={String(col.key)}>
-                                                        {isEditing && !col.displayOnly ? (
-                                                                col.type === 'dropdown' && col.dropdownOptions ? (
-                                                                        <Dropdown
-                                                                                options={col.dropdownOptions}
-                                                                                onChange={e => handleDropdownChange(index, col.key, e.value)}
-                                                                                value={String(item[col.key] ?? '')}
-                                                                                placeholder={col.placeholder}
-                                                                        />
-                                                                ) : col.type === 'number' ? (
-                                                                        <input
-                                                                                type='number'
-                                                                                min={col.min}
-                                                                                max={col.max}
-                                                                                step="1"
-                                                                                value={String(item[col.key] ?? '')}
-                                                                                placeholder={col.placeholder}
-                                                                                onChange={e => handleNumberChange(index, col.key, e.target.value, col.min, col.max)}
-                                                                                onBlur={() => handleFieldBlur(index)}
-                                                                                className='table-edit-input'
-                                                                                // @ts-ignore
-                                                                                ref={colIndex === firstEditableIndex ? el => firstInputRefs.current[index] = el : undefined}
-                                                                        />
-                                                                ) : col.type === 'boolean' ? (
-                                                                        <input
-                                                                                type='checkbox'
-                                                                                checked={!!item[col.key]}
-                                                                                onChange={async e => handleCheckboxChange(index, col.key, e.target.checked)}
-                                                                                className='table-edit-input'
-                                                                                // @ts-ignore
-                                                                                ref={colIndex === firstEditableIndex ? el => firstInputRefs.current[index] = el : undefined}
-                                                                        />
+                            {(isEditing ? editedItems : items)
+                                    .map((item, originalIndex) => ({item, originalIndex}))
+                                    .sort(sortConfig && !isEditing ? (a, b) => sortConfig(a.item, b.item) : undefined)
+                                    .map(({item, originalIndex}) => {
+                                        const firstEditableIndex = getFirstEditableColumnIndex();
+                                        return (
+                                                <tr key={item.id ?? `new-${originalIndex}`}
+                                                    draggable={!!draggable && isEditing}
+                                                    onDragStart={draggable ? (e) => handleDragStart(e, item as T & {
+                                                        id: number | null
+                                                    }) : undefined}
+                                                    onDragOver={draggable ? (e) => handleRowDragOver(e, originalIndex) : undefined}
+                                                    onDrop={draggable ? (e) => handleRowDrop(e, originalIndex) : undefined}
+                                                    onDragEnd={draggable ? handleRowDragEnd : undefined}
+                                                    className={`${isDragging(item as T & {
+                                                        id: number | null
+                                                    }) ? 'dragging-row' : ''} ${dragOverIndex === originalIndex && !isDragging(item as T & {
+                                                        id: number | null
+                                                    }) ? (dragOverPosition === 'top' ? 'drag-over-row-top' : 'drag-over-row-bottom') : ''}`}
+                                                >
+                                                    {draggable && (
+                                                            <td className="drag-handle-cell">
+                                                                {isEditing && (
+                                                                        <FontAwesomeIcon icon={faGripLines}
+                                                                                         className="drag-handle-icon"/>
+                                                                )}
+                                                            </td>
+                                                    )}
+                                                    {columns.map((col, colIndex) => (
+                                                            <td key={String(col.key)}
+                                                                style={col.align ? {textAlign: col.align} : undefined}>
+                                                                {isEditing && !col.displayOnly ? (
+                                                                        col.type === 'dropdown' && col.dropdownOptions ? (
+                                                                                <Dropdown
+                                                                                        options={col.dropdownOptions}
+                                                                                        onChange={e => handleDropdownChange(originalIndex, col.key, e.value)}
+                                                                                        value={String(item[col.key] ?? '')}
+                                                                                        placeholder={col.placeholder}
+                                                                                />
+                                                                        ) : col.type === 'number' ? (
+                                                                                <input
+                                                                                        type='number'
+                                                                                        min={col.min}
+                                                                                        max={col.max}
+                                                                                        step="1"
+                                                                                        value={String(item[col.key] ?? '')}
+                                                                                        placeholder={col.placeholder}
+                                                                                        onChange={e => handleNumberChange(originalIndex, col.key, e.target.value, col.min, col.max)}
+                                                                                        onBlur={() => handleFieldBlur(originalIndex)}
+                                                                                        className='table-edit-input'
+                                                                                        // @ts-ignore
+                                                                                        ref={colIndex === firstEditableIndex ? el => firstInputRefs.current[originalIndex] = el : undefined}
+                                                                                />
+                                                                        ) : col.type === 'boolean' ? (
+                                                                                <input
+                                                                                        type='checkbox'
+                                                                                        checked={!!item[col.key]}
+                                                                                        onChange={async e => handleCheckboxChange(originalIndex, col.key, e.target.checked)}
+                                                                                        className='table-edit-input'
+                                                                                        // @ts-ignore
+                                                                                        ref={colIndex === firstEditableIndex ? el => firstInputRefs.current[originalIndex] = el : undefined}
+                                                                                />
+                                                                        ) : (
+                                                                                <TextareaAutosize
+                                                                                        value={String(item[col.key] ?? '')}
+                                                                                        placeholder={col.placeholder}
+                                                                                        onChange={e => handleFieldChange(originalIndex, col.key, e.target.value)}
+                                                                                        onBlur={() => handleFieldBlur(originalIndex)}
+                                                                                        className='table-edit-input'
+                                                                                        // @ts-ignore
+                                                                                        ref={colIndex === firstEditableIndex ? el => firstInputRefs.current[originalIndex] = el : undefined}
+                                                                                />
+                                                                        )
                                                                 ) : (
-                                                                        <TextareaAutosize
-                                                                                value={String(item[col.key] ?? '')}
-                                                                                placeholder={col.placeholder}
-                                                                                onChange={e => handleFieldChange(index, col.key, e.target.value)}
-                                                                                onBlur={() => handleFieldBlur(index)}
-                                                                                className='table-edit-input'
-                                                                                // @ts-ignore
-                                                                                ref={colIndex === firstEditableIndex ? el => firstInputRefs.current[index] = el : undefined}
-                                                                        />
-                                                                )
-                                                        ) : (
-                                                                <p className='text-display'>
-                                                                    {getDisplayValue(col, item)}
-                                                                </p>
-                                                        )}
-                                                    </td>
-                                            ))}
-                                            {
-                                                    api.delete &&
-                                                    (<td className='trash-cell'>
-                                                        {isEditing && (
-                                                                <button onClick={() => handleDeleteRow(index)}>
-                                                                    <FontAwesomeIcon icon={faTrash}/>
-                                                                </button>
-                                                        )}
-                                                    </td>)
-                                            }
-                                        </tr>
-                                );
-                            })}
+                                                                        <p className='text-display'>
+                                                                            {getDisplayValue(col, item)}
+                                                                        </p>
+                                                                )}
+                                                            </td>
+                                                    ))}
+                                                    {
+                                                            api.delete &&
+                                                            (<td className='trash-cell'>
+                                                                {isEditing && (
+                                                                        <button onClick={() => handleDeleteRow(originalIndex)}>
+                                                                            <FontAwesomeIcon icon={faTrash}/>
+                                                                        </button>
+                                                                )}
+                                                            </td>)
+                                                    }
+                                                </tr>
+                                        );
+                                    })}
                             </tbody>
                         </table>
                     </div>

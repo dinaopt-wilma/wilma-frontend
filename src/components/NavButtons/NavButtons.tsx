@@ -7,9 +7,10 @@ interface Props {
     prevUrl: string;
     nextUrl: string;
     disablePrevious?: boolean;
+    disableNext?: boolean;
 }
 
-export default function NavButtons({prevUrl, nextUrl, disablePrevious}: Props) {
+export default function NavButtons({prevUrl, nextUrl, disablePrevious, disableNext}: Props) {
     return (
             <div className="flex justify-center mb-2">
                 {!disablePrevious && (
@@ -19,11 +20,13 @@ export default function NavButtons({prevUrl, nextUrl, disablePrevious}: Props) {
                             </button>
                         </Link>
                 )}
+                {!disableNext && (
                 <Link href={nextUrl}>
                     <button className="font-semibold py-2 px-4 rounded w-[200px]">
                         Nächster Schritt <FontAwesomeIcon icon={faForwardStep}/>
                     </button>
                 </Link>
+                )}
             </div>
     )
 }

@@ -6,4 +6,5 @@ type WorkGroup = {
     department: string;
     comment: string;
     is_primarily_responsible: boolean;
+    sort_order?: number;
 }

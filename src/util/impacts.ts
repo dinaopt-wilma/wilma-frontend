@@ -20,11 +20,11 @@ export const calculateExternalImpact = (ratings: any[]): number => {
     const impacts = impactRatings.map(rating => {
         const probability = rating.is_reality ? 1.0 : (rating.impact_probability ?? 100) / 100.0;
 
-        const severity = rating.impact_severity !== undefined && rating.impact_severity !== null
-            ? ((rating.impact_extent ?? 0) + (rating.impact_scope ?? 0) + (rating.impact_severity ?? 0)) / 3
+        const value = rating.impact_immutability !== undefined && rating.impact_immutability  !== null
+            ? ((rating.impact_extent ?? 0) + (rating.impact_scope ?? 0) + (rating.impact_immutability  ?? 0)) / 3
             : ((rating.impact_extent ?? 0) + (rating.impact_scope ?? 0)) / 2;
 
-        return probability * severity;
+        return probability * value;
     });
 
     return Math.max(...impacts);

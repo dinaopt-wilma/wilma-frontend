@@ -72,3 +72,12 @@
     font-weight: bold;
     color: var(--clr-primary-dkr);
 }
+
+.company-profile-page .field-label-with-help {
+    display: inline-flex;
+    align-items: center;
+}
+
+.company-profile-page .field-label-with-help label {
+    width: auto;
+}

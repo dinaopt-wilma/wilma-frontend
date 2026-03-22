@@ -35,3 +35,17 @@
     background-color: var(--wilma-green);
     color: var(--white);
 }
+
+.swot-table .vertical-header {
+    width: 2rem;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.swot-table .vertical-header>span {
+    display: inline-block;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+    white-space: nowrap;
+}

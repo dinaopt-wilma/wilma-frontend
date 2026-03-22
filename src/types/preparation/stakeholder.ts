@@ -11,4 +11,5 @@ export type Stakeholder = {
     impact: number;
     interest: number;
     reason: string;
+    sort_order?: number;
 }

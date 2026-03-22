@@ -1,7 +1,47 @@
 import {full_topic, TopicType} from "@/types/topic";
 
-export const sortTopics = (topics: full_topic[]) => {
-    return topics.sort((a, b) => {
+type TopicCodeMeta = {
+    prefix: string,
+    hasSuffix: boolean,
+    subPrefix: string,
+    number: number,
+}
+
+const letterOrder: Record<string, number> = {'E': 0, 'S': 1, 'G': 2};
+
+const getTopicCodeMeta = (code: string): TopicCodeMeta => {
+    return {
+        prefix: code.match(/^([ESG])/i)?.[1]?.toUpperCase() ?? '',
+        hasSuffix: code.includes('-'),
+        subPrefix: code.match(/-([A-Z])/i)?.[1]?.toUpperCase() ?? '',
+        number: Number.parseInt(code.match(/\d+/)?.[0] ?? '0', 10),
+    };
+};
+
+export const compareTopicCodes = (codeA: string, codeB: string): number => {
+    const metaA = getTopicCodeMeta(codeA);
+    const metaB = getTopicCodeMeta(codeB);
+
+    const prefixComparison = (letterOrder[metaA.prefix] ?? 3) - (letterOrder[metaB.prefix] ?? 3);
+    if (prefixComparison !== 0) return prefixComparison;
+
+    if (metaA.hasSuffix !== metaB.hasSuffix) {
+        return metaA.hasSuffix ? 1 : -1;
+    }
+
+    if (metaA.hasSuffix && metaB.hasSuffix) {
+        const subPrefixComparison = metaA.subPrefix.localeCompare(metaB.subPrefix);
+        if (subPrefixComparison !== 0) return subPrefixComparison;
+    }
+
+    const numberComparison = metaA.number - metaB.number;
+    if (numberComparison !== 0) return numberComparison;
+
+    return codeA.localeCompare(codeB);
+};
+
+export const sortTopics = (topics: full_topic[]): full_topic[] => {
+    return topics.sort((a, b): number => {
         const typeOrder = {
             [TopicType.VSME_BASE]: 0,
             [TopicType.VSME_EXTRA]: 1,
@@ -9,43 +49,31 @@ export const sortTopics = (topics: full_topic[]) => {
             [TopicType.ESRS]: 3,
         };
 
+        const codeA = a.Topic.code;
+        const codeB = b.Topic.code;
+        const metaA = getTopicCodeMeta(codeA);
+        const metaB = getTopicCodeMeta(codeB);
+
+        if (metaA.prefix !== '' && metaA.prefix === metaB.prefix && metaA.hasSuffix !== metaB.hasSuffix) {
+            return compareTopicCodes(codeA, codeB);
+        }
+
         const typeComparison = typeOrder[a.type!] - typeOrder[b.type!];
         if (typeComparison !== 0) return typeComparison;
 
-        const codeA = a.Topic.code;
-        const codeB = b.Topic.code;
-
         if (a.type === TopicType.ESRS) {
-            return parseInt(codeA) - parseInt(codeB);
+            if (metaA.prefix !== '' || metaB.prefix !== '') {
+                return compareTopicCodes(codeA, codeB);
+            }
+
+            return Number.parseInt(codeA, 10) - Number.parseInt(codeB, 10);
         }
 
-        const letterMatchA = codeA.match(/^([ESG])/);
-        const letterMatchB = codeB.match(/^([ESG])/);
-
-        const letterA = letterMatchA?.[1] || '';
-        const letterB = letterMatchB?.[1] || '';
-
-        const letterOrder: Record<string, number> = {'E': 0, 'S': 1, 'G': 2};
-
-        if (letterA && letterB) {
-            const letterComparison = letterOrder[letterA] - letterOrder[letterB];
-            if (letterComparison !== 0) return letterComparison;
-        }
-
-        const subLetterA = codeA.match(/-([A-Z])/)?.[1] || '';
-        const subLetterB = codeB.match(/-([A-Z])/)?.[1] || '';
-
-        const subLetterComparison = subLetterA.localeCompare(subLetterB);
-        if (subLetterComparison !== 0) return subLetterComparison;
-
-        const numberA = parseInt(codeA.match(/\d+/)?.[0] || '0');
-        const numberB = parseInt(codeB.match(/\d+/)?.[0] || '0');
-
-        return numberA - numberB;
+        return compareTopicCodes(codeA, codeB);
     });
 };
 
-export const sortTopicCodes = (codes: string[]) => {
+export const sortTopicCodes = (codes: string[]): string[] => {
     const topics: full_topic[] = codes.map(code => ({
         type: code.match(/^[ESG]\d+$/) ? TopicType.ESRS : TopicType.VSME_BASE,
         Topic: { code }
