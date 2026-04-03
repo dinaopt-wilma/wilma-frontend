@@ -87,7 +87,7 @@ export default function Summary() {
         }
     }
 
-    const downloadButtons = ['docx', 'tex', 'md'].map(format => (
+    const downloadButtons = ['docx'].map(format => (
             <button
                     key={format}
                     className="download-btn"
