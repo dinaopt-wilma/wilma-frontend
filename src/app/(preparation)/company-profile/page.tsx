@@ -17,6 +17,19 @@ export default function CompanyProfilePage() {
     const [error, setError] = useState<string | null>(null);
     const [formData, setFormData] = useState<CompanyProfile | null>(null);
 
+    const normalizeFieldValue = (field: FieldConfig | undefined, value: string): string | number => {
+        if (field?.type !== 'number') {
+            return value;
+        }
+
+        let processedValue = Number(value) || 0;
+
+        if (processedValue < 0) processedValue = 0;
+        if (processedValue > 2147483647) processedValue = 2147483647;
+
+        return processedValue;
+    };
+
     useEffect(() => {
         const loadCompanyProfile = async () => {
             try {
@@ -35,12 +48,7 @@ export default function CompanyProfilePage() {
         const {name, value} = e.target;
         const field = companyProfileFields.find(f => f.name === name);
 
-        let processedValue: string | number = value;
-        if (field?.type === 'number') {
-            processedValue = Number(value) || 0;
-            if (processedValue < 0) processedValue = 0;
-            if (processedValue > 2147483647) processedValue = 2147483647;
-        }
+        const processedValue = normalizeFieldValue(field, value);
 
         setFormData(prev => prev ? {...prev, [name]: processedValue} : null);
     };
@@ -51,6 +59,7 @@ export default function CompanyProfilePage() {
         try {
             const updatedProfile = await updateCompanyProfile(updatedData, keycloak.token ?? '');
             setCompanyProfile(updatedProfile);
+            setFormData(updatedProfile);
             setError(null);
         } catch (err) {
             setError('Fehler beim Speichern des Unternehmensprofils');
@@ -86,8 +95,7 @@ export default function CompanyProfilePage() {
         const commonProps = {
             id: field.name,
             name: field.name,
-            onChange: handleInputChange,
-            onBlur: handleFieldBlur
+            onChange: handleInputChange
         };
 
         return (
@@ -104,7 +112,13 @@ export default function CompanyProfilePage() {
                             // @ts-ignore
                             value={getInputValue(field)}
                             onBlur={(e) => {
-                                const updatedData = {...formData!, [e.target.name]: e.target.value};
+                                const normalizedValue = normalizeFieldValue(field, e.target.value);
+                                const updatedData = {
+                                    ...formData!,
+                                    [e.target.name]: normalizedValue
+                                } as CompanyProfile;
+
+                                setFormData(updatedData);
                                 handleFieldBlur(updatedData);
                             }}
                     />
