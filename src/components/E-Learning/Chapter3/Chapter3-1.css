@@ -1,0 +1,11 @@
+.chapter3-1-iro-container {
+    margin-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.chapter3-1-iro-item {
+    background: var(--wilma-darker-green);
+    padding: 15px 20px;
+}
