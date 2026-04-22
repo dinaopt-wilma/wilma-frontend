@@ -75,6 +75,9 @@ export const Header = (props: {
                 <Link href={"/about"}>
                     <button>Über Wilma</button>
                 </Link>
+                <Link href={"/e-learning"}>
+                    <button>E-Learning</button>
+                </Link>
                 <button onClick={() => logout()}>
                     Logout
                 </button>
