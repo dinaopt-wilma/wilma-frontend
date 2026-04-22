@@ -24,7 +24,6 @@
 
 .text-container {
     max-width: 50vw;
-    margin-left: 0;
 }
 
 .point {
@@ -107,3 +106,47 @@
 .selected-category-item {
     font-weight: bold;
 }
+
+.smart-goals-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.smart-goals-table {
+    width: 100%;
+    max-width: 800px;
+    border-collapse: separate;
+}
+
+.smart-content {
+    padding: 12px 15px;
+}
+
+.smart-title {
+    color: inherit;
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: inline;
+}
+
+.smart-title-initial {
+    color: var(--wilma-green);
+    font-size: 25px;
+}
+
+.smart-question {
+    color: var(--wilma-grey);
+    display: inline;
+}
+
+.smart-textarea {
+    width: 100%;
+    padding: 8px;
+    margin-top: 6px;
+}
+
