@@ -99,6 +99,14 @@ export default function ELearning() {
         const newPageIndex = chapters[newChapIndex].pages.findIndex(p => p.id === target.pageId);
         setCurrentChapterIndex(newChapIndex);
         setCurrentPageIndex(newPageIndex);
+        if (target.chapId !== currentChapter.id) {
+            setExpandedChapters(prev => {
+                const next = new Set(prev);
+                next.delete(currentChapter.id);
+                next.add(target.chapId);
+                return next;
+            });
+        }
     };
 
     return (
