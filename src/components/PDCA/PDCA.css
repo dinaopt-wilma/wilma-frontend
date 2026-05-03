@@ -1,0 +1,8 @@
+.pdca-text {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.pdca-error {
+    color: var(--wilma-red);
+}

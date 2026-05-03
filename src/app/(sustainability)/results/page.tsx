@@ -6,6 +6,7 @@ import GenericEditTable, {ApiFunctions, ColumnDefinition} from "@/components/Gen
 import {getAllEssentialTopics, updateEssentialTopic} from "@/api/sustainability/essentialTopic";
 import TabMenu, {TabItem} from "@/components/TabMenu/TabMenu";
 import {Help} from "@/components/Help/Help";
+import PDCA from "@/components/PDCA/PDCA";
 
 export default function ResultsPage() {
     const steps = [
@@ -89,7 +90,8 @@ export default function ResultsPage() {
                     message={"Dieser dynamische Maßnahmenplan zeigt die wesentlichen Themen aus Schritt 4 bzw. beim VSME grundsätzlich alle Themen an."}/> </>}
                                     columns={essentialTopicColumns}
                                     api={essentialTopicApiFunctions}/>
-        }
+        },
+        {label: "PDCA-Zyklus", item: <PDCA/>}
     ]
 
     return (
