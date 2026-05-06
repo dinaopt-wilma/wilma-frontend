@@ -1,0 +1,30 @@
+.outlook-kpis-component {
+    width: 70%;
+    margin: 25px auto 0;
+}
+
+.outlook-kpis-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.outlook-kpis-table th {
+    background-color: var(--wilma-green);
+    color: var(--white);
+    padding: 0.5rem;
+    text-align: left;
+    border-width: 1px;
+}
+
+.outlook-kpis-table td {
+    padding: 0.5rem;
+    cursor: pointer;
+    vertical-align: top;
+    border-width: 1px;
+}
+
+.outlook-kpis-modal-list {
+    list-style: disc;
+    padding-left: 20px;
+}
