@@ -9,12 +9,12 @@ export default function FurtherProcedure() {
 
     const tabs: TabItem[] = [
         {
-            label: "Weiteres Vorgehen",
-            item: <FurtherProcedureComponent/>
-        },
-        {
             label: "Ausblick KPIs",
             item: <OutlookKPIs/>
+        },
+        {
+            label: "Weiteres Vorgehen",
+            item: <FurtherProcedureComponent/>
         }
     ]
     return (
