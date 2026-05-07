@@ -33,8 +33,24 @@ export default function OutlookKPIs() {
                         message={"Es werden KPIs exemplarisch und in vereinfachter Art und Weise aufgeführt. Besonderheiten wie z.B. das „if-applicable“-Prinzip im VSME werden nicht weiter erläutert."}/>
                 </h2>
 
-                <p>Klicken Sie auf einen der KPI-Einträge in der Tabelle, um weitere Informationen zu dem jeweiligen
-                    Kennzahl zu erhalten.</p>
+                <p><b>Warum sind KPIs wichtig?</b></p>
+                <ul className="outlook-kpis-list">
+                    <li>Machen Fortschritte messbar</li>
+                    <li>Zeigen Verbesserungspotenzial auf</li>
+                    <li>Unterstützen datenbasierte Entscheidungen</li>
+                    <li>Schaffen Transparenz und Vergleichbarkeit</li>
+                    <li>Basis für Nachhaltigkeitsberichterstattung</li>
+                    <li>Einsetzen als Frühwarnsystem</li>
+                </ul>
+
+                <p><b>Worauf man achten sollte?</b></p>
+
+                <ul className="outlook-kpis-list">
+                    <li>Fokus auf zentrale Nachhaltigkeitsthemen</li>
+                    <li>Messbarkeit durch klare, verlässliche Daten</li>
+                    <li>Konsistente Definition für bessere Vergleichbarkeit</li>
+                </ul>
+
                 <table className="outlook-kpis-table">
                     <thead>
                     <tr>
@@ -61,6 +77,11 @@ export default function OutlookKPIs() {
                     </tr>
                     </tbody>
                 </table>
+
+                <p><em>
+                    Klicken Sie auf einen der KPI-Einträge in der Tabelle, um weitere
+                    Informationen zu dem jeweiligen Kennzahl zu erhalten!
+                </em></p>
 
                 <Modal isOpen={activeKpi !== null} onClose={close} title={activeKpi ? kpiData[activeKpi].title : ''}>
                     {activeKpi && <KpiModalContent kpi={kpiData[activeKpi]}/>}
