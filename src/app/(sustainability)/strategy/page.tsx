@@ -9,6 +9,7 @@ import {StrategyPoint} from "@/types/preparation/strategyPoint";
 import {SmartGoal} from "@/types/preparation/smartGoal";
 import NavButtons from "@/components/NavButtons/NavButtons";
 import TabMenu, {TabItem} from "@/components/TabMenu/TabMenu";
+import Pyramid from "@/components/Pyramid/Pyramid";
 
 export default function Strategy() {
     const [strategyCategories, setStrategyCategories] = useState<StrategyCategory[]>();
@@ -83,7 +84,7 @@ export default function Strategy() {
                 [field]: value
             };
             setEditingSmartGoal(updatedGoal);
-            
+
             try {
                 await updateSmartGoal(updatedGoal, keycloak.token ?? '');
             } catch (error) {
@@ -97,35 +98,43 @@ export default function Strategy() {
             {title: "Spezifisch", question: "Was genau ist das Ziel?", field: "specific" as keyof SmartGoal},
             {title: "Messbar", question: "Wie wird der Erfolg bewertet?", field: "measurable" as keyof SmartGoal},
             {title: "Attraktiv", question: "Was ist die Motivation?", field: "attractive" as keyof SmartGoal},
-            {title: "Realistisch", question: "Ist das Ziel innerhalb der Rahmenbedingungen umsetzbar?", field: "realistic" as keyof SmartGoal},
-            {title: "Terminiert", question: "Bis wann genau muss das Ziel erreicht sein?", field: "time_bound" as keyof SmartGoal}
+            {
+                title: "Realistisch",
+                question: "Ist das Ziel innerhalb der Rahmenbedingungen umsetzbar?",
+                field: "realistic" as keyof SmartGoal
+            },
+            {
+                title: "Terminiert",
+                question: "Bis wann genau muss das Ziel erreicht sein?",
+                field: "time_bound" as keyof SmartGoal
+            }
         ];
 
         return (
-            <div className={"smart-goals-container"}>
-                <table className={"smart-goals-table"}>
-                    <tbody>
+                <div className={"smart-goals-container"}>
+                    <table className={"smart-goals-table"}>
+                        <tbody>
                         {smartData.map((item) => (
-                            <tr key={item.field} className={"smart-row"}>
-                                <td className={"smart-content"}>
-                                    <div>
+                                <tr key={item.field} className={"smart-row"}>
+                                    <td className={"smart-content"}>
+                                        <div>
                                         <span className={"smart-title"}>
                                             <span className={"smart-title-initial"}>{item.title.charAt(0)}</span>
                                             {item.title.slice(1)}
                                         </span>
-                                        <span className={"smart-question"}>{item.question}</span>
-                                    </div>
-                                    <TextareaAutosize
-                                        className={"smart-textarea"}
-                                        value={editingSmartGoal?.[item.field] ?? ''}
-                                        onChange={(e) => handleSmartGoalChange(item.field, e.target.value)}
-                                    />
-                                </td>
-                            </tr>
+                                            <span className={"smart-question"}>{item.question}</span>
+                                        </div>
+                                        <TextareaAutosize
+                                                className={"smart-textarea"}
+                                                value={editingSmartGoal?.[item.field] ?? ''}
+                                                onChange={(e) => handleSmartGoalChange(item.field, e.target.value)}
+                                        />
+                                    </td>
+                                </tr>
                         ))}
-                    </tbody>
-                </table>
-            </div>
+                        </tbody>
+                    </table>
+                </div>
         );
     }
 
@@ -187,34 +196,35 @@ export default function Strategy() {
 
     const renderChecklistContent = () => {
         return (
-            <div className={"strategy-wrapper"}>
-                <div className={"strategy-sidebar"}>
-                    {renderWrapper()}
-                </div>
+                <div className={"strategy-wrapper"}>
+                    <div className={"strategy-sidebar"}>
+                        {renderWrapper()}
+                    </div>
 
-                <div className={"strategy-container"}>
-                    <h1>Nachhaltigkeitsstrategie</h1>
-                    <span className={"text-container"}>
+                    <div className={"strategy-container"}>
+                        <h1>Nachhaltigkeitsstrategie</h1>
+                        <span className={"text-container"}>
                         Mit Hilfe einer Nachhaltigkeitsstrategie können Unternehmen einen langfristigen Beitrag definieren,
                         wie das Unternehmen eine nachhaltige Entwicklung unterstützen kann und wie Sie sich hinsichtlich
                         der Nachhaltigkeit weiterentwickeln wollen. Sie legt unter anderem fest, welche Ziele verfolgt
                         werden, wie diese erreicht werden sollen und wie Erfolge überprüft werden können.
                     </span>
 
-                    <span className={"text-container"}>
+                        <span className={"text-container"}>
                         <br/><br/>
                         Die nachfolgenden Schritte stellen eine mögliche beispielhafte Vorgehensweise für die
                         Erstellung einer Nachhaltigkeitsstrategie vor:
                     </span>
 
-                    {renderTapBodyItem()}
+                        {renderTapBodyItem()}
+                    </div>
                 </div>
-            </div>
         );
     }
 
     const tabs: TabItem[] = [
         {label: "Checkliste", item: renderChecklistContent()},
+        {label: "Pyramide", item: <Pyramid/>},
         {label: "SMART-Ziele", item: renderSmartTable()}
     ]
 

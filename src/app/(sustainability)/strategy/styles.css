@@ -1,8 +1,13 @@
 .strategy-page {
     display: flex;
     flex-direction: column;
-    flex-grow: 1;
+    height: 100%;
+    overflow: hidden;
     align-items: center;
+}
+
+.strategy-page .tab-content {
+    overflow: hidden;
 }
 
 .strategy-wrapper {
