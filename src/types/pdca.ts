@@ -7,6 +7,6 @@ export enum PDCAPhase {
 
 export type PDCAEntry = {
     id: number;
-    sector: PDCAPhase;
+    phase: PDCAPhase;
     text: string;
 }

@@ -76,6 +76,7 @@ export default function Pyramid() {
             <>
                 <div className="pyramid-wrapper">
                     {error && <p className="pyramid-error">{error}</p>}
+                    <p>Klicken Sie auf eine Pyramidenebene, um weitere Informationen zu erhalten!</p>
                     <div className="pyramid-statement" style={{width: svgWidth}}
                          onClick={() => openModal(PyramidSection.MISSION_STATEMENT)}>
                         <h2>Leitbild</h2>
@@ -148,7 +149,7 @@ export default function Pyramid() {
                 <Modal
                         isOpen={modal.open}
                         title={modal.section ? translatePyramidSection(modal.section) : ""}
-                        onClose={closeModal}
+                        onClose={handleSubmit}
                 >
                     {modal.section && (
                             <>

@@ -6,3 +6,20 @@
 .pdca-error {
     color: var(--wilma-red);
 }
+
+.pdca-modal-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    resize: none;
+    overflow-y: auto;
+}
+
+.pdca-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.pdca-modal-btn {
+    background: var(--wilma-green);
+    color: var(--white);
+}

@@ -2,17 +2,32 @@
 
 import "@/components/PDCA/PDCA.css"
 import {useEffect, useState} from "react";
-import PDCAModal from "@/components/PDCA/PDCA_Modal";
+import Modal from "@/components/Modal/Modal";
+import TextareaAutosize from "react-textarea-autosize";
 import {PDCAEntry, PDCAPhase} from "@/types/pdca";
 import {getPDCA, updatePDCA} from "@/api/sustainability/pdca";
 import {keycloak} from "@/auth/keycloak";
 import {Help} from "@/components/Help/Help";
 
+const phaseLabel: Record<PDCAPhase, string> = {
+    [PDCAPhase.PLAN]: 'Plan',
+    [PDCAPhase.DO]: 'Do',
+    [PDCAPhase.CHECK]: 'Check',
+    [PDCAPhase.ACT]: 'Act',
+}
+
+const phaseHelp: Record<PDCAPhase, string> = {
+    [PDCAPhase.PLAN]: 'z.B. Problem identifizieren, IST-Analyse, Ziele formulieren, Maßnahmen festlegen',
+    [PDCAPhase.DO]: 'z.B. Anfangen und durchführen, Art Pilotprojekt, Daten sammeln',
+    [PDCAPhase.CHECK]: 'z.B. Soll-Ist-Vergleich, Fortschritte prüfen, Zielvorgaben kontrollieren',
+    [PDCAPhase.ACT]: 'z.B. Verbesserungen umsetzen, Prozess reflektieren',
+}
+
 export default function PDCA() {
     const [entries, setEntries] = useState<PDCAEntry[]>([])
-    const [modal, setModal] = useState<{ open: boolean; sector: PDCAPhase | null; text: string }>({
+    const [modal, setModal] = useState<{ open: boolean; phase: PDCAPhase | null; text: string }>({
         open: false,
-        sector: null,
+        phase: null,
         text: '',
     })
     const [error, setError] = useState<string | null>(null)
@@ -21,9 +36,9 @@ export default function PDCA() {
         getPDCA(keycloak.token ?? '').then(setEntries);
     }, []);
 
-    function openModal(sector: PDCAPhase) {
-        const existing = entries.find(e => e.sector === sector);
-        setModal({open: true, sector: sector, text: existing?.text ?? ''});
+    function openModal(phase: PDCAPhase) {
+        const existing = entries.find(e => e.phase === phase);
+        setModal({open: true, phase: phase, text: existing?.text ?? ''});
     }
 
     function closeModal() {
@@ -31,8 +46,8 @@ export default function PDCA() {
     }
 
     async function handleSubmit() {
-        if (!modal.sector) return;
-        const existing = entries.find(e => e.sector === modal.sector);
+        if (!modal.phase) return;
+        const existing = entries.find(e => e.phase === modal.phase);
         if (!existing) {
             setError('Es ist ein Fehler aufgetreten. Speichern nicht möglich!');
             return;
@@ -40,7 +55,7 @@ export default function PDCA() {
         const entry: PDCAEntry = {...existing, text: modal.text};
 
         const saved = await updatePDCA(entry, keycloak.token ?? '');
-        setEntries(prev => prev.map(e => e.sector === modal.sector ? saved : e));
+        setEntries(prev => prev.map(e => e.phase === modal.phase ? saved : e));
         closeModal();
     }
 
@@ -112,14 +127,25 @@ export default function PDCA() {
                     </g>
                 </svg>
 
-                {modal.open && modal.sector && (
-                        <PDCAModal
-                                sector={modal.sector}
-                                text={modal.text}
-                                onTextChange={text => setModal(m => ({...m, text}))}
-                                onClose={closeModal}
-                                onSubmit={handleSubmit}
-                        />
+                {modal.phase && (
+                        <Modal isOpen={modal.open} onClose={handleSubmit} title={phaseLabel[modal.phase]}>
+                            <p>{phaseHelp[modal.phase]}</p>
+                            <TextareaAutosize
+                                    className="pdca-modal-textarea"
+                                    placeholder={`Text für ${phaseLabel[modal.phase]} eingeben…`}
+                                    value={modal.text}
+                                    onChange={e => setModal(m => ({...m, text: e.target.value}))}
+                                    autoFocus
+                                    onFocus={e => e.target.setSelectionRange(e.target.value.length, e.target.value.length)}
+                                    minRows={3}
+                                    maxRows={5}
+                            />
+                            <div className="pdca-modal-actions">
+                                <button className="pdca-modal-btn" onClick={handleSubmit}>
+                                    Ok
+                                </button>
+                            </div>
+                        </Modal>
                 )}
             </>
     )
