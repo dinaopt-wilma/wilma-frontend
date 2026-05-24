@@ -10,6 +10,7 @@ import {SmartGoal} from "@/types/preparation/smartGoal";
 import NavButtons from "@/components/NavButtons/NavButtons";
 import TabMenu, {TabItem} from "@/components/TabMenu/TabMenu";
 import Pyramid from "@/components/Pyramid/Pyramid";
+import BSC from "@/components/BalancedScorecard/BSC";
 
 export default function Strategy() {
     const [strategyCategories, setStrategyCategories] = useState<StrategyCategory[]>();
@@ -225,6 +226,7 @@ export default function Strategy() {
     const tabs: TabItem[] = [
         {label: "Checkliste", item: renderChecklistContent()},
         {label: "Pyramide", item: <Pyramid/>},
+        {label: "BSC", item: <BSC/>},
         {label: "SMART-Ziele", item: renderSmartTable()}
     ]
 
