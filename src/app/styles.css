@@ -74,6 +74,16 @@
     font-weight: 700;
 }
 
+.step-heading-with-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.prep-video-link:hover {
+    color: var(--wilma-green);
+}
+
 .step-container {
     display: flex;
     flex-direction: row;
@@ -107,7 +117,7 @@
     width: 50%;
 }
 
-.home-screen Link {
+.home-screen a {
     display: flex;
     flex-direction: column;
 }
