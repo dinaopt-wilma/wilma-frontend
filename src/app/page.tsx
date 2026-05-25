@@ -8,10 +8,13 @@ import {getProgress} from "@/api/progress";
 import {keycloak} from "@/auth/keycloak";
 import {Header} from "@/components/Header/Header";
 import confetti from "canvas-confetti";
+import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
+import {faYoutube} from "@fortawesome/free-brands-svg-icons";
 
 export default function Home() {
     const [currentProgress, setCurrentProgress] = useState<number>(0);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const prepVideoLink = "https://youtu.be/9XVL56rVsLE";
 
     useEffect(() => {
         getProgress("total", keycloak.token ?? '').then((r) => {
@@ -104,8 +107,14 @@ export default function Home() {
                     </div>
 
                     <div className={"step-list"}>
-                        <h3>
-                            1. Vorbereitungsphase (optional)
+                        <h3 className="step-heading-with-link">
+                            <span>1. Vorbereitungsphase (optional)</span>
+                            <a
+                                    href={prepVideoLink}
+                                    className="prep-video-link"
+                            >
+                                <FontAwesomeIcon icon={faYoutube}/>
+                            </a>
                         </h3>
                         <div className={"steps"}>
                             <div className="step-container">
