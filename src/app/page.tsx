@@ -110,6 +110,7 @@ export default function Home() {
                         <h3 className="step-heading-with-link">
                             <span>1. Vorbereitungsphase (optional)</span>
                             <a
+                                    target="_blank"
                                     href={prepVideoLink}
                                     className="prep-video-link"
                             >
