@@ -80,7 +80,7 @@
     gap: 1rem;
 }
 
-.prep-video-link:hover {
+.video-link:hover {
     color: var(--wilma-green);
 }
 
