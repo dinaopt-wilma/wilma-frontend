@@ -3,6 +3,7 @@ import React, {createContext, useContext, useEffect, useState} from 'react';
 
 interface Colors {
     green: string;
+    darkerGreen: string;
     blue: string;
     red: string;
     black: string;
@@ -20,6 +21,7 @@ export const ColorProvider: React.FC<{ children: React.ReactNode; }> = ({childre
             const styles = getComputedStyle(document.documentElement);
             setColors({
                 green: styles.getPropertyValue('--wilma-green'),
+                darkerGreen: styles.getPropertyValue('--wilma-darker-green'),
                 blue: styles.getPropertyValue('--wilma-blue'),
                 red: styles.getPropertyValue('--wilma-red'),
                 black: styles.getPropertyValue('--black'),
