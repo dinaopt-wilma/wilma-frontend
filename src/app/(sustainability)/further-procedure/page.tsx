@@ -4,6 +4,8 @@ import NavButtons from "@/components/NavButtons/NavButtons";
 import TabMenu, {TabItem} from "@/components/TabMenu/TabMenu";
 import FurtherProcedureComponent from "@/components/FurtherProcedure/FurtherProcedure";
 import OutlookKPIs from "@/components/OutlookKPIs/OutlookKPIs";
+import PreCheck from "@/components/PreCheck/PreCheck";
+import MaturityPlot from "@/components/PreCheck/MaturityPlot";
 
 export default function FurtherProcedure() {
 
@@ -11,6 +13,14 @@ export default function FurtherProcedure() {
         {
             label: "Ausblick KPIs",
             item: <OutlookKPIs/>
+        },
+        {
+            label: "Vorab Check",
+            item: <PreCheck/>
+        },
+        {
+            label: "Reifegradmodell",
+            item: <MaturityPlot/>
         },
         {
             label: "Weiteres Vorgehen",
