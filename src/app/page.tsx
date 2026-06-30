@@ -8,10 +8,14 @@ import {getProgress} from "@/api/progress";
 import {keycloak} from "@/auth/keycloak";
 import {Header} from "@/components/Header/Header";
 import confetti from "canvas-confetti";
+import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
+import {faYoutube} from "@fortawesome/free-brands-svg-icons";
 
 export default function Home() {
     const [currentProgress, setCurrentProgress] = useState<number>(0);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const prepVideoLink = "https://youtu.be/9XVL56rVsLE";
+    const analysisVideoLink = "https://youtu.be/ayVBZ1yPyvE";
 
     useEffect(() => {
         getProgress("total", keycloak.token ?? '').then((r) => {
@@ -104,8 +108,15 @@ export default function Home() {
                     </div>
 
                     <div className={"step-list"}>
-                        <h3>
-                            1. Vorbereitungsphase (optional)
+                        <h3 className="step-heading-with-link">
+                            <span>1. Vorbereitungsphase (optional)</span>
+                            <a
+                                    target="_blank"
+                                    href={prepVideoLink}
+                                    className="video-link"
+                            >
+                                <FontAwesomeIcon icon={faYoutube}/>
+                            </a>
                         </h3>
                         <div className={"steps"}>
                             <div className="step-container">
@@ -146,9 +157,16 @@ export default function Home() {
                                 </div>
                             </div>
                         </div>
-                        <h3>
-                            2. Wesentlichkeitsanalyse ({currentProgress} von 4
-                            abgeschlossen{currentProgress === 4 && "!"}) {currentProgress === 4 && "🎉"}
+                        <h3 className="step-heading-with-link">
+                            <span>2. Wesentlichkeitsanalyse ({currentProgress} von 4
+                            abgeschlossen{currentProgress === 4 && "!"}) {currentProgress === 4 && "🎉"}</span>
+                            <a
+                                    target="_blank"
+                                    href={analysisVideoLink}
+                                    className="video-link"
+                            >
+                                <FontAwesomeIcon icon={faYoutube}/>
+                            </a>
                         </h3>
                         <div className={"step-container"}>
                             {steps.map((step) => (

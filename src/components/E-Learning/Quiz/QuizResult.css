@@ -1,0 +1,10 @@
+.quiz-result {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.quiz-result-button {
+    background: var(--wilma-green);
+    color: var(--white);
+}

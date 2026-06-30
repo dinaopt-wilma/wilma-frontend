@@ -1,0 +1,49 @@
+.pyramid-wrapper {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    padding: 10px 0;
+    gap: 10px;
+}
+
+.pyramid-statement {
+    text-align: center;
+    border: 3px solid var(--wilma-green);
+    cursor: pointer;
+    padding: 5px 20px;
+    flex-shrink: 0;
+}
+
+.pyramid-modal-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    resize: none;
+    overflow-y: auto;
+}
+
+.pyramid-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 10px;
+}
+
+.pyramid-modal-btn {
+    background: var(--wilma-green);
+    color: var(--white);
+}
+
+.pyramid-error {
+    color: var(--wilma-red);
+    text-align: center;
+}
+
+.pyramid-wrapper svg {
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: 3327 / 2324;
+    width: auto;
+    max-width: 100%;
+}
