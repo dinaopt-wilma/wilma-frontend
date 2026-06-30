@@ -1,0 +1,20 @@
+.chapter1-2-grid {
+    display: grid;
+    grid-template-columns: max-content auto max-content;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 0;
+}
+
+.chapter1-2-grid-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 350px;
+}
+
+.chapter1-2-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

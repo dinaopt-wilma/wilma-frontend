@@ -1,0 +1,54 @@
+.e-learning-chapter-container {
+    height: 100%;
+    display: flex;
+    align-items: flex-start;
+}
+
+.e-learning-chapter-container-row {
+    flex-direction: row;
+}
+
+.e-learning-chapter-container-col {
+    flex-direction: column;
+}
+
+.e-learning-list {
+    list-style-type: square;
+    padding-left: 20px;
+}
+
+.e-learning-list > li {
+    margin-bottom: 10px;
+}
+
+.e-learning-col-left {
+    flex: 1;
+}
+
+.e-learning-col-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.color-green {
+    color: var(--wilma-green);
+}
+
+.color-red {
+    color: var(--wilma-red);
+}
+
+.color-blue {
+    color: var(--wilma-blue);
+}
+
+.e-learning-right-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}

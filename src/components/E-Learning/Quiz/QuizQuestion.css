@@ -1,0 +1,62 @@
+.quiz-question {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.quiz-answers {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.quiz-answer-btn {
+    width: 100%;
+    text-align: left;
+    padding: 10px;
+    border: 1px solid var(--wilma-light-grey);
+    cursor: pointer;
+}
+
+button.quiz-answer-btn:hover:enabled:not(.quiz-answer-btn--selected) {
+    background-color: transparent;
+    color: inherit;
+}
+
+.quiz-answer-btn--selected {
+    border-color: var(--wilma-grey);
+}
+
+button.quiz-answer-btn--selected:hover:enabled {
+    background-color: transparent;
+    color: inherit;
+    box-shadow: none;
+}
+
+.quiz-answer-btn--correct {
+    background-color: var(--wilma-green);
+    border-color: var(--wilma-green);
+    color: var(--white);
+}
+
+.quiz-answer-btn--wrong {
+    background-color: var(--wilma-red);
+    border-color: var(--wilma-red);
+    color: var(--white);
+}
+
+.quiz-submit-btn {
+    align-self: flex-start;
+    background-color: var(--wilma-green);
+    color: var(--white);
+    cursor: pointer;
+}
+
+.quiz-submit-btn:hover:not(:disabled) {
+    background-color: var(--wilma-darker-green);
+}
+
+.quiz-submit-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

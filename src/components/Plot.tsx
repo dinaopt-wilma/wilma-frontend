@@ -32,6 +32,20 @@ const Plot = ({data = [], layout = {}, config = {}, ...props}: any) => {
             },
             xaxis: {...axisDefaults, ...layout.xaxis},
             yaxis: {...axisDefaults, ...layout.yaxis},
+            ...(layout.polar ? {
+                polar: {
+                    bgcolor: isDark ? '#262727' : primaryColor,
+                    ...layout.polar,
+                    radialaxis: {
+                        tickfont: axisDefaults.tickfont,
+                        ...layout.polar.radialaxis,
+                    },
+                    angularaxis: {
+                        tickfont: axisDefaults.tickfont,
+                        ...layout.polar.angularaxis,
+                    },
+                }
+            } : {}),
         };
     }, [layout, isDark]);
 
