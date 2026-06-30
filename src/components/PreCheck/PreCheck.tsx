@@ -83,6 +83,7 @@ export default function PreCheck() {
             <div className="pre-check-wrapper">
                 <h1>Vorab Check: VSME Basismodul <Help message={"Die Angaben beziehen sich nur auf das Basismodul des VSME, sind nicht abschließend vollständig und sollten den aktuellen Berichtszeitraum betreffen."}/></h1>
                 <p><i>Ordnen Sie die Themen per Drag & Drop der passenden Kategorie zu</i></p>
+                <p><i>Eine grafische Visualisierung des Voarb-Checks ist im nachfolgenden Reiter Reifegradmodell zu finden.</i></p>
                 <div className="pre-check-container-area">
                     <div className="pre-check-container">
                         {COLUMN_CONFIG.map(({answer, label}) => (

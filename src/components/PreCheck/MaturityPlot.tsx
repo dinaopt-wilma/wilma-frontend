@@ -62,7 +62,7 @@ export default function MaturityPlot() {
             theta: [45, 45, 45],
             text: ['Neuling', 'Auftreibender', 'Vorreiter'],
             textposition: 'middle right',
-            textfont: {size: 11, color: labelColor},
+            textfont: {size: 14, color: labelColor},
             hoverinfo: 'skip',
             showlegend: false,
             marker: {size: 0},
@@ -85,6 +85,7 @@ export default function MaturityPlot() {
                 ticktext: AXES.map(a => a.label),
                 direction: 'clockwise',
                 rotation: 90,
+                tickfont: {size: 16}
             },
         },
         showlegend: false,
