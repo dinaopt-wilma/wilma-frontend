@@ -52,11 +52,15 @@ export default function MatrixView() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const {topicLevel} = useTopicContext();
+    const isEsrs = (topicLevel as unknown) === TopicType.ESRS;
     const [showDetailList, setShowDetailList] = useState(false);
     const {red, green, blue} = useColors();
 
     useEffect(() => {
+        if (!topicLevel) return;
+
         const fetchAll = async () => {
+            setLoading(true);
             try {
                 const token = keycloak.token ?? "";
                 const [matrixValues, thresholdValues] = await Promise.all([
@@ -69,11 +73,13 @@ export default function MatrixView() {
             } catch (err) {
                 console.error("Error fetching matrix data:", err);
                 setError("Fehler beim Laden der Daten");
+            } finally {
+                setLoading(false);
             }
         };
 
-        fetchAll().then(() => setLoading(false));
-    }, []);
+        fetchAll();
+    }, [topicLevel]);
 
     const groupedByTopic = useMemo<GroupedTopic[]>(() => {
         return groupByTopic(rawData, false);
@@ -118,7 +124,7 @@ export default function MatrixView() {
                     hovertemplate:
                             "<b>%{text}</b><br>Inside-Out: %{customdata[0]}<br>Outside-In: %{customdata[1]}<extra></extra>",
                 };
-            }, [filters]
+            }, [filters, topicLevel, threshold]
     );
 
     const handleFilterChange = useCallback(
@@ -130,8 +136,11 @@ export default function MatrixView() {
     const handleThresholdChange = useCallback(
             <T extends HTMLInputElement | HTMLTextAreaElement>(field: keyof threshold) =>
                     async (e: React.ChangeEvent<T>) => {
-                        let value: string | number = e.target.value;
-                        if (field === "inside_out_threshold" || field === "outside_in_threshold") {
+                        let value: string | number | boolean = e.target.value;
+
+                        if (e.target.type === "checkbox") {
+                            value = (e.target as HTMLInputElement).checked;
+                        } else if (field === "inside_out_threshold" || field === "outside_in_threshold") {
                             value = Number(value);
                         }
 
@@ -154,42 +163,44 @@ export default function MatrixView() {
         ];
     }, [calculatedDataWithJitter, filters, createTrace, red, blue, green]);
 
-    const layout = useMemo(
-            () => ({
-                title: "Wesentlichkeitsmatrix",
-                titlefont: {size: 24},
-                xaxis: {
-                    range: [-0.3, 5.3],
-                    title: {text: "Inside-Out<br>(Auswirkungswesentlichkeit)", font: {size: 18}},
-                    dtick: 0.5,
+    const layout = useMemo(() => {
+        const isThresholdActive = isEsrs || (!isEsrs && threshold.is_enabled);
+
+        return {
+            title: "Wesentlichkeitsmatrix",
+            titlefont: {size: 24},
+            xaxis: {
+                range: [-0.3, 5.3],
+                title: {text: "Inside-Out<br>(Auswirkungswesentlichkeit)", font: {size: 18}},
+                dtick: 0.5,
+            },
+            yaxis: {
+                range: [-0.3, 5.3],
+                title: {text: "Outside-In<br>(Finanzielle Wesentlichkeit)", font: {size: 18},},
+                dtick: 0.5,
+            },
+            shapes: [
+                isThresholdActive && {
+                    type: "line",
+                    x0: threshold.inside_out_threshold,
+                    x1: threshold.inside_out_threshold,
+                    y0: 0,
+                    y1: threshold.outside_in_threshold,
+                    line: {color: "gray", dash: "dot", width: 2},
                 },
-                yaxis: {
-                    range: [-0.3, 5.3],
-                    title: {text: "Outside-In<br>(Finanzielle Wesentlichkeit)", font: {size: 18},},
-                    dtick: 0.5,
+                isThresholdActive && {
+                    type: "line",
+                    y0: threshold.outside_in_threshold,
+                    y1: threshold.outside_in_threshold,
+                    x0: 0,
+                    x1: threshold.inside_out_threshold,
+                    line: {color: "gray", dash: "dot", width: 2},
                 },
-                shapes: [
-                    topicLevel === TopicType.ESRS && {
-                        type: "line",
-                        x0: threshold.inside_out_threshold,
-                        x1: threshold.inside_out_threshold,
-                        y0: 0,
-                        y1: threshold.outside_in_threshold,
-                        line: {color: "gray", dash: "dot", width: 2},
-                    },
-                    topicLevel === TopicType.ESRS && {
-                        type: "line",
-                        y0: threshold.outside_in_threshold,
-                        y1: threshold.outside_in_threshold,
-                        x0: 0,
-                        x1: threshold.inside_out_threshold,
-                        line: {color: "gray", dash: "dot", width: 2},
-                    },
-                ],
-                margin: {l: 140, r: 50, t: 50, b: 70},
-                showlegend: false,
-            }), [threshold, topicLevel]
-    );
+            ].filter(Boolean), // Filtert 'false' Werte heraus
+            margin: {l: 140, r: 50, t: 50, b: 70},
+            showlegend: false,
+        };
+    }, [threshold, topicLevel]);
 
     const detailListData = useMemo<TopicItem[]>(() => {
         const groupedBySubs = groupByTopic(rawData, true);
@@ -211,7 +222,7 @@ export default function MatrixView() {
                         />
                     </div>
                     <div className="sidebar">
-                        {topicLevel === TopicType.ESRS ? (
+                        {isEsrs ? (
                                 <>
                                     <h3>Schwellenwert festlegen
                                         (1–5):
@@ -244,14 +255,63 @@ export default function MatrixView() {
                                 </>
                         ) : (
                                 <>
-                                    <h3>Bemerkungen:</h3>
-                                    <TextareaAutosize
-                                            style={{width: '100%', padding: "5px"}}
-                                            value={threshold.remark ?? ""}
-                                            onChange={handleThresholdChange("remark")}
-                                            minRows={3}
-                                            placeholder={"Hier können Sie optional Bemerkungen hinterlassen"}
-                                    />
+                                    <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "15px" }}>
+                                        <input
+                                                type="checkbox"
+                                                id="vsme-threshold-toggle"
+                                                checked={!!threshold.is_enabled}
+                                                onChange={handleThresholdChange("is_enabled")}
+                                                style={{ width: "16px", height: "16px", cursor: "pointer" }}
+                                        />
+                                        <label htmlFor="vsme-threshold-toggle" style={{ cursor: "pointer", fontWeight: "bold", margin: 0 }}>
+                                            Schwellenwert für VSME anwenden
+                                        </label>
+                                        <Help message="Im VSME ist ein Schwellenwert nicht zwingend vorgegeben. Hier können Sie ihn optional aktivieren." />
+                                    </div>
+
+                                    {threshold.is_enabled ? (
+                                            <>
+                                                <h3>Schwellenwert festlegen
+                                                    (1–5):
+                                                    <Help
+                                                            message={
+                                                                <div>
+                                                                    1 - sehr gering, <br/>
+                                                                    2 - gering, <br/>
+                                                                    3 - mittel, <br/>
+                                                                    4 - hoch, <br/>
+                                                                    5 - sehr hoch
+                                                                </div>
+                                                            }/>
+                                                </h3>
+
+                                                <ThresholdInput
+                                                        label="Inside-Out (Auswirkungswesentlichkeit)"
+                                                        value={threshold.inside_out_threshold}
+                                                        reason={threshold.inside_out_threshold_reason}
+                                                        onValueChange={handleThresholdChange("inside_out_threshold")}
+                                                        onReasonChange={handleThresholdChange("inside_out_threshold_reason")}
+                                                />
+                                                <ThresholdInput
+                                                        label="Outside-In (Finanzielle Wesentlichkeit)"
+                                                        value={threshold.outside_in_threshold}
+                                                        reason={threshold.outside_in_threshold_reason}
+                                                        onValueChange={handleThresholdChange("outside_in_threshold")}
+                                                        onReasonChange={handleThresholdChange("outside_in_threshold_reason")}
+                                                />
+                                            </>
+                                    ) : (
+                                            <>
+                                                <h3>Bemerkungen:</h3>
+                                                <TextareaAutosize
+                                                        style={{width: '100%', padding: "5px", marginBottom: "15px"}}
+                                                        value={threshold.remark ?? ""}
+                                                        onChange={handleThresholdChange("remark")}
+                                                        minRows={3}
+                                                        placeholder={"Hier können Sie optional Bemerkungen hinterlassen"}
+                                                />
+                                            </>
+                                    )}
                                 </>
                         )}
 
