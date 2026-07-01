@@ -175,6 +175,14 @@ export const IROView = ({
         await baseDrop(e, targetType);
     };
 
+    const isCustomTopic = (topic : full_topic)  => {
+        if (!topic?.Topic?.code) {
+            return false;
+        }
+        return /^[ESG]-ET\d+$/.test(topic.Topic.code);
+    };
+
+
     if (topics.length === 0) {
         return (
                 <div className={"iro-wrapper"}>
@@ -208,7 +216,8 @@ export const IROView = ({
                                         </div>
                                     </div>
 
-                                    {!hasTopicIro(topic) && topic.type !== TopicType.VSME_BASE && (
+                                    {!hasTopicIro(topic) && topic.type !== TopicType.VSME_BASE
+                                            && topic.type !== TopicType.VSME_CUSTOM && !isCustomTopic(topic) && (
                                             <div className={"flex flex-row w-full justify-start"}>
                                                 <div className={"grow"}/>
                                                 <button
