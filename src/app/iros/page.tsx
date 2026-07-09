@@ -7,9 +7,11 @@ import AreaHeader, {Area} from "@/components/AreaHeader/AreaHeader";
 import {keycloak} from "@/auth/keycloak";
 import {full_topic} from "@/types/topic";
 import {sortTopics} from "@/util/sort";
+import {useApiCall} from "@/hooks/useApiCall";
+import {useAsyncData} from "@/hooks/useAsyncData";
+import {DataState} from "@/components/DataState/DataState";
 
 export default function IROPage() {
-    const [topics, setTopics] = useState<full_topic[]>([]);
     const [currentTopics, setCurrentTopics] = useState<full_topic[]>([]);
 
     const [area, setArea] = useState<Area>('E');
@@ -17,29 +19,31 @@ export default function IROPage() {
     const [currentProgress, setCurrentProgress] = useState(0);
     const [totalProgress, setTotalProgress] = useState(0);
 
+    const call = useApiCall();
+
+    const {status, data: topics, setData: setTopics, reload} = useAsyncData(async () => {
+        const res = await getChosenTopics(keycloak.token ?? '');
+        if (!res.ok) return res;
+        return {ok: true as const, data: sortTopics(res.data)};
+    });
 
     useEffect(() => {
-        getChosenTopics(keycloak.token ?? '').then(r => {
-            setTopics(sortTopics(r));
-        });
-    }, []);
-
-    useEffect(() => {
+        if (!topics) return;
         setCurrentTopics(topics.filter((topic) => topic.Topic.code.startsWith(area)));
-    }, [area]);
+    }, [area, topics]);
 
-    useEffect(() => {
-        setCurrentTopics(topics.filter((topic) => topic.Topic.code.startsWith(area)));
-    }, [topics]);
-
+    if (status !== 'ready' || !topics) {
+        return <DataState status={status} onRetry={reload}>{null}</DataState>;
+    }
 
     async function removeTopic(topic: full_topic) {
         let updated = topic;
         updated.status = NO;
 
-        await putFullTopic(updated, keycloak.token ?? '')
+        const res = await call(() => putFullTopic(updated, keycloak.token ?? ''), 'Thema entfernen');
+        if (!res.ok) return;
 
-        const newList = topics.filter((item) =>
+        const newList = topics!.filter((item) =>
                 item.id !== updated.id
         );
 

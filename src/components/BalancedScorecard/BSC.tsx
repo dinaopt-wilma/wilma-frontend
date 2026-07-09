@@ -37,7 +37,11 @@ export default function BSC() {
     const [openPerspective, setOpenPerspective] = useState<BSCPerspective | null>(null);
 
     const bscApi = useMemo((): ApiFunctions<BalancedScorecard> => ({
-        getAll: (token) => getAllBSC(token).then(all => all.filter(item => item.perspective === openPerspective!)),
+        getAll: async (token) => {
+            const res = await getAllBSC(token);
+            if (!res.ok) return res;
+            return {ok: true, data: res.data.filter(item => item.perspective === openPerspective!)};
+        },
         create: createBSC,
         update: updateBSC,
         delete: deleteBSC,

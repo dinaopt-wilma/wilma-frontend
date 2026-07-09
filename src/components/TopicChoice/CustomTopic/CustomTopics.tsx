@@ -6,6 +6,7 @@ import "./CustomTopics.css";
 import {keycloak} from "@/auth/keycloak";
 import {full_topic} from "@/types/topic";
 import Dropdown from "@/components/Dropdown/Dropdown";
+import {useApiCall} from "@/hooks/useApiCall";
 
 export interface CustomTopicsProps {
     topics: full_topic[];
@@ -18,6 +19,7 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
     const [customTopics, setCustomTopics] = useState<full_topic[]>([]);
     const [taken, setTaken] = useState<string[]>([]);
     const [message, setMessage] = useState<string>("");
+    const call = useApiCall();
     const customTopicOrder = ["E", "S", "G"];
 
     const areaOptions = [
@@ -63,7 +65,8 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
     }
 
     async function handleDelete(topic: full_topic, user_id: string) {
-        await deleteTopic(topic.id, user_id);
+        const res = await call(() => deleteTopic(topic.id, user_id), 'Thema löschen');
+        if (!res.ok) return;
         setTopics(topics.filter((item) => item.id !== topic.id));
         setCustomTopics(customTopics.filter((item) => item.id !== topic.id));
     }
@@ -79,11 +82,14 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
             return;
         }
 
-        let newTopic = await postTopic({
+        const res = await call(() => postTopic({
             id: null,
             code: area,
             name: input
-        }, keycloak.token ?? '');
+        }, keycloak.token ?? ''), 'Thema hinzufügen');
+        if (!res.ok) return;
+
+        const newTopic = res.data;
         setTopics([...topics, newTopic]);
         setCustomTopics(sortCustomTopics([...customTopics, newTopic]));
         setArea("E");

@@ -7,6 +7,7 @@ import {useTheme} from '@/providers/ThemeProvider';
 import {useColors} from '@/providers/ColorProvider';
 import Plot from '@/components/Plot';
 import '@/components/PreCheck/MaturityPlot.css';
+import {useApiCall} from '@/hooks/useApiCall';
 
 const RADAR_SCORE: Record<PreCheckAnswerOption, number> = {
     [PreCheckAnswerOption.EMPTY]: 0,
@@ -32,10 +33,13 @@ export default function MaturityPlot() {
     const {isDark} = useTheme();
     const {green, darkerGreen} = useColors();
     const [questions, setQuestions] = useState<PreCheckQuestion[]>([]);
+    const call = useApiCall();
 
     useEffect(() => {
-        getPreCheck(keycloak.token ?? '').then(setQuestions);
-    }, []);
+        call(() => getPreCheck(keycloak.token ?? ''), 'Pre-Check laden').then(res => {
+            if (res.ok) setQuestions(res.data);
+        });
+    }, [call]);
 
     const scores = useMemo(
             () => AXES.map(({section}) => calcSectionScore(questions, section)),

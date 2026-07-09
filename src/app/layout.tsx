@@ -8,6 +8,7 @@ import ThemeSwitch from "@/components/ThemeSwitch/ThemeSwitch";
 import {ThemeProvider} from "@/providers/ThemeProvider";
 import {TopicContextProvider} from "@/providers/TopicContextProvider";
 import {ColorProvider} from "@/providers/ColorProvider";
+import {ToastProvider} from "@/providers/ToastProvider";
 
 const inter = Inter({subsets: ["latin"]});
 
@@ -24,18 +25,20 @@ export default function RootLayout({
     return (
             <html lang="en">
             <body className={inter.className} suppressHydrationWarning>
-            <KeycloakProvider>
-                <ThemeProvider>
-                    <TopicContextProvider>
-                        <ColorProvider>
-                            <div className={"theme-switch-wrapper"}>
-                                <ThemeSwitch/>
-                            </div>
-                            {children}
-                        </ColorProvider>
-                    </TopicContextProvider>
-                </ThemeProvider>
-            </KeycloakProvider>
+            <ToastProvider>
+                <KeycloakProvider>
+                    <ThemeProvider>
+                        <TopicContextProvider>
+                            <ColorProvider>
+                                <div className={"theme-switch-wrapper"}>
+                                    <ThemeSwitch/>
+                                </div>
+                                {children}
+                            </ColorProvider>
+                        </TopicContextProvider>
+                    </ThemeProvider>
+                </KeycloakProvider>
+            </ToastProvider>
             </body>
             </html>
     );

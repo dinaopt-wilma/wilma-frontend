@@ -1,5 +1,5 @@
 'use client';
-import React, {useEffect, useState} from 'react';
+import React from 'react';
 import {keycloak} from '@/auth/keycloak';
 import {getPreCheck, updatePreCheck} from '@/api/sustainability/preCheck';
 import {PreCheckQuestion, PreCheckAnswerOption, PreCheckSection} from '@/types/sustainability/preCheck';
@@ -7,6 +7,9 @@ import '@/components/PreCheck/PreCheck.css';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {faGripLines} from '@fortawesome/free-solid-svg-icons';
 import {Help} from "@/components/Help/Help";
+import {useApiCall} from '@/hooks/useApiCall';
+import {useAsyncData} from '@/hooks/useAsyncData';
+import {DataState} from '@/components/DataState/DataState';
 
 const SECTION_LABELS: Record<PreCheckSection, string> = {
     [PreCheckSection.GENERAL]: 'Allgemein',
@@ -30,14 +33,13 @@ const SECTIONS: PreCheckSection[] = [
 ];
 
 export default function PreCheck() {
-    const [questions, setQuestions] = useState<PreCheckQuestion[]>([]);
-    const [loaded, setLoaded] = useState(false);
-    useEffect(() => {
-        getPreCheck(keycloak.token ?? '').then(data => {
-            setQuestions(data);
-            setLoaded(true);
-        });
-    }, []);
+    const call = useApiCall();
+    const {
+        status,
+        data: questions,
+        setData: setQuestions,
+        reload
+    } = useAsyncData(() => getPreCheck(keycloak.token ?? ''));
 
     const handleDragStart = (e: React.DragEvent, id: number) => {
         e.dataTransfer.setData('questionId', String(id));
@@ -50,7 +52,7 @@ export default function PreCheck() {
     const handleDrop = (e: React.DragEvent, newAnswer: PreCheckAnswerOption) => {
         e.preventDefault();
         const id = Number(e.dataTransfer.getData('questionId'));
-        const question = questions.find(q => q.id === id);
+        const question = questions?.find(q => q.id === id);
         if (!question) return;
         if (question.answer === newAnswer) return;
 
@@ -59,9 +61,9 @@ export default function PreCheck() {
             answer: newAnswer,
         };
 
-        setQuestions(prev => prev.map(q => (q.id === id ? updatedQuestion : q)));
+        setQuestions(prev => (prev ?? []).map(q => (q.id === id ? updatedQuestion : q)));
 
-        updatePreCheck(updatedQuestion, keycloak.token ?? '');
+        call(() => updatePreCheck(updatedQuestion, keycloak.token ?? ''), 'Pre-Check aktualisieren');
     };
 
     const renderCard = (question: PreCheckQuestion) => (
@@ -79,11 +81,18 @@ export default function PreCheck() {
             </div>
     );
 
+    if (status !== 'ready' || !questions) {
+        return <DataState status={status} onRetry={reload}>{null}</DataState>;
+    }
+
     return (
             <div className="pre-check-wrapper">
-                <h1>Vorab Check: VS Basismodul <Help message={"Die Angaben beziehen sich nur auf das Basismodul des VS, sind nicht abschließend vollständig und sollten den aktuellen Berichtszeitraum betreffen."}/></h1>
+                <h1>Vorab Check: VS Basismodul <Help
+                        message={"Die Angaben beziehen sich nur auf das Basismodul des VS, sind nicht abschließend vollständig und sollten den aktuellen Berichtszeitraum betreffen."}/>
+                </h1>
                 <p><i>Ordnen Sie die Themen per Drag & Drop der passenden Kategorie zu</i></p>
-                <p><i>Eine grafische Visualisierung des Voarb-Checks ist im nachfolgenden Reiter Reifegradmodell zu finden.</i></p>
+                <p><i>Eine grafische Visualisierung des Voarb-Checks ist im nachfolgenden Reiter Reifegradmodell zu
+                    finden.</i></p>
                 <div className="pre-check-container-area">
                     <div className="pre-check-container">
                         {COLUMN_CONFIG.map(({answer, label}) => (
@@ -94,18 +103,16 @@ export default function PreCheck() {
                                             onDragOver={handleDragOver}
                                             onDrop={e => handleDrop(e, answer)}
                                     >
-                                        {answer === PreCheckAnswerOption.EMPTY && loaded && questions.length === 0
-                                                ? <span>Keine Themen konnten geladen werden</span>
-                                                : SECTIONS.map(section => {
-                                                    const sectionQuestions = questions.filter(q => q.answer === answer && q.section === section);
-                                                    if (sectionQuestions.length === 0) return null;
-                                                    return (
-                                                            <div key={section} className="pre-check-section">
-                                                                <h3>{SECTION_LABELS[section]}</h3>
-                                                                {sectionQuestions.map(renderCard)}
-                                                            </div>
-                                                    );
-                                                })}
+                                        {SECTIONS.map(section => {
+                                            const sectionQuestions = questions.filter(q => q.answer === answer && q.section === section);
+                                            if (sectionQuestions.length === 0) return null;
+                                            return (
+                                                    <div key={section} className="pre-check-section">
+                                                        <h3>{SECTION_LABELS[section]}</h3>
+                                                        {sectionQuestions.map(renderCard)}
+                                                    </div>
+                                            );
+                                        })}
                                     </div>
                                 </div>
                         ))}

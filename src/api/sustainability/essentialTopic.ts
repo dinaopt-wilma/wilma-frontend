@@ -1,19 +1,16 @@
 'use server'
-import {UseFetch} from "@/api/util/fetchWrapper";
+import {apiRequest} from "@/api/util/fetchWrapper";
+import type {Result} from "@/types/apiResult";
 
 const API_URL: string | undefined = process.env.API_URL
 
-export async function getAllEssentialTopics(jwt: string): Promise<EssentialTopic[]> {
-    const response = await UseFetch(`${API_URL}essential-topics/`, jwt, {});
-
-    return await response.json();
+export async function getAllEssentialTopics(jwt: string): Promise<Result<EssentialTopic[]>> {
+    return apiRequest<EssentialTopic[]>(`${API_URL}essential-topics/`, jwt, {});
 }
 
-export async function updateEssentialTopic(id: number, topic: EssentialTopic, jwt: string): Promise<EssentialTopic> {
-    const response = await UseFetch(`${API_URL}essential-topics/${id}`, jwt, {
+export async function updateEssentialTopic(id: number, topic: EssentialTopic, jwt: string): Promise<Result<EssentialTopic>> {
+    return apiRequest<EssentialTopic>(`${API_URL}essential-topics/${id}`, jwt, {
         method: 'PUT',
         body: JSON.stringify(topic),
     });
-
-    return await response.json();
 }

@@ -1,5 +1,6 @@
 'use server'
-import {UseFetch} from "@/api/util/fetchWrapper";
+import {apiRequest} from "@/api/util/fetchWrapper";
+import type {Result} from "@/types/apiResult";
 import {topic, full_topic, chosen_type} from "@/types/topic";
 
 const API_URL: string | undefined = process.env.API_URL
@@ -9,37 +10,35 @@ const API_URL: string | undefined = process.env.API_URL
  *
  * @param full_topic The updated topic
  * @param jwt
- * @returns {Promise<any>} The server's response
+ * @returns {Promise<Result<any>>} The server's response
  */
-export async function putFullTopic(full_topic: full_topic, jwt: string): Promise<any> {
-    let result = await UseFetch(API_URL + `topics/${full_topic.id}`, jwt, {
+export async function putFullTopic(full_topic: full_topic, jwt: string): Promise<Result<any>> {
+    return apiRequest<any>(`${API_URL}topics/${full_topic.id}`, jwt, {
         method: "PUT",
         body: JSON.stringify(full_topic),
     });
-
-    return await result.json();
 }
 
 /**
  * Requests all stored topics from the API.
  *
- * @returns {Promise<full_topic[]>} The server's response
+ * @returns {Promise<Result<full_topic[]>>} The server's response
  */
-export async function getTopics(jwt: string): Promise<full_topic[]> {
-    let result = await UseFetch(API_URL + `topics/`, jwt, {});
-
-    return formatTopics(await result.json());
+export async function getTopics(jwt: string): Promise<Result<full_topic[]>> {
+    const result = await apiRequest<any[]>(`${API_URL}topics/`, jwt, {});
+    if (!result.ok) return result;
+    return {ok: true, data: formatTopics(result.data)};
 }
 
 /**
  * Requests topics with status 1 (YES) from the API.
  *
- * @returns {Promise<full_topic[]>} The server's response
+ * @returns {Promise<Result<full_topic[]>>} The server's response
  */
-export async function getChosenTopics(jwt: string): Promise<full_topic[]> {
-    let result = await UseFetch(API_URL + `topics/chosen`, jwt, {});
-
-    return formatTopics(await result.json());
+export async function getChosenTopics(jwt: string): Promise<Result<full_topic[]>> {
+    const result = await apiRequest<any[]>(`${API_URL}topics/chosen`, jwt, {});
+    if (!result.ok) return result;
+    return {ok: true, data: formatTopics(result.data)};
 }
 
 /**
@@ -48,13 +47,13 @@ export async function getChosenTopics(jwt: string): Promise<full_topic[]> {
  * @param topic
  * @param jwt
  */
-export async function postTopic(topic: topic, jwt: string): Promise<full_topic> {
-    let result = await UseFetch(API_URL + `topics/`, jwt, {
+export async function postTopic(topic: topic, jwt: string): Promise<Result<full_topic>> {
+    const result = await apiRequest<any>(`${API_URL}topics/`, jwt, {
         method: "POST",
         body: JSON.stringify(topic)
     });
-
-    return formatTopics([await result.json()])[0];
+    if (!result.ok) return result;
+    return {ok: true, data: formatTopics([result.data])[0]};
 }
 
 /**
@@ -63,28 +62,22 @@ export async function postTopic(topic: topic, jwt: string): Promise<full_topic> 
  * @param _id
  * @param jwt
  */
-export async function deleteTopic(_id: number, jwt: string): Promise<number> {
-    let result = await UseFetch(API_URL + `topics/${_id}`, jwt, {
+export async function deleteTopic(_id: number, jwt: string): Promise<Result<void>> {
+    return apiRequest<void>(`${API_URL}topics/${_id}`, jwt, {
         method: "DELETE"
     });
-
-    return result.status;
 }
 
-export async function getChosenType(jwt: string): Promise<any> {
-    let result = await UseFetch(API_URL + `topics/type`, jwt, {});
-
-    return result.json();
+export async function getChosenType(jwt: string): Promise<Result<chosen_type>> {
+    return apiRequest<chosen_type>(`${API_URL}topics/type`, jwt, {});
 }
 
 
-export async function putChosenType(type: chosen_type, jwt: string): Promise<any> {
-    let result = await UseFetch(API_URL + `topics/type`, jwt, {
+export async function putChosenType(type: chosen_type, jwt: string): Promise<Result<chosen_type>> {
+    return apiRequest<chosen_type>(`${API_URL}topics/type`, jwt, {
         method: "PUT",
         body: JSON.stringify(type)
     });
-
-    return result.status;
 }
 
 /**

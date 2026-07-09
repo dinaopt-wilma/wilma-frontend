@@ -8,52 +8,41 @@ import {TopicItem} from "@/types/topic_details";
 import {groupByTopic} from "@/util/group";
 import {prepareTopicItems} from "@/util/materiality";
 import {useTopicContext} from "@/providers/TopicContextProvider";
+import {useAsyncData} from "@/hooks/useAsyncData";
+import {DataState} from "@/components/DataState/DataState";
 
 export default function Summary() {
     const [rawData, setRawData] = useState<matrixRow[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
     const [threshold, setThreshold] = useState<threshold | null>(null);
     const {topicLevel} = useTopicContext();
 
+    const {status, data, reload} = useAsyncData(async () => {
+        const token = keycloak.token ?? "";
+        const [matrixRes, thresholdRes] = await Promise.all([
+            getMatrixValues(token),
+            getThreshold(token)
+        ]);
+
+        if (!matrixRes.ok) return matrixRes;
+        if (!thresholdRes.ok) return thresholdRes;
+
+        return {ok: true as const, data: {rawData: matrixRes.data, threshold: thresholdRes.data}};
+    });
+
     useEffect(() => {
-        const fetchAllData = async () => {
-            try {
-                const token = keycloak.token ?? "";
-                const [matrixValues, thresholdValues] = await Promise.all([
-                    getMatrixValues(token),
-                    getThreshold(token)
-                ]);
-
-                setRawData(matrixValues);
-                setThreshold(thresholdValues);
-            } catch (err) {
-                console.error("Error fetching data:", err);
-                setError("Fehler beim Laden der Daten");
-            }
-        };
-
-        fetchAllData().then(() => setLoading(false));
-    }, []);
+        if (data) {
+            setRawData(data.rawData);
+            setThreshold(data.threshold);
+        }
+    }, [data]);
 
     const dashboardData = useMemo<TopicItem[]>(() => {
-        return prepareTopicItems(groupByTopic(rawData), topicLevel!, threshold!);
+        if (!threshold) return [];
+        return prepareTopicItems(groupByTopic(rawData), topicLevel!, threshold);
     }, [rawData]);
 
-    if (loading) {
-        return (
-                <div>
-                    Lade Daten...
-                </div>
-        );
-    }
-
-    if (error) {
-        return (
-                <div>
-                    {error}
-                </div>
-        );
+    if (status !== 'ready' || !data) {
+        return <DataState status={status} onRetry={reload}>{null}</DataState>;
     }
 
     return <SummaryDashboard data={dashboardData}/>;

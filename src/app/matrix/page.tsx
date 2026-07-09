@@ -18,6 +18,9 @@ import {classifyStatus, prepareTopicItems} from "@/util/materiality";
 import {getEmptyThreshold} from "@/util/threshold";
 import {useTopicContext} from "@/providers/TopicContextProvider";
 import {useColors} from "@/providers/ColorProvider";
+import {useApiCall} from "@/hooks/useApiCall";
+import {useAsyncData} from "@/hooks/useAsyncData";
+import {DataState} from "@/components/DataState/DataState";
 
 interface CalculatedTopic {
     name: string;
@@ -49,37 +52,31 @@ export default function MatrixView() {
         essential: true,
         nonEssential: true,
     });
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
     const {topicLevel} = useTopicContext();
     const isEsrs = (topicLevel as unknown) === TopicType.ESRS;
     const [showDetailList, setShowDetailList] = useState(false);
     const {red, green, blue} = useColors();
+    const call = useApiCall();
+
+    const {status, data, reload} = useAsyncData(async () => {
+        const token = keycloak.token ?? "";
+        const [matrixRes, thresholdRes] = await Promise.all([
+            getMatrixValues(token),
+            getThreshold(token)
+        ]);
+
+        if (!matrixRes.ok) return matrixRes;
+        if (!thresholdRes.ok) return thresholdRes;
+
+        return {ok: true as const, data: {rawData: matrixRes.data, threshold: thresholdRes.data}};
+    });
 
     useEffect(() => {
-        if (!topicLevel) return;
-
-        const fetchAll = async () => {
-            setLoading(true);
-            try {
-                const token = keycloak.token ?? "";
-                const [matrixValues, thresholdValues] = await Promise.all([
-                    getMatrixValues(token),
-                    getThreshold(token)
-                ]);
-
-                setRawData(matrixValues);
-                setThreshold(thresholdValues);
-            } catch (err) {
-                console.error("Error fetching matrix data:", err);
-                setError("Fehler beim Laden der Daten");
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchAll();
-    }, [topicLevel]);
+        if (data) {
+            setRawData(data.rawData);
+            setThreshold(data.threshold);
+        }
+    }, [data]);
 
     const groupedByTopic = useMemo<GroupedTopic[]>(() => {
         return groupByTopic(rawData, false);
@@ -146,8 +143,8 @@ export default function MatrixView() {
 
                         const newThreshold = {...threshold, [field]: value};
                         setThreshold(newThreshold);
-                        updateThreshold(newThreshold, keycloak.token ?? "").catch((err) => console.error(err));
-                    }, [threshold]
+                        call(() => updateThreshold(newThreshold, keycloak.token ?? ""), 'Schwellenwert speichern');
+                    }, [threshold, call]
     );
 
     const traces = useMemo(() => {
@@ -207,8 +204,9 @@ export default function MatrixView() {
         return prepareTopicItems(groupedBySubs, topicLevel!, threshold!, true);
     }, [rawData, topicLevel, threshold]);
 
-    if (loading) return <div className="matrix-page">Lade Daten...</div>;
-    if (error) return <div className="matrix-page">{error}</div>;
+    if (status !== 'ready' || !data) {
+        return <DataState status={status} onRetry={reload}>{null}</DataState>;
+    }
 
     return (
             <div className="matrix-page">

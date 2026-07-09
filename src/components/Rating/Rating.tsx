@@ -8,7 +8,6 @@ import {RatingField} from "@/components/Rating/RatingField/RatingField";
 import {getProgress} from "@/api/progress";
 import {keycloak} from "@/auth/keycloak";
 import {Help} from "@/components/Help/Help";
-import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {faCheck} from "@fortawesome/free-solid-svg-icons/faCheck";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {helpMessages} from "@/components/Rating/HelpMessages";
@@ -17,6 +16,10 @@ import "./Rating.css";
 import {full_topic} from "@/types/topic";
 import {sortTopics} from "@/util/sort";
 import Empty from "@/components/Empty/Empty";
+import ProgressBar from "@/components/ProgressBar/ProgressBar";
+import {useApiCall} from "@/hooks/useApiCall";
+import {useAsyncData} from "@/hooks/useAsyncData";
+import {DataState} from "@/components/DataState/DataState";
 
 type JoinedIro = {
     iro: iro;
@@ -31,44 +34,41 @@ interface RatingProps {
 }
 
 export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setTotalProgress}: RatingProps) => {
-    const [iros, setIros] = useState<JoinedIro[]>([]);
     const [selectedIro, setSelectedIro] = useState<JoinedIro | null>(null);
-    const [ratings, setRatings] = useState<rating[]>([]);
-    const [topics, setTopics] = useState<full_topic[]>([]);
     const [area, setArea] = useState<Area>("E");
 
+    const token = keycloak.token ?? '';
+    const call = useApiCall();
+
+    const {status, data, setData, reload} = useAsyncData(async () => {
+        const [irosRes, topicsRes, ratingsRes] = await Promise.all([
+            getIROs(token),
+            getChosenTopics(token),
+            getRatings(token)
+        ]);
+
+        if (!irosRes.ok) return irosRes;
+        if (!topicsRes.ok) return topicsRes;
+        if (!ratingsRes.ok) return ratingsRes;
+
+        const fetchedTopics = sortTopics(topicsRes.data);
+        const joined = irosRes.data.map(iro => ({
+            iro,
+            topic: fetchedTopics.find(topic => iro.fulltopic_id === topic.id)!
+        }));
+
+        return {ok: true as const, data: {iros: joined, topics: fetchedTopics, ratings: ratingsRes.data}};
+    });
+
     const currentIros = useMemo(
-            () => iros.filter(iro => iro.topic?.Topic.code.startsWith(area)),
-            [iros, area]
+            () => (data?.iros ?? []).filter(iro => iro.topic?.Topic.code.startsWith(area)),
+            [data, area]
     );
 
     const currentTopics = useMemo(
-            () => topics.filter(topic => topic.Topic.code.startsWith(area)),
-            [topics, area]
+            () => (data?.topics ?? []).filter(topic => topic.Topic.code.startsWith(area)),
+            [data, area]
     );
-
-    const token = keycloak.token ?? '';
-
-    useEffect(() => {
-        const initState = async () => {
-            const [fetchedIros, fetchedTopics, fetchedRatings] = await Promise.all([
-                getIROs(token),
-                getChosenTopics(token),
-                getRatings(token)
-            ]);
-
-            const joined = fetchedIros.map(iro => ({
-                iro,
-                topic: fetchedTopics.find(topic => iro.fulltopic_id === topic.id)!
-            }));
-
-            setIros(joined);
-            setTopics(sortTopics(fetchedTopics));
-            setRatings(fetchedRatings);
-        };
-
-        initState();
-    }, []);
 
     useEffect(() => {
         setSelectedIro(currentIros[0] || null);
@@ -76,21 +76,30 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
 
     useEffect(() => {
         const updateProgress = async () => {
-            const progress = await getProgress("rating", token);
-            setCurrentProgress(progress.current);
-            setTotalProgress(progress.total);
+            const res = await call(() => getProgress("rating", token), 'Fortschritt laden');
+            if (!res.ok) return;
+            setCurrentProgress(res.data.current);
+            setTotalProgress(res.data.total);
         };
 
         updateProgress();
-    }, [ratings]);
+    }, [data, call]);
+
+    if (status !== 'ready' || !data) {
+        return <DataState status={status} onRetry={reload}>{null}</DataState>;
+    }
+
+    const {ratings} = data;
 
     const updateRating = async (rating: rating) => {
         if (rating.id == null) {
-            const newRating = await postRating(rating, token);
-            setRatings(prev => [...prev, newRating]);
+            const res = await call(() => postRating(rating, token), 'Bewertung speichern');
+            if (!res.ok) return;
+            setData(prev => prev ? {...prev, ratings: [...prev.ratings, res.data]} : prev);
         } else {
-            await putRating(rating, token);
-            setRatings(prev => prev.map(r => (r.id === rating.id ? rating : r)));
+            const res = await call(() => putRating(rating, token), 'Bewertung speichern');
+            if (!res.ok) return;
+            setData(prev => prev ? {...prev, ratings: prev.ratings.map(r => (r.id === rating.id ? rating : r))} : prev);
         }
     };
 
