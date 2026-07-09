@@ -5,6 +5,7 @@ import {QuestionRead} from "@/types/e-learning";
 import {postGivenAnswer} from "@/api/e-learning";
 import {keycloak} from "@/auth/keycloak";
 import "@/components/E-Learning/Quiz/QuizQuestion.css";
+import {useApiCall} from "@/hooks/useApiCall";
 
 interface QuizQuestionProps {
     question: QuestionRead
@@ -16,6 +17,7 @@ export default function QuizQuestion({question, onAnswered}: QuizQuestionProps) 
 
     const [selectedId, setSelectedId] = useState<number | null>(preAnswered);
     const [submittedAnswerId, setSubmittedAnswerId] = useState<number | null>(preAnswered);
+    const call = useApiCall();
 
     const isLocked = submittedAnswerId !== null;
 
@@ -32,10 +34,14 @@ export default function QuizQuestion({question, onAnswered}: QuizQuestionProps) 
 
     const handleSubmit = async () => {
         if (selectedId === null || isLocked) return;
-        await postGivenAnswer(
-                {id: 0, question_id: String(question.id), answer_id: selectedId},
-                keycloak.token ?? ""
+        const res = await call(
+                () => postGivenAnswer(
+                        {id: 0, question_id: String(question.id), answer_id: selectedId},
+                        keycloak.token ?? ""
+                ),
+                'Antwort speichern'
         );
+        if (!res.ok) return;
         setSubmittedAnswerId(selectedId);
         onAnswered?.(question.id, selectedId);
     };

@@ -13,6 +13,9 @@ import {useDragAndDrop} from "@/hooks/DragAndDrop";
 import {full_topic, TopicType} from "@/types/topic";
 import Dropdown from "@/components/Dropdown/Dropdown";
 import Empty from "@/components/Empty/Empty";
+import {useApiCall} from "@/hooks/useApiCall";
+import {useAsyncData} from "@/hooks/useAsyncData";
+import {DataState} from "@/components/DataState/DataState";
 
 interface IROViewProps {
     topics: full_topic[],
@@ -32,14 +35,16 @@ export const IROView = ({
                             setTotalProgress
                         }: IROViewProps) => {
     const [currentTopic, setCurrentTopic] = useState<full_topic | null>(null);
-    const [iros, setIros] = useState<iro[]>([]);
     const [input, setInput] = useState('');
     const [type, setType] = useState<string>("Chance");
     const [showSuggestions, setShowSuggestions] = useState(false);
     const [message, setMessage] = useState("");
+    const call = useApiCall();
+
+    const {status, data: iros, setData: setIros, reload} = useAsyncData(() => getIROs(keycloak.token ?? ''));
 
     const currentIros = useMemo(
-            () => iros.filter(iro => iro.fulltopic_id === currentTopic?.id),
+            () => (iros ?? []).filter(iro => iro.fulltopic_id === currentTopic?.id),
             [iros, currentTopic]
     );
 
@@ -68,10 +73,6 @@ export const IROView = ({
     });
 
     useEffect(() => {
-        getIROs(keycloak.token ?? '').then(setIros);
-    }, []);
-
-    useEffect(() => {
         setCurrentTopic(topics.length > 0 ? topics[0] : null);
     }, [topics]);
 
@@ -80,34 +81,50 @@ export const IROView = ({
     }, [currentTopic]);
 
     useEffect(() => {
-        getProgress("iro", keycloak.token ?? '').then(r => {
-            setCurrentProgress(r.current);
-            setTotalProgress(r.total);
+        call(() => getProgress("iro", keycloak.token ?? ''), 'Fortschritt laden').then(res => {
+            if (!res.ok) return;
+            setCurrentProgress(res.data.current);
+            setTotalProgress(res.data.total);
         });
-    }, [iros]);
+    }, [iros, call]);
+
+    if (topics.length === 0) {
+        return (
+                <div className={"iro-wrapper"}>
+                    <Empty text={"Keine Themen gewählt."}/>
+                </div>
+        )
+    }
+
+    if (status !== 'ready' || !iros) {
+        return <DataState status={status} onRetry={reload}>{null}</DataState>;
+    }
 
     async function handleDelete(iro: iro) {
-        await deleteIRO(iro.id!, keycloak.token ?? '');
-        setIros(iros.filter((item: iro) => item.id !== iro.id));
+        const res = await call(() => deleteIRO(iro.id!, keycloak.token ?? ''), 'IRO löschen');
+        if (!res.ok) return;
+        setIros(iros!.filter((item: iro) => item.id !== iro.id));
     }
 
     const handleUpdateIro = async (iro: iro, newText: string) => {
         const updated = {...iro, text: newText};
-        await putIRO(updated, keycloak.token ?? '');
-        setIros(iros.map((item: iro) => item.id === updated.id ? updated : item));
+        const res = await call(() => putIRO(updated, keycloak.token ?? ''), 'IRO speichern');
+        if (!res.ok) return;
+        setIros(iros!.map((item: iro) => item.id === updated.id ? updated : item));
     }
 
     async function handleAdd() {
         if (input.trim() === "") return;
 
-        let newIRO = await postIRO({
+        const res = await call(() => postIRO({
             id: null,
             fulltopic_id: currentTopic!.id,
             type: type,
             text: input
-        }, keycloak.token ?? '');
+        }, keycloak.token ?? ''), 'IRO hinzufügen');
+        if (!res.ok) return;
 
-        setIros(prev => [...prev, newIRO]);
+        setIros(prev => [...(prev ?? []), res.data]);
         setType("Chance");
         setInput("");
 
@@ -133,14 +150,15 @@ export const IROView = ({
     }
 
     const acceptSuggestion = async (type: string, iro: string) => {
-        const newIRO = await postIRO({
+        const res = await call(() => postIRO({
             id: null,
             fulltopic_id: currentTopic!.id,
             type: type,
             text: iro
-        }, keycloak.token ?? '');
+        }, keycloak.token ?? ''), 'IRO hinzufügen');
+        if (!res.ok) return;
 
-        setIros(prev => [...prev, newIRO]);
+        setIros(prev => [...(prev ?? []), res.data]);
     }
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>, iro: iro) => {
@@ -160,7 +178,7 @@ export const IROView = ({
     }
 
     function hasTopicIro(topic: full_topic) {
-        return iros.some((iro) => iro.fulltopic_id === topic.id);
+        return iros!.some((iro) => iro.fulltopic_id === topic.id);
     }
 
     const handleDropWithType = async (e: React.DragEvent, targetType: string) => {
@@ -168,28 +186,19 @@ export const IROView = ({
 
         if (draggedIro && draggedIro.type !== targetType) {
             const updatedIro = {...draggedIro, type: targetType};
-            await putIRO(updatedIro, keycloak.token ?? '');
-            setIros(iros.map(item => item.id === updatedIro.id ? updatedIro : item));
+            const res = await call(() => putIRO(updatedIro, keycloak.token ?? ''), 'IRO verschieben');
+            if (res.ok) setIros(iros!.map(item => item.id === updatedIro.id ? updatedIro : item));
         }
 
         await baseDrop(e, targetType);
     };
 
-    const isCustomTopic = (topic : full_topic)  => {
+    const isCustomTopic = (topic: full_topic) => {
         if (!topic?.Topic?.code) {
             return false;
         }
         return /^[ESG]-ET\d+$/.test(topic.Topic.code);
     };
-
-
-    if (topics.length === 0) {
-        return (
-                <div className={"iro-wrapper"}>
-                    <Empty text={"Keine Themen gewählt."}/>
-                </div>
-        )
-    }
 
     return (
             <div className={"iro-wrapper"}>
@@ -218,18 +227,18 @@ export const IROView = ({
 
                                     {!hasTopicIro(topic) && topic.type !== TopicType.VSME_BASE
                                             && topic.type !== TopicType.VSME_CUSTOM && !isCustomTopic(topic) && (
-                                            <div className={"flex flex-row w-full justify-start"}>
-                                                <div className={"grow"}/>
-                                                <button
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            deleteTopic(topic);
-                                                        }}
-                                                >
-                                                    <FontAwesomeIcon icon={faTrash}/>
-                                                </button>
-                                            </div>
-                                    )}
+                                                    <div className={"flex flex-row w-full justify-start"}>
+                                                        <div className={"grow"}/>
+                                                        <button
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    deleteTopic(topic);
+                                                                }}
+                                                        >
+                                                            <FontAwesomeIcon icon={faTrash}/>
+                                                        </button>
+                                                    </div>
+                                            )}
                                 </li>
                         ))}
                     </ul>

@@ -10,12 +10,23 @@ import {companyProfileFields, FieldConfig} from "@/app/(preparation)/company-pro
 import Dropdown from "@/components/Dropdown/Dropdown";
 import TabMenu, {TabItem} from "@/components/TabMenu/TabMenu";
 import {Help} from "@/components/Help/Help";
+import {useApiCall} from "@/hooks/useApiCall";
+import {useAsyncData} from "@/hooks/useAsyncData";
+import {DataState} from "@/components/DataState/DataState";
 
 export default function CompanyProfilePage() {
     const [companyProfile, setCompanyProfile] = useState<CompanyProfile | null>(null);
-    const [loading, setLoading] = useState<boolean>(true);
-    const [error, setError] = useState<string | null>(null);
     const [formData, setFormData] = useState<CompanyProfile | null>(null);
+    const call = useApiCall();
+
+    const {status, data, reload} = useAsyncData(() => getCompanyProfile(keycloak.token ?? ''));
+
+    useEffect(() => {
+        if (data) {
+            setCompanyProfile(data);
+            setFormData(data);
+        }
+    }, [data]);
 
     const normalizeFieldValue = (field: FieldConfig | undefined, value: string): string | number => {
         if (field?.type !== 'number') {
@@ -30,20 +41,6 @@ export default function CompanyProfilePage() {
         return processedValue;
     };
 
-    useEffect(() => {
-        const loadCompanyProfile = async () => {
-            try {
-                const profile = await getCompanyProfile(keycloak.token ?? '');
-                setCompanyProfile(profile);
-                setFormData(profile);
-            } catch (err) {
-                setError('Fehler beim Laden des Unternehmensprofils');
-            }
-        };
-
-        loadCompanyProfile().then(() => setLoading(false));
-    }, []);
-
     const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const {name, value} = e.target;
         const field = companyProfileFields.find(f => f.name === name);
@@ -56,14 +53,11 @@ export default function CompanyProfilePage() {
     const handleFieldBlur = async (updatedData: CompanyProfile) => {
         if (JSON.stringify(updatedData) === JSON.stringify(companyProfile)) return;
 
-        try {
-            const updatedProfile = await updateCompanyProfile(updatedData, keycloak.token ?? '');
-            setCompanyProfile(updatedProfile);
-            setFormData(updatedProfile);
-            setError(null);
-        } catch (err) {
-            setError('Fehler beim Speichern des Unternehmensprofils');
-        }
+        const res = await call(() => updateCompanyProfile(updatedData, keycloak.token ?? ''), 'Unternehmensprofil speichern');
+        if (!res.ok) return;
+
+        setCompanyProfile(res.data);
+        setFormData(res.data);
     };
 
     const getInputValue = (field: FieldConfig) => {
@@ -136,17 +130,6 @@ export default function CompanyProfilePage() {
         );
     };
 
-    if (loading || !companyProfile || error) {
-        return (
-                <>
-                    <div className="loading-state">
-                        {loading && "Lade Unternehmensprofil..."}
-                        {error}
-                    </div>
-                </>
-        );
-    }
-
     const tabs: TabItem[] = [
         {
             label: "Basisinformationen",
@@ -160,32 +143,36 @@ export default function CompanyProfilePage() {
 
     return (
             <div className="company-profile-page">
-                <div className="company-profile-container">
-                    <div className="profile-sidebar">
-                        <div className="sidebar-field">
-                            <label htmlFor={"voluntary_report"}>Angabe Berichtspflicht</label>
-                            <Dropdown
-                                    options={[
-                                        {label: "Freiwillig", value: "Freiwillig"},
-                                        {label: "Pflicht", value: "Pflicht"},
-                                    ]}
-                                    value={formData?.voluntary_report ? "Freiwillig" : "Pflicht"}
-                                    onChange={(option) => {
-                                        const newData = {
-                                            ...formData!,
-                                            voluntary_report: option.value === "Freiwillig"
-                                        };
-                                        setFormData(newData);
-                                        handleFieldBlur(newData);
-                                    }}
-                            />
-                        </div>
-                    </div>
+                <DataState status={status} onRetry={reload}>
+                    {status === 'ready' && companyProfile ? (
+                            <div className="company-profile-container">
+                                <div className="profile-sidebar">
+                                    <div className="sidebar-field">
+                                        <label htmlFor={"voluntary_report"}>Angabe Berichtspflicht</label>
+                                        <Dropdown
+                                                options={[
+                                                    {label: "Freiwillig", value: "Freiwillig"},
+                                                    {label: "Pflicht", value: "Pflicht"},
+                                                ]}
+                                                value={formData?.voluntary_report ? "Freiwillig" : "Pflicht"}
+                                                onChange={(option) => {
+                                                    const newData = {
+                                                        ...formData!,
+                                                        voluntary_report: option.value === "Freiwillig"
+                                                    };
+                                                    setFormData(newData);
+                                                    handleFieldBlur(newData);
+                                                }}
+                                        />
+                                    </div>
+                                </div>
 
-                    <div className="tabs-container">
-                        <TabMenu tabs={tabs}/>
-                    </div>
-                </div>
+                                <div className="tabs-container">
+                                    <TabMenu tabs={tabs}/>
+                                </div>
+                            </div>
+                    ) : null}
+                </DataState>
 
                 <div className="nav-section">
                     <NavButtons prevUrl="/" nextUrl="/workgroup" disablePrevious={true}/>

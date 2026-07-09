@@ -3,7 +3,7 @@ import Image from "next/image";
 import {CustomTopics} from "@/components/TopicChoice/CustomTopic/CustomTopics";
 import {TopicTree} from "@/components/TopicChoice/Tree/TopicTree";
 import {TopicCards} from "@/components/TopicChoice/Cards/TopicCards";
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {useTopicContext} from "@/providers/TopicContextProvider";
 import {ChoiceList} from "@/components/TopicChoice/Sidebar/ChoiceList";
 import "./DefaultView.css";
@@ -11,6 +11,8 @@ import {getProgress} from "@/api/progress";
 import {keycloak} from "@/auth/keycloak";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import {FocusOverview} from "@/components/FocusOverview/FocusOverview";
+import {useAsyncData} from "@/hooks/useAsyncData";
+import {DataState} from "@/components/DataState/DataState";
 
 interface DefaultViewProps {
     topics: full_topic[];
@@ -21,35 +23,43 @@ interface DefaultViewProps {
 export const DefaultView = ({topics, setTopics, updateTopic}: DefaultViewProps) => {
     const [list, setList] = useState(true);
 
-    const [currentProgress, setCurrentProgress] = useState(0);
-    const [totalProgress, setTotalProgress] = useState(0);
     const [message, setMessage] = useState("");
     const [prevPercentage, setPrevPercentage] = useState(100);
 
     const {done} = useTopicContext();
 
+    const {status: progressStatus, data: progress, reload: reloadProgress} = useAsyncData(
+            () => getProgress("topic", keycloak.token ?? '')
+    );
+
+    const isFirstProgressLoad = useRef(true);
     useEffect(() => {
-        getProgress("topic", keycloak.token ?? '').then((r: progress) => {
-            setCurrentProgress(r.current);
-            setTotalProgress(r.total);
-
-            const percentage = (r.current / r.total) * 100;
-
-            switch (true) {
-                case prevPercentage < 25:
-                    if (percentage >= 25) setMessage("Weiter so!");
-                    break;
-                case prevPercentage < 50:
-                    if (percentage >= 50) setMessage("Halbzeit!");
-                    break;
-                case prevPercentage < 75:
-                    if (percentage >= 75) setMessage("Fast geschafft!");
-                    break;
-            }
-
-            setPrevPercentage(percentage);
-        });
+        if (isFirstProgressLoad.current) {
+            isFirstProgressLoad.current = false;
+            return;
+        }
+        reloadProgress();
     }, [topics]);
+
+    useEffect(() => {
+        if (!progress) return;
+
+        const percentage = (progress.current / progress.total) * 100;
+
+        switch (true) {
+            case prevPercentage < 25:
+                if (percentage >= 25) setMessage("Weiter so!");
+                break;
+            case prevPercentage < 50:
+                if (percentage >= 50) setMessage("Halbzeit!");
+                break;
+            case prevPercentage < 75:
+                if (percentage >= 75) setMessage("Fast geschafft!");
+                break;
+        }
+
+        setPrevPercentage(percentage);
+    }, [progress]);
 
     useEffect(() => {
         console.log(message);
@@ -116,7 +126,11 @@ export const DefaultView = ({topics, setTopics, updateTopic}: DefaultViewProps) 
                 </div>
                 <div className={"results-container"}>
                     <div className={"results"}>
-                        <ProgressBar current={currentProgress} total={totalProgress}/>
+                        <DataState status={progressStatus} onRetry={reloadProgress}>
+                            {progressStatus === 'ready' && progress ? (
+                                    <ProgressBar current={progress.current} total={progress.total}/>
+                            ) : null}
+                        </DataState>
                         <ChoiceList topics={topics} setTopics={setTopics}/>
                     </div>
                 </div>

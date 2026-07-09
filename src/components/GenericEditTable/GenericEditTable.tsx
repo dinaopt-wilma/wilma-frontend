@@ -7,13 +7,18 @@ import "@/components/GenericEditTable/GenericEditTable.css"
 import TextareaAutosize from "react-textarea-autosize";
 import Dropdown from "@/components/Dropdown/Dropdown";
 import {useDragAndDrop} from "@/hooks/DragAndDrop";
+import {useApiCall} from "@/hooks/useApiCall";
+import {useToast} from "@/providers/ToastProvider";
+import type {Result} from "@/types/apiResult";
+import {DataState} from "@/components/DataState/DataState";
+import type {AsyncStatus} from "@/hooks/useAsyncData";
 
 
 export interface ApiFunctions<T> {
-    getAll: (token: string) => Promise<T[]>;
-    create?: (item: T, token: string) => Promise<T>;
-    update: (id: number, item: T, token: string) => Promise<T>;
-    delete?: (id: number, token: string) => Promise<void>;
+    getAll: (token: string) => Promise<Result<T[]>>;
+    create?: (item: T, token: string) => Promise<Result<T>>;
+    update: (id: number, item: T, token: string) => Promise<Result<T>>;
+    delete?: (id: number, token: string) => Promise<Result<void>>;
 }
 
 export interface ColumnDefinition<T> {
@@ -31,7 +36,7 @@ export interface ColumnDefinition<T> {
 
 interface DraggableConfig<T> {
     orderKey: keyof T;
-    onReorder: (orderedIds: number[], token: string) => Promise<void>;
+    onReorder: (orderedIds: number[], token: string) => Promise<Result<void>>;
 }
 
 interface GenericEditTable<T> {
@@ -59,7 +64,10 @@ export default function GenericEditTable<T extends { id?: number }>({
     const [items, setItems] = useState<T[]>([]);
     const [isEditing, setIsEditing] = useState<boolean>(false);
     const [editedItems, setEditedItems] = useState<T[]>([]);
-    const [error, setError] = useState<string | null>(null);
+    const [loadStatus, setLoadStatus] = useState<AsyncStatus>('loading');
+
+    const call = useApiCall();
+    const {showError} = useToast();
 
     const [undoStack] = useState(new Stack<UndoItem<T>>());
     const [redoStack] = useState(new Stack<UndoItem<T>>());
@@ -71,7 +79,7 @@ export default function GenericEditTable<T extends { id?: number }>({
         if (definedWidths.length > 0) {
             const total = definedWidths.reduce((sum, w) => sum + w, 0);
             if (total > 100) {
-                setError(`Konfigurationsfehler: Die Summe der Spaltenbreiten beträgt ${total}% und überschreitet 100%.`);
+                showError(`Konfigurationsfehler: Die Summe der Spaltenbreiten beträgt ${total}% und überschreitet 100%.`);
             }
         }
     }, [columns]);
@@ -97,9 +105,14 @@ export default function GenericEditTable<T extends { id?: number }>({
             [...arr].sort((a, b) => (Number(a[draggable!.orderKey]) || 0) - (Number(b[draggable!.orderKey]) || 0));
 
     const loadItems = async () => {
-        api.getAll(keycloak.token ?? '').then(data => {
-            setItems(draggable ? sortByOrderKey(data) : data);
-        }).catch(() => setError('Fehler beim Laden'));
+        setLoadStatus('loading');
+        const res = await api.getAll(keycloak.token ?? '');
+        if (res.ok) {
+            setItems(draggable ? sortByOrderKey(res.data) : res.data);
+            setLoadStatus('ready');
+        } else {
+            setLoadStatus('error');
+        }
     };
 
     useEffect(() => {
@@ -146,16 +159,13 @@ export default function GenericEditTable<T extends { id?: number }>({
         const rowToDelete = editedItems[index];
 
         if (rowToDelete.id) {
-            try {
-                await api.delete(rowToDelete.id, keycloak.token ?? '');
-                undoStack.push({index: index, eventType: "delete", item: rowToDelete});
-                const newEdited = editedItems.filter((_, i) => i !== index);
-                setEditedItems(newEdited);
-                setItems(prev => prev.filter(row => row.id !== rowToDelete.id));
-            } catch {
-                setError('Zeile konnte nicht gelöscht werden.');
-                setTimeout(() => setError(null), 5000);
-            }
+            const id = rowToDelete.id;
+            const res = await call(() => api.delete!(id, keycloak.token ?? ''), 'Zeile löschen');
+            if (!res.ok) return;
+            undoStack.push({index: index, eventType: "delete", item: rowToDelete});
+            const newEdited = editedItems.filter((_, i) => i !== index);
+            setEditedItems(newEdited);
+            setItems(prev => prev.filter(row => row.id !== rowToDelete.id));
         }
     };
 
@@ -208,42 +218,42 @@ export default function GenericEditTable<T extends { id?: number }>({
     };
 
     const saveChanges = async (editedRow: T, index: number): Promise<void> => {
-        try {
-            if (editedRow.id) {
-                const originalRow = items.find(row => row.id === editedRow.id);
+        if (editedRow.id) {
+            const id = editedRow.id;
+            const originalRow = items.find(row => row.id === id);
 
-                if (originalRow && isItemChanged(originalRow, editedRow)) {
-                    const updatedRow = await api.update(editedRow.id, editedRow, keycloak.token ?? '');
+            if (originalRow && isItemChanged(originalRow, editedRow)) {
+                const res = await call(() => api.update(id, editedRow, keycloak.token ?? ''), 'Änderungen speichern');
+                if (!res.ok) return;
+                const updatedRow = res.data;
 
-                    if (updatedRow.id) {
-                        undoStack.push({index, eventType: 'update', item: originalRow});
-                        setEditedItems(prev => {
-                            const updated = [...prev];
-                            updated[index] = {...prev[index], ...updatedRow};
-                            return updated;
-                        });
-                        setItems(prev => prev.map(row => row.id === editedRow.id ? {...row, ...updatedRow} : row));
-                    }
-                }
-            } else {
-                if (!api.create) return;
-                const newRow = await api.create(editedRow, keycloak.token ?? '');
-
-                if (newRow.id) {
-                    undoStack.push({index, eventType: 'add', item: newRow});
+                if (updatedRow.id) {
+                    undoStack.push({index, eventType: 'update', item: originalRow});
                     setEditedItems(prev => {
                         const updated = [...prev];
-                        updated[index] = newRow;
+                        updated[index] = {...prev[index], ...updatedRow};
                         return updated;
                     });
-
-                    setItems(prev => [...prev, newRow]);
+                    setItems(prev => prev.map(row => row.id === id ? {...row, ...updatedRow} : row));
                 }
             }
-        } catch (err) {
-            console.error('Error during save operation:', err);
-            setError('Änderungen konnten nicht gespeichert werden. Bitte erneut versuchen.');
-            setTimeout(() => setError(null), 5000);
+        } else {
+            if (!api.create) return;
+            const create = api.create;
+            const res = await call(() => create(editedRow, keycloak.token ?? ''), 'Eintrag anlegen');
+            if (!res.ok) return;
+            const newRow = res.data;
+
+            if (newRow.id) {
+                undoStack.push({index, eventType: 'add', item: newRow});
+                setEditedItems(prev => {
+                    const updated = [...prev];
+                    updated[index] = newRow;
+                    return updated;
+                });
+
+                setItems(prev => [...prev, newRow]);
+            }
         }
     };
 
@@ -292,7 +302,7 @@ export default function GenericEditTable<T extends { id?: number }>({
                     await revertUpdate(undoItem);
                     break;
                 default:
-                    setError('Fehler beim Rückgängigmachen der Aktion');
+                    showError('Fehler beim Rückgängigmachen der Aktion');
             }
         }
     };
@@ -316,13 +326,14 @@ export default function GenericEditTable<T extends { id?: number }>({
                     await revertUpdate(redoItem);
                     break;
                 default:
-                    setError('Fehler beim Rückgängigmachen der Aktion');
+                    showError('Fehler beim Rückgängigmachen der Aktion');
             }
         }
     };
 
     const revertDelete = async (revertItem: UndoItem<T>) => {
         if (!api.create) return;
+        const create = api.create;
         const {index, item} = revertItem;
 
         setEditedItems(prev => {
@@ -332,13 +343,14 @@ export default function GenericEditTable<T extends { id?: number }>({
         });
 
         if (item.id) {
-            await api.create(item, keycloak.token ?? '');
-            await loadItems();
+            const res = await call(() => create(item, keycloak.token ?? ''), 'Wiederherstellen');
+            if (res.ok) await loadItems();
         }
     };
 
     const revertAdd = async (revertItem: UndoItem<T>) => {
         if (!api.delete) return;
+        const del = api.delete;
         const {index, item} = revertItem;
 
         setEditedItems(prev => {
@@ -347,8 +359,8 @@ export default function GenericEditTable<T extends { id?: number }>({
             return newEdited;
         });
         if (item.id) {
-            await api.delete(item.id, keycloak.token ?? '');
-            await loadItems();
+            const res = await call(() => del(item.id!, keycloak.token ?? ''), 'Rückgängig machen');
+            if (res.ok) await loadItems();
         }
     };
 
@@ -361,8 +373,8 @@ export default function GenericEditTable<T extends { id?: number }>({
             return newEdited;
         });
         if (item.id) {
-            await api.update(item.id, item, keycloak.token ?? '');
-            await loadItems();
+            const res = await call(() => api.update(item.id!, item, keycloak.token ?? ''), 'Wiederherstellen');
+            if (res.ok) await loadItems();
         }
     };
 
@@ -412,11 +424,7 @@ export default function GenericEditTable<T extends { id?: number }>({
         setDragOverIndex(null);
 
         const orderedIds = reordered.filter(item => item.id != null).map(item => item.id!);
-        try {
-            await draggable.onReorder(orderedIds, keycloak.token ?? '');
-        } catch {
-            setError('Reihenfolge konnte nicht gespeichert werden.');
-        }
+        await call(() => draggable.onReorder(orderedIds, keycloak.token ?? ''), 'Reihenfolge speichern');
     };
 
     const handleRowDragEnd = () => {
@@ -427,147 +435,148 @@ export default function GenericEditTable<T extends { id?: number }>({
 
     return (
             <div className='generic-table-container container'>
-                <div className='table-control'>
-                    <h2>{title}</h2>
-                    {isEditing
-                            ? <button className='control-button' onClick={handleDone}>Fertig</button>
-                            : <button onClick={handleEditClick} className='control-button'>Bearbeiten</button>
-                    }
-                </div>
-
-                <div className='table-section-view'>
-                    <div className='table-wrapper'>
-                        <table className='table-view'>
-                            <colgroup>
-                                {showRowNumbers && <col style={{width: "56px"}}/>}
-                                {draggable && <col style={{width: "40px"}}/>}
-                                {columns.map((col) => (
-                                        <col key={String(col.key)}
-                                             style={col.width !== undefined ? {width: `${col.width}%`} : undefined}/>
-                                ))}
-                                {api.delete && <col style={{width: "40px"}}/>}
-                            </colgroup>
-
-                            <thead>
-                            <tr>
-                                {showRowNumbers && <th>#</th>}
-                                {draggable && <th></th>}
-                                {columns.map(col => <th key={String(col.key)}>{col.header}</th>)}
-                                {api.delete && <th></th>}
-                            </tr>
-                            </thead>
-                            <tbody>
-                            {(isEditing ? editedItems : items)
-                                    .map((item, originalIndex) => ({item, originalIndex}))
-                                    .sort(sortConfig && !isEditing ? (a, b) => sortConfig(a.item, b.item) : undefined)
-                                    .map(({item, originalIndex}, displayIndex) => {
-                                        const firstEditableIndex = getFirstEditableColumnIndex();
-                                        return (
-                                                <tr key={item.id ?? `new-${originalIndex}`}
-                                                    draggable={!!draggable && isEditing}
-                                                    onDragStart={draggable ? (e) => handleDragStart(e, item as T & {
-                                                        id: number | null
-                                                    }) : undefined}
-                                                    onDragOver={draggable ? (e) => handleRowDragOver(e, originalIndex) : undefined}
-                                                    onDrop={draggable ? (e) => handleRowDrop(e, originalIndex) : undefined}
-                                                    onDragEnd={draggable ? handleRowDragEnd : undefined}
-                                                    className={`${isDragging(item as T & {
-                                                        id: number | null
-                                                    }) ? 'dragging-row' : ''} ${dragOverIndex === originalIndex && !isDragging(item as T & {
-                                                        id: number | null
-                                                    }) ? (dragOverPosition === 'top' ? 'drag-over-row-top' : 'drag-over-row-bottom') : ''}`}
-                                                >
-                                                    {showRowNumbers && (
-                                                            <td className="row-number-cell">
-                                                                {displayIndex + 1}
-                                                            </td>
-                                                    )}
-                                                    {draggable && (
-                                                            <td className="drag-handle-cell">
-                                                                {isEditing && (
-                                                                        <FontAwesomeIcon icon={faGripLines}
-                                                                                         className="drag-handle-icon"/>
-                                                                )}
-                                                            </td>
-                                                    )}
-                                                    {columns.map((col, colIndex) => (
-                                                            <td key={String(col.key)}
-                                                                style={col.align ? {textAlign: col.align} : undefined}>
-                                                                {isEditing && !col.displayOnly ? (
-                                                                        col.type === 'dropdown' && col.dropdownOptions ? (
-                                                                                <Dropdown
-                                                                                        options={col.dropdownOptions}
-                                                                                        onChange={e => handleDropdownChange(originalIndex, col.key, e.value)}
-                                                                                        value={String(item[col.key] ?? '')}
-                                                                                        placeholder={col.placeholder}
-                                                                                />
-                                                                        ) : col.type === 'number' ? (
-                                                                                <input
-                                                                                        type='number'
-                                                                                        min={col.min}
-                                                                                        max={col.max}
-                                                                                        step="1"
-                                                                                        value={String(item[col.key] ?? '')}
-                                                                                        placeholder={col.placeholder}
-                                                                                        onChange={e => handleNumberChange(originalIndex, col.key, e.target.value, col.min, col.max)}
-                                                                                        onBlur={() => handleFieldBlur(originalIndex)}
-                                                                                        className='table-edit-input'
-                                                                                        // @ts-ignore
-                                                                                        ref={colIndex === firstEditableIndex ? el => firstInputRefs.current[originalIndex] = el : undefined}
-                                                                                />
-                                                                        ) : col.type === 'boolean' ? (
-                                                                                <input
-                                                                                        type='checkbox'
-                                                                                        checked={!!item[col.key]}
-                                                                                        onChange={async e => handleCheckboxChange(originalIndex, col.key, e.target.checked)}
-                                                                                        className='table-edit-input'
-                                                                                        // @ts-ignore
-                                                                                        ref={colIndex === firstEditableIndex ? el => firstInputRefs.current[originalIndex] = el : undefined}
-                                                                                />
-                                                                        ) : (
-                                                                                <TextareaAutosize
-                                                                                        value={String(item[col.key] ?? '')}
-                                                                                        placeholder={col.placeholder}
-                                                                                        onChange={e => handleFieldChange(originalIndex, col.key, e.target.value)}
-                                                                                        onBlur={() => handleFieldBlur(originalIndex)}
-                                                                                        className='table-edit-input'
-                                                                                        // @ts-ignore
-                                                                                        ref={colIndex === firstEditableIndex ? el => firstInputRefs.current[originalIndex] = el : undefined}
-                                                                                />
-                                                                        )
-                                                                ) : (
-                                                                        <p className='text-display'>
-                                                                            {getDisplayValue(col, item)}
-                                                                        </p>
-                                                                )}
-                                                            </td>
-                                                    ))}
-                                                    {
-                                                            api.delete &&
-                                                            (<td className='trash-cell'>
-                                                                {isEditing && (
-                                                                        <button onClick={() => handleDeleteRow(originalIndex)}>
-                                                                            <FontAwesomeIcon icon={faTrash}/>
-                                                                        </button>
-                                                                )}
-                                                            </td>)
-                                                    }
-                                                </tr>
-                                        );
-                                    })}
-                            </tbody>
-                        </table>
+                <DataState status={loadStatus} onRetry={loadItems}>
+                    <div className='table-control'>
+                        <h2>{title}</h2>
+                        {isEditing
+                                ? <button className='control-button' onClick={handleDone}>Fertig</button>
+                                : <button onClick={handleEditClick} className='control-button'>Bearbeiten</button>
+                        }
                     </div>
-                </div>
 
-                {isEditing && api.create && (
-                        <div className='add-entry'>
-                            <button onClick={handleAddRow} className='control-button'>
-                                <FontAwesomeIcon icon={faPlus}/>
-                            </button>
+                    <div className='table-section-view'>
+                        <div className='table-wrapper'>
+                            <table className='table-view'>
+                                <colgroup>
+                                    {showRowNumbers && <col style={{width: "56px"}}/>}
+                                    {draggable && <col style={{width: "40px"}}/>}
+                                    {columns.map((col) => (
+                                            <col key={String(col.key)}
+                                                 style={col.width !== undefined ? {width: `${col.width}%`} : undefined}/>
+                                    ))}
+                                    {api.delete && <col style={{width: "40px"}}/>}
+                                </colgroup>
+
+                                <thead>
+                                <tr>
+                                    {showRowNumbers && <th>#</th>}
+                                    {draggable && <th></th>}
+                                    {columns.map(col => <th key={String(col.key)}>{col.header}</th>)}
+                                    {api.delete && <th></th>}
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {(isEditing ? editedItems : items)
+                                        .map((item, originalIndex) => ({item, originalIndex}))
+                                        .sort(sortConfig && !isEditing ? (a, b) => sortConfig(a.item, b.item) : undefined)
+                                        .map(({item, originalIndex}, displayIndex) => {
+                                            const firstEditableIndex = getFirstEditableColumnIndex();
+                                            return (
+                                                    <tr key={item.id ?? `new-${originalIndex}`}
+                                                        draggable={!!draggable && isEditing}
+                                                        onDragStart={draggable ? (e) => handleDragStart(e, item as T & {
+                                                            id: number | null
+                                                        }) : undefined}
+                                                        onDragOver={draggable ? (e) => handleRowDragOver(e, originalIndex) : undefined}
+                                                        onDrop={draggable ? (e) => handleRowDrop(e, originalIndex) : undefined}
+                                                        onDragEnd={draggable ? handleRowDragEnd : undefined}
+                                                        className={`${isDragging(item as T & {
+                                                            id: number | null
+                                                        }) ? 'dragging-row' : ''} ${dragOverIndex === originalIndex && !isDragging(item as T & {
+                                                            id: number | null
+                                                        }) ? (dragOverPosition === 'top' ? 'drag-over-row-top' : 'drag-over-row-bottom') : ''}`}
+                                                    >
+                                                        {showRowNumbers && (
+                                                                <td className="row-number-cell">
+                                                                    {displayIndex + 1}
+                                                                </td>
+                                                        )}
+                                                        {draggable && (
+                                                                <td className="drag-handle-cell">
+                                                                    {isEditing && (
+                                                                            <FontAwesomeIcon icon={faGripLines}
+                                                                                             className="drag-handle-icon"/>
+                                                                    )}
+                                                                </td>
+                                                        )}
+                                                        {columns.map((col, colIndex) => (
+                                                                <td key={String(col.key)}
+                                                                    style={col.align ? {textAlign: col.align} : undefined}>
+                                                                    {isEditing && !col.displayOnly ? (
+                                                                            col.type === 'dropdown' && col.dropdownOptions ? (
+                                                                                    <Dropdown
+                                                                                            options={col.dropdownOptions}
+                                                                                            onChange={e => handleDropdownChange(originalIndex, col.key, e.value)}
+                                                                                            value={String(item[col.key] ?? '')}
+                                                                                            placeholder={col.placeholder}
+                                                                                    />
+                                                                            ) : col.type === 'number' ? (
+                                                                                    <input
+                                                                                            type='number'
+                                                                                            min={col.min}
+                                                                                            max={col.max}
+                                                                                            step="1"
+                                                                                            value={String(item[col.key] ?? '')}
+                                                                                            placeholder={col.placeholder}
+                                                                                            onChange={e => handleNumberChange(originalIndex, col.key, e.target.value, col.min, col.max)}
+                                                                                            onBlur={() => handleFieldBlur(originalIndex)}
+                                                                                            className='table-edit-input'
+                                                                                            // @ts-ignore
+                                                                                            ref={colIndex === firstEditableIndex ? el => firstInputRefs.current[originalIndex] = el : undefined}
+                                                                                    />
+                                                                            ) : col.type === 'boolean' ? (
+                                                                                    <input
+                                                                                            type='checkbox'
+                                                                                            checked={!!item[col.key]}
+                                                                                            onChange={async e => handleCheckboxChange(originalIndex, col.key, e.target.checked)}
+                                                                                            className='table-edit-input'
+                                                                                            // @ts-ignore
+                                                                                            ref={colIndex === firstEditableIndex ? el => firstInputRefs.current[originalIndex] = el : undefined}
+                                                                                    />
+                                                                            ) : (
+                                                                                    <TextareaAutosize
+                                                                                            value={String(item[col.key] ?? '')}
+                                                                                            placeholder={col.placeholder}
+                                                                                            onChange={e => handleFieldChange(originalIndex, col.key, e.target.value)}
+                                                                                            onBlur={() => handleFieldBlur(originalIndex)}
+                                                                                            className='table-edit-input'
+                                                                                            // @ts-ignore
+                                                                                            ref={colIndex === firstEditableIndex ? el => firstInputRefs.current[originalIndex] = el : undefined}
+                                                                                    />
+                                                                            )
+                                                                    ) : (
+                                                                            <p className='text-display'>
+                                                                                {getDisplayValue(col, item)}
+                                                                            </p>
+                                                                    )}
+                                                                </td>
+                                                        ))}
+                                                        {
+                                                                api.delete &&
+                                                                (<td className='trash-cell'>
+                                                                    {isEditing && (
+                                                                            <button onClick={() => handleDeleteRow(originalIndex)}>
+                                                                                <FontAwesomeIcon icon={faTrash}/>
+                                                                            </button>
+                                                                    )}
+                                                                </td>)
+                                                        }
+                                                    </tr>
+                                            );
+                                        })}
+                                </tbody>
+                            </table>
                         </div>
-                )}
-                {error}
+                    </div>
+
+                    {isEditing && api.create && (
+                            <div className='add-entry'>
+                                <button onClick={handleAddRow} className='control-button'>
+                                    <FontAwesomeIcon icon={faPlus}/>
+                                </button>
+                            </div>
+                    )}
+                </DataState>
             </div>
     );
 }

@@ -6,15 +6,18 @@ import {Layout, Shape} from "plotly.js";
 import "@/components/RiskManagementPlot/RiskManagementPlot.css"
 import Plot from "@/components/Plot";
 import {useColors} from "@/providers/ColorProvider";
+import {useApiCall} from "@/hooks/useApiCall";
 
 export default function RiskManagementPlot() {
     const [risks, setRisks] = useState<RiskDetail[]>([]);
-    const [error, setError] = useState<string>();
     const {green, blue, red, black, gray} = useColors();
+    const call = useApiCall();
 
     useEffect(() => {
-        getRiskDetails(keycloak.token ?? '').then((resRisks) => setRisks(resRisks)).catch(() => setError("Fehler beim laden der Matrix"));
-    }, []);
+        call(() => getRiskDetails(keycloak.token ?? ''), 'Risikomatrix laden').then(res => {
+            if (res.ok) setRisks(res.data);
+        });
+    }, [call]);
 
 
     const MATRIX = [
@@ -178,12 +181,6 @@ export default function RiskManagementPlot() {
             hovertemplate: '%{customdata}<br>Eintrittswahrscheinlichkeit: %{x}<br>Auswirkung: %{y}<extra></extra>'
         }
     ];
-
-    if (error) {
-        return (
-                <div className={"loading-state"}>{error}</div>
-        )
-    }
 
     return (
             <div className={"risk-plot-component container"}>
