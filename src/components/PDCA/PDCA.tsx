@@ -37,7 +37,7 @@ export default function PDCA() {
     }, []);
 
     function openModal(phase: PDCAPhase) {
-        const existing = entries.find(e => e.phase === phase);
+        const existing = entries.find(e => e.sector === phase);
         setModal({open: true, phase: phase, text: existing?.text ?? ''});
     }
 
@@ -47,7 +47,7 @@ export default function PDCA() {
 
     async function handleSubmit() {
         if (!modal.phase) return;
-        const existing = entries.find(e => e.phase === modal.phase);
+        const existing = entries.find(e => e.sector === modal.phase);
         if (!existing) {
             setError('Es ist ein Fehler aufgetreten. Speichern nicht möglich!');
             return;
@@ -55,7 +55,7 @@ export default function PDCA() {
         const entry: PDCAEntry = {...existing, text: modal.text};
 
         const saved = await updatePDCA(entry, keycloak.token ?? '');
-        setEntries(prev => prev.map(e => e.phase === modal.phase ? saved : e));
+        setEntries(prev => prev.map(e => e.sector === modal.phase ? saved : e));
         closeModal();
     }
 

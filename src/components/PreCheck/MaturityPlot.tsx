@@ -96,7 +96,18 @@ export default function MaturityPlot() {
     return (
             <div className="maturity-model-wrapper">
                 <h1>Reifegradmodell</h1>
-                <Plot data={data} layout={layout}/>
+                <Plot
+                        data={data}
+                        layout={layout}
+                        config={{
+                            displayModeBar: true,
+                            modeBarButtons: [["toImage"]],
+                            toImageButtonOptions: {
+                                format: "png",
+                                filename: "reifegradmodell",
+                            },
+                        }}
+                />
             </div>
     );
 }

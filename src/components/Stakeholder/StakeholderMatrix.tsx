@@ -118,7 +118,18 @@ const StakeholderMatrix = ({stakeholders = []}: { stakeholders: Stakeholder[] })
 
     return (
             <div className="border rounded-lg shadow-md w-full">
-                <Plot data={graphData.data} layout={graphData.layout}/>
+                <Plot
+                        data={graphData.data}
+                        layout={graphData.layout}
+                        config={{
+                            displayModeBar: true,
+                            modeBarButtons: [["toImage"]],
+                            toImageButtonOptions: {
+                                format: "png",
+                                filename: "stakeholdermatrix",
+                            },
+                        }}
+                />
             </div>
     );
 };

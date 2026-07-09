@@ -78,30 +78,30 @@ export default function RiskManagementPlot() {
             const color = getMatrixColor(col, row);
             const x = col * 20;
             const y = row;
-            shapes.push(createRect(x, x + 20, y, y + 1, color,0.6));
+            shapes.push(createRect(x, x + 20, y, y + 1, color, 0.6));
         }
     }
 
     for (let row = 0; row < 5; row++) {
         const color = getMatrixColor(-1, row);
-        shapes.push(createRect(-20, 0, row, row + 1, color,0.2));
+        shapes.push(createRect(-20, 0, row, row + 1, color, 0.2));
     }
 
     for (let row = 0; row < 5; row++) {
         const color = getMatrixColor(5, row);
-        shapes.push(createRect(100, 120, row, row + 1, color,0.2));
+        shapes.push(createRect(100, 120, row, row + 1, color, 0.2));
     }
 
     for (let col = -1; col < 6; col++) {
         const color = getMatrixColor(col, 5);
         const x = col * 20;
-        shapes.push(createRect(x, x + 20, 5, 6, color,0.2));
+        shapes.push(createRect(x, x + 20, 5, 6, color, 0.2));
     }
 
     for (let col = -1; col < 6; col++) {
         const color = getMatrixColor(col, -1);
         const x = col * 20;
-        shapes.push(createRect(x, x + 20, -1, 0, color,0.2));
+        shapes.push(createRect(x, x + 20, -1, 0, color, 0.2));
     }
 
     const layout: Partial<Layout> = {
@@ -188,7 +188,18 @@ export default function RiskManagementPlot() {
     return (
             <div className={"risk-plot-component container"}>
                 <div className={"risk-plot-wrapper"}>
-                    <Plot data={plotData as any} layout={layout}/>
+                    <Plot
+                            data={plotData as any}
+                            layout={layout}
+                            config={{
+                                displayModeBar: true,
+                                modeBarButtons: [["toImage"]],
+                                toImageButtonOptions: {
+                                    format: "png",
+                                    filename: "risikomatrix",
+                                },
+                            }}
+                    />
                 </div>
 
                 <div className={"risk-plot-sidebar"}>
