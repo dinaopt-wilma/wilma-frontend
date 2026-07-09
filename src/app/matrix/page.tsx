@@ -109,20 +109,20 @@ export default function MatrixView() {
 
                 const originalX = filteredData.map((d) => d.external_impact.toFixed(2));
                 const originalY = filteredData.map((d) => d.financial_impact.toFixed(2));
-                const textLabels = filteredData.map((d) => `(${d.code}) ${d.name}`);
-
+                const hoverLabels = filteredData.map((d) => `(${d.code}) ${d.name}`);
                 return {
                     x: filteredData.map((d) => d.x_jittered),
                     y: filteredData.map((d) => d.y_jittered),
                     marker: {color},
                     type: "scatter",
-                    mode: "markers",
-                    text: textLabels,
+                    mode: "markers+text",
+                    text: filteredData.map((d) => d.code),
                     textposition: "top center",
+                    textfont: {size: 12},
                     name,
-                    customdata: originalX.map((ox, i) => [ox, originalY[i]]),
+                    customdata: originalX.map((ox, i) => [ox, originalY[i], hoverLabels[i]]),
                     hovertemplate:
-                            "<b>%{text}</b><br>Inside-Out: %{customdata[0]}<br>Outside-In: %{customdata[1]}<extra></extra>",
+                            "<b>%{customdata[2]}</b><br>Inside-Out: %{customdata[0]}<br>Outside-In: %{customdata[1]}<extra></extra>",
                 };
             }, [filters, topicLevel, threshold]
     );
@@ -278,9 +278,9 @@ export default function MatrixView() {
                                         />
                                         <label htmlFor="vsme-threshold-toggle"
                                                style={{cursor: "pointer", fontWeight: "bold", margin: 0}}>
-                                            Schwellenwert für VSME anwenden
+                                            Schwellenwert für VS anwenden
                                         </label>
-                                        <Help message="Im VSME ist ein Schwellenwert nicht zwingend vorgegeben. Hier können Sie ihn optional aktivieren."/>
+                                        <Help message="Im VS ist ein Schwellenwert nicht zwingend vorgegeben. Hier können Sie ihn optional aktivieren."/>
                                     </div>
 
                                     {threshold.is_enabled ? (

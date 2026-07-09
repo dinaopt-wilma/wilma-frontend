@@ -9,7 +9,7 @@ export const kpiData: Record<string, KpiContent> = {
             "Emissionen reduzieren",
             "Effizienzpotenziale erkennen",
         ],
-        reportingStandard: "ESRS E1-5, VSME B3",
+        reportingStandard: "ESRS E1-5, VS B3",
     },
     carbonFootprint: {
         title: "CO²-Fußabdruck",
@@ -20,7 +20,7 @@ export const kpiData: Record<string, KpiContent> = {
             "Klimaeinfluss von Produkten transparent machen",
             "Unterstützt Einhaltung regulatorischer Anforderungen",
         ],
-        reportingStandard: "ESRS E1-6, VSME B3",
+        reportingStandard: "ESRS E1-6, VS B3",
     },
     wasteAndRecycling: {
         title: "Abfallaufkommen und Recyclingquote",
@@ -31,7 +31,7 @@ export const kpiData: Record<string, KpiContent> = {
             "Stärkt die Kreislaufwirtschaft",
             "Zeigt Potenziale für Wiederverwendung und Recycling",
         ],
-        reportingStandard: "ESRS E5-5, VSME B7",
+        reportingStandard: "ESRS E5-5, VS B7",
     },
     workforceDiversity: {
         title: "Diversität der Belegschaft",
@@ -42,7 +42,7 @@ export const kpiData: Record<string, KpiContent> = {
             "Stärkt eine offene Unternehmenskultur",
             "Unterstützt faire und inklusive Prozesse",
         ],
-        reportingStandard: "ESRS S1-6, ESRS S1-9, VSME B8",
+        reportingStandard: "ESRS S1-6, ESRS S1-9, VS B8",
     },
     turnoverRate: {
         title: "Fluktuationsrate",
@@ -53,7 +53,7 @@ export const kpiData: Record<string, KpiContent> = {
             "Gibt Hinweise auf Zufriedenheit und Arbeitsbedingungen",
             "Macht strukturelle Entwicklungen sichtbar",
         ],
-        reportingStandard: "ESRS S1-6, ESRS S1-9, VSME B8",
+        reportingStandard: "ESRS S1-6, ESRS S1-9, VS B8",
     },
     workplaceSafety: {
         title: "Sicherheit am Arbeitsplatz",
@@ -64,7 +64,7 @@ export const kpiData: Record<string, KpiContent> = {
             "Reduziert Arbeitsunfälle",
             "Steigert Produktivität und Vertrauen im Betrieb",
         ],
-        reportingStandard: "ESRS S1-9, VSME B9",
+        reportingStandard: "ESRS S1-9, VS B9",
     },
     dataProtection: {
         title: "Datenschutz",
@@ -83,7 +83,7 @@ export const kpiData: Record<string, KpiContent> = {
             "Bringt unterschiedliche Perspektiven ein",
             "Verbessert strategische Entscheidungen",
         ],
-        reportingStandard: "ESRS 2 GOV-1, VSME B9",
+        reportingStandard: "ESRS 2 GOV-1, VS B9",
     },
     antiCorruption: {
         title: "Bekämpfung von Korruption und Bestechung",
@@ -93,6 +93,6 @@ export const kpiData: Record<string, KpiContent> = {
             "Reduziert rechtliche und finanzielle Risiken",
             "Fördert Vertrauen bei Mitarbeitenden und Partnern",
         ],
-        reportingStandard: "ESRS G1-4, VSME B11",
+        reportingStandard: "ESRS G1-4, VS B11",
     },
 };

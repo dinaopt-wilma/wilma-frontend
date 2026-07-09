@@ -42,6 +42,7 @@ interface GenericEditTable<T> {
     onItemsChange?: (items: T[]) => void;
     sortConfig?: (a: T, b: T) => number;
     draggable?: DraggableConfig<T>;
+    showRowNumbers?: boolean;
 }
 
 export default function GenericEditTable<T extends { id?: number }>({
@@ -52,6 +53,7 @@ export default function GenericEditTable<T extends { id?: number }>({
                                                                         onItemsChange,
                                                                         sortConfig,
                                                                         draggable,
+                                                                        showRowNumbers,
                                                                     }: GenericEditTable<T>) {
 
     const [items, setItems] = useState<T[]>([]);
@@ -437,6 +439,7 @@ export default function GenericEditTable<T extends { id?: number }>({
                     <div className='table-wrapper'>
                         <table className='table-view'>
                             <colgroup>
+                                {showRowNumbers && <col style={{width: "56px"}}/>}
                                 {draggable && <col style={{width: "40px"}}/>}
                                 {columns.map((col) => (
                                         <col key={String(col.key)}
@@ -447,6 +450,7 @@ export default function GenericEditTable<T extends { id?: number }>({
 
                             <thead>
                             <tr>
+                                {showRowNumbers && <th>#</th>}
                                 {draggable && <th></th>}
                                 {columns.map(col => <th key={String(col.key)}>{col.header}</th>)}
                                 {api.delete && <th></th>}
@@ -456,7 +460,7 @@ export default function GenericEditTable<T extends { id?: number }>({
                             {(isEditing ? editedItems : items)
                                     .map((item, originalIndex) => ({item, originalIndex}))
                                     .sort(sortConfig && !isEditing ? (a, b) => sortConfig(a.item, b.item) : undefined)
-                                    .map(({item, originalIndex}) => {
+                                    .map(({item, originalIndex}, displayIndex) => {
                                         const firstEditableIndex = getFirstEditableColumnIndex();
                                         return (
                                                 <tr key={item.id ?? `new-${originalIndex}`}
@@ -473,6 +477,11 @@ export default function GenericEditTable<T extends { id?: number }>({
                                                         id: number | null
                                                     }) ? (dragOverPosition === 'top' ? 'drag-over-row-top' : 'drag-over-row-bottom') : ''}`}
                                                 >
+                                                    {showRowNumbers && (
+                                                            <td className="row-number-cell">
+                                                                {displayIndex + 1}
+                                                            </td>
+                                                    )}
                                                     {draggable && (
                                                             <td className="drag-handle-cell">
                                                                 {isEditing && (

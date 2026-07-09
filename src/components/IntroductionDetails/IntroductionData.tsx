@@ -41,11 +41,10 @@ export const steps = [
             abrufbar. Die ausgewählten Themen werden rechts in einer dynamischen Themenliste angezeigt: relevante Themen
             erscheinen fett, nicht relevante Themen sind durchgestrichen. Durch einen Klick auf eines der Themen
             erscheint das Thema erneut in der linken Themenliste, sodass eine nachträgliche Änderung ermöglicht wird.
-            Zudem kann eine visuelle Darstellung mit einem aktuellen Fokus aufgeklappt werden. Die Fortschrittsanzeige
-            zeigt darüber hinaus an, wie viele Themen bereits bewertet wurden. Nach Abschluss der Identifikation der
+            Nach Abschluss der Identifikation der
             wesentlichen Themen besteht die Möglichkeit, eigene unternehmensspezifische Themen
             hinzuzufügen.
-            <br/> Hinweis VSME: Hier können Sie zwischen dem Basismodul und dem umfassenden Modul wählen.
+            <br/> Hinweis VS: Hier können Sie zwischen dem Basismodul und dem umfassenden Modul wählen.
             Beide Optionen bieten das optionale hinzufügen von eigenen Themen. Beim umfassenden Modul können Themen
             abgewählt werden.</p>
     },
@@ -101,7 +100,7 @@ export const steps = [
             einzelne Kategorien (E, S oder G) ein- oder ausgeblendet werden können. Zudem gibt es die Möglichkeit eine
             Detailliste aufzurufen. Es ist empfehlenswert, die Ergebnisse der doppelten
             Wesentlichkeitsanalyse zu überprüfen und zu validieren.
-            <br/> Hinweis VSME: Der Schwellenwert ist für diesen ausgewählten freiwilligen Berichtsstandard hinfällig.
+            <br/> Hinweis VS: Der Schwellenwert ist für diesen ausgewählten freiwilligen Berichtsstandard hinfällig.
         </p>
     },
     {
@@ -126,8 +125,8 @@ export const steps = [
     {
         name: "Dokumentation",
         description: <p>Die Dokumentation bietet eine zusammenfassende Darstellung der Ergebnisse der
-            Wesentlichkeitsanalyse. Die Dokumentation kann dabei in drei verschiedenen Formaten exportiert werden: Word
-            (.docx), LaTeX (.tex) oder Markdown (.md). Der Export enthält alle relevanten während der Bearbeitung
+            Wesentlichkeitsanalyse. Die Dokumentation kann dabei im Word-Format
+            (.docx) heruntergeladen werden. Der Export enthält alle relevanten während der Bearbeitung
             erfassten Informationen, die für das Unternehmen und ggf. den Wirtschaftsprüfer wichtig sind. In die
             Dokumentation können nach dem Download unternehmensspezifische Grafiken und Inhalte jederzeit eingepflegt
             und bearbeitet werden.</p>

@@ -25,9 +25,9 @@ export default function Matrix_Layout({children,}: Readonly<{
                         area="Wesentlichkeitsmatrix"
                         setShowLex={setShowLex}
                         helpText={isVSME ?
-                                <div>Hinweis: Der VSME gibt keine konkreten Schwellenwerte vor. <br/>
+                                <div>Hinweis: Der VS gibt keine konkreten Schwellenwerte vor. <br/>
                                     Die Wesentlichkeitsmatrix dient hier aktuell zur Themenpriorisierung. <br/>
-                                    Eine Besonderheit im VSME stellt das Falls-zutreffend Prinzip (if-applicable)
+                                    Eine Besonderheit im VS stellt das Falls-zutreffend Prinzip (if-applicable)
                                     dar. <br/>
                                     Hierbei müssen Unternehmen gekennzeichnete, spezifische Datenpunkte nur berichten, <br/>
                                     wenn sie diese für zutreffend halten. <br/>

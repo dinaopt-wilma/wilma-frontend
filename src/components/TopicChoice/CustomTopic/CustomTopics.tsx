@@ -18,6 +18,7 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
     const [customTopics, setCustomTopics] = useState<full_topic[]>([]);
     const [taken, setTaken] = useState<string[]>([]);
     const [message, setMessage] = useState<string>("");
+    const customTopicOrder = ["E", "S", "G"];
 
     const areaOptions = [
         {value: "E", label: "Environment (E)"},
@@ -26,11 +27,11 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
     ];
 
     useEffect(() => {
-        setCustomTopics(topics.filter((topic) =>
+        setCustomTopics(sortCustomTopics(topics.filter((topic) =>
                 /^[ESG]-ET\d+$/.test(topic.Topic.code)
-        ));
+        )));
         setTakenNames();
-    }, []);
+    }, [topics]);
 
     useEffect(() => {
         setTakenNames();
@@ -48,6 +49,17 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
         });
 
         setTaken(topicNames);
+    }
+
+    function sortCustomTopics(topicList: full_topic[]) {
+        return [...topicList].sort((a, b) => {
+            const aOrder = customTopicOrder.indexOf(a.Topic.code.charAt(0));
+            const bOrder = customTopicOrder.indexOf(b.Topic.code.charAt(0));
+
+            if (aOrder !== bOrder) return aOrder - bOrder;
+
+            return a.Topic.code.localeCompare(b.Topic.code, "de", {sensitivity: "base"});
+        });
     }
 
     async function handleDelete(topic: full_topic, user_id: string) {
@@ -73,7 +85,7 @@ export const CustomTopics = ({topics, setTopics}: CustomTopicsProps) => {
             name: input
         }, keycloak.token ?? '');
         setTopics([...topics, newTopic]);
-        setCustomTopics([...customTopics, newTopic]);
+        setCustomTopics(sortCustomTopics([...customTopics, newTopic]));
         setArea("E");
         setInput("");
     }

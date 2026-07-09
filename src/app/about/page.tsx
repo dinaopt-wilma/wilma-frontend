@@ -22,7 +22,7 @@ export default function About() {
                         Relevanz der einzelnen Nachhaltigkeitsthemen für das Unternehmen zu bewerten. Mit Einführung der
                         European Sustainability Reporting Standards (ESRS) ist die doppelte Wesentlichkeitsanalyse zum
                         Pflichtbestandteil geworden. Auch im Rahmen der freiwilligen Nachhaltigkeitsberichterstattung
-                        (z. B. VSME) ist die Durchführung einer Wesentlichkeitsanalyse lohnenswert.
+                        (z. B. VS) ist die Durchführung einer Wesentlichkeitsanalyse lohnenswert.
                     </p>
                     <p>
                         Dieses Tool garantiert keine Rechtssicherheit. Eine Absprache mit Ihrem Wirtschaftsprüfer ist
@@ -37,7 +37,7 @@ export default function About() {
                         <span className="first-letter-highlight">
                             W
                         </span>
-                        esentlichkeit: Die Basis des Tools bilden, die im ESRS oder im VSME aufgeführten Themen. Ein
+                        esentlichkeit: Die Basis des Tools bilden, die im ESRS oder im VS aufgeführten Themen. Ein
                         ESG-Thema wird dann wesentlich und berichtspflichtig, wenn mindestens einer der beiden
                         Perspektiven Inside-Out oder Outside-In erfüllt ist.
                     </p>
