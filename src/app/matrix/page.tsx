@@ -219,6 +219,14 @@ export default function MatrixView() {
                                 data={traces}
                                 // @ts-ignore
                                 layout={layout}
+                                config={{
+                                    displayModeBar: true,
+                                    modeBarButtons: [["toImage"]],
+                                    toImageButtonOptions: {
+                                        format: "png",
+                                        filename: "wesentlichkeitsmatrix",
+                                    },
+                                }}
                         />
                     </div>
                     <div className="sidebar">
@@ -255,18 +263,24 @@ export default function MatrixView() {
                                 </>
                         ) : (
                                 <>
-                                    <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "15px" }}>
+                                    <div style={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: "8px",
+                                        marginBottom: "15px"
+                                    }}>
                                         <input
                                                 type="checkbox"
                                                 id="vsme-threshold-toggle"
                                                 checked={!!threshold.is_enabled}
                                                 onChange={handleThresholdChange("is_enabled")}
-                                                style={{ width: "16px", height: "16px", cursor: "pointer" }}
+                                                style={{width: "16px", height: "16px", cursor: "pointer"}}
                                         />
-                                        <label htmlFor="vsme-threshold-toggle" style={{ cursor: "pointer", fontWeight: "bold", margin: 0 }}>
+                                        <label htmlFor="vsme-threshold-toggle"
+                                               style={{cursor: "pointer", fontWeight: "bold", margin: 0}}>
                                             Schwellenwert für VSME anwenden
                                         </label>
-                                        <Help message="Im VSME ist ein Schwellenwert nicht zwingend vorgegeben. Hier können Sie ihn optional aktivieren." />
+                                        <Help message="Im VSME ist ein Schwellenwert nicht zwingend vorgegeben. Hier können Sie ihn optional aktivieren."/>
                                     </div>
 
                                     {threshold.is_enabled ? (
