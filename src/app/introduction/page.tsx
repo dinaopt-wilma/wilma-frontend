@@ -7,11 +7,24 @@ import IntroductionDetails from "@/components/IntroductionDetails/IntroductionDe
 import FAQ from "@/components/FAQ/FAQ";
 
 export default function Introduction() {
+    const CasestudyViewer = () => (
+            <div className="casestudy-viewer">
+                <iframe
+                        src="/docs/Casestudy.pdf"
+                        title="Casestudy PDF"
+                        className="casestudy-viewer-frame"
+                />
+            </div>
+    );
 
     const tabItems: TabItem[] = [
         {
             label: "Anleitung",
             item: <IntroductionDetails/>
+        },
+        {
+            label: "Casestudy",
+            item: <CasestudyViewer/>
         },
         {
             label: "Roadmap",

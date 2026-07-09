@@ -64,8 +64,8 @@ export const VSMEView = ({topics, setTopics, updateTopic}: VSMEViewProps) => {
                             }
                     />
                 </div>
-                <span>Das Basismodul des VSME ist ein freiwilliger Berichtsrahmen für KMU und enthält Mindestanforderungen. Zu den Themen des Basismoduls können Sie weitere Informationen eingeben.
-                <br/>Hinweis: Bitte beachten Sie, dass die übergreifenden Inhalte des VSME hier nicht aufgeführt werden.</span>
+                <span>Das Basismodul des VS ist ein freiwilliger Berichtsrahmen für KMU und enthält Mindestanforderungen. Zu den Themen des Basismoduls können Sie weitere Informationen eingeben.
+                <br/>Hinweis: Bitte beachten Sie, dass die übergreifenden Inhalte des VS hier nicht aufgeführt werden.</span>
                 {showBase && (
                         <ul>
                             {renderTopics(baseTopics)}
@@ -85,12 +85,12 @@ export const VSMEView = ({topics, setTopics, updateTopic}: VSMEViewProps) => {
                                         }
                                 />
                             </div>
-                            <span>Das umfassende Modul des VSME bietet vertiefende Inhalte. Diese Themen können optional übersprungen werden, indem sie mit dem &quot;
+                            <span>Das umfassende Modul des VS bietet vertiefende Inhalte. Diese Themen können optional übersprungen werden, indem sie mit dem &quot;
                                 <FontAwesomeIcon
                                         icon={faXmark}/>&quot; entfernt werden.
                                         Entfernte Themen können jederzeit mit einem Klick auf das &quot;<FontAwesomeIcon
                                         icon={faCheck}/>&quot; wiederhergestellt werden.
-                                        <br/>Hinweis: Bitte beachten Sie, dass die übergreifenden Inhalte des VSME hier nicht aufgeführt werden.
+                                        <br/>Hinweis: Bitte beachten Sie, dass die übergreifenden Inhalte des VS hier nicht aufgeführt werden.
                                     </span>
                             {showExtra && (
                                     <ul>

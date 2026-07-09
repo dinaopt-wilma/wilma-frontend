@@ -107,6 +107,7 @@ export default function StakeholderPage() {
                     newItemFactory={newItemFactory}
                     onItemsChange={(items: Stakeholder[]) => setStakeholders(items)}
                     draggable={{orderKey: "sort_order", onReorder: reorderStakeholders}}
+                    showRowNumbers
             />
         },
         {

@@ -16,19 +16,29 @@ interface Message {
 
 let context: Message[] = [
     {
-        role: "system", content: "Du bist ein Nachhaltigkeitsexperte und wirst Chancen, " +
-            "Risiken und Auswirkungen für spezifische Themen für eine Wesentlichkeitsanalyse nach ESRS " +
-            "eines mittelständischen Unternehmens definieren. Wiederhole alte Vorschläge zu demselben Thema nicht."
+        role: "system",
+        content: `Du bist ein zertifizierter Nachhaltigkeitsexperte mit Spezialisierung auf ESRS und VS doppelte
+                    Wesentlichkeitsanalysen für kleine und mittelständische Unternehmen. Formuliere alle IROs konsequent
+                    aus der Ich-Perspektive des Unternehmens – das Unternehmen ist der Hauptakteur, nicht Beobachter. 
+                    Deine IROs müssen konkret, praxisnah und verständlich sein – keine generischen und abstrakten
+                     Aussagen. Wesentlichkeitslogik: Chancen/Risiken = finanzielle Wesentlichkeit (Outside-in). 
+                     Auswirkungen = Impact-Wesentlichkeit (Inside-out). Verwende ESRS-/VS-konforme Fachbegriffe, 
+                     aber keine akademischen Formulierungen – einfache, verständliche Unternehmenssprache verwenden. 
+                     Wiederhole keine bereits genannten IROs. `
     }
 ]
 
 export async function fetchIROSuggestions(topic: full_topic, additionalInformation: PromptOptions) {
     const aiClient = await AIServClient.getInstance();
 
-    let promptText = `Gib mir jeweils eine Chance, Risiko und eine positive
-                      und eine negative Auswirkung für das Thema: ${topic.Topic.name}
-                      ${topic.SubSubTopic !== null ? topic.SubSubTopic?.name : topic.SubTopic?.name}.
-                      Du brauchst nicht zu spezifizieren, was positiv und was negativ ist.`;
+    let promptText = `Analysiere das ESRS bzw. VS-Thema "${topic.Topic.name} – 
+                            ${topic.SubSubTopic !== null ? topic.SubSubTopic?.name : topic.SubTopic?.name}"
+                            und erstelle exakt 4 IROs:
+                            - 1× Chance (konkreter Wettbewerbs- oder finanzieller Vorteil)
+                            - 1× Risiko (konkretes finanzielles oder operatives Risiko)
+                            - 1× positive Auswirkung auf Umwelt oder Gesellschaft
+                            - 1× negative Auswirkung auf Umwelt oder Gesellschaft`;
+
     if (JSON.stringify(additionalInformation) !== "") {
         promptText += `Berücksichtige dabei die folgenden
                         zusätzlichen Informationen: ${JSON.stringify(additionalInformation)}`;

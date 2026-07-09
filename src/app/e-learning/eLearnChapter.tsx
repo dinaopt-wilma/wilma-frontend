@@ -62,17 +62,17 @@ export const chaptersData: Chapter[] = [
             },
             {
                 id: "page-2-3",
-                title: "VSME",
+                title: "VS (Voluntary Standard)",
                 content: (<Chapter2_3/>)
             },
             {
                 id: "page-2-4",
-                title: "VSME Basismodul Themenschwerpunkte",
+                title: "VS Basismodul Themenschwerpunkte",
                 content: (<Chapter2_4/>)
             },
             {
                 id: "page-2-5",
-                title: "VSME Umfassendes Modul Themenschwerpunkte",
+                title: "VS Umfassendes Modul Themenschwerpunkte",
                 content: (<Chapter2_5/>)
             },
         ]

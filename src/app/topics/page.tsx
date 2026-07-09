@@ -6,8 +6,8 @@ import {TypeChoicePopup} from "@/components/TopicChoice/TypeChoicePopup";
 
 const TopicMapping = {
     "ESRS": "ESRS",
-    "VSME_BASE": "VSME - Basis",
-    "VSME_EXTRA": "VSME - Basis und umfassend",
+    "VSME_BASE": "VS - Basis",
+    "VSME_EXTRA": "VS - Basis und umfassend",
     "VSME_CUSTOM": "",
 }
 
