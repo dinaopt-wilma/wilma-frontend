@@ -21,9 +21,11 @@ export async function updateStrategyPoint(pointId: number, point: StrategyPoint,
 }
 
 export async function getSmartGoal(jwt: string): Promise<Result<SmartGoal>> {
-    return apiRequest<SmartGoal>(`${API_URL}smart-goals/`, jwt, {
+    const res = await apiRequest<SmartGoal[]>(`${API_URL}smart-goals/`, jwt, {
         method: 'GET',
     });
+    if (!res.ok) return res;
+    return {ok: true, data: res.data?.[0] ?? {} as SmartGoal};
 }
 
 export async function updateSmartGoal(smartGoal: SmartGoal, jwt: string): Promise<Result<SmartGoal>> {

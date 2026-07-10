@@ -23,12 +23,12 @@ export default function Introduction() {
             item: <IntroductionDetails/>
         },
         {
-            label: "Casestudy",
-            item: <CasestudyViewer/>
-        },
-        {
             label: "Roadmap",
             item: <Roadmap/>
+        },
+        {
+            label: "Case Study",
+            item: <CasestudyViewer/>
         },
         {
             label: "FAQ",

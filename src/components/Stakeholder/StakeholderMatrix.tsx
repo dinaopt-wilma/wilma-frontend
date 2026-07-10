@@ -101,7 +101,7 @@ const StakeholderMatrix = ({stakeholders = []}: { stakeholders: Stakeholder[] })
             type: 'scatter',
             name,
             marker: {color},
-            textfont: {color: '#000', size: 12},
+            textfont: {size: 12},
             customdata: stakeholders.map(s => [s.type, s.interest, s.impact]),
             hovertemplate: '<b>%{customdata[0]}</b><br>Interesse: %{customdata[1]}<br>Einfluss: %{customdata[2]}<extra></extra>'
         };

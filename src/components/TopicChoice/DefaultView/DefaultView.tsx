@@ -126,11 +126,11 @@ export const DefaultView = ({topics, setTopics, updateTopic}: DefaultViewProps) 
                 </div>
                 <div className={"results-container"}>
                     <div className={"results"}>
-                        <DataState status={progressStatus} onRetry={reloadProgress}>
-                            {progressStatus === 'ready' && progress ? (
-                                    <ProgressBar current={progress.current} total={progress.total}/>
-                            ) : null}
-                        </DataState>
+                        {progress ? (
+                                <ProgressBar current={progress.current} total={progress.total}/>
+                        ) : (
+                                <DataState status={progressStatus} onRetry={reloadProgress}/>
+                        )}
                         <ChoiceList topics={topics} setTopics={setTopics}/>
                     </div>
                 </div>
