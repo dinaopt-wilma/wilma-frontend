@@ -126,7 +126,7 @@ export const ChoiceList = (props: any) => {
                             className="search-input"
                     />
                 </div>
-                <div className="overflow-auto grow">
+                <div className="choice-list-scroll overflow-auto grow">
                     <ul>
                         {getFilteredTopics().map((item: full_topic, index: number) => {
                             let cur_topic: sub_topic | sub_sub_topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic;
@@ -152,7 +152,10 @@ export const ChoiceList = (props: any) => {
                 <ConfirmationDialogue
                         isOpen={isDialogueOpen}
                         message="Dies wird alle Ihre Themenauswahlen, IROs und IRO Bewertungen löschen. Möchten Sie fortfahren?"
-                        onConfirm={resetAllChoices}
+                        onConfirm={() => {
+                            setIsDialogueOpen(false);
+                            resetAllChoices();
+                        }}
                         onCancel={() => setIsDialogueOpen(false)}
                 />
             </div>

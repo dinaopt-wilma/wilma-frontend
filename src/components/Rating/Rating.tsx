@@ -62,12 +62,12 @@ export const Rating = ({currentProgress, setCurrentProgress, totalProgress, setT
 
     const currentIros = useMemo(
             () => (data?.iros ?? []).filter(iro => iro.topic?.Topic.code.startsWith(area)),
-            [data, area]
+            [data?.iros, area]
     );
 
     const currentTopics = useMemo(
             () => (data?.topics ?? []).filter(topic => topic.Topic.code.startsWith(area)),
-            [data, area]
+            [data?.topics, area]
     );
 
     useEffect(() => {

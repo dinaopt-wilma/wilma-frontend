@@ -5,7 +5,7 @@ import type {AsyncStatus} from "@/hooks/useAsyncData";
 interface DataStateProps {
     status: AsyncStatus;
     onRetry: () => void;
-    children: React.ReactNode;
+    children?: React.ReactNode;
 }
 
 export function DataState({status, onRetry, children}: DataStateProps) {
