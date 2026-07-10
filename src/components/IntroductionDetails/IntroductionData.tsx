@@ -96,7 +96,7 @@ export const steps = [
             Outside-In-Perspektiven auf einer Skala von 1 bis 5 festlegen. Die Auswahl der Schwellenwerte muss dabei von
             den Unternehmen zwingend in den vorgegebenen Kommentarfeldern begründet werden. Themen, die außerhalb der
             definierten Schwellenwerte liegen, gelten als berichtspflichtig. Die Matrix visualisiert die zentralen
-            Ergebnisse der Bewertung. Zusätzlich kann die innerhalb der Matrix Darstellung gefiltert werden, sodass
+            Ergebnisse der Bewertung. Zusätzlich kann die Darstellung innerhalb der Matrix gefiltert werden, sodass
             einzelne Kategorien (E, S oder G) ein- oder ausgeblendet werden können. Zudem gibt es die Möglichkeit eine
             Detailliste aufzurufen. Es ist empfehlenswert, die Ergebnisse der doppelten
             Wesentlichkeitsanalyse zu überprüfen und zu validieren.
