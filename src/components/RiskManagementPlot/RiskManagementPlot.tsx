@@ -165,6 +165,11 @@ export default function RiskManagementPlot() {
         return lines.join('<br>');
     };
 
+    const getBubbleLabel = (name: string) => {
+        const match = name.match(/\(([^)]+)\)/);
+        return match ? match[1].trim() : name;
+    };
+
     const plotData = [
         {
             x: filteredRisks?.map(r => r.risk_probability) || [],
@@ -172,9 +177,12 @@ export default function RiskManagementPlot() {
             mode: 'markers+text',
             type: 'scatter',
             name: 'Risiken',
+            text: filteredRisks?.map(r => getBubbleLabel(r.topic_name)) || [],
+            textposition: 'top center',
+            textfont: {size: 12},
+            cliponaxis: false,
             customdata: filteredRisks?.map(r =>
                     `<b>${r.topic_name}</b><br>${wrapText(r.iro_text, 50)}`) || [],
-            textposition: 'top',
             marker: {
                 color: filteredRisks?.map(r => getMarkerColor(r)) || black,
             },
@@ -224,4 +232,3 @@ export default function RiskManagementPlot() {
             </div>
     )
 }
-
