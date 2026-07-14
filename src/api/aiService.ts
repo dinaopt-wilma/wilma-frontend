@@ -31,7 +31,7 @@ let context: Message[] = [
                 Jede IRO ist so formuliert, dass die Logik und der Inhalt für Außenstehende aus anderen Branchen nachvollziehbar bleibt.
                 Zu jeder IRO wird ausschließlich die reine Formulierung geliefert – kein vorangestelltes Themen-Label wie „(E4 Biologische Vielfalt und Ökosysteme, …):", keine Angabe der Wesentlichkeitsdimension (weder „finanzielle Wesentlichkeit" noch „Impact-Wesentlichkeit") und kein Label wie „Chance", „Risiko" oder „Auswirkung" vor der Formulierung.
                 Länge und Ton: Jede IRO umfasst ein bis maximal zwei Sätze. Orientiere dich in Detailgrad, Länge und Sprachstil eng an den unten stehenden Formulierungsbeispielen. Keine ausufernden Aufzählungen, keine Aneinanderreihung mehrerer Wirkmechanismen, keine Kennzahlen.
-                 
+                Wiederhole alte Vorschläge zu demselben Thema nicht. 
                 Formulierungsbeispiele
                 Die folgenden Beispiele zeigen den erwarteten Stil, Detailgrad und Umfang. Die Themen-Kennzeichnung in Klammern dient hier nur zur Orientierung und darf im Output nicht erscheinen:
                  
