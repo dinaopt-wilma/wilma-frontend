@@ -1,13 +1,17 @@
 'use client'
 
 import "@/components/PDCA/PDCA.css"
-import {useEffect, useState} from "react";
+import {useState} from "react";
 import Modal from "@/components/Modal/Modal";
 import TextareaAutosize from "react-textarea-autosize";
 import {PDCAEntry, PDCAPhase} from "@/types/pdca";
 import {getPDCA, updatePDCA} from "@/api/sustainability/pdca";
 import {keycloak} from "@/auth/keycloak";
 import {Help} from "@/components/Help/Help";
+import {useApiCall} from "@/hooks/useApiCall";
+import {useToast} from "@/providers/ToastProvider";
+import {useAsyncData} from "@/hooks/useAsyncData";
+import {DataState} from "@/components/DataState/DataState";
 
 const phaseLabel: Record<PDCAPhase, string> = {
     [PDCAPhase.PLAN]: 'Plan',
@@ -24,20 +28,17 @@ const phaseHelp: Record<PDCAPhase, string> = {
 }
 
 export default function PDCA() {
-    const [entries, setEntries] = useState<PDCAEntry[]>([])
     const [modal, setModal] = useState<{ open: boolean; phase: PDCAPhase | null; text: string }>({
         open: false,
         phase: null,
         text: '',
     })
-    const [error, setError] = useState<string | null>(null)
-
-    useEffect(() => {
-        getPDCA(keycloak.token ?? '').then(setEntries);
-    }, []);
+    const call = useApiCall();
+    const {showError} = useToast();
+    const {status, data: entries, setData: setEntries, reload} = useAsyncData(() => getPDCA(keycloak.token ?? ''));
 
     function openModal(phase: PDCAPhase) {
-        const existing = entries.find(e => e.phase === phase);
+        const existing = entries?.find(e => e.sector === phase);
         setModal({open: true, phase: phase, text: existing?.text ?? ''});
     }
 
@@ -47,16 +48,21 @@ export default function PDCA() {
 
     async function handleSubmit() {
         if (!modal.phase) return;
-        const existing = entries.find(e => e.phase === modal.phase);
+        const existing = entries?.find(e => e.sector === modal.phase);
         if (!existing) {
-            setError('Es ist ein Fehler aufgetreten. Speichern nicht möglich!');
+            showError('Speichern nicht möglich – Eintrag nicht gefunden.');
             return;
         }
         const entry: PDCAEntry = {...existing, text: modal.text};
 
-        const saved = await updatePDCA(entry, keycloak.token ?? '');
-        setEntries(prev => prev.map(e => e.phase === modal.phase ? saved : e));
+        const res = await call(() => updatePDCA(entry, keycloak.token ?? ''), 'PDCA speichern');
+        if (!res.ok) return;
+        setEntries(prev => (prev ?? []).map(e => e.sector === modal.phase ? res.data : e));
         closeModal();
+    }
+
+    if (status !== 'ready' || !entries) {
+        return <DataState status={status} onRetry={reload}>{null}</DataState>;
     }
 
     return (
@@ -69,8 +75,6 @@ export default function PDCA() {
                     </h2>
                     <br/>
                     <p>Klicken Sie auf einen Bereich, um Ihre Gedanken festzuhalten.</p>
-
-                    {error && <p className="pdca-error">{error}</p>}
                 </div>
                 <svg
                         style={{display: 'block', width: '100%', height: 'auto'}}
@@ -128,7 +132,7 @@ export default function PDCA() {
                 </svg>
 
                 {modal.phase && (
-                        <Modal isOpen={modal.open} onClose={handleSubmit} title={phaseLabel[modal.phase]}>
+                        <Modal isOpen={modal.open} onClose={closeModal} title={phaseLabel[modal.phase]}>
                             <p>{phaseHelp[modal.phase]}</p>
                             <TextareaAutosize
                                     className="pdca-modal-textarea"

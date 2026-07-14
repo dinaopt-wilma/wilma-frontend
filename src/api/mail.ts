@@ -1,10 +1,11 @@
 'use server'
-import {UseFetch} from "@/api/util/fetchWrapper";
+import {apiRequest} from "@/api/util/fetchWrapper";
+import type {Result} from "@/types/apiResult";
 
 const API_URL: string | undefined = process.env.API_URL
 
-export async function sendmail(mail: mail, jwt: string) {
-    return await UseFetch(API_URL + 'mail/send', jwt, {
+export async function sendmail(mail: mail, jwt: string): Promise<Result<void>> {
+    return apiRequest<void>(API_URL + 'mail/send', jwt, {
         method: 'POST',
         body: JSON.stringify(mail),
     });

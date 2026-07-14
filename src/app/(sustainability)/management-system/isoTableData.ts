@@ -3,7 +3,7 @@ export const isoTableData = [
         "name": "Umwelt",
         "points": [
             {
-                "standard": "DIN EN ISO 14001:2015-11",
+                "standard": "DIN EN ISO 14001:2026-06",
                 "description": "Umweltmanagementsysteme"
             },
             {

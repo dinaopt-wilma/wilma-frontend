@@ -6,15 +6,18 @@ import {Layout, Shape} from "plotly.js";
 import "@/components/RiskManagementPlot/RiskManagementPlot.css"
 import Plot from "@/components/Plot";
 import {useColors} from "@/providers/ColorProvider";
+import {useApiCall} from "@/hooks/useApiCall";
 
 export default function RiskManagementPlot() {
     const [risks, setRisks] = useState<RiskDetail[]>([]);
-    const [error, setError] = useState<string>();
     const {green, blue, red, black, gray} = useColors();
+    const call = useApiCall();
 
     useEffect(() => {
-        getRiskDetails(keycloak.token ?? '').then((resRisks) => setRisks(resRisks)).catch(() => setError("Fehler beim laden der Matrix"));
-    }, []);
+        call(() => getRiskDetails(keycloak.token ?? ''), 'Risikomatrix laden').then(res => {
+            if (res.ok) setRisks(res.data);
+        });
+    }, [call]);
 
 
     const MATRIX = [
@@ -78,30 +81,30 @@ export default function RiskManagementPlot() {
             const color = getMatrixColor(col, row);
             const x = col * 20;
             const y = row;
-            shapes.push(createRect(x, x + 20, y, y + 1, color,0.6));
+            shapes.push(createRect(x, x + 20, y, y + 1, color, 0.6));
         }
     }
 
     for (let row = 0; row < 5; row++) {
         const color = getMatrixColor(-1, row);
-        shapes.push(createRect(-20, 0, row, row + 1, color,0.2));
+        shapes.push(createRect(-20, 0, row, row + 1, color, 0.2));
     }
 
     for (let row = 0; row < 5; row++) {
         const color = getMatrixColor(5, row);
-        shapes.push(createRect(100, 120, row, row + 1, color,0.2));
+        shapes.push(createRect(100, 120, row, row + 1, color, 0.2));
     }
 
     for (let col = -1; col < 6; col++) {
         const color = getMatrixColor(col, 5);
         const x = col * 20;
-        shapes.push(createRect(x, x + 20, 5, 6, color,0.2));
+        shapes.push(createRect(x, x + 20, 5, 6, color, 0.2));
     }
 
     for (let col = -1; col < 6; col++) {
         const color = getMatrixColor(col, -1);
         const x = col * 20;
-        shapes.push(createRect(x, x + 20, -1, 0, color,0.2));
+        shapes.push(createRect(x, x + 20, -1, 0, color, 0.2));
     }
 
     const layout: Partial<Layout> = {
@@ -162,6 +165,11 @@ export default function RiskManagementPlot() {
         return lines.join('<br>');
     };
 
+    const getBubbleLabel = (name: string) => {
+        const match = name.match(/\(([^)]+)\)/);
+        return match ? match[1].trim() : name;
+    };
+
     const plotData = [
         {
             x: filteredRisks?.map(r => r.risk_probability) || [],
@@ -169,9 +177,12 @@ export default function RiskManagementPlot() {
             mode: 'markers+text',
             type: 'scatter',
             name: 'Risiken',
+            text: filteredRisks?.map(r => getBubbleLabel(r.topic_name)) || [],
+            textposition: 'top center',
+            textfont: {size: 12},
+            cliponaxis: false,
             customdata: filteredRisks?.map(r =>
                     `<b>${r.topic_name}</b><br>${wrapText(r.iro_text, 50)}`) || [],
-            textposition: 'top',
             marker: {
                 color: filteredRisks?.map(r => getMarkerColor(r)) || black,
             },
@@ -179,16 +190,21 @@ export default function RiskManagementPlot() {
         }
     ];
 
-    if (error) {
-        return (
-                <div className={"loading-state"}>{error}</div>
-        )
-    }
-
     return (
             <div className={"risk-plot-component container"}>
                 <div className={"risk-plot-wrapper"}>
-                    <Plot data={plotData as any} layout={layout}/>
+                    <Plot
+                            data={plotData as any}
+                            layout={layout}
+                            config={{
+                                displayModeBar: true,
+                                modeBarButtons: [["toImage"]],
+                                toImageButtonOptions: {
+                                    format: "png",
+                                    filename: "risikomatrix",
+                                },
+                            }}
+                    />
                 </div>
 
                 <div className={"risk-plot-sidebar"}>
@@ -216,4 +232,3 @@ export default function RiskManagementPlot() {
             </div>
     )
 }
-

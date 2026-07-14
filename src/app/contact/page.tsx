@@ -5,12 +5,14 @@ import {Footer} from "@/components/Footer/Footer";
 import {keycloak} from "@/auth/keycloak";
 import "@/app/contact/styles.css"
 import {Header} from "@/components/Header/Header";
+import {useApiCall} from "@/hooks/useApiCall";
 
 export default function Contact() {
     const [mail, setMail] = useState({name: '', sender: '', subject: '', body: ''});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [message, setMessage] = useState('');
     const [error, setError] = useState(false);
+    const call = useApiCall();
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
@@ -31,8 +33,10 @@ export default function Contact() {
 
         if (validationErrors.length > 0) {
             setMessage(validationErrors.join('\n'));
+            setError(true);
             setTimeout(() => {
                 setMessage('');
+                setError(false);
             }, 4000);
             return;
         }
@@ -40,18 +44,17 @@ export default function Contact() {
         setIsSubmitting(true);
         setMessage('');
 
-        try {
-            await sendmail(mail, keycloak.token ?? '');
-            setError(false);
-            setMessage('Nachricht erfolgreich gesendet');
-            setMail({name: '', sender: '', subject: '', body: ''});
-        } catch (error) {
-            console.error(error);
+        const res = await call(() => sendmail(mail, keycloak.token ?? ''), 'Nachricht senden');
+        setIsSubmitting(false);
+
+        if (!res.ok) {
             setError(true);
-            setMessage('Fehler beim Senden der Nachricht');
-        } finally {
-            setIsSubmitting(false);
+            return;
         }
+
+        setError(false);
+        setMessage('Nachricht erfolgreich gesendet');
+        setMail({name: '', sender: '', subject: '', body: ''});
 
         setTimeout(() => {
             setMessage('');

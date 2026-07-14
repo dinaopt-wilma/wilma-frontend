@@ -52,7 +52,7 @@ export class LexServClient {
         const connect = async (): Promise<void> => {
             try {
                 console.log('Attempting to connect to RabbitMQ...');
-                this.connection = await amqp.connect(process.env.RABBITMQ_URL!);
+                this.connection = await amqp.connect(process.env.RABBITMQ_URL!, {timeout: 5000});
                 this.channel = await this.connection.createChannel();
 
                 // use Direct Reply-to pseudo-queue

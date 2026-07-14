@@ -8,11 +8,13 @@ import {keycloak} from "@/auth/keycloak";
 import {resetThreshold} from "@/api/matrix";
 import {full_topic, sub_sub_topic, sub_topic} from "@/types/topic";
 import {compareTopicCodes} from "@/util/sort";
+import {useApiCall} from "@/hooks/useApiCall";
 
 export const ChoiceList = (props: any) => {
     const [sortedTopics, setSortedTopics] = useState<full_topic[]>([]);
     const [isDialogueOpen, setIsDialogueOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
+    const call = useApiCall();
 
     useEffect(() => {
         sortTopics();
@@ -70,7 +72,9 @@ export const ChoiceList = (props: any) => {
             updated.supply_chain = null;
         }
 
-        await putFullTopic(updated, keycloak.token ?? '')
+        const res = await call(() => putFullTopic(updated, keycloak.token ?? ''), 'Auswahl zurücksetzen');
+        if (!res.ok) return;
+
         const newList = props.topics.map((item: full_topic) => {
             if (item.id === topic.id) {
                 return updated;
@@ -95,7 +99,8 @@ export const ChoiceList = (props: any) => {
 
         for (const topic of props.topics) {
             if (topic.SubTopic === null && topic.SubSubTopic === null) { // custom topics don't have subtopics
-                await deleteTopic(topic.id, keycloak.token ?? '');
+                const res = await call(() => deleteTopic(topic.id, keycloak.token ?? ''), 'Thema löschen');
+                if (!res.ok) continue;
                 newList = newList.filter((item: full_topic) => item.id !== topic.id);
                 continue;
             }
@@ -103,8 +108,8 @@ export const ChoiceList = (props: any) => {
         }
 
         props.setTopics(newList);
-        await deleteAllIROs(keycloak.token ?? '');
-        await resetThreshold(keycloak.token ?? '');
+        await call(() => deleteAllIROs(keycloak.token ?? ''), 'IROs löschen');
+        await call(() => resetThreshold(keycloak.token ?? ''), 'Schwellenwert zurücksetzen');
     }
 
     if (sortedTopics === null) return null;
@@ -121,7 +126,7 @@ export const ChoiceList = (props: any) => {
                             className="search-input"
                     />
                 </div>
-                <div className="overflow-auto grow">
+                <div className="choice-list-scroll overflow-auto grow">
                     <ul>
                         {getFilteredTopics().map((item: full_topic, index: number) => {
                             let cur_topic: sub_topic | sub_sub_topic = item.SubSubTopic !== null ? item.SubSubTopic : item.SubTopic;
@@ -147,7 +152,10 @@ export const ChoiceList = (props: any) => {
                 <ConfirmationDialogue
                         isOpen={isDialogueOpen}
                         message="Dies wird alle Ihre Themenauswahlen, IROs und IRO Bewertungen löschen. Möchten Sie fortfahren?"
-                        onConfirm={resetAllChoices}
+                        onConfirm={() => {
+                            setIsDialogueOpen(false);
+                            resetAllChoices();
+                        }}
                         onCancel={() => setIsDialogueOpen(false)}
                 />
             </div>

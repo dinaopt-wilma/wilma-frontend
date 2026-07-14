@@ -19,7 +19,8 @@ export class AIServClient {
     private replyQueue: string = '';
     private responseHandlers: Map<string, (response: AIResponse) => void> = new Map();
 
-    private constructor() {}
+    private constructor() {
+    }
 
     public static async getInstance(): Promise<AIServClient> {
         if (!AIServClient.instance) {
@@ -39,7 +40,7 @@ export class AIServClient {
         const connect = async (): Promise<void> => {
             try {
                 console.log('Attempting to connect to RabbitMQ...');
-                this.connection = await amqp.connect(process.env.RABBITMQ_URL!);
+                this.connection = await amqp.connect(process.env.RABBITMQ_URL!, {timeout: 5000});
                 this.channel = await this.connection.createChannel();
 
                 this.replyQueue = 'amq.rabbitmq.reply-to';
@@ -90,25 +91,39 @@ export class AIServClient {
         }, 3000);
     }
 
-    public async sendPrompt(messages: AIMessage[]): Promise<AIResponse> {
+    public async sendPrompt(messages: AIMessage[], timeoutMs = 120000): Promise<AIResponse> {
         if (!this.channel) {
             throw new Error('RabbitMQ channel not initialized');
         }
 
         const correlationId = uuidv4();
 
-        return new Promise((resolve) => {
-            this.responseHandlers.set(correlationId, resolve);
+        return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => {
+                this.responseHandlers.delete(correlationId);
+                reject(new Error('Timeout waiting for AI response'));
+            }, timeoutMs);
 
-            this.channel!.sendToQueue(
-                'ai_prompts',
-                Buffer.from(JSON.stringify(messages)),
-                {
-                    correlationId: correlationId,
-                    replyTo: this.replyQueue,
-                    persistent: true
-                }
-            );
+            this.responseHandlers.set(correlationId, (response) => {
+                clearTimeout(timer);
+                resolve(response);
+            });
+
+            try {
+                this.channel!.sendToQueue(
+                    'ai_prompts',
+                    Buffer.from(JSON.stringify(messages)),
+                    {
+                        correlationId: correlationId,
+                        replyTo: this.replyQueue,
+                        persistent: true
+                    }
+                );
+            } catch (err) {
+                clearTimeout(timer);
+                this.responseHandlers.delete(correlationId);
+                reject(err);
+            }
         });
     }
 

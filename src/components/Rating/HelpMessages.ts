@@ -9,7 +9,7 @@ export const helpMessages = {
         "Produkte und Dienstleistungen sowie durch seine Geschäftsbeziehungen.",
     "Eintrittswahrscheinlichkeit": "Die Eintrittswahrscheinlichkeit ist die Wahrscheinlichkeit, mit der bestimmte Risiken, Chancen oder " +
         "Auswirkungen, die mit der Nachhaltigkeit eines Unternehmens verbunden sind, eintreten können.",
-    "Finanzielle Wesentlichekeit": "Nachhaltigkeitsaspekte sind aus finanzieller Sicht wesentlich, wenn sie Risiken oder " +
+    "Finanzielle Wesentlichkeit": "Nachhaltigkeitsaspekte sind aus finanzieller Sicht wesentlich, wenn sie Risiken oder " +
         "Chancen mit sich bringen, die sich kurz-, mittel- oder langfristig auf die Finanzlage, die Ertragslage, die " +
         "Zahlungsströme, den Zugang zu Finanzmitteln oder die Kapitalkosten des Unternehmens auswirken (oder nach " +
         "vernünftigem Ermessen davon ausgegangen werden kann).",

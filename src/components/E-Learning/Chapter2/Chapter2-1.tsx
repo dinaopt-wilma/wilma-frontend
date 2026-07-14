@@ -17,7 +17,7 @@ export default function Chapter2_1() {
                                 Grundlage bzw. Unterstützung siehe Themenkataloge, z.B.:
                                 <ul className="e-learning-list">
                                     <li>ESRS (European Sustainability Reporting Standards)</li>
-                                    <li>VSME (Voluntary Sustainability Reporting Standard for SMEs)</li>
+                                    <li>VS (Voluntary Standard)</li>
                                 </ul>
                             </li>
                             <li>Beachtung von branchen- und unternehmensspezifischen Themen</li>

@@ -6,16 +6,20 @@ import NavButtons from "@/components/NavButtons/NavButtons";
 import {getChosenType} from "@/api/topics";
 import {keycloak} from "@/auth/keycloak";
 import {TopicType} from "@/types/topic";
+import {useApiCall} from "@/hooks/useApiCall";
 
 export default function Matrix_Layout({children,}: Readonly<{
     children: React.ReactNode;
 }>) {
     const [showLex, setShowLex] = useState<boolean>(false);
     const [isVSME, setIsVSME] = useState<boolean>(false);
+    const call = useApiCall();
 
     useEffect(() => {
-        getChosenType(keycloak.token ?? '').then(r => setIsVSME(r.type !== TopicType.ESRS));
-    }, []);
+        call(() => getChosenType(keycloak.token ?? ''), 'Themenart laden').then(res => {
+            if (res.ok) setIsVSME(res.data.type !== TopicType.ESRS);
+        });
+    }, [call]);
 
     return (
             <div className="layout-container">
@@ -25,11 +29,12 @@ export default function Matrix_Layout({children,}: Readonly<{
                         area="Wesentlichkeitsmatrix"
                         setShowLex={setShowLex}
                         helpText={isVSME ?
-                                <div>Hinweis: Der VSME gibt keine konkreten Schwellenwerte vor. <br/>
+                                <div>Hinweis: Der VS gibt keine konkreten Schwellenwerte vor. <br/>
                                     Die Wesentlichkeitsmatrix dient hier aktuell zur Themenpriorisierung. <br/>
-                                    Eine Besonderheit im VSME stellt das Falls-zutreffend Prinzip (if-applicable)
+                                    Eine Besonderheit im VS stellt das Falls-zutreffend Prinzip (if-applicable)
                                     dar. <br/>
-                                    Hierbei müssen Unternehmen gekennzeichnete, spezifische Datenpunkte nur berichten, <br/>
+                                    Hierbei müssen Unternehmen gekennzeichnete, spezifische Datenpunkte nur
+                                    berichten, <br/>
                                     wenn sie diese für zutreffend halten. <br/>
                                     Das Ergebnis der Wesentlichkeitsanalyse
                                     kann dabei als Entscheidungsbasis dienen. <br/>
