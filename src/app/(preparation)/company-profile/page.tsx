@@ -21,6 +21,19 @@ export default function CompanyProfilePage() {
 
     const {status, data, reload} = useAsyncData(() => getCompanyProfile(keycloak.token ?? ''));
 
+    const normalizeFieldValue = (field: FieldConfig | undefined, value: string): string | number => {
+        if (field?.type !== 'number') {
+            return value;
+        }
+
+        let processedValue = Number(value) || 0;
+
+        if (processedValue < 0) processedValue = 0;
+        if (processedValue > 2147483647) processedValue = 2147483647;
+
+        return processedValue;
+    };
+
     useEffect(() => {
         if (data) {
             setCompanyProfile(data);
