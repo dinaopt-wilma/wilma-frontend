@@ -30,7 +30,7 @@ export default function OutlookKPIs() {
     return (
             <div className={"outlook-kpis-component"}>
                 <h2>Ausblick KPIs <Help
-                        message={"Es werden KPIs exemplarisch und in vereinfachter Art und Weise aufgeführt. Besonderheiten wie z.B. das „if-applicable“-Prinzip im VSME werden nicht weiter erläutert."}/>
+                        message={"Es werden KPIs exemplarisch und in vereinfachter Art und Weise aufgeführt. Besonderheiten wie z.B. das „if-applicable“-Prinzip im VS werden nicht weiter erläutert."}/>
                 </h2>
 
                 <p><b>Warum sind KPIs wichtig?</b></p>

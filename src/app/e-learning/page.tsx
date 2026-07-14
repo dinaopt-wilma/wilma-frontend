@@ -12,6 +12,7 @@ import {keycloak} from "@/auth/keycloak";
 import QuizQuestion from "@/components/E-Learning/Quiz/QuizQuestion";
 import QuizResult from "@/components/E-Learning/Quiz/QuizResult";
 import {chaptersData} from "@/app/e-learning/eLearnChapter";
+import {useApiCall} from "@/hooks/useApiCall";
 
 
 export default function ELearning() {
@@ -21,6 +22,7 @@ export default function ELearning() {
             new Set([chaptersData[0].id])
     );
     const [quiz, setQuiz] = useState<QuestionRead[]>();
+    const call = useApiCall();
 
     const handleAnswered = useCallback((questionId: number, answerId: number) => {
         setQuiz(prev => prev?.map(q =>
@@ -31,11 +33,13 @@ export default function ELearning() {
     }, []);
 
     const handleReset = useCallback(() => {
-        getELearningQuestions(keycloak.token ?? "").then((questions) => {
-            setQuiz(questions);
-            setCurrentPageIndex(0);
+        call(() => getELearningQuestions(keycloak.token ?? ""), 'Quiz laden').then((res) => {
+            if (res.ok) {
+                setQuiz(res.data);
+                setCurrentPageIndex(0);
+            }
         });
-    }, []);
+    }, [call]);
 
     const chapters = useMemo<Chapter[]>(() => {
         return chaptersData.map(chap => {
@@ -59,13 +63,10 @@ export default function ELearning() {
     }, [quiz, handleAnswered]);
 
     useEffect(() => {
-        const loadQuiz = async () => {
-            return await getELearningQuestions(keycloak.token ?? "");
-        }
-        loadQuiz().then((questions) => {
-            setQuiz(questions)
+        call(() => getELearningQuestions(keycloak.token ?? ""), 'Quiz laden').then((res) => {
+            if (res.ok) setQuiz(res.data);
         });
-    }, []);
+    }, [call]);
 
     const toggleChapter = (chapId: string) => {
         setExpandedChapters(prev => {

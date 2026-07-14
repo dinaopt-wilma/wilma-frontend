@@ -114,6 +114,13 @@
     height: 100%;
 }
 
+.row-number-cell {
+    width: 56px;
+    text-align: center;
+    vertical-align: middle;
+    font-variant-numeric: tabular-nums;
+}
+
 .trash-cell button:hover {
     color: var(--wilma-red);
 

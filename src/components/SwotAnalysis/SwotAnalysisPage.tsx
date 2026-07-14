@@ -1,5 +1,5 @@
 import "@/components/SwotAnalysis/SwotAnalysis.css"
-import React, {useEffect, useState} from "react";
+import React, {useState} from "react";
 import {
     createSwotAnalysisPoint,
     deleteSwotAnalysisPoint,
@@ -9,27 +9,17 @@ import {
 import {keycloak} from "@/auth/keycloak";
 import SwotCell from "@/components/SwotAnalysis/SwotCell";
 import {SwotStrategyType, SwotAnalysisPoint} from "@/types/preparation/swotAnalysisPoint";
+import {useApiCall} from "@/hooks/useApiCall";
+import {useAsyncData} from "@/hooks/useAsyncData";
+import {DataState} from "@/components/DataState/DataState";
 
 export default function SwotAnalysisPage() {
     const [isEditing, setIsEditing] = useState<boolean>(false);
-    const [items, setItems] = useState<SwotAnalysisPoint[]>();
-    const [error, setError] = useState<string>();
+    const call = useApiCall();
 
     const token = keycloak.token ?? '';
 
-    const fetchData = async () => {
-        try {
-            const resData = await getAllSwotAnalysisPoints(token);
-            setItems(resData);
-            setError(undefined);
-        } catch (e) {
-            setError("Error while fetching data.")
-        }
-    }
-
-    useEffect(() => {
-        fetchData();
-    }, []);
+    const {status, data: items, setData: setItems, reload} = useAsyncData(() => getAllSwotAnalysisPoints(token));
 
     const handleDone = () => {
         setIsEditing(false);
@@ -39,12 +29,8 @@ export default function SwotAnalysisPage() {
         setIsEditing(true);
     }
 
-    if (!items || error) {
-        return (
-                <div className="loading-state">
-                    {error ? "" + {error} : "Lade SWOT-Analyse..."}
-                </div>
-        )
+    if (status !== 'ready' || !items) {
+        return <DataState status={status} onRetry={reload}>{null}</DataState>;
     }
 
     const getItemsForType = (type: SwotStrategyType) => {
@@ -65,11 +51,12 @@ export default function SwotAnalysisPage() {
 
     const onItemDelete = async (selected: SwotAnalysisPoint) => {
         if (!selected.id) {
-            setError("Fehler beim löschen eines Punktes.")
             return;
         }
 
-        await deleteSwotAnalysisPoint(selected.id, token).catch((err) => setError(err));
+        const res = await call(() => deleteSwotAnalysisPoint(selected.id!, token), 'SWOT-Punkt löschen');
+        if (!res.ok) return;
+
         const updatedItems = items.filter((item) => item.id !== selected.id);
         setItems(updatedItems);
     };
@@ -80,19 +67,16 @@ export default function SwotAnalysisPage() {
             strategy_type: strategyType
         }
 
-        const resItem = await createSwotAnalysisPoint(newItem, token);
+        const resItem = await call(() => createSwotAnalysisPoint(newItem, token), 'SWOT-Punkt hinzufügen');
+        if (!resItem.ok) return;
 
-        if (resItem.id) {
-            setItems((prev) => [...prev!, resItem])
-        }
+        setItems((prev) => [...prev!, resItem.data])
     };
 
     const onBlur = async (item: SwotAnalysisPoint) => {
         if (item.id) {
-            const res = await updateSwotAnalysisPoint(item.id, item, token);
-            if (!res) {
-                setError("Fehler beim aktualisieren des Eintrages.")
-            }
+            const res = await call(() => updateSwotAnalysisPoint(item.id!, item, token), 'SWOT-Punkt speichern');
+            if (!res.ok) return;
         }
     }
 

@@ -11,6 +11,8 @@ interface GraphData {
     layout: any;
 }
 
+type NumberedStakeholder = Stakeholder & { rowNumber: number };
+
 const StakeholderMatrix = ({stakeholders = []}: { stakeholders: Stakeholder[] }) => {
     const [graphData, setGraphData] = useState<GraphData | null>(null);
     const {red, green, blue} = useColors();
@@ -21,7 +23,12 @@ const StakeholderMatrix = ({stakeholders = []}: { stakeholders: Stakeholder[] })
             return;
         }
 
-        const jitteredAll = calculateJitteredData(stakeholders, 'interest', 'impact');
+        const numberedStakeholders: NumberedStakeholder[] = stakeholders.map((stakeholder, index) => ({
+            ...stakeholder,
+            rowNumber: index + 1
+        }));
+
+        const jitteredAll = calculateJitteredData(numberedStakeholders, 'interest', 'impact');
 
         const internalStakeholders = jitteredAll.filter(s => s.category === StakeholderCategory.INTERNAL);
         const externalStakeholders = jitteredAll.filter(s => s.category === StakeholderCategory.EXTERNAL);
@@ -88,14 +95,15 @@ const StakeholderMatrix = ({stakeholders = []}: { stakeholders: Stakeholder[] })
         return {
             x: stakeholders.map(s => s.x_jittered),
             y: stakeholders.map(s => s.y_jittered),
-            text: stakeholders.map(s => s.type),
-            mode: 'markers',
+            text: stakeholders.map(s => String(s.rowNumber)),
+            mode: 'markers+text',
             textposition: 'top center',
             type: 'scatter',
             name,
             marker: {color},
-            customdata: stakeholders.map(s => [s.interest, s.impact]),
-            hovertemplate: '<b>%{text}</b><br>Interesse: %{customdata[0]}<br>Einfluss: %{customdata[1]}<extra></extra>'
+            textfont: {size: 12},
+            customdata: stakeholders.map(s => [s.type, s.interest, s.impact]),
+            hovertemplate: '<b>%{customdata[0]}</b><br>Interesse: %{customdata[1]}<br>Einfluss: %{customdata[2]}<extra></extra>'
         };
     };
 
@@ -118,7 +126,18 @@ const StakeholderMatrix = ({stakeholders = []}: { stakeholders: Stakeholder[] })
 
     return (
             <div className="border rounded-lg shadow-md w-full">
-                <Plot data={graphData.data} layout={graphData.layout}/>
+                <Plot
+                        data={graphData.data}
+                        layout={graphData.layout}
+                        config={{
+                            displayModeBar: true,
+                            modeBarButtons: [["toImage"]],
+                            toImageButtonOptions: {
+                                format: "png",
+                                filename: "stakeholdermatrix",
+                            },
+                        }}
+                />
             </div>
     );
 };

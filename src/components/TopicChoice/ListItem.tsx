@@ -7,6 +7,7 @@ import Link from "next/link";
 import {Help} from "@/components/Help/Help";
 import {full_topic, TopicType} from "@/types/topic";
 import "./ListItem.css";
+import TextareaAutosize from "react-textarea-autosize";
 
 type ListItemProps = {
     item: full_topic;
@@ -100,8 +101,8 @@ export const ListItem: React.FC<ListItemProps> = ({
 
                 <div className={"flex-spacer"}/>
 
-                <input
-                        type="text"
+                <TextareaAutosize
+                        maxRows={2}
                         value={supplyChain}
                         placeholder="Hinweis Wertschöpfungskette"
                         className="w-full"
@@ -112,8 +113,8 @@ export const ListItem: React.FC<ListItemProps> = ({
                         }}
                 />
 
-                <input
-                        type="text"
+                <TextareaAutosize
+                        maxRows={2}
                         value={comment}
                         placeholder="Begründung"
                         className="w-full mt-2 mb-5"

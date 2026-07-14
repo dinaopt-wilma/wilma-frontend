@@ -41,7 +41,7 @@ export default function FurtherProcedureComponent() {
                     <ul>
                         <li>Unternehmen ist berichtspflichtig im Sinne der CSRD</li>
                         <li>Unternehmen berichtet freiwillig nach ESRS Set1</li>
-                        <li>Unternehmen berichtet freiwillig im Sinne der VSME</li>
+                        <li>Unternehmen berichtet freiwillig im Sinne des VS</li>
                     </ul>
                     {/*
                         <p>
@@ -69,7 +69,7 @@ export default function FurtherProcedureComponent() {
 
                 <div className={"further-procedure-block"}>
                     <p>
-                        Zudem hat die European Financial Reporting Advisory Group (EFRAG) ein VSME digital Template
+                        Zudem hat die European Financial Reporting Advisory Group (EFRAG) ein VS digital Template
                         (Excel basiert, Deutsch verfügbar) für die Erfassung der Daten und Kennzahlen
                         veröffentlicht. Eine aktuelle Version kann auf den Seiten der EFRAG kostenlos
                         heruntergeladen werden.

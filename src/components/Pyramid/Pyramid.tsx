@@ -8,6 +8,7 @@ import type {Pyramid} from "@/types/sustainability/pyramid";
 import {PyramidSection, translatePyramidSection} from "@/types/sustainability/pyramid";
 import {getPyramid, updatePyramid} from "@/api/sustainability/pyramid";
 import {keycloak} from "@/auth/keycloak";
+import {useApiCall} from "@/hooks/useApiCall";
 
 const sectionHelp: Record<PyramidSection, string> = {
     [PyramidSection.MISSION_STATEMENT]: "Setzt sich aus Mission (Warum existieren wir?), Vision (Wo wollen wir hin?) und Werten (Wie wollen wir zusammenarbeiten und handeln?) zusammen.",
@@ -29,12 +30,15 @@ export default function Pyramid() {
         text: '',
     })
     const [error, setError] = useState<string | null>(null)
+    const call = useApiCall();
 
     useEffect(() => {
-        getPyramid(keycloak.token ?? '')
-                .then(setEntries)
-                .catch(() => setError('Fehler beim Laden der Daten.'));
-    }, []);
+        call(() => getPyramid(keycloak.token ?? ''), 'Pyramide laden').then(res => {
+            if (res.ok) {
+                setEntries(res.data);
+            }
+        });
+    }, [call]);
 
     useEffect(() => {
         const svg = svgRef.current;
@@ -61,15 +65,14 @@ export default function Pyramid() {
             setError('Eintrag wurde nicht gefunden.');
             return;
         }
-        try {
-            const updated: Pyramid = {...existing, text: modal.text};
-            const saved = await updatePyramid(updated, keycloak.token ?? '');
-            setEntries(prev => prev.map(e => e.section === modal.section ? saved : e));
+        const updated: Pyramid = {...existing, text: modal.text};
+        const res = await call(() => updatePyramid(updated, keycloak.token ?? ''), 'Pyramide speichern');
+        if (!res.ok) {
             closeModal();
-        } catch {
-            closeModal();
-            setError('Fehler beim Speichern. Bitte versuche es erneut.');
+            return;
         }
+        setEntries(prev => prev.map(e => e.section === modal.section ? res.data : e));
+        closeModal();
     }
 
     return (

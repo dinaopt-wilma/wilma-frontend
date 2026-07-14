@@ -362,14 +362,14 @@ export default function MatrixDetailList({data, level, onClose}: MatrixDetailLis
                                                         <input type="checkbox"
                                                                checked={typeFilter.includes(TopicType.VSME_BASE)}
                                                                onChange={() => toggleTypeFilter(TopicType.VSME_BASE)}/>
-                                                        <span>VSME Basis</span>
+                                                        <span>VS Basis</span>
                                                     </label>
                                                     {level === TopicType.VSME_EXTRA && (
                                                             <label className="filter-checkbox">
                                                                 <input type="checkbox"
                                                                        checked={typeFilter.includes(TopicType.VSME_EXTRA)}
                                                                        onChange={() => toggleTypeFilter(TopicType.VSME_EXTRA)}/>
-                                                                <span>VSME Umfassend</span>
+                                                                <span>VS Umfassend</span>
                                                             </label>
                                                     )}
                                                     <label className="filter-checkbox">

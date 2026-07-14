@@ -48,12 +48,13 @@ export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSu
     }, [visible]);
 
     useEffect(() => {
-        if (!promptOptionsOpen) {
+        if (!promptOptionsOpen && visible) {
             updateSuggestions();
         }
     }, [promptOptionsOpen]);
 
     async function updateSuggestions() {
+        if (topic === null) return;
         if (abortControllerRef.current) {
             abortControllerRef.current.abort();
         }

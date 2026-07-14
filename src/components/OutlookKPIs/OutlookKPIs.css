@@ -1,6 +1,7 @@
 .outlook-kpis-component {
     width: 70%;
     margin: 25px auto 0;
+    overflow-y: auto;
 }
 
 .outlook-kpis-info-text {

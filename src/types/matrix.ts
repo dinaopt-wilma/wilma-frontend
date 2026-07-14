@@ -6,6 +6,7 @@ export type threshold = {
     inside_out_threshold_reason: string;
     outside_in_threshold_reason: string;
     remark: string;
+    is_enabled?: boolean;
 };
 
 export type matrixRow = {

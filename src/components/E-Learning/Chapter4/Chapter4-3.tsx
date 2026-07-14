@@ -8,7 +8,7 @@ export default function Chapter4_3() {
                     </li>
                     <li>Dieser wird von den Unternehmen individuell definiert und muss begründet werden</li>
                     <li>
-                        Beim VSME findet der Schwellenwert keine Anwendung
+                        Beim VS findet der Schwellenwert keine Anwendung, man kann ihn sich nur freiwillig einblenden
 
                         <ul className="e-learning-list">
                             <li>Die Wesentlichkeitsmatrix dient zur Themen Priorisierung</li>

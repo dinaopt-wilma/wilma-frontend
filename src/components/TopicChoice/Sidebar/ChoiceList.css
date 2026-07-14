@@ -26,9 +26,14 @@
     opacity: 0.9;
 }
 
+.choice-list-scroll {
+    width: 100%;
+}
+
 .choice-list li {
     cursor: pointer;
     margin: 10px;
+    text-align: left;
 }
 
 .search-container {

@@ -11,23 +11,32 @@ import NavButtons from "@/components/NavButtons/NavButtons";
 import TabMenu, {TabItem} from "@/components/TabMenu/TabMenu";
 import Pyramid from "@/components/Pyramid/Pyramid";
 import BSC from "@/components/BalancedScorecard/BSC";
+import {useApiCall} from "@/hooks/useApiCall";
+import {useAsyncData} from "@/hooks/useAsyncData";
+import {DataState} from "@/components/DataState/DataState";
 
 export default function Strategy() {
     const [strategyCategories, setStrategyCategories] = useState<StrategyCategory[]>();
-    const [loading, setLoading] = useState<boolean>(true);
     const [selectedCategory, setSelectedCategory] = useState<StrategyCategory>();
     const [editingSmartGoal, setEditingSmartGoal] = useState<SmartGoal>();
+    const call = useApiCall();
 
-    useEffect(() => {
-        Promise.all([
+    const {status, data, reload} = useAsyncData(async () => {
+        const [categoriesRes, goalRes] = await Promise.all([
             getStrategyCategories(keycloak.token ?? ''),
             getSmartGoal(keycloak.token ?? '')
-        ]).then(([categories, goal]) => {
-            setStrategyCategories(categories);
-            setEditingSmartGoal(goal);
-            setLoading(false);
-        });
-    }, []);
+        ]);
+        if (!categoriesRes.ok) return categoriesRes;
+        if (!goalRes.ok) return goalRes;
+        return {ok: true as const, data: {categories: categoriesRes.data, goal: goalRes.data}};
+    });
+
+    useEffect(() => {
+        if (data) {
+            setStrategyCategories(data.categories);
+            setEditingSmartGoal(data.goal);
+        }
+    }, [data]);
 
     useEffect(() => {
         if (strategyCategories && !selectedCategory) {
@@ -41,8 +50,8 @@ export default function Strategy() {
             is_done: !changedPoint.is_done
         };
 
-        const res = await updateStrategyPoint(updatedPoint.id, updatedPoint, keycloak.token ?? '');
-        if (!res) return;
+        const res = await call(() => updateStrategyPoint(updatedPoint.id, updatedPoint, keycloak.token ?? ''), 'Strategiepunkt speichern');
+        if (!res.ok) return;
 
         setStrategyCategories(prevCategories => {
             if (!prevCategories) return [];
@@ -86,11 +95,7 @@ export default function Strategy() {
             };
             setEditingSmartGoal(updatedGoal);
 
-            try {
-                await updateSmartGoal(updatedGoal, keycloak.token ?? '');
-            } catch (error) {
-                console.error('Error saving smart goal:', error);
-            }
+            await call(() => updateSmartGoal(updatedGoal, keycloak.token ?? ''), 'SMART-Ziel speichern');
         }
     }
 
@@ -139,14 +144,6 @@ export default function Strategy() {
         );
     }
 
-    if (!strategyCategories || loading) {
-        return (
-                <>
-                    <div className={"loading-state"}>Loading...</div>
-                </>
-        );
-    }
-
     const renderTapBodyItem = () => {
         return selectedCategory?.strategy_points?.map((point) => (
                 <div key={point.id} className={"point"}>
@@ -181,7 +178,7 @@ export default function Strategy() {
         return (
                 <ul>
                     {
-                        strategyCategories.map((category) => (
+                        strategyCategories?.map((category) => (
                                 <li
                                         key={category.id}
                                         className={selectedCategory?.id === category.id ? "selected-category-item" : "category-item"}
@@ -223,16 +220,22 @@ export default function Strategy() {
         );
     }
 
-    const tabs: TabItem[] = [
-        {label: "Checkliste", item: renderChecklistContent()},
-        {label: "Pyramide", item: <Pyramid/>},
-        {label: "BSC", item: <BSC/>},
-        {label: "SMART-Ziele", item: renderSmartTable()}
-    ]
+    const renderContent = () => {
+        const tabs: TabItem[] = [
+            {label: "Checkliste", item: renderChecklistContent()},
+            {label: "Pyramide", item: <Pyramid/>},
+            {label: "BSC", item: <BSC/>},
+            {label: "SMART-Ziele", item: renderSmartTable()}
+        ]
+
+        return <TabMenu tabs={tabs}/>;
+    }
 
     return (
             <div className={"strategy-page"}>
-                <TabMenu tabs={tabs}/>
+                <DataState status={status} onRetry={reload}>
+                    {status === 'ready' && strategyCategories ? renderContent() : null}
+                </DataState>
 
                 <div className="nav-section">
                     <NavButtons prevUrl={"/results"} nextUrl={"/risk-management"}/>

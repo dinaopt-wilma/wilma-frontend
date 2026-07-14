@@ -10,18 +10,20 @@ import {Header} from "@/components/Header/Header";
 import confetti from "canvas-confetti";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faYoutube} from "@fortawesome/free-brands-svg-icons";
+import {useApiCall} from "@/hooks/useApiCall";
 
 export default function Home() {
     const [currentProgress, setCurrentProgress] = useState<number>(0);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const prepVideoLink = "https://youtu.be/9XVL56rVsLE";
     const analysisVideoLink = "https://youtu.be/ayVBZ1yPyvE";
+    const call = useApiCall();
 
     useEffect(() => {
-        getProgress("total", keycloak.token ?? '').then((r) => {
-            setCurrentProgress(r.current - 1);
+        call(() => getProgress("total", keycloak.token ?? ''), 'Fortschritt laden').then((res) => {
+            if (res.ok) setCurrentProgress(res.data.current - 1);
         });
-    }, []);
+    }, [call]);
 
     const steps = [
         {

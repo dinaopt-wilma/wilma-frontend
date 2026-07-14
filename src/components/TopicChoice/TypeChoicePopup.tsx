@@ -30,8 +30,8 @@ export const TypeChoicePopup = () => {
                     {step === 1 ? (
                             <ConfirmationDialogue
                                     isOpen={showPopup}
-                                    message={"Möchten Sie nach ESRS oder VSME berichten?"}
-                                    confirmText={"VSME"}
+                                    message={"Möchten Sie nach ESRS oder VS berichten?"}
+                                    confirmText={"VS"}
                                     cancelText={"ESRS"}
                                     onConfirm={() => {
                                         handleReportingChoice(TopicType.VSME_BASE);
