@@ -41,19 +41,6 @@ export default function CompanyProfilePage() {
         }
     }, [data]);
 
-    const normalizeFieldValue = (field: FieldConfig | undefined, value: string): string | number => {
-        if (field?.type !== 'number') {
-            return value;
-        }
-
-        let processedValue = Number(value) || 0;
-
-        if (processedValue < 0) processedValue = 0;
-        if (processedValue > 2147483647) processedValue = 2147483647;
-
-        return processedValue;
-    };
-
     const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const {name, value} = e.target;
         const field = companyProfileFields.find(f => f.name === name);
