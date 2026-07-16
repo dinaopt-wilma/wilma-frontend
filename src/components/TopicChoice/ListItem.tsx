@@ -33,8 +33,7 @@ export const ListItem: React.FC<ListItemProps> = ({
     const [helpMessage, setHelpMessage] = useState<React.ReactElement<any> | null>(null);
 
     useEffect(() => {
-        if (item.type === TopicType.ESRS)
-            fetchHelpMessage().then(setHelpMessage);
+        fetchHelpMessage().then(setHelpMessage);
     }, []);
 
     const fetchHelpMessage = async (): Promise<React.ReactElement<any> | null> => {
@@ -54,9 +53,6 @@ export const ListItem: React.FC<ListItemProps> = ({
             return (
                     <div className="whitespace-pre-line">
                         {helpResponse.payload.definition}
-                        <br/>
-                        <br/>
-                        Quelle: {helpResponse.payload.source}
                     </div>
             );
         }
