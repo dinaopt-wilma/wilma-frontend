@@ -17,6 +17,7 @@ export default function Home() {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const prepVideoLink = "https://youtu.be/9XVL56rVsLE";
     const analysisVideoLink = "https://youtu.be/ayVBZ1yPyvE";
+    const sustainVideoLink = "https://youtu.be/n6eFvm-MAVE";
     const call = useApiCall();
 
     useEffect(() => {
@@ -192,7 +193,16 @@ export default function Home() {
                             </div>
                         </div>
 
-                        <h3>3. Nachhaltigkeitssteuerung (optional)</h3>
+                        <h3 className="step-heading-with-link">
+                            <span>3. Nachhaltigkeitssteuerung (optional)</span>
+                            <a
+                                    target="_blank"
+                                    href={sustainVideoLink}
+                                    className="video-link"
+                            >
+                                <FontAwesomeIcon icon={faYoutube}/>
+                            </a>
+                        </h3>
                         <div className={"step-container"}>
 
                             <div>
