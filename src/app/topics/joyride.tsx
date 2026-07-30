@@ -14,7 +14,7 @@ export const topicsJoyride = {
             target: '.topic-tree',
             content: (
                     <div>
-                        Hier werden alle der ESRS AR16 Themen aufgelistet. <br/>
+                        Hier werden alle der ESRS Themen aufgelistet. <br/>
                         Diese sind jeweils in eigene Spalten nach E, S und G unterteilt und können durch einen
                         Klick auf den Pfeil aufgeklappt werden. Nutzen Sie die jeweiligen Symbole,
                         um die Themen zu identifizieren. <br/>
@@ -50,7 +50,7 @@ export const topicsJoyride = {
             target: '#method-choice-list',
             content: (
                     <div>
-                        In der Listen-Ansicht werden Ihnen die Themen der AR16 des ESRS sortiert nach den Bereichen
+                        In der Listen-Ansicht werden Ihnen die Themen des ESRS sortiert nach den Bereichen
                         Environment, Social und Governance angezeigt. Die wesentlichen Themen können mit einem Häkchen
                         akzeptiert werden und mit einem Kreuzchen aussortiert werden. Sie können jederzeit in die
                         Voting-Ansicht und auch wieder zurück in die Listen-Ansicht wechseln.
@@ -61,7 +61,7 @@ export const topicsJoyride = {
             target: '#method-choice-voting',
             content: (
                     <div>
-                        In der Voting-Ansicht werden Ihnen fünf zufällig ausgewählte Themen der AR16 des ESRS aus den
+                        In der Voting-Ansicht werden Ihnen fünf zufällig ausgewählte Themen des ESRS aus den
                         Bereichen Environment, Social und Governance angezeigt. Zusätzlich zum Häkchen und Kreuzchen
                         haben Sie die Möglichkeit, das Thema mit einem Fragezeichen zu markieren. Dieses Thema wird
                         zunächst in den Hintergrund gestellt und zu einem späteren Zeitpunkt wieder angezeigt. Die

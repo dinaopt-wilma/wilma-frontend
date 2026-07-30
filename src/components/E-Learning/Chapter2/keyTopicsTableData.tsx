@@ -8,9 +8,9 @@ export function getESRSKeyTopicsTableData(green: string, blue: string, red: stri
             items: [
                 {header: "ESRS E1", description: "Klimawandel"},
                 {header: "ESRS E2", description: "Umweltverschmutzung"},
-                {header: "ESRS E3", description: "Wasser- & Meeresressourcen"},
+                {header: "ESRS E3", description: "Wasser"},
                 {header: "ESRS E4", description: "Biologische Vielfalt & Ökosysteme"},
-                {header: "ESRS E5", description: "Ressourcennutzung & Kreislaufwirtschaft"},
+                {header: "ESRS E5", description: "Kreislaufwirtschaft und Ressourcennutzung"},
             ]
         },
         {
@@ -27,7 +27,7 @@ export function getESRSKeyTopicsTableData(green: string, blue: string, red: stri
             title: "Governance (G)",
             color: blue,
             items: [
-                {header: "ESRS G1", description: "Geschäftsgebaren"}
+                {header: "ESRS G1", description: "Unternehmensführung und Geschäftspraktiken"}
             ]
         }
     ];
@@ -97,14 +97,14 @@ export function getVSMEFullKeyTopicsTableData(green: string, blue: string, red: 
             items: [
                 {header: "C5: Weitere (allgemeine) Merkmale der Belegschaft"},
                 {header: "C6: Zusätzliche Informationen zur eigenen Belegschaft - Menschenrechtsrichtlinien und -prozesse"},
-                {header: "C7: Schwere Menschenrechtsvorfälle"}
+                {header: "C7: Menschenrechtsvorfälle"}
             ]
         },
         {
             title: "Governance (G)",
             color: blue,
             items: [
-                {header: "C8: Einnahmen aus bestimmten Sektoren und Ausschluss von EU-Referenzbenchmarks"},
+                {header: "C8: Einnahmen aus bestimmten Aktivitäten"},
                 {header: "C9: Geschlechterverteilungsverhältnis im Leitungsgremium"}
             ]
         }
