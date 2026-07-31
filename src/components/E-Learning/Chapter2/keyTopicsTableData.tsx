@@ -87,7 +87,7 @@ export function getVSMEFullKeyTopicsTableData(green: string, blue: string, red: 
             title: "Environment (E)",
             color: green,
             items: [
-                {header: "C3: Treibhausgasreduktionsziele und Klimawandel"},
+                {header: "C3: Treibhausgasreduktionsziele und Klimatransition"},
                 {header: "C4: Klimarisiken"}
             ]
         },
