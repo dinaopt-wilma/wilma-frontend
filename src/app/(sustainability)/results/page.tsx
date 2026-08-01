@@ -87,7 +87,7 @@ export default function ResultsPage() {
         {
             label: "Maßnahmenplan",
             item: <GenericEditTable title={<>Maßnahmenplan<Help
-                    message={"Dieser dynamische Maßnahmenplan zeigt die wesentlichen Themen aus Schritt 4 bzw. beim VS grundsätzlich alle Themen an."}/> </>}
+                    message={"Dieser dynamische Maßnahmenplan zeigt die wesentlichen Themen aus Schritt 4 bzw. beim VS grundsätzlich alle Themen des Basismoduls an."}/> </>}
                                     columns={essentialTopicColumns}
                                     api={essentialTopicApiFunctions}/>
         },
