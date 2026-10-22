@@ -1,7 +1,7 @@
 FROM node:22-alpine
 
 ENV API_URL='http://172.17.0.1:8000/'
-ENV KEYCLOAK_URL="https://keycloak.wilma.w-hs.de/"
+ENV KEYCLOAK_URL=""
 ENV KEYCLOAK_REALM="wilma"
 ENV KEYCLOAK_CLIENT_ID="wilma-frontend"
 ENV ENABLE_AUTH="1"

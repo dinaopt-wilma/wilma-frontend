@@ -246,7 +246,7 @@ export const IROView = ({
                 <div className={"iro-content"}>
                     <div className={"iro-list"}>
                         {currentIros.length > 0 ? (
-                                <div className={"w-[100%] pl-[55px] pr-[15px] pt-3 self-start overflow-auto"}>
+                                <div className={"w-full pl-[55px] pr-[15px] pt-3 self-start overflow-auto"}>
                                     {TYPES_ORDER.map(type => (
                                                     <div
                                                             key={type}

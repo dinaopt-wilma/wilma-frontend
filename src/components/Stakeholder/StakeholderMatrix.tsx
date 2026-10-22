@@ -4,7 +4,7 @@ import {Stakeholder, StakeholderCategory} from '@/types/preparation/stakeholder'
 import Plot from "@/components/Plot";
 import {calculateJitteredData} from "@/util/jitter";
 import {useColors} from "@/providers/ColorProvider";
-import type {PlotData} from 'plotly.js';
+import type {Data} from 'plotly.js';
 
 interface GraphData {
     data: any[];
@@ -107,7 +107,7 @@ const StakeholderMatrix = ({stakeholders = []}: { stakeholders: Stakeholder[] })
         };
     };
 
-    const createQuadrantLabelTrace = (): Partial<PlotData> => ({
+    const createQuadrantLabelTrace = (): Data => ({
         x: [2, 4, 2, 4],
         y: [2, 2, 4, 4],
         text: ['Überwachen', 'Informieren', 'Zufriedenstellen', 'Schlüsselfiguren'],

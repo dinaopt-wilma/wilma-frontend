@@ -1,8 +1,38 @@
 # Wilma
 
-This is Wilma frontend, ready to amaze!
+```
+__        ___ _
+\ \      / (_) |_ __ ___   __ _
+ \ \ /\ / /| | | '_ ` _ \ / _` |
+  \ V  V / | | | | | | | | (_| |
+   \_/\_/  |_|_|_| |_| |_|\__,_|
+```
 
-If you are looking for a hassle-free default setup, please consider looking at the bootstrap repository.
+This is Wilma, ready to welcome you!
+
+> **Maintenance status:** This repository is no longer actively maintained.
+
+Funded by the European Union and the State of North Rhine-Westphalia
+(EFRE/JTF NRW 2021–2027). See [Funding notice](#funding-notice) for details.
+
+Part of **Wilma**, a tool for conducting double materiality assessment and acting on
+the results. Wilma helps organisations identify the sustainability topics that
+matter most to them, in a participatory way, for ESRS reporting and voluntary
+reports according to the voluntary standard (VS) alike.
+
+This repo holds the web interface of Wilma, built with Next.js.
+
+If you just want to run Wilma, the [`bootstrap`](https://github.com/dinaopt/bootstrap) repo sets up the whole stack.
+
+## The Wilma stack
+
+| Repo | Purpose |
+|------|---------|
+| [`bootstrap`](https://github.com/dinaopt/bootstrap) | Automated setup of the whole stack — start here |
+| [`wilma`](https://github.com/dinaopt/wilma) | Web interface (this repo) |
+| [`wilma-backend`](https://github.com/dinaopt/wilma-backend) | API and data layer |
+| [`ai-service`](https://github.com/dinaopt/ai-service) | Optional AI assistance |
+| [`lexservice`](https://github.com/dinaopt/lexservice) | Lexicon and definition lookup |
 
 ## Getting Started (developers)
 
@@ -57,5 +87,41 @@ docker run -d -it --name wilma-frontend -p 3000:3000 wilma/frontend
 
 ...append any desired config with the `-e` flag.
 
+## Imprint, privacy policy and contact
+
+The footer (`src/components/Footer/Footer.tsx`) and the contact page
+(`src/app/contact/page.tsx`) link to the imprint, privacy policy and contact
+address of the Westphalian University of Applied Sciences, which operated the original instance. If you
+run your own instance, replace them with your own details.
+
 ## Package audits
-Last package audit was done on 19.02.2026 and reported 0 vulnerabilities.
+
+Last package audit (`npm audit`) was run on 20 October 2026 and reported 0 vulnerabilities.
+
+## Authors
+Wilma was developed at Westfälische Hochschule in the research project DiNaOpt4KMU by: 
+- Agnes Widera
+- Calvin Hünting
+- Yannik Knist
+
+## Licence
+
+Copyright © 2024–2027, Westfälische Hochschule; Neidenburger Straße 43,
+45897 Gelsenkirchen.
+
+Licensed under the EUPL, Version 1.2 or – as soon as approved by the European
+Commission – subsequent versions of the EUPL (the "Licence").
+
+## Funding notice
+
+<img src="docs/funding.png" alt="Kofinanziert von der Europäischen Union / Ministerium für Wirtschaft, Industrie, Klimaschutz und Energie des Landes Nordrhein-Westfalen" width="600">
+
+This research project is supported and co-funded by the European Union and the
+State of North Rhine-Westphalia through the "Regio.NRW – Transformation" funding
+programme under the EFRE/JTF Programme NRW 2021–2027 (funding reference
+EFRE-20600012).
+
+Dieses Forschungsprojekt wird im Rahmen des Förderprogramms „Regio.NRW –
+Transformation" des EFRE/JTF-Programms NRW 2021–2027 (Förderkennzeichen
+EFRE-20600012) von der Europäischen Union und dem Land Nordrhein-Westfalen
+unterstützt und kofinanziert.

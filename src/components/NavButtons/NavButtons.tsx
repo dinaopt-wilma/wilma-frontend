@@ -15,14 +15,14 @@ export default function NavButtons({prevUrl, nextUrl, disablePrevious, disableNe
             <div className="flex justify-center mb-2">
                 {!disablePrevious && (
                         <Link href={prevUrl}>
-                            <button className="font-semibold py-2 px-4 rounded w-[200px]">
+                            <button className="font-semibold py-2 px-4 rounded-sm w-[200px]">
                                 <FontAwesomeIcon icon={faBackwardStep}/> Vorheriger Schritt
                             </button>
                         </Link>
                 )}
                 {!disableNext && (
                 <Link href={nextUrl}>
-                    <button className="font-semibold py-2 px-4 rounded w-[200px]">
+                    <button className="font-semibold py-2 px-4 rounded-sm w-[200px]">
                         Nächster Schritt <FontAwesomeIcon icon={faForwardStep}/>
                     </button>
                 </Link>
