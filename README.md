@@ -10,7 +10,7 @@ __        ___ _
 
 This is Wilma, ready to welcome you!
 
-> **Maintenance status:** This repository is no longer actively maintained.
+> **Maintenance status:** This repository is no longer actively maintained. Last updated in October 2026.
 
 Funded by the European Union and the State of North Rhine-Westphalia
 (EFRE/JTF NRW 2021–2027). See [Funding notice](#funding-notice) for details.
@@ -99,7 +99,7 @@ run your own instance, replace them with your own details.
 Last package audit (`npm audit`) was run on 20 October 2026 and reported 0 vulnerabilities.
 
 ## Authors
-Wilma was developed at Westfälische Hochschule in the research project DiNaOpt4KMU by: 
+Wilma was developed at the Westphalian University of Applied Sciences in the research project DiNaOpt4KMU by: 
 - Agnes Widera
 - Calvin Hünting
 - Yannik Knist
