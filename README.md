@@ -1,4 +1,4 @@
-# Wilma
+# Wilma Frontend
 
 ```
 __        ___ _
@@ -6,11 +6,16 @@ __        ___ _
  \ \ /\ / /| | | '_ ` _ \ / _` |
   \ V  V / | | | | | | | | (_| |
    \_/\_/  |_|_|_| |_| |_|\__,_|
+ _____                _                 _
+|  ___| __ ___  _ __ | |_ ___ _ __   __| |
+| |_ | '__/ _ \| '_ \| __/ _ \ '_ \ / _` |
+|  _|| | | (_) | | | | ||  __/ | | | (_| |
+|_|  |_|  \___/|_| |_|\__\___|_| |_|\__,_|
 ```
 
 This is Wilma, ready to welcome you!
 
-> **Maintenance status:** This repository is no longer actively maintained. Last updated in October 2026.
+> **Maintenance status:** This repository is no longer actively maintained.
 
 Funded by the European Union and the State of North Rhine-Westphalia
 (EFRE/JTF NRW 2021–2027). See [Funding notice](#funding-notice) for details.
@@ -28,11 +33,11 @@ If you just want to run Wilma, the [`wilma-bootstrap`](https://github.com/dinaop
 
 | Repo | Purpose |
 |------|---------|
-| [`bootstrap`](https://github.com/dinaopt-wilma/bootstrap) | Automated setup of the whole stack — start here |
-| [`wilma`](https://github.com/dinaopt-wilma/wilma) | Web interface (this repo) |
+| [`bootstrap`](https://github.com/dinaopt-wilma/wilma-bootstrap) | Automated setup of the whole stack — start here |
+| [`wilma`](https://github.com/dinaopt-wilma/wilma-frontend) | Web interface (this repo) |
 | [`wilma-backend`](https://github.com/dinaopt-wilma/wilma-backend) | API and data layer |
-| [`ai-service`](https://github.com/dinaopt-wilma/ai-service) | Optional AI assistance |
-| [`lexservice`](https://github.com/dinaopt-wilma/lexservice) | Lexicon and definition lookup |
+| [`ai-service`](https://github.com/dinaopt-wilma/wilma-ai-service) | Optional AI assistance |
+| [`lexservice`](https://github.com/dinaopt-wilma/wilma-lexservice) | Lexicon and definition lookup |
 
 ## Getting Started (developers)
 
