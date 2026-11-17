@@ -191,7 +191,7 @@ export let RatingField = (props: {
                     props.iro.type.includes("Auswirkung") ? (
                             <div className="rating-section">
                                 <h3>Auswirkungswesentlichkeit</h3>
-                                <b>Art des IROs:</b>
+                                <b>Art der Auswirkung:</b>
                                 <div className="input-row">
                                     <div className="dropdown-container">
                                         <Dropdown
