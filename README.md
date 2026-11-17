@@ -22,7 +22,7 @@ reports according to the voluntary standard (VS) alike.
 
 This repo holds the web interface of Wilma, built with Next.js.
 
-If you just want to run Wilma, the [`bootstrap`](https://github.com/dinaopt/bootstrap) repo sets up the whole stack.
+If you just want to run Wilma, the [`wilma-bootstrap`](https://github.com/dinaopt-wilma/wilma-bootstrap) repo sets up the whole stack.
 
 ## The Wilma stack
 
