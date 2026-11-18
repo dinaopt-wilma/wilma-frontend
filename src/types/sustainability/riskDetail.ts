@@ -1,6 +1,7 @@
 type RiskDetail = {
     id: number;
     iro_id: number;
+    goals: string;
     measures: string;
     notes: string;
     is_active: boolean;

@@ -19,6 +19,7 @@ export default function riskManagement() {
         {key: "iro_text", header: "Risikobezeichnung ", type: "string", displayOnly: true},
         {key: "risk_impact", header: "Ausmaß ", type: "number", displayOnly: true},
         {key: "risk_probability", header: "Eintrittswahrscheinlichkeit ", type: "number", displayOnly: true},
+        {key: "goals", header: "Ziele", type: "string"},
         {key: "measures", header: "Geplante Maßnahmen", type: "string"},
         {key: "notes", header: "Notizen ", type: "string"},
     ]
