@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    turbopack: {}
+    turbopack: {},
+    poweredByHeader: false
 };
 
 export default nextConfig;
