@@ -48,11 +48,11 @@ export const chaptersData: Chapter[] = [
     },
     {
         id: "chap-2",
-        title: "Identifikation der wesentlichen Themen",
+        title: "Identifikation der relevanten Themen",
         pages: [
             {
                 id: "page-2-1",
-                title: "Identifikation der wesentlichen Themen",
+                title: "Identifikation der relevanten Themen",
                 content: (<Chapter2_1/>)
             },
             {

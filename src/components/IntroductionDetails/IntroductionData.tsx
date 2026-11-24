@@ -22,7 +22,7 @@ export const steps = [
             und frühzeitig einzutragen, da diese als Grundlage für die spätere Auswertung und Dokumentation dienen.</p>
     },
     {
-        name: "Schritt 1: Identifikation der wesentlichen Themen:",
+        name: "Schritt 1: Identifikation der relevanten Themen:",
         description: <p>In diesem Schritt geht es darum, herauszufinden, welche Nachhaltigkeitsthemen für das
             Unternehmen relevant und nicht relevant sind. Die Themen sind in drei Hauptkategorien unterteilt: Umwelt
             (E), Soziales (S) und Unternehmensführung (G). Zur Auswahl stehen zwei Ansichten: zum einen die
@@ -42,7 +42,7 @@ export const steps = [
             erscheinen fett, nicht relevante Themen sind durchgestrichen. Durch einen Klick auf eines der Themen
             erscheint das Thema erneut in der linken Themenliste, sodass eine nachträgliche Änderung ermöglicht wird.
             Nach Abschluss der Identifikation der
-            wesentlichen Themen besteht die Möglichkeit, eigene unternehmensspezifische Themen
+            relevanten Themen besteht die Möglichkeit, eigene unternehmensspezifische Themen
             hinzuzufügen.
             <br/> Hinweis VS: Hier können Sie zwischen dem Basismodul und dem umfassenden Modul wählen.
             Beide Optionen bieten das optionale hinzufügen von eigenen Themen. Beim umfassenden Modul können Themen

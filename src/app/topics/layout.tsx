@@ -19,13 +19,13 @@ export default function Topics_Layout({children,}: Readonly<{
                 <LexChat enabled={showLex} setShowLex={setShowLex}/>
                 <Header
                         step={1}
-                        area={"Identifikation der wesentlichen Themen"}
+                        area={"Identifikation der relevanten Themen"}
                         setShowLex={setShowLex}
                         helpText={
                             <div>
-                                Ein Thema ist wesentlich, wenn es finanzielle Chancen oder Risiken für das <br/>
-                                eigene Unternehmen birgt. Aber auch, wenn es große Auswirkungen auf die <br/>
-                                Gesellschaft und die Umwelt hat.
+                                Ein Thema ist relevant, wenn es finanzielle Chancen oder Risiken für das <br/>
+                                eigene Unternehmen bergen kann. Aber auch, wenn es große Auswirkungen auf die <br/>
+                                Gesellschaft und die Umwelt haben kann.
                             </div>
                         }
                         setTutorial={done || !topicLevel || topicLevel !== TopicType.ESRS ? undefined : setTutorial}

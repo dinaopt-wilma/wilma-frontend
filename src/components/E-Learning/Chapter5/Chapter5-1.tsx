@@ -12,7 +12,7 @@ export default function Chapter5_1() {
                         <li>
                             <b>Wesentlichkeitsanalyse</b>
                             <ul className="e-learning-list">
-                                <li>Schritt 1: <b>Identifikation der wesentlichen Themen</b></li>
+                                <li>Schritt 1: <b>Identifikation der relevanten Themen</b></li>
                                 <li>Schritt 2: <b>Formulierung von IROs</b></li>
                                 <li>Schritt 3: <b>Bewertung von IROs</b></li>
                                 <li>Schritt 4: <b>Anzeigen der Wesentlichkeitsmatrix</b></li>

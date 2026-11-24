@@ -51,7 +51,7 @@ export const topicsJoyride = {
             content: (
                     <div>
                         In der Listen-Ansicht werden Ihnen die Themen des ESRS sortiert nach den Bereichen
-                        Environment, Social und Governance angezeigt. Die wesentlichen Themen können mit einem Häkchen
+                        Environment, Social und Governance angezeigt. Die relevanten Themen können mit einem Häkchen
                         akzeptiert werden und mit einem Kreuzchen aussortiert werden. Sie können jederzeit in die
                         Voting-Ansicht und auch wieder zurück in die Listen-Ansicht wechseln.
                     </div>

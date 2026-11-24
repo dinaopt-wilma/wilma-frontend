@@ -30,7 +30,7 @@ export default function Home() {
         {
             id: 1,
             route: "/topics",
-            text: <>Identifikation der wesentlichen Themen</>,
+            text: <>Identifikation der relevanten Themen</>,
         },
         {
             id: 2,
