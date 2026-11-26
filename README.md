@@ -15,7 +15,7 @@ __        ___ _
 
 This is Wilma, ready to welcome you!
 
-> **Maintenance status:** This repository is no longer actively maintained.
+> **Maintenance status:** This repository is no longer actively maintained. Last updated in November 2026.
 
 Funded by the European Union and the State of North Rhine-Westphalia
 (EFRE/JTF NRW 2021–2027). See [Funding notice](#funding-notice) for details.
@@ -33,11 +33,11 @@ If you just want to run Wilma, the [`wilma-bootstrap`](https://github.com/dinaop
 
 | Repo | Purpose |
 |------|---------|
-| [`bootstrap`](https://github.com/dinaopt-wilma/wilma-bootstrap) | Automated setup of the whole stack — start here |
-| [`wilma`](https://github.com/dinaopt-wilma/wilma-frontend) | Web interface (this repo) |
+| [`wilma-bootstrap`](https://github.com/dinaopt-wilma/wilma-bootstrap) | Automated setup of the whole stack — start here |
+| [`wilma-frontend`](https://github.com/dinaopt-wilma/wilma-frontend) | Web interface (this repo) |
 | [`wilma-backend`](https://github.com/dinaopt-wilma/wilma-backend) | API and data layer |
-| [`ai-service`](https://github.com/dinaopt-wilma/wilma-ai-service) | Optional AI assistance |
-| [`lexservice`](https://github.com/dinaopt-wilma/wilma-lexservice) | Lexicon and definition lookup |
+| [`wilma-ai-service`](https://github.com/dinaopt-wilma/wilma-ai-service) | Optional AI assistance |
+| [`wilma-lexservice`](https://github.com/dinaopt-wilma/wilma-lexservice) | Lexicon and definition lookup |
 
 ## Getting Started (developers)
 
@@ -101,7 +101,7 @@ run your own instance, replace them with your own details.
 
 ## Package audits
 
-Last package audit (`npm audit`) was run on 20 October 2026 and reported 0 vulnerabilities.
+Last package audit (`npm audit`) was run on 26 November 2026 and reported 0 vulnerabilities.
 
 ## Authors
 Wilma was developed at the Westphalian University of Applied Sciences in the research project DiNaOpt4KMU by: 

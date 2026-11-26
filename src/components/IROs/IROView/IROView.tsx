@@ -332,6 +332,7 @@ export const IROView = ({
                     <div className={"ai-suggestions-wrapper"}>
                         <IROSuggestions
                                 topic={currentTopic}
+                                existingIros={currentIros}
                                 acceptSuggestion={acceptSuggestion}
                                 visible={showSuggestions}
                         />

@@ -11,6 +11,7 @@ interface IROSuggestionProps {
     topic: full_topic | null;
     acceptSuggestion: (type: string, iro: string) => void;
     visible: boolean;
+    existingIros?: iro[];
 }
 
 export type PromptOptions = {
@@ -23,12 +24,13 @@ export type PromptOptions = {
     additional?: string;
 }
 
-export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSuggestionProps) {
+export default function IROSuggestions({topic, acceptSuggestion, visible, existingIros = []}: IROSuggestionProps) {
     let [currentSuggestions, setCurrentSuggestions] = useState<{ type: string, iro: string }[] | null>([]);
     let [currentTopic, setCurrentTopic] = useState<full_topic | null>(topic);
     let [additionalInformation, setAdditionalInformation] = useState<PromptOptions>({});
     let [promptOptionsOpen, setPromptOptionsOpen] = useState(false);
     const abortControllerRef = useRef<AbortController | null>(null);
+    const previousSuggestionsRef = useRef<Map<number, string[]>>(new Map());
 
     useEffect(() => {
         if (topic !== null && topic !== currentTopic && visible) {
@@ -65,8 +67,14 @@ export default function IROSuggestions({topic, acceptSuggestion, visible}: IROSu
         setCurrentSuggestions([]);
 
         try {
-            let suggestions = await fetchIROSuggestions(topic!, additionalInformation);
+            const previous = previousSuggestionsRef.current.get(topic.id) ?? [];
+            let suggestions = await fetchIROSuggestions(topic!, additionalInformation, previous,
+                    existingIros.map(i => `${i.type}: ${i.text}`));
             if (!controller.signal.aborted) {
+                previousSuggestionsRef.current.set(topic.id, [
+                    ...previous,
+                    ...suggestions.suggestions.map(s => `${s.type}: ${s.iro}`)
+                ]);
                 setCurrentSuggestions(suggestions?.suggestions!);
             }
         } catch (error) {
