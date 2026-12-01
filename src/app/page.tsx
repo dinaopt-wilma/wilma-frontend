@@ -85,27 +85,22 @@ export default function Home() {
                 <div className="home-screen">
                     <div className={"wilma-wrapper"}>
                         <div style={{position: "relative", width: 250, height: 250, marginRight: "15px"}}>
-                            <Image
-                                    src={"/images/wilma/multitask.png"}
-                                    alt={"Wilma Multitask"}
-                                    width={250}
-                                    height={250}
-                            />
-                            {isDecember && (
-                                    <Image
-                                            src={"/images/santa.png"}
-                                            alt={"Santa hat"}
-                                            width={100}
-                                            height={100}
-                                            style={{
-                                                objectFit: "contain",
-                                                position: "absolute",
-                                                top: "-9%",
-                                                left: "35%",
-                                                rotate: "-18deg"
-                                            }}
-                                    />
-                            )}
+   {isDecember ? (
+        <Image
+                src={"/images/wilma/multitask-christmas.png"}
+                alt={"Wilma Multitask"}
+                width={274}
+                height={274}
+                style={{position: "absolute", top: -12, left: -12, maxWidth: "none"}}
+        />
+) : (
+        <Image
+                src={"/images/wilma/multitask.png"}
+                alt={"Wilma Multitask"}
+                width={250}
+                height={250}
+        />
+)}
                         </div>
                         <h1>Hallo!</h1> <br/>
                         <span>Was möchten Sie heute tun?</span>
