@@ -57,6 +57,7 @@ export default function Home() {
         const myConfetti = confetti.create(canvasRef.current!, {resize: true});
 
         const snowfall = setInterval(() => {
+            if (document.hidden) return;
             myConfetti({
                 particleCount: 60,
                 startVelocity: 0,
